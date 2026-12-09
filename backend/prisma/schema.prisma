@@ -1,0 +1,1209 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                      Int                   @id @default(autoincrement())
+  username                String                @db.VarChar(100)
+  email                   String                @unique @db.VarChar(100)
+  password                String                @db.VarChar(255)
+  role                    Role
+  createdAt               DateTime              @default(now()) @map("created_at")
+  updatedAt               DateTime              @updatedAt @map("updated_at")
+  agents                  Agent[]
+  auditLogs               AuditLog[]
+  customers               Customer[]
+  persetujuanBatal        PengajuanBatal[]      @relation("PenyetujuBatal")
+  pengajuanBatal          PengajuanBatal[]      @relation("PengajuBatal")
+  persetujuanGantiKavling RiwayatGantiKavling[] @relation("PenyetujuGantiKavling")
+  pengajuanGantiKavling   RiwayatGantiKavling[] @relation("PengajuGantiKavling")
+  progressProyekAsMandor  ProgressProyek[]      @relation("ProgressMandor")
+  spkAsMandor             Spk[]                 @relation("SpkMandor")
+  spkDiajukan             Spk[]                 @relation("SpkDiajukan")
+  spkDisetujui            Spk[]                 @relation("SpkDisetujui")
+  spkPembayaranDiajukan   SpkPembayaran[]       @relation("SpkPembayaranDiajukan")
+  spkPembayaranDisetujui  SpkPembayaran[]       @relation("SpkPembayaranDisetujui")
+  spkPembayaranDibayar    SpkPembayaran[]       @relation("SpkPembayaranDibayar")
+  notarisPembayaranDibayar NotarisPembayaran[]  @relation("NotarisPembayaranDibayar")
+  bankKprPembayaranDibayar BankKprPembayaran[]  @relation("BankKprPembayaranDibayar")
+  agentPencairanDiajukan  AgentPencairan[]       @relation("AgentPencairanDiajukan")
+  agentPencairanDibayar   AgentPencairan[]       @relation("AgentPencairanDibayar")
+  tahapanReports          TahapanProyek[]       @relation("TahapanReporter")
+  mandorProfile           Mandor?
+  tukangList              Tukang[]              @relation("TukangMandor")
+  notifications           Notification[]
+
+  @@map("users")
+}
+
+model Notification {
+  id        Int              @id @default(autoincrement())
+  userId    Int              @map("user_id")
+  type      NotificationType
+  title     String           @db.VarChar(255)
+  message   String           @db.Text
+  data      Json?
+  linkPath  String?          @map("link_path") @db.VarChar(255)
+  isRead    Boolean          @default(false) @map("is_read")
+  createdAt DateTime         @default(now()) @map("created_at")
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model Mandor {
+  id               Int              @id @default(autoincrement())
+  userId           Int              @unique @map("user_id")
+  namaBank         String           @map("nama_bank") @db.VarChar(100)
+  noRekening       String           @map("no_rekening") @db.VarChar(50)
+  atasNamaRekening String           @map("atas_nama_rekening") @db.VarChar(150)
+  createdAt        DateTime         @default(now()) @map("created_at")
+  updatedAt        DateTime         @updatedAt @map("updated_at")
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rekeningList     MandorRekening[]
+
+  @@map("mandors")
+}
+
+model MandorRekening {
+  id               Int             @id @default(autoincrement())
+  mandorId         Int             @map("mandor_id")
+  label            String?         @db.VarChar(100)
+  namaBank         String          @map("nama_bank") @db.VarChar(100)
+  noRekening       String          @map("no_rekening") @db.VarChar(50)
+  atasNamaRekening String          @map("atas_nama_rekening") @db.VarChar(150)
+  isDefault        Boolean         @default(false) @map("is_default")
+  createdAt        DateTime        @default(now()) @map("created_at")
+  updatedAt        DateTime        @updatedAt @map("updated_at")
+  mandor           Mandor          @relation(fields: [mandorId], references: [id], onDelete: Cascade)
+  spkPembayaranList SpkPembayaran[]
+
+  @@index([mandorId], map: "mandor_rekening_mandor_id_fkey")
+  @@map("mandor_rekening")
+}
+
+model Customer {
+  id                Int         @id @default(autoincrement())
+  userId            Int?        @map("user_id")
+  nikKtp            String      @unique @map("nik_ktp") @db.VarChar(20)
+  nama              String      @db.VarChar(150)
+  noHp              String      @map("no_hp") @db.VarChar(20)
+  alamatKtp         String      @map("alamat_ktp") @db.Text
+  alamatTinggal     String?     @map("alamat_tinggal") @db.Text
+  email             String?     @db.VarChar(100)
+  pekerjaan         String?     @db.VarChar(100)
+  perusahaan        String?     @db.VarChar(150)
+  alamatKoresponden String?     @map("alamat_korespondensi") @db.Text
+  fileKtp           String?     @map("file_ktp") @db.VarChar(255)
+  fileKk            String?     @map("file_kk") @db.VarChar(255)
+  fileNpwp          String?     @map("file_npwp") @db.VarChar(255)
+  createdAt         DateTime    @default(now()) @map("created_at")
+  updatedAt         DateTime    @updatedAt @map("updated_at")
+  bank              String?     @db.VarChar(100)
+  dokumenLainnya    Json?       @map("dokumen_lainnya")
+  user              User?       @relation(fields: [userId], references: [id])
+  penjualan         Penjualan[]
+  tagihan           Tagihan[]
+  kodeBillingPph    KodeBillingPph[]
+  suketPph          SuketPph[]
+  fakturPajakPpn    FakturPajakPpn[]
+
+  @@index([userId], map: "customers_user_id_fkey")
+  @@map("customers")
+}
+
+model Perumahan {
+  id             Int              @id @default(autoincrement())
+  nama           String           @unique @db.VarChar(150)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+  alamat         String           @unique @db.VarChar(150)
+  logo           String           @unique @db.VarChar(150)
+  bankRekeningPt BankRekeningPt[]
+  kavlings       Kavling[]
+
+  @@map("perumahan")
+}
+
+model BankRekeningPt {
+  id          Int         @id @default(autoincrement())
+  namaBank    String      @map("nama_bank") @db.VarChar(100)
+  noRekening  String      @map("no_rekening") @db.VarChar(50)
+  atasNama    String      @map("atas_nama") @db.VarChar(150)
+  createdAt   DateTime    @default(now()) @map("created_at")
+  perumahanId Int         @map("perumahan_id")
+  perumahan   Perumahan   @relation(fields: [perumahanId], references: [id])
+  kavlings    Kavling[]
+  penjualan   Penjualan[]
+  spks        Spk[]
+
+  @@index([perumahanId], map: "bank_rekening_pt_perumahan_id_fkey")
+  @@map("bank_rekening_pt")
+}
+
+model Notaris {
+  id                 Int                  @id @default(autoincrement())
+  nama               String               @db.VarChar(150)
+  biayaAjb           Decimal?             @map("biaya_ajb") @db.Decimal(15, 2)
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+  biayaPpjb          Decimal?             @map("biaya_ppjb") @db.Decimal(15, 2)
+  nomorIjin          String?              @map("nomor_ijin") @db.VarChar(50)
+  nomorKtp           String?              @map("nomor_ktp") @db.VarChar(20)
+  alamat             String?              @db.Text
+  noHp               String?              @map("no_hp") @db.VarChar(20)
+  namaBank           String?              @map("nama_bank") @db.VarChar(100)
+  noRekening         String?              @map("no_rekening") @db.VarChar(50)
+  atasNamaRekening   String?              @map("atas_nama_rekening") @db.VarChar(150)
+  detailKavlingPajak DetailKavlingPajak[]
+  pics               PicNotaris[]
+
+  @@map("notaris")
+}
+
+model PicNotaris {
+  id        Int      @id @default(autoincrement())
+  notarisId Int      @map("notaris_id")
+  nama      String   @db.VarChar(150)
+  noHp      String   @map("no_hp") @db.VarChar(20)
+  alamat    String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  notaris   Notaris  @relation(fields: [notarisId], references: [id], onDelete: Cascade)
+
+  @@index([notarisId], map: "pic_notaris_notaris_id_fkey")
+  @@map("pic_notaris")
+}
+
+model PerusahaanAgent {
+  id                  Int      @id @default(autoincrement())
+  nama                String   @db.VarChar(150)
+  akte                String?  @db.VarChar(255)
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  atasNamaRekening    String?  @map("atas_nama_rekening") @db.VarChar(150)
+  namaBank            String?  @map("nama_bank") @db.VarChar(100)
+  noRekening          String?  @map("no_rekening") @db.VarChar(50)
+  npwp                String?  @db.VarChar(50)
+  feeMarketingPct     Decimal? @map("fee_marketing_pct") @db.Decimal(5, 2)
+  feeClosingNominal   Decimal? @map("fee_closing_nominal") @db.Decimal(15, 2)
+  potonganPph         Decimal? @map("potongan_pph") @db.Decimal(5, 2)
+  isPkp               Boolean  @default(false) @map("is_pkp")
+  agents              Agent[]
+
+  @@map("perusahaan_agents")
+}
+
+model Agent {
+  id                     Int              @id @default(autoincrement())
+  nik                    String           @unique @db.VarChar(20)
+  kodeSales              String?          @unique @map("kode_sales") @db.VarChar(20)
+  nama                   String           @db.VarChar(150)
+  alamat                 String?          @db.Text
+  noHp                   String           @map("no_hp") @db.VarChar(20)
+  email                  String?          @db.VarChar(100)
+  status                 AgentStatus      @default(PENDING)
+  createdAt              DateTime         @default(now()) @map("created_at")
+  updatedAt              DateTime         @updatedAt @map("updated_at")
+  fileKtp                String?          @map("file_ktp") @db.VarChar(255)
+  fileKtpDirektur        String?          @map("file_ktp_direktur") @db.VarChar(255)
+  fileNpwp               String?          @map("file_npwp") @db.VarChar(255)
+  fileNpwpPerusahaan     String?          @map("file_npwp_perusahaan") @db.VarChar(255)
+  fileSuratKeterangan    String?          @map("file_surat_keterangan") @db.VarChar(255)
+  kwitansiBookingFee     String?          @map("kwitansi_booking_fee") @db.VarChar(255)
+  type                   AgentType        @default(PRIBADI)
+  userId                 Int?             @map("user_id")
+  feeMarketingPct        Decimal?         @map("fee_marketing_pct") @db.Decimal(5, 2)
+  potonganPph            Decimal?         @map("potongan_pph") @db.Decimal(5, 2)
+  atasNamaRekening       String?          @map("atas_nama_rekening") @db.VarChar(150)
+  namaBank               String?          @map("nama_bank") @db.VarChar(100)
+  noRekening             String?          @map("no_rekening") @db.VarChar(50)
+  perusahaanAgentId      Int?             @map("perusahaan_agent_id")
+  ttdData                String?          @db.LongText
+  fileSuratPernyataan    String?          @map("file_surat_pernyataan") @db.VarChar(255)
+  defaultSuratPernyataan String?          @map("default_surat_pernyataan") @db.VarChar(255)
+  feeClosingNominal      Decimal?         @map("fee_closing_nominal") @db.Decimal(15, 2)
+  isInHouse              Boolean          @default(false) @map("is_in_house")
+  perusahaanAgent        PerusahaanAgent? @relation(fields: [perusahaanAgentId], references: [id])
+  user                   User?            @relation(fields: [userId], references: [id])
+  fees                   FeeAgent[]
+  penjualan              Penjualan[]
+  pics                   PicAgent[]
+  agentPencairanList     AgentPencairan[]
+
+  @@index([perusahaanAgentId], map: "agents_perusahaan_agent_id_fkey")
+  @@index([userId], map: "agents_user_id_fkey")
+  @@map("agents")
+}
+
+model PicAgent {
+  id        Int      @id @default(autoincrement())
+  agentId   Int      @map("agent_id")
+  nama      String   @db.VarChar(150)
+  noHp      String   @map("no_hp") @db.VarChar(20)
+  alamat    String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  agent     Agent    @relation(fields: [agentId], references: [id], onDelete: Cascade)
+
+  @@index([agentId], map: "pic_agents_agent_id_fkey")
+  @@map("pic_agents")
+}
+
+model Kavling {
+  id                  Int                   @id @default(autoincrement())
+  perumahanId         Int                   @map("perumahan_id")
+  blok                String                @db.VarChar(10)
+  nomorUnit           String                @map("nomor_unit") @db.VarChar(10)
+  status              UnitStatus            @default(AVAILABLE)
+  filePbg             String?               @map("file_pbg") @db.VarChar(255)
+  fileSertifikatTanah String?               @map("file_sertifikat_tanah") @db.VarChar(255)
+  fileNopPbb          String?               @map("file_nop_pbb") @db.VarChar(255)
+  nopd                String?               @db.VarChar(50)
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
+  luasBangunan        Decimal               @map("luas_bangunan") @db.Decimal(10, 2)
+  luasTanah           Decimal               @map("luas_tanah") @db.Decimal(10, 2)
+  namaTipe            String?                @map("nama_tipe") @db.VarChar(50)
+  rekeningTujuanId    Int?                  @map("rekening_tujuan_id")
+  hargaDasar          Decimal               @map("harga_dasar") @db.Decimal(15, 2)
+  jenisKavling          JenisKavling                        @default(PERUMAHAN) @map("jenis_kavling")
+  jumlahSertifikatTanah Int                                 @default(1) @map("jumlah_sertifikat_tanah")
+
+  perumahan              Perumahan                          @relation(fields: [perumahanId], references: [id])
+  rekeningTujuan         BankRekeningPt?                     @relation(fields: [rekeningTujuanId], references: [id])
+  penjualan              Penjualan[]
+  progressProyek         ProgressProyek?
+  spkItem                SpkPenjualan?
+  riwayatBaru            RiwayatGantiKavling[]              @relation("RiwayatKavlingBaru")
+  riwayatLama            RiwayatGantiKavling[]              @relation("RiwayatKavlingLama")
+  sertifikatTanahTambahan KavlingSertifikatTanahTambahan[]
+
+  @@unique([perumahanId, blok, nomorUnit])
+  @@index([rekeningTujuanId], map: "kavling_rekening_tujuan_id_fkey")
+  @@map("kavling")
+}
+
+model KavlingSertifikatTanahTambahan {
+  id                  Int      @id @default(autoincrement())
+  kavlingId           Int      @map("kavling_id")
+  urutan              Int
+  filePbg             String?  @map("file_pbg") @db.VarChar(255)
+  fileSertifikatTanah String?  @map("file_sertifikat_tanah") @db.VarChar(255)
+  fileNopPbb          String?  @map("file_nop_pbb") @db.VarChar(255)
+  nopd                String?  @db.VarChar(50)
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  kavling             Kavling  @relation(fields: [kavlingId], references: [id], onDelete: Cascade)
+
+  @@unique([kavlingId, urutan])
+  @@index([kavlingId], map: "kavling_sertifikat_tanah_tambahan_kavling_id_fkey")
+  @@map("kavling_sertifikat_tanah_tambahan")
+}
+
+model Penjualan {
+  id                  Int                   @id @default(autoincrement())
+  noTransaksi         String                @unique @map("no_transaksi") @db.VarChar(50)
+  tanggal             DateTime              @db.Date
+  customerId          Int                   @map("customer_id")
+  kavlingId           Int                   @map("kavling_id")
+  caraPembayaran      PaymentMethod?        @map("cara_pembayaran")
+  hargaJual           Decimal?              @map("harga_jual") @db.Decimal(15, 2)
+  dp                  Decimal?              @db.Decimal(15, 2)
+  diskonPenjualan     Decimal?              @map("diskon_penjualan") @db.Decimal(15, 2)
+  bank                String?               @db.VarChar(100)
+  bankKprNamaRekening String?               @map("bank_kpr_nama_rekening") @db.VarChar(100)
+  bankKprAtasNamaRekening String?           @map("bank_kpr_atas_nama_rekening") @db.VarChar(150)
+  bankKprNoRekening   String?               @map("bank_kpr_no_rekening") @db.VarChar(50)
+  nilaiPengajuanKpr   Decimal?              @map("nilai_pengajuan_kpr") @db.Decimal(15, 2)
+  bookingFee          Decimal?              @map("booking_fee") @db.Decimal(15, 2)
+  rekeningTujuanId    Int?                  @map("rekening_tujuan_id")
+  status              PenjualanStatus       @default(BOOKED)
+  alasanBatal         String?               @map("alasan_batal") @db.Text
+  bookingFeeLunasBatal Boolean              @default(false) @map("booking_fee_lunas_batal")
+  fileSpr             String?               @map("file_spr") @db.VarChar(255)
+  createdAt           DateTime              @default(now()) @map("created_at")
+  updatedAt           DateTime              @updatedAt @map("updated_at")
+  agentId             Int?                  @map("agent_id")
+  fileBuktiBooking    String?               @map("file_bukti_booking") @db.VarChar(255)
+  fileBuktiDp         String?               @map("file_bukti_dp") @db.VarChar(255)
+  hargaPromosi        Decimal?              @map("harga_promosi") @db.Decimal(15, 2)
+  ttdData             Json?                 @map("ttd_data")
+  createdBy           String?               @map("created_by") @db.VarChar(100)
+  biayaKpr            Decimal?              @map("biaya_kpr") @db.Decimal(15, 2)
+  hargaDasar          Decimal               @map("harga_dasar") @db.Decimal(15, 2)
+  plafonAwal          Decimal?              @map("plafon_awal") @db.Decimal(15, 2)
+  dpTidakDibayar      Decimal?              @map("dp_tidak_dibayar") @db.Decimal(15, 2)
+  plafonKredit        Decimal?              @map("plafon_kredit") @db.Decimal(15, 2)
+  termin              Int?                  @map("termin")
+  keteranganAngsuran  String?               @map("keterangan_angsuran") @db.Text
+  tambahanKpr         Json?                 @map("tambahan_kpr")
+  plafonAcc           Decimal?              @map("plafon_acc") @db.Decimal(15, 2)
+  dpDibayar           Decimal?              @map("dp_dibayar") @db.Decimal(15, 2)
+  detailKavlingPajak  DetailKavlingPajak?
+  feeAgent            FeeAgent?
+  pengajuanBatal      PengajuanBatal[]
+  agent               Agent?                @relation(fields: [agentId], references: [id])
+  customer            Customer              @relation(fields: [customerId], references: [id])
+  kavling             Kavling               @relation(fields: [kavlingId], references: [id])
+  rekeningTujuan      BankRekeningPt?       @relation(fields: [rekeningTujuanId], references: [id])
+  progressPenjualan   ProgressPenjualan?
+  progressProyek      ProgressProyek?
+  riwayatGantiKavling RiwayatGantiKavling[]
+  riwayatSpr          RiwayatSpr[]
+  tagihan             Tagihan[]
+  kodeBillingPph      KodeBillingPph[]
+  suketPph            SuketPph[]
+  fakturPajakPpn      FakturPajakPpn[]
+  notarisPembayaranList NotarisPembayaran[]
+  bankKprPembayaranList BankKprPembayaran[]
+  agentPencairanList   AgentPencairan[]
+
+  @@index([agentId], map: "penjualan_agent_id_fkey")
+  @@index([customerId], map: "penjualan_customer_id_fkey")
+  @@index([kavlingId], map: "penjualan_kavling_id_fkey")
+  @@index([rekeningTujuanId], map: "penjualan_rekening_tujuan_id_fkey")
+  @@map("penjualan")
+}
+
+enum StatusKodeBillingPph {
+  MENUNGGU_BAYAR
+  SUDAH_BAYAR
+}
+
+model KodeBillingPph {
+  id               Int                  @id @default(autoincrement())
+  customerId       Int                  @map("customer_id")
+  penjualanId      Int                  @map("penjualan_id")
+  sertifikatUrutan Int                  @default(1) @map("sertifikat_urutan")
+  kodeBilling      String               @map("kode_billing") @db.VarChar(30)
+  fileBilling      String               @map("file_billing") @db.VarChar(1000)
+  fileBuktiBayar   String?              @map("file_bukti_bayar") @db.VarChar(1000)
+  status           StatusKodeBillingPph @default(MENUNGGU_BAYAR)
+  uploadedBy       Int?                 @map("uploaded_by")
+  paidAt           DateTime?            @map("paid_at")
+  createdAt        DateTime             @default(now()) @map("created_at")
+  updatedAt        DateTime             @updatedAt @map("updated_at")
+  customer         Customer             @relation(fields: [customerId], references: [id])
+  penjualan        Penjualan            @relation(fields: [penjualanId], references: [id])
+
+  @@unique([penjualanId, sertifikatUrutan])
+  @@index([customerId], map: "kode_billing_pph_customer_id_fkey")
+  @@index([kodeBilling], map: "kode_billing_pph_kode_billing_idx")
+  @@map("kode_billing_pph")
+}
+
+model SuketPph {
+  id               Int       @id @default(autoincrement())
+  customerId       Int       @map("customer_id")
+  penjualanId      Int       @map("penjualan_id")
+  sertifikatUrutan Int       @default(1) @map("sertifikat_urutan")
+  fileSuket        String    @map("file_suket") @db.VarChar(500)
+  uploadedBy       Int?      @map("uploaded_by")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  customer         Customer  @relation(fields: [customerId], references: [id])
+  penjualan        Penjualan @relation(fields: [penjualanId], references: [id])
+
+  @@unique([penjualanId, sertifikatUrutan])
+  @@index([customerId], map: "suket_pph_customer_id_fkey")
+  @@map("suket_pph")
+}
+
+model FakturPajakPpn {
+  id               Int       @id @default(autoincrement())
+  customerId       Int       @map("customer_id")
+  penjualanId      Int       @map("penjualan_id")
+  sertifikatUrutan Int       @default(1) @map("sertifikat_urutan")
+  fileFaktur       String    @map("file_faktur") @db.VarChar(500)
+  uploadedBy       Int?      @map("uploaded_by")
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  customer         Customer  @relation(fields: [customerId], references: [id])
+  penjualan        Penjualan @relation(fields: [penjualanId], references: [id])
+
+  @@unique([penjualanId, sertifikatUrutan])
+  @@index([customerId], map: "faktur_pajak_ppn_customer_id_fkey")
+  @@map("faktur_pajak_ppn")
+}
+
+model DetailKavlingPajak {
+  id                      Int       @id @default(autoincrement())
+  penjualanId             Int       @unique @map("penjualan_id")
+  lantai                  String?   @db.VarChar(10)
+  luasBangunan            String?   @map("luas_bangunan") @db.VarChar(20)
+  lokasiStrategis         String?   @map("lokasi_strategis") @db.VarChar(50)
+  tanggalAkadPpjb         DateTime? @map("tanggal_akad_ppjb") @db.Date
+  akadPpjb                String?   @map("akad_ppjb") @db.VarChar(100)
+  tanggalAkadAjbPpat      DateTime? @map("tanggal_akad_ajb_ppat") @db.Date
+  tanggalPembayaranPph    DateTime? @map("tanggal_pembayaran_pph") @db.Date
+  tanggalPembayaranBphtb  DateTime? @map("tanggal_pembayaran_bphtb") @db.Date
+  pembiayaan              String?   @db.VarChar(100)
+  sp3r                    SP3R?     @default(BANK)
+  lebihTanah              Decimal?  @map("lebih_tanah") @db.Decimal(15, 2)
+  biayaStrategis          Decimal?  @map("biaya_strategis") @db.Decimal(15, 2)
+  nrBiayaKprAsuransi      Decimal?  @map("nr_biaya_kpr_asuransi") @db.Decimal(15, 2)
+  nrDiskonAngsuran        Decimal?  @map("nr_diskon_angsuran") @db.Decimal(15, 2)
+  nrDiskonCash            Decimal?  @map("nr_diskon_cash") @db.Decimal(15, 2)
+  nrBiayaBbn              Decimal?  @map("nr_biaya_bbn") @db.Decimal(15, 2)
+  nrBiayaNotarisAjb       Decimal?  @map("nr_biaya_notaris_ajb") @db.Decimal(15, 2)
+  nrBiayaAppraisal        Decimal?  @map("nr_biaya_appraisal") @db.Decimal(15, 2)
+  nrBiayaBphtb            Decimal?  @map("nr_biaya_bphtb") @db.Decimal(15, 2)
+  nrLainLain              Decimal?  @map("nr_lain_lain") @db.Decimal(15, 2)
+  nrPpn                   Decimal?  @map("nr_ppn") @db.Decimal(15, 2)
+  nrBphtb                 Decimal?  @map("nr_bphtb") @db.Decimal(15, 2)
+  nrPph                   Decimal?  @map("nr_pph") @db.Decimal(15, 2)
+  pjBiayaKpr              Decimal?  @map("pj_biaya_kpr") @db.Decimal(15, 2)
+  pjBiayaAsuransi         Decimal?  @map("pj_biaya_asuransi") @db.Decimal(15, 2)
+  pjDiskonAngsuran        Decimal?  @map("pj_diskon_angsuran") @db.Decimal(15, 2)
+  pjBiayaBbn              Decimal?  @map("pj_biaya_bbn") @db.Decimal(15, 2)
+  pjBiayaAjb              Decimal?  @map("pj_biaya_ajb") @db.Decimal(15, 2)
+  pjBiayaAppraisal        Decimal?  @map("pj_biaya_appraisal") @db.Decimal(15, 2)
+  pjBphtb                 Decimal?  @map("pj_bphtb") @db.Decimal(15, 2)
+  pjLainLain              Decimal?  @map("pj_lain_lain") @db.Decimal(15, 2)
+  pjPpn                   Decimal?  @map("pj_ppn") @db.Decimal(15, 2)
+  pjBphtbPajak            Decimal?  @map("pj_bphtb_pajak") @db.Decimal(15, 2)
+  pjPph                   Decimal?  @map("pj_pph") @db.Decimal(15, 2)
+  ajbNjopTanahPerMeter    Decimal?  @map("ajb_njop_tanah_per_meter") @db.Decimal(15, 2)
+  ajbNjopTanah            Decimal?  @map("ajb_njop_tanah") @db.Decimal(15, 2)
+  ajbNjopBangunanPerMeter Decimal?  @map("ajb_njop_bangunan_per_meter") @db.Decimal(15, 2)
+  ajbNjopBangunan         Decimal?  @map("ajb_njop_bangunan") @db.Decimal(15, 2)
+  ajbPpn                  Decimal?  @map("ajb_ppn") @db.Decimal(15, 2)
+  ajbBphtb                Decimal?  @map("ajb_bphtb") @db.Decimal(15, 2)
+  ajbPph                  Decimal?  @map("ajb_pph") @db.Decimal(15, 2)
+  ajbSelisihPajakPbb      Decimal?  @map("ajb_selisih_pajak_pbb") @db.Decimal(15, 2)
+  ajbUping                Decimal?  @map("ajb_uping") @db.Decimal(15, 2)
+  ajbNjopTotal            Decimal?  @map("ajb_njop_total") @db.Decimal(15, 2)
+  ajbTotalBphtbPph        Decimal?  @map("ajb_total_bphtb_pph") @db.Decimal(15, 2)
+  notarisId               Int?      @map("notaris_id")
+  nrNilaiPenyerahan       Decimal?  @map("nr_nilai_penyerahan") @db.Decimal(15, 2)
+  nrTotalSubsidi          Decimal?  @map("nr_total_subsidi") @db.Decimal(15, 2)
+  pjNilaiPenyerahan       Decimal?  @map("pj_nilai_penyerahan") @db.Decimal(15, 2)
+  pjTotalBphtbPph         Decimal?  @map("pj_total_bphtb_pph") @db.Decimal(15, 2)
+  pjTotalSubsidi          Decimal?  @map("pj_total_subsidi") @db.Decimal(15, 2)
+  nrBiayaNotarisPpjb      Decimal?  @map("nr_biaya_notaris_ppjb") @db.Decimal(15, 2)
+  biayaNotaris            Decimal?  @map("biaya_notaris") @db.Decimal(15, 2)
+  notaris                 Notaris?  @relation(fields: [notarisId], references: [id])
+  penjualan               Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+
+  @@index([notarisId], map: "detail_kavling_pajak_notaris_id_fkey")
+  @@map("detail_kavling_pajak")
+}
+
+model Tagihan {
+  id                 Int           @id @default(autoincrement())
+  noTagihan          String        @unique @map("no_tagihan") @db.VarChar(50)
+  customerId         Int           @map("customer_id")
+  penjualanId        Int           @map("penjualan_id")
+  nominal            Decimal       @db.Decimal(15, 2)
+  jatuhTempo         DateTime      @map("jatuh_tempo") @db.Date
+  status             PaymentStatus @default(BELUM_BAYAR)
+  /// Tujuan alokasi pembayaran (bucket). Data lama di-backfill lewat migrasi SQL.
+  tujuan             TagihanTujuan @default(LAINNYA) @map("tujuan")
+  fileBukti          String?       @map("file_bukti") @db.VarChar(255)
+  /// Daftar URL bukti pembayaran (JSON array). `file_bukti` tetap = bukti pertama untuk kompatibilitas API lama.
+  fileBuktiList      Json?         @map("file_bukti_list")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+  pembayaran         String        @db.VarChar(255)
+  reminderBerikutnya DateTime?     @map("reminder_berikutnya") @db.Date
+  fileBuktiRefund    String?       @map("file_bukti_refund") @db.VarChar(255)
+  isRefunded         Boolean       @default(false) @map("is_refunded")
+  ttdData            Json?         @map("ttd_data")
+  customer           Customer      @relation(fields: [customerId], references: [id])
+  penjualan          Penjualan     @relation(fields: [penjualanId], references: [id])
+
+  @@index([customerId], map: "tagihan_customer_id_fkey")
+  @@index([penjualanId], map: "tagihan_penjualan_id_fkey")
+  @@map("tagihan")
+}
+
+model FeeAgent {
+  id               Int       @id @default(autoincrement())
+  agentId          Int       @map("agent_id")
+  bookingNominal   Decimal?  @map("booking_nominal") @db.Decimal(15, 2)
+  bookingTanggal   DateTime? @map("booking_tanggal") @db.Date
+  bookingBukti     String?   @map("booking_bukti") @db.VarChar(255)
+  closingNominal   Decimal?  @map("closing_nominal") @db.Decimal(15, 2)
+  closingTanggal   DateTime? @map("closing_tanggal") @db.Date
+  closingBukti     String?   @map("closing_bukti") @db.VarChar(255)
+  marketingNominal Decimal?  @map("marketing_nominal") @db.Decimal(15, 2)
+  marketingTanggal DateTime? @map("marketing_tanggal") @db.Date
+  marketingBukti   String?   @map("marketing_bukti") @db.VarChar(255)
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  penjualanId      Int       @unique @map("penjualan_id")
+  agent            Agent     @relation(fields: [agentId], references: [id])
+  penjualan        Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  pencairanList    AgentPencairan[]
+
+  @@index([agentId], map: "fee_agent_agent_id_fkey")
+  @@map("fee_agent")
+}
+
+model AgentPencairan {
+  id                Int                  @id @default(autoincrement())
+  feeAgentId        Int                  @map("fee_agent_id")
+  penjualanId       Int                  @map("penjualan_id")
+  agentId           Int                  @map("agent_id")
+  tahap             AgentPencairanTahap
+  closingNominal    Decimal              @default(0) @map("closing_nominal") @db.Decimal(15, 2)
+  marketingNominal  Decimal              @default(0) @map("marketing_nominal") @db.Decimal(15, 2)
+  potonganPph       Decimal              @default(0) @map("potongan_pph") @db.Decimal(15, 2)
+  totalNominal      Decimal              @map("total_nominal") @db.Decimal(15, 2)
+  status            AgentPencairanStatus @default(MENUNGGU_PEMBAYARAN)
+  fileInvoice       String?              @map("file_invoice") @db.VarChar(500)
+  fileInvoiceList   Json?                @map("file_invoice_list")
+  buktiPembayaran   String?              @map("bukti_pembayaran") @db.VarChar(500)
+  tanggalPembayaran DateTime?            @map("tanggal_pembayaran") @db.Date
+  bsiCmsDilaporkan  Boolean              @default(false) @map("bsi_cms_dilaporkan")
+  bsiCmsDilaporkanAt DateTime?           @map("bsi_cms_dilaporkan_at")
+  diajukanOlehId    Int                  @map("diajukan_oleh_id")
+  dibayarOlehId     Int?                 @map("dibayar_oleh_id")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+
+  feeAgent     FeeAgent @relation(fields: [feeAgentId], references: [id], onDelete: Cascade)
+  penjualan    Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  agent        Agent    @relation(fields: [agentId], references: [id])
+  diajukanOleh User     @relation("AgentPencairanDiajukan", fields: [diajukanOlehId], references: [id])
+  dibayarOleh  User?    @relation("AgentPencairanDibayar", fields: [dibayarOlehId], references: [id])
+
+  @@unique([feeAgentId, tahap])
+  @@unique([penjualanId, tahap])
+  @@index([agentId], map: "agent_pencairan_agent_id_fkey")
+  @@index([diajukanOlehId], map: "agent_pencairan_diajukan_oleh_id_fkey")
+  @@index([dibayarOlehId], map: "agent_pencairan_dibayar_oleh_id_fkey")
+  @@map("agent_pencairan")
+}
+
+enum AgentPencairanTahap {
+  PPJB @map("ppjb")
+  AJB  @map("ajb")
+}
+
+enum AgentPencairanStatus {
+  MENUNGGU_PEMBAYARAN @map("menunggu_pembayaran")
+  SUDAH_DIBAYAR       @map("sudah_dibayar")
+}
+
+enum SpkJenis {
+  RUMAH         @map("rumah")
+  INFRASTRUKTUR @map("infrastruktur")
+}
+
+enum SpkTerminScheme {
+  RUMAH_DEFAULT  @map("rumah_default")
+  RUMAH_25_4     @map("rumah_25_4")
+  RUMAH_3_TERMIN @map("rumah_3_termin")
+  INFRA_20_6     @map("infra_20_6")
+  INFRA_30_4     @map("infra_30_4")
+  CUSTOM         @map("custom")
+}
+
+model Zona {
+  id        Int      @id @default(autoincrement())
+  nama      String   @db.VarChar(150)
+  hgb       String   @db.VarChar(255)
+  luas      String   @db.VarChar(50)
+  deskripsi String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  spks      Spk[]
+
+  @@map("zona")
+}
+
+enum PekerjaanInfraKategori {
+  SALURAN
+  JALAN
+  LAINNYA
+}
+
+model PekerjaanInfra {
+  id        Int                    @id @default(autoincrement())
+  nama      String                 @unique @db.VarChar(255)
+  kategori  PekerjaanInfraKategori @default(LAINNYA)
+  urutan    Int                    @default(0)
+  isActive  Boolean                @default(true) @map("is_active")
+  createdAt DateTime               @default(now()) @map("created_at")
+  updatedAt DateTime               @updatedAt @map("updated_at")
+  spkItems  SpkPekerjaanInfra[]
+
+  @@index([kategori], map: "pekerjaan_infra_kategori_idx")
+  @@map("pekerjaan_infra")
+}
+
+model Spk {
+  id             Int       @id @default(autoincrement())
+  noSpk          String    @unique @map("no_spk") @db.VarChar(100)
+  jenis          SpkJenis  @default(RUMAH)
+  terminScheme   SpkTerminScheme @default(RUMAH_DEFAULT) @map("termin_scheme")
+  terminConfig   Json?     @map("termin_config")
+  tanggalSpk     DateTime  @default(dbgenerated("(CURDATE())")) @map("tanggal_spk") @db.Date
+  judulPekerjaan String    @map("judul_pekerjaan") @db.VarChar(255)
+  nilaiKontrak   Decimal   @map("nilai_kontrak") @db.Decimal(15, 2)
+  bankRekeningPtId Int?     @map("bank_rekening_pt_id")
+  zonaId         Int?      @map("zona_id")
+  nilaiSudahDibayarkan Decimal? @map("nilai_sudah_dibayarkan") @db.Decimal(15, 2)
+  sisaNilaiKontrak Decimal? @map("sisa_nilai_kontrak") @db.Decimal(15, 2)
+  progressOverride Decimal? @map("progress_override") @db.Decimal(5, 2)
+  notesPekerjaan String?   @map("notes_pekerjaan") @db.Text
+  jatuhTempo     DateTime? @map("jatuh_tempo") @db.Date
+  fileSpk        String?   @map("file_spk") @db.VarChar(255)
+  fileRab        String?   @map("file_rab") @db.VarChar(255)
+  mandorId       Int       @map("mandor_id")
+  statusApproval ApprovalStatus @default(APPROVED) @map("status_approval")
+  diajukanOlehId Int?      @map("diajukan_oleh_id")
+  disetujuiOlehId Int?     @map("disetujui_oleh_id")
+  tanggalDisetujui DateTime? @map("tanggal_disetujui")
+  catatanPenolakan String? @map("catatan_penolakan") @db.Text
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  mandor              User                @relation("SpkMandor", fields: [mandorId], references: [id])
+  diajukanOleh        User?               @relation("SpkDiajukan", fields: [diajukanOlehId], references: [id])
+  disetujuiOleh       User?               @relation("SpkDisetujui", fields: [disetujuiOlehId], references: [id])
+  bankRekeningPt      BankRekeningPt?     @relation(fields: [bankRekeningPtId], references: [id])
+  zona                Zona?               @relation(fields: [zonaId], references: [id])
+  penjualanItems      SpkPenjualan[]
+  pekerjaanInfraItems SpkPekerjaanInfra[]
+  pembayaranList      SpkPembayaran[]
+  progressProyek      ProgressProyek?
+
+  @@index([mandorId], map: "spk_mandor_id_fkey")
+  @@index([bankRekeningPtId], map: "spk_bank_rekening_pt_id_fkey")
+  @@index([zonaId], map: "spk_zona_id_fkey")
+  @@index([jenis], map: "spk_jenis_idx")
+  @@index([statusApproval], map: "spk_status_approval_idx")
+  @@index([diajukanOlehId], map: "spk_diajukan_oleh_id_fkey")
+  @@index([disetujuiOlehId], map: "spk_disetujui_oleh_id_fkey")
+  @@map("spk")
+}
+
+model SpkPekerjaanInfra {
+  id               Int @id @default(autoincrement())
+  spkId            Int @map("spk_id")
+  pekerjaanInfraId Int @map("pekerjaan_infra_id")
+  urutan           Int @default(0)
+
+  spk            Spk            @relation(fields: [spkId], references: [id], onDelete: Cascade)
+  pekerjaanInfra PekerjaanInfra @relation(fields: [pekerjaanInfraId], references: [id])
+
+  @@unique([spkId, pekerjaanInfraId])
+  @@index([spkId], map: "spk_pekerjaan_infra_spk_id_fkey")
+  @@map("spk_pekerjaan_infra")
+}
+
+model SpkPenjualan {
+  id        Int @id @default(autoincrement())
+  spkId     Int @map("spk_id")
+  kavlingId Int @unique @map("kavling_id")
+
+  spk     Spk     @relation(fields: [spkId], references: [id], onDelete: Cascade)
+  kavling Kavling @relation(fields: [kavlingId], references: [id], onDelete: Cascade)
+
+  @@index([spkId], map: "spk_penjualan_spk_id_fkey")
+  @@map("spk_penjualan")
+}
+
+model Tukang {
+  id           Int      @id @default(autoincrement())
+  nik          String   @unique @db.VarChar(20)
+  nama         String   @db.VarChar(150)
+  fileKtp      String?  @map("file_ktp") @db.VarChar(255)
+  sudahMenikah Boolean? @map("sudah_menikah")
+  jumlahAnak   Int?     @map("jumlah_anak")
+  mandorId     Int?     @map("mandor_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  mandor    User?                    @relation("TukangMandor", fields: [mandorId], references: [id], onDelete: SetNull)
+  upahBaris SpkPembayaranUpahBaris[]
+
+  @@index([mandorId], map: "tukang_mandor_id_fkey")
+  @@map("tukang")
+}
+
+model SpkPembayaran {
+  id              Int                 @id @default(autoincrement())
+  spkId           Int                 @map("spk_id")
+  jenis           SpkPembayaranJenis
+  nominal         Decimal             @db.Decimal(15, 2)
+  keterangan      String?             @db.VarChar(500)
+  tanggalPo       DateTime?           @map("tanggal_po") @db.Date
+  tanggalDari     DateTime?           @map("tanggal_dari") @db.Date
+  tanggalSampai   DateTime?           @map("tanggal_sampai") @db.Date
+  mengurangiTermin SpkKasbonTargetTermin? @map("mengurangi_termin")
+  status          SpkPembayaranStatus @default(MENUNGGU_PEMBAYARAN)
+  buktiPembayaran String?             @map("bukti_pembayaran") @db.VarChar(500)
+  buktiPembayaranList Json?           @map("bukti_pembayaran_list")
+  dokumenInvoice      String?         @map("dokumen_invoice") @db.VarChar(500)
+  dokumenMaterial     String?         @map("dokumen_material") @db.VarChar(500)
+  dokumenBeritaAcara  String?         @map("dokumen_berita_acara") @db.VarChar(500)
+  dokumenProgressSpk  String?         @map("dokumen_progress_spk") @db.VarChar(500)
+  tanggalPembayaran DateTime?         @map("tanggal_pembayaran") @db.Date
+  bsiCmsDilaporkan  Boolean           @default(false) @map("bsi_cms_dilaporkan")
+  bsiCmsDilaporkanAt DateTime?        @map("bsi_cms_dilaporkan_at")
+  diajukanOlehId    Int                 @map("diajukan_oleh_id")
+  disetujuiOlehId   Int?                @map("disetujui_oleh_id")
+  tanggalDisetujui  DateTime?           @map("tanggal_disetujui")
+  dibayarOlehId     Int?                @map("dibayar_oleh_id")
+  mandorRekeningId  Int?                @map("mandor_rekening_id")
+  isMandorSendiri   Boolean             @default(false) @map("is_mandor_sendiri")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  spk            Spk             @relation(fields: [spkId], references: [id], onDelete: Cascade)
+  diajukanOleh   User            @relation("SpkPembayaranDiajukan", fields: [diajukanOlehId], references: [id])
+  disetujuiOleh  User?           @relation("SpkPembayaranDisetujui", fields: [disetujuiOlehId], references: [id])
+  dibayarOleh    User?           @relation("SpkPembayaranDibayar", fields: [dibayarOlehId], references: [id])
+  mandorRekening MandorRekening? @relation(fields: [mandorRekeningId], references: [id], onDelete: SetNull)
+  upahBaris      SpkPembayaranUpahBaris[]
+  kasbonBaris    SpkPembayaranKasbonBaris[]
+
+  @@index([spkId], map: "spk_pembayaran_spk_id_fkey")
+  @@index([diajukanOlehId], map: "spk_pembayaran_diajukan_oleh_id_fkey")
+  @@index([disetujuiOlehId], map: "spk_pembayaran_disetujui_oleh_id_fkey")
+  @@index([dibayarOlehId], map: "spk_pembayaran_dibayar_oleh_id_fkey")
+  @@index([mandorRekeningId], map: "spk_pembayaran_mandor_rekening_id_fkey")
+  @@map("spk_pembayaran")
+}
+
+model SpkPembayaranUpahBaris {
+  id              Int     @id @default(autoincrement())
+  spkPembayaranId Int     @map("spk_pembayaran_id")
+  tukangId        Int?    @map("tukang_id")
+  nik             String  @db.VarChar(20)
+  nama            String  @db.VarChar(150)
+  nominal         Decimal @db.Decimal(15, 2)
+
+  spkPembayaran SpkPembayaran @relation(fields: [spkPembayaranId], references: [id], onDelete: Cascade)
+  tukang        Tukang?        @relation(fields: [tukangId], references: [id], onDelete: SetNull)
+
+  @@index([spkPembayaranId], map: "spk_pembayaran_upah_baris_spk_pembayaran_id_fkey")
+  @@index([tukangId], map: "spk_pembayaran_upah_baris_tukang_id_fkey")
+  @@map("spk_pembayaran_upah_baris")
+}
+
+model SpkPembayaranKasbonBaris {
+  id              Int      @id @default(autoincrement())
+  spkPembayaranId Int      @map("spk_pembayaran_id")
+  namaSupplier    String   @default("") @map("nama_supplier") @db.VarChar(200)
+  keterangan      String   @db.VarChar(500)
+  tanggalPo       DateTime @map("tanggal_po") @db.Date
+  nominal         Decimal  @db.Decimal(15, 2)
+  fotoBon         String?  @map("foto_bon") @db.VarChar(500)
+
+  spkPembayaran SpkPembayaran @relation(fields: [spkPembayaranId], references: [id], onDelete: Cascade)
+
+  @@index([spkPembayaranId], map: "spk_pembayaran_kasbon_baris_spk_pembayaran_id_fkey")
+  @@map("spk_pembayaran_kasbon_baris")
+}
+
+enum SpkPembayaranJenis {
+  TERMIN_55         @map("termin_55")
+  TERMIN_100        @map("termin_100")
+  TERMIN_RUMAH_25_1 @map("termin_rumah_25_1")
+  TERMIN_RUMAH_25_2 @map("termin_rumah_25_2")
+  TERMIN_RUMAH_25_3 @map("termin_rumah_25_3")
+  TERMIN_RUMAH_25_4 @map("termin_rumah_25_4")
+  TERMIN_RUMAH_3_1  @map("termin_rumah_3_1")
+  TERMIN_RUMAH_3_2  @map("termin_rumah_3_2")
+  TERMIN_RUMAH_3_3  @map("termin_rumah_3_3")
+  TERMIN_INFRA_20_1 @map("termin_infra_20_1")
+  TERMIN_INFRA_20_2 @map("termin_infra_20_2")
+  TERMIN_INFRA_20_3 @map("termin_infra_20_3")
+  TERMIN_INFRA_20_4 @map("termin_infra_20_4")
+  TERMIN_INFRA_15   @map("termin_infra_15")
+  TERMIN_INFRA_30_1 @map("termin_infra_30_1")
+  TERMIN_INFRA_30_2 @map("termin_infra_30_2")
+  TERMIN_INFRA_30_3 @map("termin_infra_30_3")
+  TERMIN_INFRA_10   @map("termin_infra_10")
+  TERMIN_CUSTOM_1   @map("termin_custom_1")
+  TERMIN_CUSTOM_2   @map("termin_custom_2")
+  TERMIN_CUSTOM_3   @map("termin_custom_3")
+  TERMIN_CUSTOM_4   @map("termin_custom_4")
+  TERMIN_CUSTOM_5   @map("termin_custom_5")
+  TERMIN_CUSTOM_6   @map("termin_custom_6")
+  TERMIN_CUSTOM_7   @map("termin_custom_7")
+  TERMIN_CUSTOM_8   @map("termin_custom_8")
+  TERMIN_CUSTOM_9   @map("termin_custom_9")
+  TERMIN_CUSTOM_10  @map("termin_custom_10")
+  RETENSI           @map("retensi")
+  KASBON            @map("kasbon")
+  UPAH              @map("upah")
+}
+
+enum SpkKasbonTargetTermin {
+  TERMIN_55         @map("termin_55")
+  TERMIN_100        @map("termin_100")
+  TERMIN_RUMAH_25_1 @map("termin_rumah_25_1")
+  TERMIN_RUMAH_25_2 @map("termin_rumah_25_2")
+  TERMIN_RUMAH_25_3 @map("termin_rumah_25_3")
+  TERMIN_RUMAH_25_4 @map("termin_rumah_25_4")
+  TERMIN_RUMAH_3_1  @map("termin_rumah_3_1")
+  TERMIN_RUMAH_3_2  @map("termin_rumah_3_2")
+  TERMIN_RUMAH_3_3  @map("termin_rumah_3_3")
+  TERMIN_INFRA_20_1 @map("termin_infra_20_1")
+  TERMIN_INFRA_20_2 @map("termin_infra_20_2")
+  TERMIN_INFRA_20_3 @map("termin_infra_20_3")
+  TERMIN_INFRA_20_4 @map("termin_infra_20_4")
+  TERMIN_INFRA_15   @map("termin_infra_15")
+  TERMIN_INFRA_30_1 @map("termin_infra_30_1")
+  TERMIN_INFRA_30_2 @map("termin_infra_30_2")
+  TERMIN_INFRA_30_3 @map("termin_infra_30_3")
+  TERMIN_INFRA_10   @map("termin_infra_10")
+  TERMIN_CUSTOM_1   @map("termin_custom_1")
+  TERMIN_CUSTOM_2   @map("termin_custom_2")
+  TERMIN_CUSTOM_3   @map("termin_custom_3")
+  TERMIN_CUSTOM_4   @map("termin_custom_4")
+  TERMIN_CUSTOM_5   @map("termin_custom_5")
+  TERMIN_CUSTOM_6   @map("termin_custom_6")
+  TERMIN_CUSTOM_7   @map("termin_custom_7")
+  TERMIN_CUSTOM_8   @map("termin_custom_8")
+  TERMIN_CUSTOM_9   @map("termin_custom_9")
+  TERMIN_CUSTOM_10  @map("termin_custom_10")
+}
+
+enum SpkPembayaranStatus {
+  MENUNGGU_PEMBAYARAN @map("menunggu_pembayaran")
+  MENUNGGU_PERSETUJUAN @map("menunggu_persetujuan")
+  MENUNGGU_APPROVAL_ADMIN @map("menunggu_approval_admin")
+  SUDAH_DIBAYAR       @map("sudah_dibayar")
+  DRAFT               @map("draft")
+}
+
+model NotarisPembayaran {
+  id                Int                     @id @default(autoincrement())
+  penjualanId       Int                     @map("penjualan_id")
+  jenis             NotarisPembayaranJenis
+  nominal           Decimal                 @db.Decimal(15, 2)
+  status            NotarisPembayaranStatus @default(MENUNGGU_PEMBAYARAN)
+  buktiPembayaran   String?                 @map("bukti_pembayaran") @db.VarChar(500)
+  tanggalPembayaran DateTime?               @map("tanggal_pembayaran") @db.Date
+  bsiCmsDilaporkan  Boolean                 @default(false) @map("bsi_cms_dilaporkan")
+  bsiCmsDilaporkanAt DateTime?              @map("bsi_cms_dilaporkan_at")
+  dibayarOlehId     Int?                    @map("dibayar_oleh_id")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  updatedAt         DateTime                @updatedAt @map("updated_at")
+
+  penjualan   Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  dibayarOleh User?     @relation("NotarisPembayaranDibayar", fields: [dibayarOlehId], references: [id])
+
+  @@unique([penjualanId, jenis])
+  @@index([penjualanId], map: "notaris_pembayaran_penjualan_id_fkey")
+  @@index([dibayarOlehId], map: "notaris_pembayaran_dibayar_oleh_id_fkey")
+  @@map("notaris_pembayaran")
+}
+
+enum NotarisPembayaranJenis {
+  BIAYA_NOTARIS @map("biaya_notaris")
+  BPHTB         @map("bphtb")
+}
+
+enum NotarisPembayaranStatus {
+  MENUNGGU_PEMBAYARAN @map("menunggu_pembayaran")
+  SUDAH_DIBAYAR       @map("sudah_dibayar")
+}
+
+model BankKprPembayaran {
+  id                Int                     @id @default(autoincrement())
+  penjualanId       Int                     @map("penjualan_id")
+  jenis             BankKprPembayaranJenis
+  nominal           Decimal                 @db.Decimal(15, 2)
+  status            BankKprPembayaranStatus @default(MENUNGGU_PEMBAYARAN)
+  buktiPembayaran   String?                 @map("bukti_pembayaran") @db.VarChar(500)
+  tanggalPembayaran DateTime?               @map("tanggal_pembayaran") @db.Date
+  bsiCmsDilaporkan  Boolean                 @default(false) @map("bsi_cms_dilaporkan")
+  bsiCmsDilaporkanAt DateTime?              @map("bsi_cms_dilaporkan_at")
+  dibayarOlehId     Int?                    @map("dibayar_oleh_id")
+  createdAt         DateTime                @default(now()) @map("created_at")
+  updatedAt         DateTime                @updatedAt @map("updated_at")
+
+  penjualan   Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  dibayarOleh User?     @relation("BankKprPembayaranDibayar", fields: [dibayarOlehId], references: [id])
+
+  @@unique([penjualanId, jenis])
+  @@index([penjualanId], map: "bank_kpr_pembayaran_penjualan_id_fkey")
+  @@index([dibayarOlehId], map: "bank_kpr_pembayaran_dibayar_oleh_id_fkey")
+  @@map("bank_kpr_pembayaran")
+}
+
+enum BankKprPembayaranJenis {
+  BIAYA_KPR       @map("biaya_kpr")
+  BIAYA_APPRAISAL @map("biaya_appraisal")
+}
+
+enum BankKprPembayaranStatus {
+  MENUNGGU_PEMBAYARAN @map("menunggu_pembayaran")
+  SUDAH_DIBAYAR       @map("sudah_dibayar")
+}
+
+model ProgressProyek {
+  id                 Int       @id @default(autoincrement())
+  mandorId           Int?      @map("mandor_id")
+  persentase         Decimal   @default(0.00) @db.Decimal(5, 2)
+  persentaseOverride Decimal?  @map("persentase_override") @db.Decimal(5, 2)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  penjualanId Int?      @unique @map("penjualan_id")
+  kavlingId   Int?      @unique @map("kavling_id")
+  spkId       Int?      @unique @map("spk_id")
+  penjualan   Penjualan? @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  kavling     Kavling?   @relation(fields: [kavlingId], references: [id], onDelete: Cascade)
+  spk         Spk?       @relation(fields: [spkId], references: [id], onDelete: Cascade)
+  mandor      User?     @relation("ProgressMandor", fields: [mandorId], references: [id])
+
+  tahapan     TahapanProyek[]
+
+  @@index([mandorId], map: "progress_proyek_mandor_id_fkey")
+  @@index([spkId], map: "progress_proyek_spk_id_fkey")
+  @@map("progress_proyek")
+}
+
+model TahapanProyek {
+  id               Int      @id @default(autoincrement())
+  progressProyekId Int      @map("progress_proyek_id")
+  namaTahapan      String   @map("nama_tahapan") @db.VarChar(100)
+  persentase       Decimal  @default(0) @db.Decimal(5, 2)
+  deskripsi        String?  @db.Text
+  tanggal          DateTime @default(now())
+  foto             Json?    @map("foto")
+  reportedById     Int?     @map("reported_by_id")
+
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  progressProyek   ProgressProyek @relation(fields: [progressProyekId], references: [id], onDelete: Cascade)
+  reportedBy       User?          @relation("TahapanReporter", fields: [reportedById], references: [id])
+
+  @@index([reportedById], map: "tahapan_proyek_reported_by_id_fkey")
+  @@map("tahapan_proyek")
+}
+
+model AuditLog {
+  id         Int        @id @default(autoincrement())
+  entityName String     @map("entity_name") @db.VarChar(100)
+  entityId   String     @map("entity_id") @db.VarChar(50)
+  action     ActionType
+  changes    Json
+  userId     Int?       @map("user_id")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  user       User?      @relation(fields: [userId], references: [id])
+
+  @@index([userId], map: "audit_logs_user_id_fkey")
+  @@map("audit_logs")
+}
+
+model RiwayatGantiKavling {
+  id            Int            @id @default(autoincrement())
+  penjualanId   Int            @map("penjualan_id")
+  kavlingLamaId Int            @map("kavling_lama_id")
+  kavlingBaruId Int            @map("kavling_baru_id")
+  alasan        String?        @db.Text
+  createdAt     DateTime       @default(now()) @map("created_at")
+  approvedById  Int?           @map("approved_by_id")
+  requestedById Int?           @map("requested_by_id")
+  status        ApprovalStatus @default(PENDING)
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at")
+  approvedBy    User?          @relation("PenyetujuGantiKavling", fields: [approvedById], references: [id])
+  kavlingBaru   Kavling        @relation("RiwayatKavlingBaru", fields: [kavlingBaruId], references: [id])
+  kavlingLama   Kavling        @relation("RiwayatKavlingLama", fields: [kavlingLamaId], references: [id])
+  penjualan     Penjualan      @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  requestedBy   User?          @relation("PengajuGantiKavling", fields: [requestedById], references: [id])
+
+  @@index([approvedById], map: "riwayat_ganti_kavling_approved_by_id_fkey")
+  @@index([kavlingBaruId], map: "riwayat_ganti_kavling_kavling_baru_id_fkey")
+  @@index([kavlingLamaId], map: "riwayat_ganti_kavling_kavling_lama_id_fkey")
+  @@index([penjualanId], map: "riwayat_ganti_kavling_penjualan_id_fkey")
+  @@index([requestedById], map: "riwayat_ganti_kavling_requested_by_id_fkey")
+  @@map("riwayat_ganti_kavling")
+}
+
+model PengajuanBatal {
+  id            Int            @id @default(autoincrement())
+  penjualanId   Int            @map("penjualan_id")
+  alasan        String         @db.Text
+  status        ApprovalStatus @default(PENDING)
+  requestedById Int?           @map("requested_by_id")
+  approvedById  Int?           @map("approved_by_id")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  approvedBy    User?          @relation("PenyetujuBatal", fields: [approvedById], references: [id])
+  penjualan     Penjualan      @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  requestedBy   User?          @relation("PengajuBatal", fields: [requestedById], references: [id])
+
+  @@index([approvedById], map: "pengajuan_batal_approved_by_id_fkey")
+  @@index([penjualanId], map: "pengajuan_batal_penjualan_id_fkey")
+  @@index([requestedById], map: "pengajuan_batal_requested_by_id_fkey")
+  @@map("pengajuan_batal")
+}
+
+model RiwayatSpr {
+  id          Int       @id @default(autoincrement())
+  penjualanId Int       @map("penjualan_id")
+  fileSpr     String    @map("file_spr") @db.VarChar(255)
+  keterangan  String?   @db.VarChar(255)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  penjualan   Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+
+  @@index([penjualanId], map: "riwayat_spr_penjualan_id_fkey")
+  @@map("riwayat_spr")
+}
+
+model ProgressPenjualan {
+  id                  Int       @id @default(autoincrement())
+  penjualanId         Int       @unique @map("penjualan_id")
+  berkasCustomerValid Boolean   @default(false) @map("berkas_customer_valid")
+  fileSp3k            String?   @map("file_sp3k") @db.VarChar(255)
+  fileSuratPernyataanAkadKredit String? @map("file_surat_pernyataan_akad_kredit") @db.VarChar(255)
+  fileSalinanAjb      String?   @map("file_salinan_ajb") @db.VarChar(255)
+  filePpjb            String?   @map("file_ppjb") @db.VarChar(255)
+  nilaiAjb            Decimal?  @map("nilai_ajb") @db.Decimal(15, 2)
+  biayaBphtb          Decimal?  @map("biaya_bphtb") @db.Decimal(15, 2)
+  biayaPph            Decimal?  @map("biaya_pph") @db.Decimal(15, 2)
+  fileAjb             String?   @map("file_ajb") @db.VarChar(255)
+  fileBast            String?   @map("file_bast") @db.VarChar(255)
+  checklistBast       Json?     @map("checklist_bast")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  nomorAjb            String?   @map("nomor_ajb") @db.VarChar(100)
+  tanggalAjb          DateTime? @map("tanggal_ajb") @db.Date
+  penjualan           Penjualan @relation(fields: [penjualanId], references: [id], onDelete: Cascade)
+  sertifikatTambahan  ProgressPenjualanSertifikatTambahan[]
+
+  @@map("progress_penjualan")
+}
+
+model ProgressPenjualanSertifikatTambahan {
+  id                Int               @id @default(autoincrement())
+  penjualanId       Int               @map("penjualan_id")
+  urutan            Int
+  filePpjb          String?           @map("file_ppjb") @db.VarChar(255)
+  nilaiAjb          Decimal?          @map("nilai_ajb") @db.Decimal(15, 2)
+  biayaBphtb        Decimal?          @map("biaya_bphtb") @db.Decimal(15, 2)
+  biayaPph          Decimal?          @map("biaya_pph") @db.Decimal(15, 2)
+  fileAjb           String?           @map("file_ajb") @db.VarChar(255)
+  nomorAjb          String?           @map("nomor_ajb") @db.VarChar(100)
+  tanggalAjb        DateTime?         @map("tanggal_ajb") @db.Date
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  progressPenjualan ProgressPenjualan @relation(fields: [penjualanId], references: [penjualanId], onDelete: Cascade)
+
+  @@unique([penjualanId, urutan])
+  @@index([penjualanId], map: "progress_penjualan_sertifikat_tambahan_penjualan_id_fkey")
+  @@map("progress_penjualan_sertifikat_tambahan")
+}
+
+model RolePermission {
+  id        Int      @id @default(autoincrement())
+  role      Role
+  resource  String   @db.VarChar(100)
+  canCreate Boolean  @default(false)
+  canRead   Boolean  @default(false)
+  canUpdate Boolean  @default(false)
+  canDelete Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([role, resource])
+  @@map("role_permissions")
+}
+
+enum AgentType {
+  PRIBADI    @map("Pribadi")
+  PERUSAHAAN @map("Perusahaan")
+}
+
+enum Role {
+  SUPERADMIN @map("superadmin")
+  ADMIN      @map("admin")
+  FINANCE    @map("finance")
+  MARKETING  @map("marketing")
+  CUSTOMER   @map("customer")
+  BANK       @map("bank")
+  AGENT      @map("agent")
+  MANDOR     @map("mandor")
+  PENGAWAS   @map("pengawas")
+}
+
+enum UnitStatus {
+  AVAILABLE @map("Available")
+  BOOKING   @map("Booking")
+  TERJUAL   @map("Terjual")
+  HOLD      @map("Hold")
+}
+enum JenisKavling {
+  PERUMAHAN
+  RUKO
+}
+
+
+enum ActionType {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+enum PaymentStatus {
+  BELUM_BAYAR         @map("Belum Bayar")
+  MENUNGGU_KONFIRMASI @map("Menunggu Konfirmasi")
+  LUNAS               @map("Lunas")
+}
+
+enum TagihanTujuan {
+  BOOKING_FEE
+  DP
+  HARGA_JUAL
+  LAINNYA
+}
+
+enum PaymentMethod {
+  CASH_KERAS    @map("CASH KERAS")
+  CASH_BERTAHAP @map("CASH BERTAHAP")
+  KPR           @map("KPR")
+}
+
+enum PenjualanStatus {
+  BOOKED @map("Booked")
+  PROSES @map("Proses")
+  LUNAS  @map("Lunas")
+  BATAL  @map("Batal")
+}
+
+enum AgentStatus {
+  PENDING  @map("Pending")
+  AKTIF    @map("Aktif")
+  NONAKTIF @map("Nonaktif")
+}
+
+enum SP3R {
+  BANK @map("BANK")
+  CASH @map("Cash")
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum NotificationType {
+  SPK_PENGAJUAN_BARU @map("spk_pengajuan_baru")
+  SPK_MENUNGGU_APPROVAL @map("spk_menunggu_approval")
+  SPK_APPROVAL_SELESAI @map("spk_approval_selesai")
+  SPK_DISETUJUI      @map("spk_disetujui")
+  SPK_DIBAYAR        @map("spk_dibayar")
+  UPLOAD_BUKTI       @map("upload_bukti")
+  GANTI_KAVLING      @map("ganti_kavling")
+  KODE_BILLING_PPH   @map("kode_billing_pph")
+  AGENT_PENCAIRAN    @map("agent_pencairan")
+}
