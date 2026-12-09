@@ -22,14 +22,32 @@ ALTER TABLE `kavling_sertifikat_tanah_tambahan` ADD CONSTRAINT `kavling_sertifik
 -- Kode Billing PPh: dukung beberapa sertifikat per penjualan
 ALTER TABLE `kode_billing_pph` ADD COLUMN `sertifikat_urutan` INTEGER NOT NULL DEFAULT 1;
 
--- Buat index composite DULU agar FK penjualan_id tetap terpenuhi, baru drop unique lama
+-- Buat index composite DULU agar FK penjualan_id tetap terpenuhi, baru drop unique lama (jika ada)
 CREATE UNIQUE INDEX `kode_billing_pph_penjualan_id_sertifikat_urutan_key` ON `kode_billing_pph`(`penjualan_id`, `sertifikat_urutan`);
 
-ALTER TABLE `kode_billing_pph` DROP INDEX `kode_billing_pph_penjualan_id_key`;
+SET @idx_kb = (
+  SELECT COUNT(*) FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'kode_billing_pph'
+    AND INDEX_NAME = 'kode_billing_pph_penjualan_id_key'
+);
+SET @sql_kb = IF(@idx_kb > 0, 'ALTER TABLE `kode_billing_pph` DROP INDEX `kode_billing_pph_penjualan_id_key`', 'SELECT 1');
+PREPARE stmt_kb FROM @sql_kb;
+EXECUTE stmt_kb;
+DEALLOCATE PREPARE stmt_kb;
 
 -- Suket PPh: dukung beberapa sertifikat per penjualan
 ALTER TABLE `suket_pph` ADD COLUMN `sertifikat_urutan` INTEGER NOT NULL DEFAULT 1;
 
 CREATE UNIQUE INDEX `suket_pph_penjualan_id_sertifikat_urutan_key` ON `suket_pph`(`penjualan_id`, `sertifikat_urutan`);
 
-ALTER TABLE `suket_pph` DROP INDEX `suket_pph_penjualan_id_key`;
+SET @idx_sp = (
+  SELECT COUNT(*) FROM information_schema.STATISTICS
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'suket_pph'
+    AND INDEX_NAME = 'suket_pph_penjualan_id_key'
+);
+SET @sql_sp = IF(@idx_sp > 0, 'ALTER TABLE `suket_pph` DROP INDEX `suket_pph_penjualan_id_key`', 'SELECT 1');
+PREPARE stmt_sp FROM @sql_sp;
+EXECUTE stmt_sp;
+DEALLOCATE PREPARE stmt_sp;

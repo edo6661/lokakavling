@@ -1,8 +1,8 @@
 FROM node:20-bookworm-slim AS builder
 WORKDIR /app
 COPY package*.json ./
-COPY prisma ./prisma/
 RUN npm ci
+COPY prisma ./prisma/
 COPY . .
 RUN npx prisma generate
 RUN npm run build 
@@ -17,9 +17,12 @@ RUN apt-get update -y && \
 ENV TZ=Asia/Jakarta
 
 COPY package*.json ./
+RUN npm ci --omit=dev && npm install --no-save prisma@6.19.2 tsx
 COPY prisma ./prisma/
-RUN npm ci --omit=dev
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/src/constants ./src/constants
+COPY --from=builder /app/assets ./assets
+COPY --from=builder /app/template ./template
 RUN npx prisma generate
 
 EXPOSE 3000
