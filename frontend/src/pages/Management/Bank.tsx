@@ -207,7 +207,7 @@ const Bank = () => {
               value={formData.atasNama}
               onChange={handleChange}
               error={errors.atasNama}
-              placeholder="Contoh: PT. Bintang Safana"
+              placeholder="Contoh: PT Loka Properti Nusantara"
             />
           </div>
 

@@ -3,11 +3,11 @@ import type { NotarisPembayaranData } from '../services/notarisPembayaran.servic
 import type { BankKprPembayaranData } from '../services/bankKprPembayaran.service';
 import { resolveSpkPembayaranTransferRekening } from './mandorRekening';
 
-export const BSI_SOURCE_ACCOUNT_OPTIONS = ['7304466671', '7315321381'] as const;
+export const BSI_SOURCE_ACCOUNT_OPTIONS = ['0001000001', '0001000002'] as const;
 export const BSI_DEFAULT_SOURCE_ACCOUNT = BSI_SOURCE_ACCOUNT_OPTIONS[0];
-export const BSI_NOTIFY_EMAIL = 'bintangsafana.globalindo@gmail.com';
+export const BSI_NOTIFY_EMAIL = 'finance@lokakavling.example.com';
 export const BSI_BANK_CODE = 'CENAIDJA';
-export const BSI_DEFAULT_COMPANY_ID = '85553201';
+export const BSI_DEFAULT_COMPANY_ID = '10000001';
 
 /** Batas panjang field sesuai header template BSI CMS. */
 export const BSI_MAX_PAYMENT_SUBJECT = 50;

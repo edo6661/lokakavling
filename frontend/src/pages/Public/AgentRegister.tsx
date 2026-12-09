@@ -222,7 +222,7 @@ const AgentRegister = () => {
             <div className="mb-4 p-3 bg-blue-50 border border-blue-100 rounded-lg flex gap-2 text-blue-700">
               <Info size={16} className="mt-0.5 shrink-0" />
               <p className="text-xs font-medium leading-relaxed">
-                Email dan password di bawah ini akan digunakan untuk masuk ke <b>sistem portal agent Puri Safana</b>.
+                Email dan password di bawah ini akan digunakan untuk masuk ke <b>sistem portal agent LokaKavling</b>.
               </p>
             </div>
 

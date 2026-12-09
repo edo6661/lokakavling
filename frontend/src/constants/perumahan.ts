@@ -1,4 +1,4 @@
-export const DEFAULT_PERUMAHAN_NAME = 'Puri Safana';
+export const DEFAULT_PERUMAHAN_NAME = 'LokaKavling';
 
 export function resolveDefaultPerumahanId(
   list: { id: string | number; nama: string }[],

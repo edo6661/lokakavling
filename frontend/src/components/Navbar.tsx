@@ -89,11 +89,11 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
             <img src={selectedPerumahan.logo} alt="Logo" className="h-7 object-contain" />
           ) : (
             <div className="w-7 h-7 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
-              B
+              LK
             </div>
           )}
           <span className="font-bold text-slate-900 text-[15px]">
-            {selectedPerumahan?.nama || 'Bumantaraz'}
+            {selectedPerumahan?.nama || 'LokaKavling'}
           </span>
         </div>
 

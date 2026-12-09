@@ -5,4 +5,4 @@ Allow: /
 Disallow: /assets/
 Disallow: /*.json$
 
-Sitemap: https://www.famindofast.com/sitemap.xml
+Sitemap: https://lokakavling.example.com/sitemap.xml

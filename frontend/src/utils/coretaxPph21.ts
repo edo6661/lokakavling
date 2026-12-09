@@ -61,14 +61,14 @@ export function resolveCoretaxKsoConfig(atasNama: string | null | undefined): Co
   if (!n) return null;
   if (n.includes('mahligai') || n.includes('bms')) {
     return {
-      tin: '1000000005313046',
+      tin: '0000000000000001',
       companyCode: 'BSM',
       label: 'BMS',
     };
   }
   if (n.includes('gajah') || n.includes('sgmp')) {
     return {
-      tin: '1000000000423419',
+      tin: '0000000000000002',
       companyCode: 'BSG',
       label: 'BSG',
     };

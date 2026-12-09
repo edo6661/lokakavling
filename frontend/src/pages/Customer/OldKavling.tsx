@@ -88,7 +88,7 @@ const initialMockData: KavlingData[] = [
   {
     ...initialFormState,
     id: '1',
-    perumahan: 'Puri Safana',
+    perumahan: 'LokaKavling',
     status: 'Available',
     lantai: '1',
     blok: 'A',
@@ -108,7 +108,7 @@ const initialMockData: KavlingData[] = [
   {
     ...initialFormState,
     id: '2',
-    perumahan: 'Puri Safana',
+    perumahan: 'LokaKavling',
     status: 'Terjual',
     lantai: '2',
     blok: 'B',

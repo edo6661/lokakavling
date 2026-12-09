@@ -383,7 +383,7 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
             </div>
             <div className={`overflow-hidden transition-all duration-300 ${isCollapsed ? 'md:w-0 md:opacity-0' : 'w-auto opacity-100'}`}>
               <p className="font-bold text-white text-[15px] tracking-tight whitespace-nowrap leading-tight">
-                Bumantaraz
+                LokaKavling
               </p>
               <p className="text-[10px] text-slate-400 font-medium whitespace-nowrap tracking-widest uppercase">
                 Sistem Internal

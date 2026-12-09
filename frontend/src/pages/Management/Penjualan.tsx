@@ -1731,7 +1731,7 @@ const Penjualan = () => {
       rekeningText = `\n\n*Informasi Rekening Pembayaran:*\nBank: *${rekening.namaBank}*\nNo. Rekening: *${rekening.noRekening}*\nAtas Nama: *${rekening.atasNama}*`;
     }
 
-    let message = `Halo Bapak/Ibu *${printData.nama}*, semoga senantiasa dalam keadaan sehat.\n\nBersama pesan ini, kami dari *Marketing ${selectedPerumahan?.nama || 'Bumantara'}* ingin menyampaikan informasi terkait *${printTitle}* untuk unit Kavling *${printData.perumahan} Blok ${printData.blok}-${printData.nomorUnit}*.`;
+    let message = `Halo Bapak/Ibu *${printData.nama}*, semoga senantiasa dalam keadaan sehat.\n\nBersama pesan ini, kami dari *Marketing ${selectedPerumahan?.nama || 'LokaKavling'}* ingin menyampaikan informasi terkait *${printTitle}* untuk unit Kavling *${printData.perumahan} Blok ${printData.blok}-${printData.nomorUnit}*.`;
 
     if (printType === 'invoice') {
       message += `\n\n*Nominal Tagihan:* ${formatRupiah(printData.nominalCetak || 0)}${rekeningText}`;
@@ -1745,7 +1745,7 @@ const Penjualan = () => {
       message += `\n\n_Mohon perkenan Bapak/Ibu untuk melampirkan bukti transfer pada ruang obrolan ini apabila telah melakukan pembayaran._`;
     }
 
-    message += `\n\nTerima kasih atas kepercayaan Bapak/Ibu.\nSalam Hangat,\n*Marketing ${selectedPerumahan?.nama || 'Bumantara'}*`;
+    message += `\n\nTerima kasih atas kepercayaan Bapak/Ibu.\nSalam Hangat,\n*Marketing ${selectedPerumahan?.nama || 'LokaKavling'}*`;
 
     window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -3139,7 +3139,7 @@ const Penjualan = () => {
                   {selectedPerumahan?.logo ? (
                     <img src={selectedPerumahan.logo} alt="Logo" className="h-14 object-contain mb-2" crossOrigin="anonymous" />
                   ) : (
-                    <h3 className="m-0 text-2xl font-black text-blue-700 tracking-tight mb-1">BUMANTARA</h3>
+                    <h3 className="m-0 text-2xl font-black text-blue-700 tracking-tight mb-1">LOKAKAVLING</h3>
                   )}
                 </div>
               </div>
@@ -3233,7 +3233,7 @@ const Penjualan = () => {
                     />
                   </div>
                   <span className="text-[9px] text-slate-500 mt-2 font-bold tracking-widest uppercase">Scan Validasi</span>
-                  <span className="text-[10px] text-slate-800 font-bold mt-0.5 tracking-wide">www.purisafana.com</span>
+                  <span className="text-[10px] text-slate-800 font-bold mt-0.5 tracking-wide">www.lokakavling.example.com</span>
                   <span className="text-[9px] text-slate-500 mt-3 font-bold tracking-widest uppercase">Hormat Kami,</span>
                   <span className="text-[11px] text-slate-900 font-black mt-1 tracking-wide uppercase">
                     {printData.pembuat}

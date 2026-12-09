@@ -66,9 +66,9 @@ const Login = () => {
       <div className="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
         <div className="text-center mb-8">
           <div className="w-12 h-12 bg-black rounded-xl mx-auto flex items-center justify-center text-white font-bold text-xl shadow-lg mb-4">
-            B
+            LK
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Bumantaraz</h1>
+          <h1 className="text-2xl font-bold text-slate-900">LokaKavling</h1>
           <p className="text-sm text-slate-500 mt-2">Masuk ke sistem manajemen properti</p>
         </div>
         <form onSubmit={handleLogin} className="space-y-4">

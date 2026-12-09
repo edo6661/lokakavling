@@ -18,7 +18,7 @@ jobs:
           timeout: 60s
           command_timeout: 20m
           script: |
-            cd ~/apps/bumantara-kavling-web
+            cd ~/apps/lokakavling-web
             git pull origin main
             docker compose up -d --build
             docker image prune -af
