@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import Input from '../../components/shared/Input';
-import { Briefcase } from 'lucide-react';
+import { ArrowRight, Briefcase, Loader2 } from 'lucide-react';
+import { DEMO_AGENT_ACCOUNT } from '../../constants/demoAccounts';
 
 const AgentLogin = () => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
+  const [isQuickLoggingIn, setIsQuickLoggingIn] = useState(false);
   const navigate = useNavigate();
   const { loginAgent, isLoading } = useAuth();
 
@@ -19,6 +21,25 @@ const AgentLogin = () => {
       navigate('/management/manajemen-transaksi', { replace: true });
     } else {
       setError(result.message || 'Email atau password salah');
+    }
+  };
+
+  const handleQuickLogin = async () => {
+    setError('');
+    setFormData({
+      email: DEMO_AGENT_ACCOUNT.email,
+      password: DEMO_AGENT_ACCOUNT.password,
+    });
+    setIsQuickLoggingIn(true);
+    try {
+      const result = await loginAgent(DEMO_AGENT_ACCOUNT.email, DEMO_AGENT_ACCOUNT.password);
+      if (result.success) {
+        navigate('/management/manajemen-transaksi', { replace: true });
+      } else {
+        setError(result.message || 'Quick login Agent gagal');
+      }
+    } finally {
+      setIsQuickLoggingIn(false);
     }
   };
 
@@ -61,9 +82,51 @@ const AgentLogin = () => {
             disabled={isLoading}
             className="w-full bg-blue-600 text-white font-bold text-sm py-3.5 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 mt-4 disabled:opacity-50 cursor-pointer"
           >
-            {isLoading ? 'Memverifikasi...' : 'Masuk ke Portal'}
+            {isLoading && !isQuickLoggingIn ? 'Memverifikasi...' : 'Masuk ke Portal'}
           </button>
         </form>
+
+        <div className="mt-6 pt-5 border-t border-slate-100">
+          <div className="flex items-center justify-between mb-2.5">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Quick-Login Demo Agent
+            </span>
+            <span className="rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+              1-Click Demo
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={handleQuickLogin}
+            className="group flex w-full items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/50 px-4 py-3 text-left transition-colors hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50 cursor-pointer"
+          >
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-bold text-slate-900">{DEMO_AGENT_ACCOUNT.name}</span>
+                <span className="rounded bg-white border border-blue-200 px-1.5 py-0.5 text-[10px] font-semibold text-blue-700">
+                  {DEMO_AGENT_ACCOUNT.kodeSales}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate font-mono text-xs text-slate-500">
+                {DEMO_AGENT_ACCOUNT.email}
+              </p>
+            </div>
+            <div className="shrink-0 text-blue-600">
+              {isQuickLoggingIn ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              )}
+            </div>
+          </button>
+
+          <div className="mt-4 text-center">
+            <Link to="/login" className="text-xs font-medium text-slate-500 hover:text-slate-800 hover:underline">
+              Kembali ke Login Utama
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
