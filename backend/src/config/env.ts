@@ -2,34 +2,50 @@ import { z } from "zod";
 import dotenv from "dotenv";
 
 dotenv.config();
+
+const DEFAULT_LOCAL_ORIGINS = [
+  "http://localhost:5173",
+  "http://localhost:3000",
+];
+
+const emptyToUndefined = (val: unknown): unknown =>
+  typeof val === "string" && val.trim() === "" ? undefined : val;
+
+const optionalString = () => z.preprocess(emptyToUndefined, z.string().optional());
+
+const parseOrigins = (value?: string): string[] =>
+  (value ?? "")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
   PORT: z.coerce.number().default(3000),
   DATABASE_URL: z.string().url(),
-  CORS_ORIGINS: z
-    .string()
-    .default("http://localhost:3000")
-    .transform((val) => val.split(",").map((origin) => origin.trim())),
+  CORS_ORIGINS: optionalString(),
+  ALLOWED_ORIGINS: optionalString(),
   JWT_SECRET: z.string().min(10, "JWT Secret minimal 10 karakter"),
-  CLOUDINARY_CLOUD_NAME: z.string().min(1),
-  CLOUDINARY_API_KEY: z.string().min(1),
-  CLOUDINARY_API_SECRET: z.string().min(1),
-  CLOUDINARY_URL: z.string().min(1),
+  CLOUDINARY_CLOUD_NAME: optionalString(),
+  CLOUDINARY_API_KEY: optionalString(),
+  CLOUDINARY_API_SECRET: optionalString(),
+  CLOUDINARY_URL: optionalString(),
   /** Cloudflare R2 (opsional) — fallback upload jika file melebihi limit Cloudinary */
-  R2_ACCOUNT_ID: z.string().optional(),
-  R2_ACCESS_KEY_ID: z.string().optional(),
-  R2_SECRET_ACCESS_KEY: z.string().optional(),
-  R2_BUCKET_NAME: z.string().optional(),
-  R2_PUBLIC_BASE_URL: z.string().url().optional(),
-  SENTRY_DSN: z.string().min(1),
-  GEMINI_API_KEY: z.string().min(1),
-  TELEGRAM_BOT_TOKEN: z.string().min(5).default("supersecretbotkey"),
+  R2_ACCOUNT_ID: optionalString(),
+  R2_ACCESS_KEY_ID: optionalString(),
+  R2_SECRET_ACCESS_KEY: optionalString(),
+  R2_BUCKET_NAME: optionalString(),
+  R2_PUBLIC_BASE_URL: z.preprocess(emptyToUndefined, z.string().url().optional()),
+  SENTRY_DSN: optionalString(),
+  GEMINI_API_KEY: optionalString(),
+  GEMINI_MODEL: optionalString(),
+  TELEGRAM_BOT_TOKEN: optionalString(),
   /** Chat ID penerima notifikasi approval (pisahkan koma). User harus /start bot dulu. */
-  TELEGRAM_NOTIFY_CHAT_IDS: z.string().optional(),
-  SMTP_EMAIL: z.string().email().optional(),
-  SMTP_PASSWORD: z.string().optional(),
+  TELEGRAM_NOTIFY_CHAT_IDS: optionalString(),
+  SMTP_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
+  SMTP_PASSWORD: optionalString(),
 });
 
 const _env = envSchema.safeParse(process.env);
@@ -39,4 +55,22 @@ if (!_env.success) {
   process.exit(1);
 }
 
-export const env = _env.data;
+const configuredOrigins = [
+  ...parseOrigins(_env.data.ALLOWED_ORIGINS),
+  ...parseOrigins(_env.data.CORS_ORIGINS),
+];
+
+const resolvedOrigins = Array.from(
+  new Set(
+    configuredOrigins.length === 0
+      ? DEFAULT_LOCAL_ORIGINS
+      : _env.data.NODE_ENV !== "production"
+        ? [...configuredOrigins, ...DEFAULT_LOCAL_ORIGINS]
+        : configuredOrigins,
+  ),
+);
+
+export const env = {
+  ..._env.data,
+  CORS_ORIGINS: resolvedOrigins,
+};

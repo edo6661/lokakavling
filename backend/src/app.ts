@@ -22,7 +22,9 @@ import {
 import { logger } from "./utils/logger";
 import hpp from "hpp";
 const app: Application = express();
-Sentry.setupExpressErrorHandler(app);
+if (env.SENTRY_DSN) {
+  Sentry.setupExpressErrorHandler(app);
+}
 
 app.set("trust proxy", 1);
 app.use(helmet());

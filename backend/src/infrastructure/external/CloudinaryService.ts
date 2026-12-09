@@ -114,13 +114,27 @@ function toCloudinaryUploadAppError(
 
 export class CloudinaryService {
   private readonly r2: R2StorageService | null;
+  private readonly cloudinaryConfigured: boolean;
 
   constructor() {
-    cloudinary.config({
-      cloud_name: env.CLOUDINARY_CLOUD_NAME,
-      api_key: env.CLOUDINARY_API_KEY,
-      api_secret: env.CLOUDINARY_API_SECRET,
-    });
+    this.cloudinaryConfigured = Boolean(
+      env.CLOUDINARY_CLOUD_NAME &&
+        env.CLOUDINARY_API_KEY &&
+        env.CLOUDINARY_API_SECRET,
+    );
+
+    if (this.cloudinaryConfigured) {
+      cloudinary.config({
+        cloud_name: env.CLOUDINARY_CLOUD_NAME!,
+        api_key: env.CLOUDINARY_API_KEY!,
+        api_secret: env.CLOUDINARY_API_SECRET!,
+      });
+    } else if (env.NODE_ENV !== "test") {
+      console.warn(
+        "Peringatan: Kredensial Cloudinary belum diset. Upload akan menggunakan R2 (jika aktif) atau fallback demo.",
+      );
+    }
+
     this.r2 = isR2Configured() ? new R2StorageService() : null;
   }
 
@@ -128,6 +142,19 @@ export class CloudinaryService {
     buffer: Buffer,
     uploadOptions: Record<string, unknown>,
   ): Promise<string> {
+    if (!this.cloudinaryConfigured && env.NODE_ENV !== "test") {
+      const folder =
+        typeof uploadOptions.folder === "string"
+          ? uploadOptions.folder
+          : "lokakavling";
+      console.warn(
+        `Cloudinary belum dikonfigurasi, mengembalikan URL placeholder demo untuk folder '${folder}'.`,
+      );
+      return Promise.resolve(
+        `https://placehold.co/800x600?text=LokaKavling+Demo+File`,
+      );
+    }
+
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         uploadOptions,
@@ -252,6 +279,10 @@ export class CloudinaryService {
       } catch (error) {
         console.error("Gagal melakukan rollback file di R2:", error);
       }
+      return;
+    }
+
+    if (!this.cloudinaryConfigured && env.NODE_ENV !== "test") {
       return;
     }
 

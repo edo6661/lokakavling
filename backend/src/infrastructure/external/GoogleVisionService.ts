@@ -11,6 +11,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import * as Sentry from "@sentry/node";
+import { env } from "../../config/env.js";
 
 export interface KasbonBonBarisExtract {
   keterangan: string;
@@ -159,22 +160,28 @@ const parseNominalRupiah = (value: unknown): number | null => {
 };
 
 export class GoogleVisionService {
-  private genAI: GoogleGenerativeAI;
+  private genAI: GoogleGenerativeAI | null;
 
   constructor() {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = env.GEMINI_API_KEY ?? process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      console.warn("Peringatan: GEMINI_API_KEY belum diset di file .env");
+      console.warn(
+        "Peringatan: GEMINI_API_KEY belum diset. Fitur OCR akan menggunakan fallback kosong (mode demo/lokal).",
+      );
+      this.genAI = null;
+      return;
     }
-    this.genAI = new GoogleGenerativeAI(apiKey ?? "");
+    this.genAI = new GoogleGenerativeAI(apiKey);
   }
 
   private getModelName(): string {
-    return process.env.GEMINI_MODEL || "gemini-3.6-flash";
+    return env.GEMINI_MODEL ?? process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
   }
 
   private handleGeminiError(error: unknown, defaultMessage: string): never {
-    Sentry.captureException(error);
+    if (env.SENTRY_DSN) {
+      Sentry.captureException(error);
+    }
     const errStr = String(error);
     const errObj = error as { status?: number; message?: string };
 
@@ -202,6 +209,10 @@ export class GoogleVisionService {
     nama: string | null;
     alamat: string | null;
   }> {
+    if (!this.genAI) {
+      console.warn("OCR KTP dilewati: GEMINI_API_KEY belum diset.");
+      return { nik: null, nama: null, alamat: null };
+    }
     try {
       const ktpSchema: Schema = {
         type: SchemaType.OBJECT,
@@ -284,6 +295,10 @@ export class GoogleVisionService {
   async extractKodeBillingFromScannedPdf(
     pdfBuffer: Buffer,
   ): Promise<string | null> {
+    if (!this.genAI) {
+      console.warn("OCR Kode Billing dilewati: GEMINI_API_KEY belum diset.");
+      return null;
+    }
     try {
       const billingSchema: Schema = {
         type: SchemaType.OBJECT,
@@ -348,6 +363,10 @@ ATURAN KETAT:
    * OCR PDF SPPT PBB — ekstrak NOPD (Nomor Objek Pajak Daerah).
    */
   async extractNopdFromPbbPdf(pdfBuffer: Buffer): Promise<string | null> {
+    if (!this.genAI) {
+      console.warn("OCR NOPD PBB dilewati: GEMINI_API_KEY belum diset.");
+      return null;
+    }
     try {
       const nopdSchema: Schema = {
         type: SchemaType.OBJECT,
@@ -416,6 +435,10 @@ ATURAN KETAT:
     imageBuffer: Buffer,
     mimeType = "image/jpeg",
   ): Promise<KasbonBonExtractResult> {
+    if (!this.genAI) {
+      console.warn("OCR Kasbon Bon dilewati: GEMINI_API_KEY belum diset.");
+      return { namaSupplier: null, tanggal: null, items: [] };
+    }
     try {
       const bonSchema: Schema = {
         type: SchemaType.OBJECT,

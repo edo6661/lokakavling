@@ -125,7 +125,7 @@ export const globalErrorHandler = (
     }
   }
 
-  if (statusCode === StatusCodes.INTERNAL_SERVER_ERROR) {
+  if (env.SENTRY_DSN && statusCode === StatusCodes.INTERNAL_SERVER_ERROR) {
     Sentry.captureException(err);
   }
 

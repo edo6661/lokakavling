@@ -20,7 +20,8 @@ interface TelegramResponse {
 }
 
 export class TelegramBotService {
-  private bot: Telegraf;
+  private bot: Telegraf | null = null;
+  private isLaunched = false;
 
   constructor(
     private readonly db: PrismaClient,
@@ -31,11 +32,19 @@ export class TelegramBotService {
     private readonly uploadPenjualanDocUseCase: UploadBuktiPenjualanUseCase,
     private readonly uploadFeeDocUseCase: UploadBuktiFeeUseCase,
   ) {
-    this.bot = new Telegraf(env.TELEGRAM_BOT_TOKEN || "");
-    this.setupBot();
+    if (this.isConfigured()) {
+      this.bot = new Telegraf(env.TELEGRAM_BOT_TOKEN!);
+      this.setupBot();
+    }
+  }
+
+  private isConfigured(): boolean {
+    const token = env.TELEGRAM_BOT_TOKEN?.trim();
+    return Boolean(token) && token !== "supersecretbotkey";
   }
 
   private setupBot() {
+    if (!this.bot) return;
     const sendChatIdHelp = async (ctx: Context) => {
       const chatId = ctx.chat?.id;
       const username = ctx.from?.username;
@@ -309,7 +318,12 @@ export class TelegramBotService {
   }
 
   public async launch() {
-    if (!env.TELEGRAM_BOT_TOKEN) return;
+    if (!this.bot || !this.isConfigured()) {
+      console.info(
+        "ℹ️ Telegram Bot dilewati: TELEGRAM_BOT_TOKEN belum diset (mode demo/lokal).",
+      );
+      return;
+    }
     try {
       const response = await fetch(
         `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/getMe`,
@@ -322,12 +336,18 @@ export class TelegramBotService {
           `✅ Ping sukses! Terhubung sebagai Bot: @${data.result?.username}`,
         );
 
+        this.isLaunched = true;
         this.bot.launch().catch((err: unknown) => {
+          this.isLaunched = false;
           console.error(
             "Gagal meluncurkan Telegram Bot:",
             err instanceof Error ? err.message : err,
           );
         });
+      } else {
+        console.warn(
+          "⚠️ Telegram Bot tidak diluncurkan: token tidak valid atau ditolak Telegram API.",
+        );
       }
     } catch (error: unknown) {
       console.error(
@@ -338,8 +358,16 @@ export class TelegramBotService {
   }
 
   public stop(signal: string) {
-    if (env.TELEGRAM_BOT_TOKEN) {
-      this.bot.stop(signal);
+    if (this.bot && this.isLaunched) {
+      try {
+        this.bot.stop(signal);
+        this.isLaunched = false;
+      } catch (error: unknown) {
+        console.warn(
+          "Gagal menghentikan Telegram Bot:",
+          error instanceof Error ? error.message : error,
+        );
+      }
     }
   }
 }
