@@ -61,7 +61,7 @@ type MenuItem = {
 const menuItems: MenuItem[] = [
   {
     title: 'Dashboard',
-    path: '/',
+    path: '/dashboard',
     icon: <LayoutDashboard size={18} strokeWidth={1.75} />,
   },
   {
@@ -223,10 +223,10 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
 
   const filteredMenuItems = menuItems.map(item => {
     if (item.agentOnly && user?.role !== 'AGENT') return null;
-    if (!item.agentOnly && user?.role === 'AGENT' && item.path === '/') return null;
+    if (!item.agentOnly && user?.role === 'AGENT' && item.path === '/dashboard') return null;
     if (user?.role === 'AGENT' && item.title === 'Management') return null;
     if (!item.submenus) {
-      if (item.path === '/' && (user?.role === 'MANDOR' || user?.role === 'PENGAWAS')) {
+      if (item.path === '/dashboard' && (user?.role === 'MANDOR' || user?.role === 'PENGAWAS')) {
         return null;
       }
       return item;

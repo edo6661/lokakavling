@@ -9,7 +9,7 @@ interface NavbarProps {
 }
 
 const routeLabels: Record<string, string> = {
-  '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/profile': 'Profil Saya',
   '/management/manajemen-transaksi': 'Manajemen Transaksi',
   '/management/penjualan': 'Data Penjualan',
@@ -66,7 +66,7 @@ const Navbar = ({ onMenuClick }: NavbarProps) => {
 
   const getBreadcrumb = () => {
     const path = location.pathname;
-    if (path === '/') return null;
+    if (path === '/' || path === '/dashboard') return null;
     const parts = path.split('/').filter(Boolean);
     if (parts.length < 2) return null;
     return parts[0].charAt(0).toUpperCase() + parts[0].slice(1);

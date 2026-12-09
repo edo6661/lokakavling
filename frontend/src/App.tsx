@@ -9,6 +9,7 @@ import PermissionGuard from './components/layouts/PermissionGuard';
 import AdministrasiProgressGuard from './components/layouts/AdministrasiProgressGuard';
 
 const NotFound = lazy(() => import('./pages/Public/NotFound'));
+const LandingPage = lazy(() => import('./pages/Public/LandingPage'));
 const Login = lazy(() => import('./pages/Login'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Penjualan = lazy(() => import('./pages/Management/Penjualan'));
@@ -71,13 +72,13 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 
   if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
   if (user?.role === 'CUSTOMER') return <Navigate to="/portal" replace />;
-  if (user?.role === 'AGENT' && location.pathname === '/') {
+  if (user?.role === 'AGENT' && (location.pathname === '/' || location.pathname === '/dashboard')) {
     return <Navigate to="/management/manajemen-transaksi" replace />;
   }
-  if (user?.role === 'MANDOR' && location.pathname === '/') {
+  if (user?.role === 'MANDOR' && (location.pathname === '/' || location.pathname === '/dashboard')) {
     return <Navigate to="/proyek/progress" replace />;
   }
-  if (user?.role === 'PENGAWAS' && location.pathname === '/') {
+  if (user?.role === 'PENGAWAS' && (location.pathname === '/' || location.pathname === '/dashboard')) {
     return <Navigate to="/proyek/approve-kasbon" replace />;
   }
 
@@ -87,14 +88,14 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
 const CustomerPortalGuard = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useAuth();
   if (!isAuthenticated) return <Navigate to="/customer-login" replace />;
-  if (user?.role !== 'CUSTOMER') return <Navigate to="/" replace />;
+  if (user?.role !== 'CUSTOMER') return <Navigate to="/dashboard" replace />;
   return <>{children}</>;
 };
 
 const AgentPortalRedirect = () => {
   const { isAuthenticated, user } = useAuth();
   if (!isAuthenticated) return <Navigate to="/agent-login" replace />;
-  if (user?.role !== 'AGENT') return <Navigate to="/" replace />;
+  if (user?.role !== 'AGENT') return <Navigate to="/dashboard" replace />;
   return <Navigate to="/profile" replace />;
 };
 
@@ -105,6 +106,7 @@ const App = () => {
         <BrowserRouter>
           <Suspense fallback={<PageLoader />}>
             <Routes>
+              <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<Login />} />
 
               {/* Routing Customer Portal */}
@@ -122,9 +124,9 @@ const App = () => {
               <Route path="/agent-register-success" element={<AgentRegisterSuccess />} />
               <Route path="/agent-portal" element={<AgentPortalRedirect />} />
 
-              <Route path="/" element={<ProtectedRoute><RootLayout /></ProtectedRoute>}>
+              <Route element={<ProtectedRoute><RootLayout /></ProtectedRoute>}>
                 <Route path="profile" element={<ProfilePage />} />
-                <Route index element={
+                <Route path="dashboard" element={
                   <PermissionGuard resource="DASHBOARD"><Dashboard /></PermissionGuard>
                 } />
                 <Route path="finance/approve-pembayaran" element={<PermissionGuard resource="TAGIHAN"><ApprovePembayaran /></PermissionGuard>} />

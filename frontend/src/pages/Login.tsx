@@ -22,7 +22,8 @@ const Login = () => {
   const location = useLocation();
   const { login, isLoading } = useAuth();
 
-  const from = location.state?.from?.pathname || '/';
+  const rawFrom = location.state?.from?.pathname;
+  const from = rawFrom && rawFrom !== '/' ? rawFrom : '/dashboard';
   const { data: perumahanList = [], isLoading: isLoadingPerumahan } = useGetPerumahan();
   const effectivePerumahanId = formData.perumahanId || (perumahanList[0] ? String(perumahanList[0].id) : '');
   const activePerumahan = perumahanList.find((p) => String(p.id) === String(effectivePerumahanId));

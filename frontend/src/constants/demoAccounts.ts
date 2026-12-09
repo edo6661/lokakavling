@@ -119,7 +119,7 @@ export const DEMO_CUSTOMER_ACCOUNT = {
   email: 'customer@lokakavling.example.com',
 };
 
-export function getRoleRedirectPath(role?: string, fallback = '/'): string {
+export function getRoleRedirectPath(role?: string, fallback = '/dashboard'): string {
   switch (role) {
     case 'MANDOR':
       return '/proyek/progress';
@@ -130,6 +130,6 @@ export function getRoleRedirectPath(role?: string, fallback = '/'): string {
     case 'CUSTOMER':
       return '/portal';
     default:
-      return fallback;
+      return fallback === '/' ? '/dashboard' : fallback;
   }
 }
