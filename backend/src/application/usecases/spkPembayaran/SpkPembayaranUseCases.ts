@@ -35,11 +35,15 @@ import {
   buildSpkMenungguApprovalAdminNotification,
   buildSpkPengajuanBaruNotification,
 } from "../../notifications/spkNotificationHelpers.js";
-import { Role, SpkPembayaranStatus } from "@prisma/client";
+import { ActionType, Role, SpkPembayaranStatus } from "@prisma/client";
 import type { SpkEntity } from "../../../domain/entities/Spk.js";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 const withOptionalMandorRekeningId = (mandorRekeningId?: number) =>
   mandorRekeningId !== undefined ? { mandorRekeningId } : {};
+
+const spkPembayaranEntityId = (p: SpkPembayaranEntity): string =>
+  p.spk?.noSpk ? `${p.spk.noSpk}#${p.jenis}-${p.id}` : String(p.id);
 
 /** Wajib sertakan isMandorSendiri — tanpa itu nota sendiri ikut mengurangi termin. */
 const toStatusRows = (list: SpkPembayaranEntity[]): SpkPembayaranStatusRow[] =>
@@ -266,6 +270,7 @@ export class CreateSpkPembayaranRequestUseCase {
     private readonly spkRepo: ISpkRepository,
     private readonly pembayaranRepo: SpkPembayaranRepository,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -429,6 +434,14 @@ export class CreateSpkPembayaranRequestUseCase {
                 ...dokumenFields,
               },
       );
+      await this.auditLogService?.record({
+        entityName: "SpkPembayaran",
+        entityId: spkPembayaranEntityId(created),
+        action: ActionType.CREATE,
+        before: null,
+        after: created,
+        userId,
+      });
       await notifySpkPengajuanBaru(this.notificationService, spk, created);
       return created;
     } catch (err) {
@@ -561,6 +574,7 @@ export class SubmitSpkKasbonDraftUseCase {
     private readonly spkRepo: ISpkRepository,
     private readonly pembayaranRepo: SpkPembayaranRepository,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -595,6 +609,14 @@ export class SubmitSpkKasbonDraftUseCase {
         },
         spk.progress,
       );
+      await this.auditLogService?.record({
+        entityName: "SpkPembayaran",
+        entityId: spkPembayaranEntityId(submitted),
+        action: ActionType.CREATE,
+        before: null,
+        after: submitted,
+        userId,
+      });
       await notifySpkPengajuanBaru(this.notificationService, spk, submitted);
       return submitted;
     } catch (err) {
@@ -662,6 +684,7 @@ export class BayarSpkPembayaranUseCase {
     private readonly pembayaranRepo: SpkPembayaranRepository,
     private readonly cloudinary: CloudinaryService,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -715,6 +738,14 @@ export class BayarSpkPembayaranUseCase {
 
     try {
       const paid = await this.pembayaranRepo.markAsPaidWithSync(payDto);
+      await this.auditLogService?.record({
+        entityName: "SpkPembayaran",
+        entityId: spkPembayaranEntityId(paid),
+        action: ActionType.UPDATE,
+        before: existing,
+        after: paid,
+        userId: dibayarOlehId,
+      });
       await notifySpkDibayar(this.notificationService, spk, paid);
       return paid;
     } catch (err) {
@@ -965,6 +996,7 @@ export class DeleteSpkPenguranganUseCase {
     private readonly pembayaranRepo: SpkPembayaranRepository,
     private readonly spkRepo: ISpkRepository,
     private readonly cloudinary: CloudinaryService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(id: number, userId: number, userRole: string): Promise<void> {
@@ -1022,6 +1054,15 @@ export class DeleteSpkPenguranganUseCase {
       }
       throw err;
     }
+
+    await this.auditLogService?.record({
+      entityName: "SpkPembayaran",
+      entityId: spkPembayaranEntityId(record),
+      action: ActionType.DELETE,
+      before: record,
+      after: null,
+      userId,
+    });
 
     await Promise.all(
       fileUrls.map((url) => this.cloudinary.deleteImageByUrl(url)),
@@ -1178,6 +1219,7 @@ export class ApproveSpkPembayaranUseCase {
     private readonly pembayaranRepo: SpkPembayaranRepository,
     private readonly spkRepo: ISpkRepository,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(id: number, userId: number, userRole: string): Promise<SpkPembayaranEntity> {
@@ -1195,7 +1237,16 @@ export class ApproveSpkPembayaranUseCase {
     }
 
     try {
+      const before = await this.pembayaranRepo.findById(id);
       const approved = await this.pembayaranRepo.approvePengajuan(id, userId, role);
+      await this.auditLogService?.record({
+        entityName: "SpkPembayaran",
+        entityId: spkPembayaranEntityId(approved),
+        action: ActionType.UPDATE,
+        before,
+        after: approved,
+        userId,
+      });
       const spk = await this.spkRepo.findById(approved.spkId);
       if (spk) {
         if (approved.status === SpkPembayaranStatus.MENUNGGU_APPROVAL_ADMIN) {

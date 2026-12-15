@@ -86,5 +86,48 @@ export const createReportRoutes = (controller: ReportController): Router => {
     controller.exportMarketingExcel,
   );
 
+  router.get(
+    "/penjualan/export/excel",
+    requirePermission(["LAPORAN", "PENJUALAN"], "read"),
+    validate(getPenjualanReportSchema),
+    controller.exportPenjualanExcel,
+  );
+
+  router.get(
+    "/rekap-pembayaran/export/excel",
+    requirePermission(["LAPORAN", "PENJUALAN"], "read"),
+    validate(getRekapPembayaranReportSchema),
+    controller.exportRekapPembayaranExcel,
+  );
+
+  router.get(
+    "/pemasukan-penjualan/export/excel",
+    requirePermission(["LAPORAN", "PENJUALAN", "TAGIHAN"], "read"),
+    validate(getPemasukanPenjualanReportSchema),
+    controller.exportPemasukanPenjualanExcel,
+  );
+
+  router.get(
+    "/rekap-pemasukan/export/excel",
+    requirePermission(["LAPORAN", "PENJUALAN", "TAGIHAN"], "read"),
+    validate(getRekapPemasukanReportSchema),
+    controller.exportRekapPemasukanExcel,
+  );
+
+  router.get(
+    "/keuangan/export/excel",
+    requireRole(["SUPERADMIN", "ADMIN", "FINANCE"]),
+    requirePermission(["LAPORAN", "TAGIHAN"], "read"),
+    validate(getKeuanganReportSchema),
+    controller.exportKeuanganExcel,
+  );
+
+  router.get(
+    "/progress-proyek/export/excel",
+    requirePermission(["LAPORAN", "PROGRESS_PROYEK"], "read"),
+    validate(getProgressProyekReportSchema),
+    controller.exportProgressProyekExcel,
+  );
+
   return router;
 };

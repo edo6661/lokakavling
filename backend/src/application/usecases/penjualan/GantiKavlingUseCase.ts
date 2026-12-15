@@ -4,12 +4,14 @@ import { ConflictError } from "../../../domain/errors/ConflictError.js";
 import { AppError } from "../../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
 import type { NotificationService } from "../../../infrastructure/notifications/NotificationService.js";
-import { Role } from "@prisma/client";
+import { ActionType, Role } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class GantiKavlingUseCase {
   constructor(
     private readonly db: PrismaClient,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -18,7 +20,7 @@ export class GantiKavlingUseCase {
     alasan: string,
     requestedById: number,
   ) {
-    return await this.db.$transaction(async (tx) => {
+    const result = await this.db.$transaction(async (tx) => {
       const penjualan = await tx.penjualan.findUnique({
         where: { noTransaksi },
         include: { riwayatGantiKavling: { where: { status: "PENDING" } } },
@@ -83,5 +85,16 @@ export class GantiKavlingUseCase {
 
       return riwayat;
     });
+
+    await this.auditLogService?.record({
+      entityName: "GantiKavling",
+      entityId: result.id,
+      action: ActionType.CREATE,
+      before: null,
+      after: result,
+      userId: requestedById,
+    });
+
+    return result;
   }
 }

@@ -125,6 +125,7 @@ export class GetRekapPembayaranReportUseCase {
 
   async execute(
     filters: RekapPembayaranReportFilterDTO,
+    options: { allRows?: boolean } = {},
   ): Promise<RekapPembayaranReportDTO> {
     const start = parseDateStart(filters.startDate);
     const end = parseDateEnd(filters.endDate);
@@ -450,12 +451,23 @@ export class GetRekapPembayaranReportUseCase {
       };
     });
 
-    const page = filters.page && filters.page > 0 ? filters.page : 1;
-    const limit = filters.limit && filters.limit > 0 ? filters.limit : 10;
     const totalItems = items.length;
+    const allRows = options.allRows === true;
+    const page = allRows
+      ? 1
+      : filters.page && filters.page > 0
+        ? filters.page
+        : 1;
+    const limit = allRows
+      ? Math.max(1, totalItems)
+      : filters.limit && filters.limit > 0
+        ? filters.limit
+        : 10;
     const totalPages = Math.max(1, Math.ceil(totalItems / limit));
     const startIndex = (page - 1) * limit;
-    const paginatedItems = items.slice(startIndex, startIndex + limit);
+    const paginatedItems = allRows
+      ? items
+      : items.slice(startIndex, startIndex + limit);
 
     return {
       filters,

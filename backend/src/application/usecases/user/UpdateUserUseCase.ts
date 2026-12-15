@@ -4,15 +4,23 @@ import type {
   UserResponseDTO,
 } from "../../../domain/dtos/UserDTO";
 import { hashPassword } from "../../../utils/hashing";
-import { Role } from "@prisma/client";
+import { ActionType, Role } from "@prisma/client";
 import { AppError } from "../../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class UpdateUserUseCase {
-  constructor(private readonly userRepo: IUserRepository) {}
+  constructor(
+    private readonly userRepo: IUserRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
 
-  async execute(id: number, data: UpdateUserDTO): Promise<UserResponseDTO> {
+  async execute(
+    id: number,
+    data: UpdateUserDTO,
+    actorUserId?: number,
+  ): Promise<UserResponseDTO> {
     const existing = await this.userRepo.findById(id);
     if (!existing) {
       throw new NotFoundError("User tidak ditemukan");
@@ -34,7 +42,7 @@ export class UpdateUserUseCase {
 
     const updatedUser = await this.userRepo.update(id, updateData);
 
-    return {
+    const result: UserResponseDTO = {
       id: updatedUser.id,
       username: updatedUser.username,
       email: updatedUser.email,
@@ -42,5 +50,16 @@ export class UpdateUserUseCase {
       mandor: updatedUser.mandor ?? null,
       createdAt: updatedUser.createdAt,
     };
+
+    await this.auditLogService?.record({
+      entityName: "User",
+      entityId: updatedUser.id,
+      action: ActionType.UPDATE,
+      before: existing,
+      after: result,
+      userId: actorUserId,
+    });
+
+    return result;
   }
 }

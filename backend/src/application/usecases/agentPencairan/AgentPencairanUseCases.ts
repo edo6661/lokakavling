@@ -1,4 +1,4 @@
-import { Role, type PrismaClient } from "@prisma/client";
+import { ActionType, Role, type PrismaClient } from "@prisma/client";
 import type { IAgentPencairanRepository } from "../../../domain/repositories/IAgentPencairanRepo.js";
 import type {
   AgentPencairanFilterDTO,
@@ -30,6 +30,7 @@ import {
   collectAgentPencairanInvoiceUrls,
   MAX_AGENT_PENCAIRAN_INVOICE_FILES,
 } from "../../../utils/agentPencairanInvoice.js";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class GetAgentPencairanPaginatedUseCase {
   constructor(private readonly repo: IAgentPencairanRepository) {}
@@ -308,6 +309,7 @@ export class BayarAgentPencairanUseCase {
   constructor(
     private readonly repo: IAgentPencairanRepository,
     private readonly cloudinary: CloudinaryService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -341,7 +343,16 @@ export class BayarAgentPencairanUseCase {
     };
     if (tanggalPembayaran) payDto.tanggalPembayaran = tanggalPembayaran;
 
-    return await this.repo.markAsPaid(payDto);
+    const paid = await this.repo.markAsPaid(payDto);
+    await this.auditLogService?.record({
+      entityName: "AgentPencairan",
+      entityId: paid.id,
+      action: ActionType.UPDATE,
+      before: existing,
+      after: paid,
+      userId: dibayarOlehId,
+    });
+    return paid;
   }
 }
 
@@ -349,9 +360,14 @@ export class BatalAgentPencairanUseCase {
   constructor(
     private readonly repo: IAgentPencairanRepository,
     private readonly cloudinary?: CloudinaryService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
-  async execute(id: number, actorRole?: string): Promise<void> {
+  async execute(
+    id: number,
+    actorRole?: string,
+    actorUserId?: number,
+  ): Promise<void> {
     const existing = await this.repo.findById(id);
     if (!existing) {
       throw new NotFoundError("Pengajuan pencairan agent tidak ditemukan");
@@ -375,6 +391,15 @@ export class BatalAgentPencairanUseCase {
         "Hanya Superadmin yang dapat menghapus pencairan yang sudah dibayar.",
       );
     }
+
+    await this.auditLogService?.record({
+      entityName: "AgentPencairan",
+      entityId: id,
+      action: ActionType.DELETE,
+      before: existing,
+      after: null,
+      userId: actorUserId,
+    });
 
     // Best-effort cleanup bukti/invoice di storage (jangan gagalkan hapus DB).
     if (this.cloudinary) {

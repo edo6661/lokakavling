@@ -161,7 +161,7 @@ export class SpkController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    await this.deleteUseCase.execute(id);
+    await this.deleteUseCase.execute(id, req.user?.userId);
     sendResponse(res, StatusCodes.OK, "SPK berhasil dihapus");
   };
 }

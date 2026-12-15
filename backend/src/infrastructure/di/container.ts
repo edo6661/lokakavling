@@ -172,6 +172,12 @@ import { GetRekapPemasukanReportUseCase } from "../../application/usecases/repor
 import { GetKeuanganReportUseCase } from "../../application/usecases/report/GetKeuanganReportUseCase.js";
 import { GetMarketingReportUseCase } from "../../application/usecases/report/GetMarketingReportUseCase.js";
 import { ExportMarketingReportUseCase } from "../../application/usecases/report/ExportMarketingReportUseCase.js";
+import { ExportPenjualanReportUseCase } from "../../application/usecases/report/ExportPenjualanReportUseCase.js";
+import { ExportRekapPembayaranReportUseCase } from "../../application/usecases/report/ExportRekapPembayaranReportUseCase.js";
+import { ExportPemasukanPenjualanReportUseCase } from "../../application/usecases/report/ExportPemasukanPenjualanReportUseCase.js";
+import { ExportRekapPemasukanReportUseCase } from "../../application/usecases/report/ExportRekapPemasukanReportUseCase.js";
+import { ExportKeuanganReportUseCase } from "../../application/usecases/report/ExportKeuanganReportUseCase.js";
+import { ExportProgressProyekReportUseCase } from "../../application/usecases/report/ExportProgressProyekReportUseCase.js";
 import { ReportController } from "../../presentation/controllers/reportController.js";
 import { CloudinaryService } from "../external/CloudinaryService.js";
 
@@ -247,6 +253,7 @@ import { ApproveGantiKavlingUseCase } from "../../application/usecases/penjualan
 import { GetPengajuanBatalUseCase } from "../../application/usecases/penjualan/GetPengajuanBatalUseCase.js";
 import { GetPengajuanGantiKavlingUseCase } from "../../application/usecases/penjualan/GetPengajuanGantiKavlingUseCase.js";
 import { AuditLogRepository } from "../../domain/repositories/auditLogRepo.js";
+import { AuditLogService } from "../../application/services/AuditLogService.js";
 import { GetAuditLogsPaginatedUseCase } from "../../application/usecases/auditLog/GetAuditLogsPaginatedUseCase.js";
 import { AuditLogController } from "../../presentation/controllers/auditLogController.js";
 import { SaveTagihanSignatureUseCase } from "../../application/usecases/tagihan/SaveTagihanSignatureUseCase.js";
@@ -329,6 +336,8 @@ export const createContainer = (dbClient: PrismaClient) => {
   const socketService = new SocketService();
   const emailService = new EmailService();
   const notificationRepo = new NotificationRepository(dbClient);
+  const auditLogRepo = new AuditLogRepository(dbClient);
+  const auditLogService = new AuditLogService(auditLogRepo);
 
   const userRepo = new UserRepository(dbClient);
   const telegramNotifyService = new TelegramNotifyService();
@@ -371,7 +380,7 @@ export const createContainer = (dbClient: PrismaClient) => {
   const customerLoginUseCase = new CustomerLoginUseCase(userRepo, dbClient);
 
   const getAllUsersUseCase = new GetAllUsersUseCase(userRepo);
-  const updateUserUseCase = new UpdateUserUseCase(userRepo);
+  const updateUserUseCase = new UpdateUserUseCase(userRepo, auditLogService);
   const getUsersPaginatedUseCase = new GetUsersPaginatedUseCase(userRepo);
 
   const createBankUseCase = new CreateBankRekeningPtUseCase(bankRekeningPtRepo);
@@ -461,8 +470,14 @@ export const createContainer = (dbClient: PrismaClient) => {
     deletePerumahanUseCase,
   );
   const kavlingRepo = new KavlingRepository(dbClient);
-  const createKavlingUseCase = new CreateKavlingUseCase(kavlingRepo);
-  const updateKavlingUseCase = new UpdateKavlingUseCase(kavlingRepo);
+  const createKavlingUseCase = new CreateKavlingUseCase(
+    kavlingRepo,
+    auditLogService,
+  );
+  const updateKavlingUseCase = new UpdateKavlingUseCase(
+    kavlingRepo,
+    auditLogService,
+  );
   const getKavlingByIdUseCase = new GetKavlingByIdUseCase(kavlingRepo);
   const getKavlingsPaginatedUseCase = new GetKavlingsPaginatedUseCase(
     kavlingRepo,
@@ -470,6 +485,7 @@ export const createContainer = (dbClient: PrismaClient) => {
   const deleteKavlingUseCase = new DeleteKavlingUseCase(
     kavlingRepo,
     cloudinaryService,
+    auditLogService,
   );
 
   const uploadKavlingDocumentUseCase = new UploadKavlingDocumentUseCase(
@@ -571,6 +587,22 @@ export const createContainer = (dbClient: PrismaClient) => {
   const exportMarketingReportUseCase = new ExportMarketingReportUseCase(
     getMarketingReportUseCase,
   );
+  const exportPenjualanReportUseCase = new ExportPenjualanReportUseCase(
+    getPenjualanReportUseCase,
+  );
+  const exportRekapPembayaranReportUseCase =
+    new ExportRekapPembayaranReportUseCase(getRekapPembayaranReportUseCase);
+  const exportPemasukanPenjualanReportUseCase =
+    new ExportPemasukanPenjualanReportUseCase(
+      getPemasukanPenjualanReportUseCase,
+    );
+  const exportRekapPemasukanReportUseCase =
+    new ExportRekapPemasukanReportUseCase(getRekapPemasukanReportUseCase);
+  const exportKeuanganReportUseCase = new ExportKeuanganReportUseCase(
+    getKeuanganReportUseCase,
+  );
+  const exportProgressProyekReportUseCase =
+    new ExportProgressProyekReportUseCase(getProgressProyekReportUseCase);
   const reportController = new ReportController(
     getBiayaProyekReportUseCase,
     getProgressProyekReportUseCase,
@@ -581,6 +613,12 @@ export const createContainer = (dbClient: PrismaClient) => {
     getKeuanganReportUseCase,
     getMarketingReportUseCase,
     exportMarketingReportUseCase,
+    exportPenjualanReportUseCase,
+    exportRekapPembayaranReportUseCase,
+    exportPemasukanPenjualanReportUseCase,
+    exportRekapPemasukanReportUseCase,
+    exportKeuanganReportUseCase,
+    exportProgressProyekReportUseCase,
   );
 
   const ocrController = new OcrController(
@@ -605,9 +643,9 @@ export const createContainer = (dbClient: PrismaClient) => {
     agentLoginUseCase,
     registerAgentUseCase,
   );
-  const createUserUseCase = new CreateUserUseCase(userRepo);
+  const createUserUseCase = new CreateUserUseCase(userRepo, auditLogService);
   const getUserByIdUseCase = new GetUserByIdUseCase(userRepo);
-  const deleteUserUseCase = new DeleteUserUseCase(userRepo);
+  const deleteUserUseCase = new DeleteUserUseCase(userRepo, auditLogService);
   const userController = new UserController(
     getAllUsersUseCase,
     updateUserUseCase,
@@ -627,7 +665,11 @@ export const createContainer = (dbClient: PrismaClient) => {
 
   const tagihanRepo = new TagihanRepository(dbClient);
   const createTagihanUseCase = new CreateTagihanUseCase(tagihanRepo, dbClient);
-  const updateTagihanUseCase = new UpdateTagihanUseCase(tagihanRepo, dbClient);
+  const updateTagihanUseCase = new UpdateTagihanUseCase(
+    tagihanRepo,
+    dbClient,
+    auditLogService,
+  );
   const getTagihanByIdUseCase = new GetTagihanByIdUseCase(tagihanRepo);
   const getTagihansPaginatedUseCase = new GetTagihansPaginatedUseCase(
     tagihanRepo,
@@ -635,6 +677,7 @@ export const createContainer = (dbClient: PrismaClient) => {
   const deleteTagihanUseCase = new DeleteTagihanUseCase(
     tagihanRepo,
     cloudinaryService,
+    auditLogService,
   );
 
   const penjualanRepo = new PenjualanRepository(dbClient);
@@ -647,7 +690,7 @@ export const createContainer = (dbClient: PrismaClient) => {
   );
   const updateBatalPenjualanUseCase = new UpdateBatalPenjualanUseCase(dbClient);
   const createManualBatalPenjualanUseCase =
-    new CreateManualBatalPenjualanUseCase(dbClient);
+    new CreateManualBatalPenjualanUseCase(dbClient, auditLogService);
   const getPenjualanPaginatedUseCase = new GetPenjualanPaginatedUseCase(
     penjualanRepo,
   );
@@ -662,8 +705,12 @@ export const createContainer = (dbClient: PrismaClient) => {
     cloudinaryService,
     generateSprPdfUseCase,
   );
-  const gantiKavlingUseCase = new GantiKavlingUseCase(dbClient, notificationService);
-  const approveBatalUseCase = new ApproveBatalUseCase(dbClient);
+  const gantiKavlingUseCase = new GantiKavlingUseCase(
+    dbClient,
+    notificationService,
+    auditLogService,
+  );
+  const approveBatalUseCase = new ApproveBatalUseCase(dbClient, auditLogService);
   const approveGantiKavlingUseCase = new ApproveGantiKavlingUseCase(
     dbClient,
     cloudinaryService,
@@ -683,6 +730,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     cloudinaryService,
     penjualanRepo,
     generateSprPdfUseCase,
+    auditLogService,
   );
   const lunaskanBookingFeeUseCase = new LunaskanBookingFeeUseCase(
     dbClient,
@@ -710,6 +758,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     tagihanRepo,
     cloudinaryService,
     notificationService,
+    auditLogService,
   );
   const uploadBuktiRefundUseCase = new UploadBuktiRefundUseCase(
     dbClient,
@@ -825,7 +874,6 @@ export const createContainer = (dbClient: PrismaClient) => {
   );
   const verifyDocumentUseCase = new VerifyDocumentUseCase(dbClient);
   const verifyController = new VerifyController(verifyDocumentUseCase);
-  const auditLogRepo = new AuditLogRepository(dbClient);
   const getAuditLogsPaginatedUseCase = new GetAuditLogsPaginatedUseCase(
     auditLogRepo,
   );
@@ -851,6 +899,7 @@ export const createContainer = (dbClient: PrismaClient) => {
   );
   const updateProgressPenjualanUseCase = new UpdateProgressPenjualanUseCase(
     progressPenjualanRepo,
+    auditLogService,
   );
   const uploadProgressDocumentUseCase = new UploadProgressDocumentUseCase(
     progressPenjualanRepo,
@@ -879,6 +928,7 @@ export const createContainer = (dbClient: PrismaClient) => {
   const rolePermissionRepo = new RolePermissionRepository(dbClient);
   const upsertRolePermissionUseCase = new UpsertRolePermissionUseCase(
     rolePermissionRepo,
+    auditLogService,
   );
   const getRolePermissionsUseCase = new GetRolePermissionsUseCase(
     rolePermissionRepo,
@@ -978,7 +1028,12 @@ export const createContainer = (dbClient: PrismaClient) => {
 
   const spkRepo = new SpkRepository(dbClient);
   const spkPembayaranRepo = new SpkPembayaranRepository(dbClient);
-  const createSpkUseCase = new CreateSpkUseCase(spkRepo, cloudinaryService, notificationService);
+  const createSpkUseCase = new CreateSpkUseCase(
+    spkRepo,
+    cloudinaryService,
+    notificationService,
+    auditLogService,
+  );
   const updateSpkUseCase = new UpdateSpkUseCase(
     spkRepo,
     cloudinaryService,
@@ -986,9 +1041,17 @@ export const createContainer = (dbClient: PrismaClient) => {
   );
   const getSpkByIdUseCase = new GetSpkByIdUseCase(spkRepo);
   const getSpkPaginatedUseCase = new GetSpkPaginatedUseCase(spkRepo);
-  const deleteSpkUseCase = new DeleteSpkUseCase(spkRepo);
-  const approveSpkUseCase = new ApproveSpkUseCase(spkRepo, notificationService);
-  const rejectSpkUseCase = new RejectSpkUseCase(spkRepo, notificationService);
+  const deleteSpkUseCase = new DeleteSpkUseCase(spkRepo, auditLogService);
+  const approveSpkUseCase = new ApproveSpkUseCase(
+    spkRepo,
+    notificationService,
+    auditLogService,
+  );
+  const rejectSpkUseCase = new RejectSpkUseCase(
+    spkRepo,
+    notificationService,
+    auditLogService,
+  );
   const exportSpksUseCase = new ExportSpksUseCase(spkRepo);
   const spkController = new SpkController(
     createSpkUseCase,
@@ -1030,6 +1093,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     spkRepo,
     spkPembayaranRepo,
     notificationService,
+    auditLogService,
   );
   const getSpkPembayaranBySpkUseCase = new GetSpkPembayaranBySpkUseCase(spkPembayaranRepo);
   const getSpkKasbonDraftUseCase = new GetSpkKasbonDraftUseCase(spkRepo, spkPembayaranRepo);
@@ -1038,6 +1102,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     spkRepo,
     spkPembayaranRepo,
     notificationService,
+    auditLogService,
   );
   const getSpkPembayaranPaginatedUseCase = new GetSpkPembayaranPaginatedUseCase(
     spkPembayaranRepo,
@@ -1047,6 +1112,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     spkPembayaranRepo,
     cloudinaryService,
     notificationService,
+    auditLogService,
   );
   const addBuktiSpkPembayaranUseCase = new AddBuktiSpkPembayaranUseCase(
     spkPembayaranRepo,
@@ -1066,6 +1132,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     spkPembayaranRepo,
     spkRepo,
     cloudinaryService,
+    auditLogService,
   );
   const uploadKasbonFotoBonUseCase = new UploadKasbonFotoBonUseCase(
     cloudinaryService,
@@ -1077,6 +1144,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     spkPembayaranRepo,
     spkRepo,
     notificationService,
+    auditLogService,
   );
   const spkPembayaranController = new SpkPembayaranController(
     createSpkPembayaranRequestUseCase,
@@ -1116,9 +1184,11 @@ export const createContainer = (dbClient: PrismaClient) => {
   const bayarNotarisPembayaranUseCase = new BayarNotarisPembayaranUseCase(
     notarisPembayaranRepo,
     cloudinaryService,
+    auditLogService,
   );
   const setNotarisBsiCmsDilaporkanUseCase = new SetNotarisBsiCmsDilaporkanUseCase(
     notarisPembayaranRepo,
+    auditLogService,
   );
   const syncAllNotarisPembayaranUseCase = new SyncAllNotarisPembayaranUseCase(
     notarisPembayaranRepo,
@@ -1137,9 +1207,11 @@ export const createContainer = (dbClient: PrismaClient) => {
   const bayarBankKprPembayaranUseCase = new BayarBankKprPembayaranUseCase(
     bankKprPembayaranRepo,
     cloudinaryService,
+    auditLogService,
   );
   const setBankKprBsiCmsDilaporkanUseCase = new SetBankKprBsiCmsDilaporkanUseCase(
     bankKprPembayaranRepo,
+    auditLogService,
   );
   const syncAllBankKprPembayaranUseCase = new SyncAllBankKprPembayaranUseCase(
     bankKprPembayaranRepo,
@@ -1164,10 +1236,12 @@ export const createContainer = (dbClient: PrismaClient) => {
   const bayarAgentPencairanUseCase = new BayarAgentPencairanUseCase(
     agentPencairanRepo,
     cloudinaryService,
+    auditLogService,
   );
   const batalAgentPencairanUseCase = new BatalAgentPencairanUseCase(
     agentPencairanRepo,
     cloudinaryService,
+    auditLogService,
   );
   const setAgentBsiCmsDilaporkanUseCase = new SetAgentBsiCmsDilaporkanUseCase(
     agentPencairanRepo,

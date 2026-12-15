@@ -331,24 +331,26 @@ export class GetPemasukanPenjualanReportUseCase {
 
   async execute(
     filters: PemasukanPenjualanReportFilterDTO,
+    options: { allRows?: boolean } = {},
   ): Promise<PemasukanPenjualanReportDTO> {
     const perumahanId = toOptionalInt(filters.perumahanId);
     const penjualanWhere = buildPenjualanWhere(filters, perumahanId);
+    const allRows = options.allRows === true;
 
     const page = filters.page && filters.page > 0 ? filters.page : 1;
-    const limit = filters.limit && filters.limit > 0 ? filters.limit : 10;
+    const requestedLimit = filters.limit && filters.limit > 0 ? filters.limit : 10;
 
     const totalItems = await this.db.penjualan.count({ where: penjualanWhere });
+    const limit = allRows ? Math.max(1, totalItems) : requestedLimit;
     const totalPages = Math.max(1, Math.ceil(totalItems / limit));
-    const safePage = Math.min(page, totalPages);
+    const safePage = allRows ? 1 : Math.min(page, totalPages);
     const skip = (safePage - 1) * limit;
 
     const [rows, summaryRows] = await Promise.all([
       this.db.penjualan.findMany({
         where: penjualanWhere,
         orderBy: [{ kavling: { blok: "asc" } }, { kavling: { nomorUnit: "asc" } }],
-        skip,
-        take: limit,
+        ...(allRows ? {} : { skip, take: limit }),
         select: penjualanSelect,
       }),
       this.db.penjualan.findMany({

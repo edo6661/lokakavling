@@ -10,6 +10,12 @@ import type { GetRekapPemasukanReportUseCase } from "../../application/usecases/
 import type { GetKeuanganReportUseCase } from "../../application/usecases/report/GetKeuanganReportUseCase.js";
 import type { GetMarketingReportUseCase } from "../../application/usecases/report/GetMarketingReportUseCase.js";
 import type { ExportMarketingReportUseCase } from "../../application/usecases/report/ExportMarketingReportUseCase.js";
+import type { ExportPenjualanReportUseCase } from "../../application/usecases/report/ExportPenjualanReportUseCase.js";
+import type { ExportRekapPembayaranReportUseCase } from "../../application/usecases/report/ExportRekapPembayaranReportUseCase.js";
+import type { ExportPemasukanPenjualanReportUseCase } from "../../application/usecases/report/ExportPemasukanPenjualanReportUseCase.js";
+import type { ExportRekapPemasukanReportUseCase } from "../../application/usecases/report/ExportRekapPemasukanReportUseCase.js";
+import type { ExportKeuanganReportUseCase } from "../../application/usecases/report/ExportKeuanganReportUseCase.js";
+import type { ExportProgressProyekReportUseCase } from "../../application/usecases/report/ExportProgressProyekReportUseCase.js";
 import type { BiayaProyekReportFilterDTO } from "../../domain/dtos/BiayaProyekReportDTO.js";
 import type { ProgressProyekReportFilterDTO } from "../../domain/dtos/ProgressProyekReportDTO.js";
 import type { PenjualanReportFilterDTO } from "../../domain/dtos/PenjualanReportDTO.js";
@@ -35,7 +41,22 @@ export class ReportController {
     private readonly getKeuanganReportUseCase: GetKeuanganReportUseCase,
     private readonly getMarketingReportUseCase: GetMarketingReportUseCase,
     private readonly exportMarketingReportUseCase: ExportMarketingReportUseCase,
+    private readonly exportPenjualanReportUseCase: ExportPenjualanReportUseCase,
+    private readonly exportRekapPembayaranReportUseCase: ExportRekapPembayaranReportUseCase,
+    private readonly exportPemasukanPenjualanReportUseCase: ExportPemasukanPenjualanReportUseCase,
+    private readonly exportRekapPemasukanReportUseCase: ExportRekapPemasukanReportUseCase,
+    private readonly exportKeuanganReportUseCase: ExportKeuanganReportUseCase,
+    private readonly exportProgressProyekReportUseCase: ExportProgressProyekReportUseCase,
   ) {}
+
+  private sendExcel(res: Response, excelBuffer: Buffer, filename: string) {
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
+    res.status(StatusCodes.OK).send(excelBuffer);
+  }
 
   getBiayaProyek = async (req: Request, res: Response): Promise<void> => {
     const result = await this.getBiayaProyekReportUseCase.execute(
@@ -141,13 +162,92 @@ export class ReportController {
       req.query as MarketingReportFilterDTO,
     );
     const timestamp = new Date().toISOString().slice(0, 10);
-    const filename = `Laporan_Marketing_${timestamp}.xlsx`;
-
-    res.setHeader(
-      "Content-Type",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    this.sendExcel(
+      res,
+      excelBuffer,
+      `Laporan_Marketing_${timestamp}.xlsx`,
     );
-    res.setHeader("Content-Disposition", `attachment; filename=${filename}`);
-    res.status(StatusCodes.OK).send(excelBuffer);
+  };
+
+  exportPenjualanExcel = async (req: Request, res: Response): Promise<void> => {
+    const excelBuffer = await this.exportPenjualanReportUseCase.execute(
+      req.query as PenjualanReportFilterDTO,
+    );
+    const timestamp = new Date().toISOString().slice(0, 10);
+    this.sendExcel(res, excelBuffer, `Laporan_Penjualan_${timestamp}.xlsx`);
+  };
+
+  exportRekapPembayaranExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const filters = getRekapPembayaranReportSchema.query.parse(
+      req.query,
+    ) as RekapPembayaranReportFilterDTO;
+    const excelBuffer =
+      await this.exportRekapPembayaranReportUseCase.execute(filters);
+    const timestamp = new Date().toISOString().slice(0, 10);
+    this.sendExcel(
+      res,
+      excelBuffer,
+      `Laporan_Rekap_Pembayaran_${timestamp}.xlsx`,
+    );
+  };
+
+  exportPemasukanPenjualanExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const filters = getPemasukanPenjualanReportSchema.query.parse(
+      req.query,
+    ) as PemasukanPenjualanReportFilterDTO;
+    const excelBuffer =
+      await this.exportPemasukanPenjualanReportUseCase.execute(filters);
+    const timestamp = new Date().toISOString().slice(0, 10);
+    this.sendExcel(
+      res,
+      excelBuffer,
+      `Laporan_Pemasukan_Penjualan_${timestamp}.xlsx`,
+    );
+  };
+
+  exportRekapPemasukanExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const filters = getRekapPemasukanReportSchema.query.parse(
+      req.query,
+    ) as RekapPemasukanReportFilterDTO;
+    const excelBuffer =
+      await this.exportRekapPemasukanReportUseCase.execute(filters);
+    const timestamp = new Date().toISOString().slice(0, 10);
+    this.sendExcel(
+      res,
+      excelBuffer,
+      `Laporan_Rekap_Pemasukan_${timestamp}.xlsx`,
+    );
+  };
+
+  exportKeuanganExcel = async (req: Request, res: Response): Promise<void> => {
+    const excelBuffer = await this.exportKeuanganReportUseCase.execute(
+      req.query as KeuanganReportFilterDTO,
+    );
+    const timestamp = new Date().toISOString().slice(0, 10);
+    this.sendExcel(res, excelBuffer, `Laporan_Keuangan_${timestamp}.xlsx`);
+  };
+
+  exportProgressProyekExcel = async (
+    req: Request,
+    res: Response,
+  ): Promise<void> => {
+    const excelBuffer = await this.exportProgressProyekReportUseCase.execute(
+      req.query as ProgressProyekReportFilterDTO,
+    );
+    const timestamp = new Date().toISOString().slice(0, 10);
+    this.sendExcel(
+      res,
+      excelBuffer,
+      `Laporan_Progress_Proyek_${timestamp}.xlsx`,
+    );
   };
 }

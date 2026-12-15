@@ -8,21 +8,52 @@ import type {
 import type { OffsetPaginatedData } from "../../../types/response.js";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import type { CloudinaryService } from "../../../infrastructure/external/CloudinaryService.js";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class CreateKavlingUseCase {
-  constructor(private readonly repo: IKavlingRepository) {}
-  async execute(data: CreateKavlingDTO): Promise<KavlingResponseDTO> {
-    return await this.repo.create(data);
+  constructor(
+    private readonly repo: IKavlingRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
+  async execute(
+    data: CreateKavlingDTO,
+    actorUserId?: number,
+  ): Promise<KavlingResponseDTO> {
+    const result = await this.repo.create(data);
+    await this.auditLogService?.record({
+      entityName: "Kavling",
+      entityId: result.id,
+      action: ActionType.CREATE,
+      before: null,
+      after: result,
+      userId: actorUserId,
+    });
+    return result;
   }
 }
 
 export class UpdateKavlingUseCase {
-  constructor(private readonly repo: IKavlingRepository) {}
+  constructor(
+    private readonly repo: IKavlingRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
   async execute(
     id: number,
     data: UpdateKavlingDTO,
+    actorUserId?: number,
   ): Promise<KavlingResponseDTO> {
-    return await this.repo.update(id, data);
+    const before = await this.repo.findById(id);
+    const result = await this.repo.update(id, data);
+    await this.auditLogService?.record({
+      entityName: "Kavling",
+      entityId: result.id,
+      action: ActionType.UPDATE,
+      before,
+      after: result,
+      userId: actorUserId,
+    });
+    return result;
   }
 }
 
@@ -49,9 +80,10 @@ export class DeleteKavlingUseCase {
   constructor(
     private readonly repo: IKavlingRepository,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
-  async execute(id: number): Promise<void> {
+  async execute(id: number, actorUserId?: number): Promise<void> {
     const kavling = await this.repo.findById(id);
     if (!kavling) throw new NotFoundError("Kavling tidak ditemukan");
 
@@ -70,5 +102,14 @@ export class DeleteKavlingUseCase {
     }
 
     await this.repo.delete(id);
+
+    await this.auditLogService?.record({
+      entityName: "Kavling",
+      entityId: id,
+      action: ActionType.DELETE,
+      before: kavling,
+      after: null,
+      userId: actorUserId,
+    });
   }
 }

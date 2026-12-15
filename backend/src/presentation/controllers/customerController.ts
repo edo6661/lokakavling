@@ -292,6 +292,7 @@ export class CustomerController {
       id,
       buffers,
       true,
+      req.user?.userId,
     );
     sendResponse(
       res,

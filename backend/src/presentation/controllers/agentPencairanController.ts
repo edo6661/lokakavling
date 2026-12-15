@@ -83,7 +83,7 @@ export class AgentPencairanController {
 
   batal = async (req: Request, res: Response): Promise<void> => {
     const id = parseInt(routeParam(req.params.id), 10);
-    await this.batalUseCase.execute(id, req.user?.role);
+    await this.batalUseCase.execute(id, req.user?.role, req.user?.userId);
     sendResponse(
       res,
       StatusCodes.OK,

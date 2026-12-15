@@ -1,7 +1,8 @@
-import { type PrismaClient, PenjualanStatus } from "@prisma/client";
+import { ActionType, type PrismaClient, PenjualanStatus } from "@prisma/client";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { ConflictError } from "../../../domain/errors/ConflictError.js";
 import { resolveAgentCommercialProfile } from "../../../domain/agent/agentCommercialProfile.js";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export interface CreateManualBatalPenjualanDTO {
   customerId: number;
@@ -23,9 +24,16 @@ export interface CreateManualBatalPenjualanDTO {
  * - Hanya membuat baris Penjualan(BATAL) + FeeAgent agar closing fee agent bisa diajukan
  */
 export class CreateManualBatalPenjualanUseCase {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
 
-  async execute(data: CreateManualBatalPenjualanDTO, createdBy?: string) {
+  async execute(
+    data: CreateManualBatalPenjualanDTO,
+    createdBy?: string,
+    actorUserId?: number,
+  ) {
     const blok = data.blok.trim();
     const nomorUnit = data.nomorUnit.trim();
     const agentNama = data.agent.trim();
@@ -41,7 +49,7 @@ export class CreateManualBatalPenjualanUseCase {
       throw new ConflictError("Agent wajib diisi.");
     }
 
-    return await this.db.$transaction(async (tx) => {
+    const result = await this.db.$transaction(async (tx) => {
       const customer = await tx.customer.findUnique({
         where: { id: data.customerId },
       });
@@ -143,5 +151,16 @@ export class CreateManualBatalPenjualanUseCase {
         },
       });
     });
+
+    await this.auditLogService?.record({
+      entityName: "BatalTransaksi",
+      entityId: result.noTransaksi,
+      action: ActionType.CREATE,
+      before: null,
+      after: result,
+      userId: actorUserId,
+    });
+
+    return result;
   }
 }

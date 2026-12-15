@@ -6,6 +6,8 @@ import type {
 import type { CloudinaryService } from "../../../infrastructure/external/CloudinaryService.js";
 import { AppError } from "../../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class GetProgressPenjualanUseCase {
   constructor(private readonly repo: IProgressPenjualanRepository) {}
@@ -19,18 +21,31 @@ export class GetProgressPenjualanUseCase {
 }
 
 export class UpdateProgressPenjualanUseCase {
-  constructor(private readonly repo: IProgressPenjualanRepository) {}
+  constructor(
+    private readonly repo: IProgressPenjualanRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
 
   async execute(
     penjualanId: number,
     data: UpdateProgressPenjualanDTO,
+    actorUserId?: number,
   ): Promise<ProgressPenjualanResponseDTO> {
-    const existing = await this.repo.findByPenjualanId(penjualanId);
+    let existing = await this.repo.findByPenjualanId(penjualanId);
     if (!existing) {
-      await this.repo.create({ penjualanId });
+      existing = await this.repo.create({ penjualanId });
     }
 
-    return await this.repo.update(penjualanId, data);
+    const updated = await this.repo.update(penjualanId, data);
+    await this.auditLogService?.record({
+      entityName: "ProgressPenjualan",
+      entityId: updated.id,
+      action: ActionType.UPDATE,
+      before: existing,
+      after: updated,
+      userId: actorUserId,
+    });
+    return updated;
   }
 }
 

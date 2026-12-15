@@ -1,4 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 import type { ITagihanRepository } from "../../../domain/repositories/ITagihanRepo.js";
 import type {
   CreateTagihanDTO,
@@ -87,11 +89,13 @@ export class UpdateTagihanUseCase {
   constructor(
     private readonly repo: ITagihanRepository,
     private readonly db: PrismaClient,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
     id: number,
     data: UpdateTagihanDTO,
+    actorUserId?: number,
   ): Promise<TagihanResponseDTO> {
     const before = await this.repo.findById(id);
     if (!before) throw new NotFoundError("Tagihan tidak ditemukan");
@@ -153,6 +157,15 @@ export class UpdateTagihanUseCase {
     }
 
     const updated = await this.repo.update(id, patch);
+
+    await this.auditLogService?.record({
+      entityName: "Tagihan",
+      entityId: updated.noTagihan,
+      action: ActionType.UPDATE,
+      before,
+      after: updated,
+      userId: actorUserId,
+    });
 
     const newNominal =
       data.nominal !== undefined ? Number(data.nominal) : before.nominal;
@@ -269,9 +282,10 @@ export class DeleteTagihanUseCase {
   constructor(
     private readonly repo: ITagihanRepository,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
-  async execute(id: number): Promise<void> {
+  async execute(id: number, actorUserId?: number): Promise<void> {
     const tagihan = await this.repo.findById(id);
     if (!tagihan) throw new NotFoundError("Tagihan tidak ditemukan");
 
@@ -299,5 +313,14 @@ export class DeleteTagihanUseCase {
     }
 
     await this.repo.delete(id);
+
+    await this.auditLogService?.record({
+      entityName: "Tagihan",
+      entityId: tagihan.noTagihan,
+      action: ActionType.DELETE,
+      before: tagihan,
+      after: null,
+      userId: actorUserId,
+    });
   }
 }

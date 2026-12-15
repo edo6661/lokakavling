@@ -10,6 +10,8 @@ import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { AppError } from "../../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
 import type { CloudinaryService } from "../../../infrastructure/external/CloudinaryService.js";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class GetNotarisPembayaranPaginatedUseCase {
   constructor(private readonly pembayaranRepo: NotarisPembayaranRepository) {}
@@ -27,6 +29,7 @@ export class BayarNotarisPembayaranUseCase {
   constructor(
     private readonly pembayaranRepo: NotarisPembayaranRepository,
     private readonly cloudinary: CloudinaryService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -60,21 +63,37 @@ export class BayarNotarisPembayaranUseCase {
     };
     if (tanggalPembayaran) payDto.tanggalPembayaran = tanggalPembayaran;
 
-    return await this.pembayaranRepo.markAsPaid(payDto);
+    const paid = await this.pembayaranRepo.markAsPaid(payDto);
+    await this.auditLogService?.record({
+      entityName: "NotarisPembayaran",
+      entityId: paid.id,
+      action: ActionType.UPDATE,
+      before: existing,
+      after: paid,
+      userId: dibayarOlehId,
+    });
+    return paid;
   }
 }
 
 export class SetNotarisBsiCmsDilaporkanUseCase {
-  constructor(private readonly pembayaranRepo: NotarisPembayaranRepository) {}
+  constructor(
+    private readonly pembayaranRepo: NotarisPembayaranRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
 
   async execute(
     data: SetNotarisBsiCmsDilaporkanDTO,
+    actorUserId?: number,
   ): Promise<NotarisPembayaranEntity[]> {
     if (data.ids.length === 0) {
       throw new AppError(StatusCodes.BAD_REQUEST, "Pilih minimal satu pembayaran.");
     }
 
     const uniqueIds = [...new Set(data.ids)];
+    const beforeList = await Promise.all(
+      uniqueIds.map((id) => this.pembayaranRepo.findById(id)),
+    );
     const results = await this.pembayaranRepo.setBsiCmsDilaporkan({
       ids: uniqueIds,
       dilaporkan: data.dilaporkan,
@@ -82,6 +101,18 @@ export class SetNotarisBsiCmsDilaporkanUseCase {
 
     if (results.length !== uniqueIds.length) {
       throw new NotFoundError("Sebagian pembayaran notaris tidak ditemukan.");
+    }
+
+    for (const result of results) {
+      const before = beforeList.find((item) => item?.id === result.id) ?? null;
+      await this.auditLogService?.record({
+        entityName: "NotarisPembayaran",
+        entityId: result.id,
+        action: ActionType.UPDATE,
+        before,
+        after: result,
+        userId: actorUserId,
+      });
     }
 
     return results;

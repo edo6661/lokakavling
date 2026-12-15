@@ -56,7 +56,11 @@ export class TagihanController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    const result = await this.updateUseCase.execute(id, req.body);
+    const result = await this.updateUseCase.execute(
+      id,
+      req.body,
+      req.user?.userId,
+    );
     sendResponse(res, StatusCodes.OK, "Tagihan berhasil diperbarui", result);
   };
 
@@ -93,7 +97,7 @@ export class TagihanController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    await this.deleteUseCase.execute(id);
+    await this.deleteUseCase.execute(id, req.user?.userId);
     sendResponse(res, StatusCodes.OK, "Tagihan berhasil dihapus");
   };
 
@@ -118,7 +122,12 @@ export class TagihanController {
       return;
     }
 
-    const result = await this.uploadBuktiUseCase.execute(id, buffers);
+    const result = await this.uploadBuktiUseCase.execute(
+      id,
+      buffers,
+      false,
+      req.user?.userId,
+    );
     sendResponse(
       res,
       StatusCodes.OK,
@@ -185,6 +194,7 @@ export class TagihanController {
     const result = await this.approveBuktiTagihanUseCase.execute(
       id,
       isApproved,
+      req.user?.userId,
     );
     sendResponse(
       res,

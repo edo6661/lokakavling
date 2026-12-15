@@ -1,16 +1,22 @@
 import type { PrismaClient } from "@prisma/client";
+import { ActionType } from "@prisma/client";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { ConflictError } from "../../../domain/errors/ConflictError.js";
 import { effectiveTagihanTujuan } from "../../../domain/tagihan/tagihanTujuan.js";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class ApproveBatalUseCase {
-  constructor(private readonly db: PrismaClient) {}
+  constructor(
+    private readonly db: PrismaClient,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
   async execute(
     pengajuanId: number,
     approvedById: number,
     isApproved: boolean,
   ) {
-    return await this.db.$transaction(async (tx) => {
+    let before: unknown = null;
+    const result = await this.db.$transaction(async (tx) => {
       const pengajuan = await tx.pengajuanBatal.findUnique({
         where: { id: pengajuanId },
         include: {
@@ -27,6 +33,7 @@ export class ApproveBatalUseCase {
         throw new NotFoundError("Pengajuan batal tidak ditemukan");
       if (pengajuan.status !== "PENDING")
         throw new ConflictError("Pengajuan ini sudah diproses");
+      before = pengajuan;
       if (!isApproved) {
         return await tx.pengajuanBatal.update({
           where: { id: pengajuanId },
@@ -62,5 +69,16 @@ export class ApproveBatalUseCase {
       });
       return updatedPengajuan;
     });
+
+    await this.auditLogService?.record({
+      entityName: "BatalTransaksi",
+      entityId: pengajuanId,
+      action: ActionType.UPDATE,
+      before,
+      after: result,
+      userId: approvedById,
+    });
+
+    return result;
   }
 }

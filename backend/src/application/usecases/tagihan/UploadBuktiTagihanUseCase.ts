@@ -8,17 +8,21 @@ import { collectTagihanFileBuktiUrls } from "../../../utils/tagihanBukti.js";
 import type { NotificationService } from "../../../infrastructure/notifications/NotificationService.js";
 import { Role } from "@prisma/client";
 import { buildTagihanUploadBuktiNotification } from "../../notifications/uploadBuktiNotificationHelpers.js";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class UploadBuktiTagihanUseCase {
   constructor(
     private readonly repo: ITagihanRepository,
     private readonly cloudinaryService: CloudinaryService,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
   async execute(
     identifier: number | string,
     fileBuffers: Buffer | Buffer[],
     isCustomer = false,
+    actorUserId?: number,
   ): Promise<TagihanResponseDTO> {
     const buffers = Array.isArray(fileBuffers) ? fileBuffers : [fileBuffers];
 
@@ -76,6 +80,15 @@ export class UploadBuktiTagihanUseCase {
     }
 
     const updatedTagihan = await this.repo.update(existing.id, updatePayload);
+
+    await this.auditLogService?.record({
+      entityName: "Tagihan",
+      entityId: existing.noTagihan,
+      action: ActionType.UPDATE,
+      before: existing,
+      after: updatedTagihan,
+      userId: actorUserId,
+    });
 
     if (
       updatePayload.status === "MENUNGGU_KONFIRMASI" &&

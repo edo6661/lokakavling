@@ -493,12 +493,14 @@ export class GetRekapPemasukanReportUseCase {
 
   async execute(
     filters: RekapPemasukanReportFilterDTO,
+    options: { allRows?: boolean } = {},
   ): Promise<RekapPemasukanReportDTO> {
     const perumahanId = toOptionalInt(filters.perumahanId);
     const penjualanWhere = buildPenjualanWhere(filters, perumahanId);
+    const allRows = options.allRows === true;
 
-    const page = filters.page && filters.page > 0 ? filters.page : 1;
-    const limit = filters.limit && filters.limit > 0 ? filters.limit : 25;
+    const requestedPage = filters.page && filters.page > 0 ? filters.page : 1;
+    const requestedLimit = filters.limit && filters.limit > 0 ? filters.limit : 25;
 
     const rows = await this.db.penjualan.findMany({
       where: penjualanWhere,
@@ -582,10 +584,13 @@ export class GetRekapPemasukanReportUseCase {
     });
 
     const totalItems = allItems.length;
+    const limit = allRows ? Math.max(1, totalItems) : requestedLimit;
     const totalPages = Math.max(1, Math.ceil(totalItems / limit));
-    const safePage = Math.min(page, totalPages);
+    const safePage = allRows ? 1 : Math.min(requestedPage, totalPages);
     const startIndex = (safePage - 1) * limit;
-    const paginatedItems = allItems.slice(startIndex, startIndex + limit);
+    const paginatedItems = allRows
+      ? allItems
+      : allItems.slice(startIndex, startIndex + limit);
 
     return {
       filters: { ...filters, page: safePage, limit },

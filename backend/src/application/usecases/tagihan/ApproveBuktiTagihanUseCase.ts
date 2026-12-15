@@ -4,6 +4,8 @@ import type { CloudinaryService } from "../../../infrastructure/external/Cloudin
 import type { GenerateSprPdfUseCase } from "../penjualan/GenerateSprPdfUseCase.js";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { collectTagihanFileBuktiUrls } from "../../../utils/tagihanBukti.js";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class ApproveBuktiTagihanUseCase {
   constructor(
@@ -11,9 +13,10 @@ export class ApproveBuktiTagihanUseCase {
     private readonly cloudinaryService: CloudinaryService,
     private readonly penjualanRepo: IPenjualanRepository,
     private readonly generateSprPdfUseCase: GenerateSprPdfUseCase,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
-  async execute(id: number, isApproved: boolean) {
+  async execute(id: number, isApproved: boolean, actorUserId?: number) {
     const existing = await this.repo.findById(id);
     if (!existing) throw new NotFoundError("Tagihan tidak ditemukan");
 
@@ -40,6 +43,15 @@ export class ApproveBuktiTagihanUseCase {
           status: "BOOKED",
         });
       }
+
+      await this.auditLogService?.record({
+        entityName: "Tagihan",
+        entityId: existing.noTagihan,
+        action: ActionType.UPDATE,
+        before: existing,
+        after: updatedTagihan,
+        userId: actorUserId,
+      });
 
       return updatedTagihan;
     }
@@ -68,6 +80,15 @@ export class ApproveBuktiTagihanUseCase {
         console.error("Gagal auto-generate SPR setelah approve:", error);
       }
     }
+
+    await this.auditLogService?.record({
+      entityName: "Tagihan",
+      entityId: existing.noTagihan,
+      action: ActionType.UPDATE,
+      before: existing,
+      after: updatedTagihan,
+      userId: actorUserId,
+    });
 
     return updatedTagihan;
   }

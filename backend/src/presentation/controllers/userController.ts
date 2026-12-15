@@ -34,7 +34,10 @@ export class UserController {
     req: TypedRequest<typeof createUserSchema.body>,
     res: Response,
   ): Promise<void> => {
-    const result = await this.createUserUseCase.execute(req.body);
+    const result = await this.createUserUseCase.execute(
+      req.body,
+      req.user?.userId,
+    );
     sendResponse(res, StatusCodes.CREATED, "User berhasil ditambahkan", result);
   };
 
@@ -61,7 +64,11 @@ export class UserController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    const result = await this.updateUserUseCase.execute(id, req.body);
+    const result = await this.updateUserUseCase.execute(
+      id,
+      req.body,
+      req.user?.userId,
+    );
     sendResponse(res, StatusCodes.OK, "User berhasil diupdate", result);
   };
 
@@ -84,7 +91,7 @@ export class UserController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    await this.deleteUserUseCase.execute(id);
+    await this.deleteUserUseCase.execute(id, req.user?.userId);
     sendResponse(res, StatusCodes.OK, "User berhasil dihapus");
   };
 }

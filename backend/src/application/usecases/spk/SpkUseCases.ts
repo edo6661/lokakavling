@@ -11,18 +11,20 @@ import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import type { CloudinaryService } from "../../../infrastructure/external/CloudinaryService.js";
 import { AppError } from "../../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
-import { Role } from "@prisma/client";
+import { ActionType, Role } from "@prisma/client";
 import type { NotificationService } from "../../../infrastructure/notifications/NotificationService.js";
 import {
   buildSpkApprovalSelesaiNotification,
   buildSpkMenungguApprovalNotification,
 } from "../../notifications/spkNotificationHelpers.js";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class CreateSpkUseCase {
   constructor(
     private readonly repo: ISpkRepository,
     private readonly cloudinary: CloudinaryService,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -52,6 +54,15 @@ export class CreateSpkUseCase {
       fileSpk,
       fileRab,
       diajukanOlehId: userId ?? data.diajukanOlehId,
+    });
+
+    await this.auditLogService?.record({
+      entityName: "Spk",
+      entityId: created.noSpk,
+      action: ActionType.CREATE,
+      before: null,
+      after: created,
+      userId: userId ?? null,
     });
 
     if (this.notificationService) {
@@ -143,10 +154,23 @@ export class GetSpkPaginatedUseCase {
 }
 
 export class DeleteSpkUseCase {
-  constructor(private readonly repo: ISpkRepository) {}
+  constructor(
+    private readonly repo: ISpkRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
 
-  async execute(id: number): Promise<void> {
+  async execute(id: number, actorUserId?: number): Promise<void> {
+    const existing = await this.repo.findById(id);
     await this.repo.delete(id);
+
+    await this.auditLogService?.record({
+      entityName: "Spk",
+      entityId: existing?.noSpk ?? id,
+      action: ActionType.DELETE,
+      before: existing,
+      after: null,
+      userId: actorUserId,
+    });
   }
 }
 
@@ -174,6 +198,7 @@ export class ApproveSpkUseCase {
   constructor(
     private readonly repo: ISpkRepository,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(id: number, userId: number, userRole: string): Promise<SpkEntity> {
@@ -184,7 +209,17 @@ export class ApproveSpkUseCase {
       );
     }
 
+    const before = await this.repo.findById(id);
     const approved = await this.repo.approve(id, userId);
+
+    await this.auditLogService?.record({
+      entityName: "Spk",
+      entityId: approved.noSpk,
+      action: ActionType.UPDATE,
+      before,
+      after: approved,
+      userId,
+    });
 
     if (this.notificationService) {
       try {
@@ -209,6 +244,7 @@ export class RejectSpkUseCase {
   constructor(
     private readonly repo: ISpkRepository,
     private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
   ) {}
 
   async execute(
@@ -224,7 +260,17 @@ export class RejectSpkUseCase {
       );
     }
 
+    const before = await this.repo.findById(id);
     const rejected = await this.repo.reject(id, userId, catatanPenolakan);
+
+    await this.auditLogService?.record({
+      entityName: "Spk",
+      entityId: rejected.noSpk,
+      action: ActionType.UPDATE,
+      before,
+      after: rejected,
+      userId,
+    });
 
     if (this.notificationService) {
       try {

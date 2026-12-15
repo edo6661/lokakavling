@@ -53,7 +53,10 @@ export class NotarisPembayaranController {
 
   setBsiCmsDilaporkan = async (req: Request, res: Response): Promise<void> => {
     const { ids, dilaporkan } = req.body as { ids: number[]; dilaporkan: boolean };
-    const result = await this.setBsiCmsDilaporkanUseCase.execute({ ids, dilaporkan });
+    const result = await this.setBsiCmsDilaporkanUseCase.execute(
+      { ids, dilaporkan },
+      req.user?.userId,
+    );
     const message = dilaporkan
       ? "Pembayaran ditandai sudah dilaporkan di BSI CMS"
       : "Tanda lapor BSI CMS dibatalkan";

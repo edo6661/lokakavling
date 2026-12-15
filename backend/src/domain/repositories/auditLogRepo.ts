@@ -1,5 +1,8 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
-import type { IAuditLogRepository } from "./IAuditLogRepo.js";
+import type {
+  IAuditLogRepository,
+  CreateAuditLogInput,
+} from "./IAuditLogRepo.js";
 import type {
   AuditLogResponseDTO,
   AuditLogFilterDTO,
@@ -8,6 +11,18 @@ import type { CursorPaginatedData } from "../../types/response.js";
 
 export class AuditLogRepository implements IAuditLogRepository {
   constructor(private readonly db: PrismaClient) {}
+
+  async create(data: CreateAuditLogInput): Promise<void> {
+    await this.db.auditLog.create({
+      data: {
+        entityName: data.entityName,
+        entityId: data.entityId,
+        action: data.action,
+        changes: data.changes as unknown as Prisma.InputJsonValue,
+        userId: data.userId ?? null,
+      },
+    });
+  }
 
   async findWithCursorPagination(
     limit: number,

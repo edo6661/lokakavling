@@ -47,7 +47,11 @@ export class ProgressPenjualanController {
     res: Response,
   ): Promise<void> => {
     const penjualanId = parseInt(req.params.id, 10);
-    const result = await this.updateUseCase.execute(penjualanId, req.body);
+    const result = await this.updateUseCase.execute(
+      penjualanId,
+      req.body,
+      req.user?.userId,
+    );
     sendResponse(
       res,
       StatusCodes.OK,

@@ -4,13 +4,37 @@ import type {
   RolePermissionFilterDTO,
   RolePermissionResponseDTO,
 } from "../../../domain/dtos/RolePermissionDTO.js";
+import { ActionType } from "@prisma/client";
+import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class UpsertRolePermissionUseCase {
-  constructor(private readonly repo: IRolePermissionRepository) {}
+  constructor(
+    private readonly repo: IRolePermissionRepository,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
+
   async execute(
     data: UpsertRolePermissionDTO,
+    actorUserId?: number,
   ): Promise<RolePermissionResponseDTO> {
-    return await this.repo.upsert(data);
+    const existingList = await this.repo.findAll({
+      role: data.role,
+      resource: data.resource,
+    });
+    const before = existingList[0] ?? null;
+
+    const result = await this.repo.upsert(data);
+
+    await this.auditLogService?.record({
+      entityName: "RolePermission",
+      entityId: result.id,
+      action: ActionType.UPDATE,
+      before,
+      after: result,
+      userId: actorUserId,
+    });
+
+    return result;
   }
 }
 

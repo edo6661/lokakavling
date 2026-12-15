@@ -46,7 +46,10 @@ export class KavlingController {
     req: TypedRequest<typeof createKavlingSchema.body>,
     res: Response,
   ): Promise<void> => {
-    const result = await this.createUseCase.execute(req.body);
+    const result = await this.createUseCase.execute(
+      req.body,
+      req.user?.userId,
+    );
     sendResponse(
       res,
       StatusCodes.CREATED,
@@ -64,7 +67,11 @@ export class KavlingController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    const result = await this.updateUseCase.execute(id, req.body);
+    const result = await this.updateUseCase.execute(
+      id,
+      req.body,
+      req.user?.userId,
+    );
     sendResponse(res, StatusCodes.OK, "Kavling berhasil diperbarui", result);
   };
 
@@ -101,7 +108,7 @@ export class KavlingController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    await this.deleteUseCase.execute(id);
+    await this.deleteUseCase.execute(id, req.user?.userId);
     sendResponse(res, StatusCodes.OK, "Kavling berhasil dihapus");
   };
   uploadDocument = async (

@@ -256,6 +256,7 @@ export class PenjualanController {
     const result = await this.createManualBatalUseCase.execute(
       req.body,
       createdBy,
+      req.user?.userId,
     );
 
     sendResponse(

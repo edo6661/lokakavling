@@ -24,7 +24,7 @@ export class RolePermissionController {
     req: TypedRequest<typeof upsertRolePermissionSchema.body>,
     res: Response,
   ): Promise<void> => {
-    const result = await this.upsertUseCase.execute(req.body);
+    const result = await this.upsertUseCase.execute(req.body, req.user?.userId);
     sendResponse(res, StatusCodes.OK, "Hak akses berhasil disimpan", result);
   };
 
