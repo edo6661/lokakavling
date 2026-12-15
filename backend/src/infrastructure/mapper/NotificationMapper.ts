@@ -1,5 +1,6 @@
 import type { Notification, Prisma } from "@prisma/client";
 import type { NotificationEntity } from "../../domain/entities/Notification.js";
+import type { CreateNotificationDTO } from "../../domain/dtos/NotificationDTO.js";
 
 export class NotificationMapper {
   static toDomain(row: Notification): NotificationEntity {
@@ -20,14 +21,14 @@ export class NotificationMapper {
   }
 
   static toCreateInput(
-    data: import("../../domain/dtos/NotificationDTO.js").CreateNotificationDTO,
+    data: CreateNotificationDTO,
   ): Prisma.NotificationCreateInput {
     return {
       user: { connect: { id: data.userId } },
       type: data.type,
       title: data.title,
       message: data.message,
-      data: data.data ?? undefined,
+      data: (data.data as Prisma.InputJsonValue | undefined) ?? undefined,
       linkPath: data.linkPath ?? null,
     };
   }

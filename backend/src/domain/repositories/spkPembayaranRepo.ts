@@ -30,7 +30,6 @@ import {
   calcSpkPembayaranNominal,
   calcSisaNilaiKontrak,
   getKasbonTargetTermin,
-  getPengurangTerminCapacity,
   getSpkTerminJenisForRecalc,
   getTerminPaymentStatus,
   isKasbonTargetTermin,
@@ -722,8 +721,8 @@ export class SpkPembayaranRepository implements ISpkPembayaranRepository {
           diajukanOleh: { connect: { id: diajukanOlehId } },
           ...this.mandorRekeningConnect(resolvedRekeningId),
           ...mapRequiredKasbonDokumen({
-            dokumenInvoice: dokumen!.dokumenInvoice,
-            dokumenMaterial: dokumen!.dokumenMaterial,
+            dokumenInvoice: dokumen.dokumenInvoice,
+            dokumenMaterial: dokumen.dokumenMaterial,
           }),
           kasbonBaris: {
             create: draft.kasbonBaris.map((b) => ({

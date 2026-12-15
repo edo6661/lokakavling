@@ -101,7 +101,7 @@ export function extractKodeBillingFromText(text: string): string | null {
     for (let j = i + 1; j < Math.min(i + 8, lines.length); j++) {
       const line = lines[j]!;
       if (/^DETAIL\s*BILLING/i.test(line)) break;
-      const lineMatch = line.match(/^(\d{10,20})$/);
+      const lineMatch = /^(\d{10,20})$/.exec(line);
       if (lineMatch?.[1]) {
         candidates.push(lineMatch[1]);
         break;

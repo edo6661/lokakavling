@@ -7,7 +7,7 @@ const PERIODE_FILTER_RE =
 export function parseIsoDateParts(
   iso: string,
 ): { year: number; month: number; day: number } | null {
-  const match = iso.match(ISO_DATE_RE);
+  const match = ISO_DATE_RE.exec(iso);
   if (!match) return null;
 
   const year = Number(match[1]);

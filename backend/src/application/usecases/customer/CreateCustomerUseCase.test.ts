@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { mock, type MockProxy } from "vitest-mock-extended";
 import { CreateCustomerUseCase } from "./CreateCustomerUseCase";
 import type { ICustomerRepository } from "../../../domain/repositories/ICustomerRepo";
+import type { IUserRepository } from "../../../domain/repositories/IUserRepo";
 
 describe("CreateCustomerUseCase", () => {
   let customerRepoMock: MockProxy<ICustomerRepository>;
@@ -9,7 +10,10 @@ describe("CreateCustomerUseCase", () => {
 
   beforeEach(() => {
     customerRepoMock = mock<ICustomerRepository>();
-    createCustomerUseCase = new CreateCustomerUseCase(customerRepoMock);
+    createCustomerUseCase = new CreateCustomerUseCase(
+      customerRepoMock,
+      mock<IUserRepository>(),
+    );
     vi.clearAllMocks();
   });
 

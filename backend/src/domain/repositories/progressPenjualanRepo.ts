@@ -88,7 +88,7 @@ export class ProgressPenjualanRepository implements IProgressPenjualanRepository
 
   private async finalizeUpdate(
     penjualanId: number,
-    data: UpdateProgressPenjualanDTO,
+    _data: UpdateProgressPenjualanDTO,
   ): Promise<ProgressPenjualanResponseDTO> {
     const updatedResult = await this.db.progressPenjualan.findUnique({
       where: { penjualanId },
@@ -129,13 +129,15 @@ export class ProgressPenjualanRepository implements IProgressPenjualanRepository
     const utama = slots[0];
     const utamaPajak = pajakMap.get(1)!;
 
-    await db.progressPenjualan.update({
-      where: { penjualanId },
-      data: {
-        biayaPph: utama.nilaiAjb > 0 ? utamaPajak.biayaPph : null,
-        biayaBphtb: utama.nilaiAjb > 0 ? utamaPajak.biayaBphtb : null,
-      },
-    });
+    if (utama) {
+      await db.progressPenjualan.update({
+        where: { penjualanId },
+        data: {
+          biayaPph: utama.nilaiAjb > 0 ? utamaPajak.biayaPph : null,
+          biayaBphtb: utama.nilaiAjb > 0 ? utamaPajak.biayaBphtb : null,
+        },
+      });
+    }
 
     for (let urutan = 2; urutan <= jumlah; urutan++) {
       const existingRow = progress.sertifikatTambahan.find(
@@ -271,15 +273,19 @@ export class ProgressPenjualanRepository implements IProgressPenjualanRepository
       updateData.nilaiAjb = data.nilaiAjb ?? null;
     }
 
+    const createData: Prisma.ProgressPenjualanSertifikatTambahanUncheckedCreateInput = {
+      penjualanId,
+      urutan,
+      ...(data.filePpjb !== undefined ? { filePpjb: data.filePpjb ?? null } : {}),
+      ...(data.fileAjb !== undefined ? { fileAjb: data.fileAjb ?? null } : {}),
+      ...(data.nilaiAjb !== undefined ? { nilaiAjb: data.nilaiAjb ?? null } : {}),
+    };
+
     if (data.nilaiAjb !== undefined) {
       await this.db.$transaction(async (tx) => {
         await tx.progressPenjualanSertifikatTambahan.upsert({
           where: { penjualanId_urutan: { penjualanId, urutan } },
-          create: {
-            penjualanId,
-            urutan,
-            ...updateData,
-          },
+          create: createData,
           update: updateData,
         });
         await this.recalculateAllPajakFromNilaiAjb(penjualanId, tx);
@@ -287,11 +293,7 @@ export class ProgressPenjualanRepository implements IProgressPenjualanRepository
     } else {
       await this.db.progressPenjualanSertifikatTambahan.upsert({
         where: { penjualanId_urutan: { penjualanId, urutan } },
-        create: {
-          penjualanId,
-          urutan,
-          ...updateData,
-        },
+        create: createData,
         update: updateData,
       });
     }

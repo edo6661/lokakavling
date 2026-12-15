@@ -1,9 +1,9 @@
 import {
-  NotarisPembayaranJenis,
   NotarisPembayaranStatus,
   Prisma,
 } from "@prisma/client";
-import type { PrismaClient } from "@prisma/client";
+import type { PrismaClient ,
+  NotarisPembayaranJenis} from "@prisma/client";
 import { sumBiayaBphtb } from "../progressPenjualan/progressPenjualanSertifikatUtils.js";
 
 type SyncClient = Prisma.TransactionClient | PrismaClient;

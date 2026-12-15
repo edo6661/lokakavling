@@ -43,11 +43,13 @@ const RESOURCES = [
   "BATAL_TRANSAKSI",
   "USER",
   "ROLE_PERMISSION",
+  "PERUMAHAN",
   "KAVLING",
   "NOTARIS",
   "BANK",
   "AUDIT_LOG",
   "CUSTOMER",
+  "CUSTOMER_DETAIL",
   "CUSTOMER_KAVLING",
   "TAGIHAN",
   "AGENT",
@@ -66,20 +68,33 @@ function hasResetFlag(args: string[]): boolean {
 }
 
 function buildRolePermissions(): Prisma.RolePermissionCreateManyInput[] {
-  const fullAccessRoles: Role[] = [Role.SUPERADMIN, Role.ADMIN];
   const entries: Prisma.RolePermissionCreateManyInput[] = [];
 
-  for (const role of fullAccessRoles) {
-    for (const resource of RESOURCES) {
-      entries.push({
-        role,
-        resource,
-        canCreate: true,
-        canRead: true,
-        canUpdate: true,
-        canDelete: true,
-      });
-    }
+  for (const resource of RESOURCES) {
+    entries.push({
+      role: Role.SUPERADMIN,
+      resource,
+      canCreate: true,
+      canRead: true,
+      canUpdate: true,
+      canDelete: true,
+    });
+  }
+
+  const adminRestrictedResources = new Set<Resource>([
+    "USER",
+    "ROLE_PERMISSION",
+  ]);
+  for (const resource of RESOURCES) {
+    const allowed = !adminRestrictedResources.has(resource);
+    entries.push({
+      role: Role.ADMIN,
+      resource,
+      canCreate: allowed,
+      canRead: allowed,
+      canUpdate: allowed,
+      canDelete: allowed,
+    });
   }
 
   const roleMatrices: Record<
@@ -92,10 +107,12 @@ function buildRolePermissions(): Prisma.RolePermissionCreateManyInput[] {
       PROGRESS_PENJUALAN: { r: true, u: true },
       GANTI_KAVLING: { r: true, u: true },
       BATAL_TRANSAKSI: { r: true, u: true },
+      PERUMAHAN: { r: true },
       KAVLING: { r: true },
       NOTARIS: { c: true, r: true, u: true },
       BANK: { c: true, r: true, u: true },
       CUSTOMER: { r: true },
+      CUSTOMER_DETAIL: { r: true },
       TAGIHAN: { c: true, r: true, u: true, d: true },
       AGENT: { r: true },
       FEE_AGENT: { c: true, r: true, u: true, d: true },
@@ -109,8 +126,10 @@ function buildRolePermissions(): Prisma.RolePermissionCreateManyInput[] {
       PROGRESS_PENJUALAN: { r: true, u: true },
       GANTI_KAVLING: { c: true, r: true },
       BATAL_TRANSAKSI: { c: true, r: true },
+      PERUMAHAN: { r: true },
       KAVLING: { r: true },
       CUSTOMER: { c: true, r: true, u: true },
+      CUSTOMER_DETAIL: { r: true },
       TAGIHAN: { r: true },
       AGENT: { c: true, r: true, u: true },
       FEE_AGENT: { r: true },
@@ -119,8 +138,10 @@ function buildRolePermissions(): Prisma.RolePermissionCreateManyInput[] {
     AGENT: {
       DASHBOARD: { r: true },
       PENJUALAN: { c: true, r: true },
+      PERUMAHAN: { r: true },
       KAVLING: { r: true },
       CUSTOMER: { c: true, r: true },
+      CUSTOMER_DETAIL: { r: true },
       FEE_AGENT: { r: true },
     },
     MANDOR: {
@@ -131,6 +152,7 @@ function buildRolePermissions(): Prisma.RolePermissionCreateManyInput[] {
     },
     PENGAWAS: {
       DASHBOARD: { r: true },
+      PERUMAHAN: { r: true },
       KAVLING: { r: true },
       SPK: { r: true, u: true },
       PROGRESS_PROYEK: { r: true, u: true },
@@ -139,14 +161,14 @@ function buildRolePermissions(): Prisma.RolePermissionCreateManyInput[] {
       DASHBOARD: { r: true },
       PENJUALAN: { r: true },
       PROGRESS_PENJUALAN: { r: true, u: true },
+      PERUMAHAN: { r: true },
       KAVLING: { r: true },
+      NOTARIS: { r: true },
       CUSTOMER: { r: true },
+      CUSTOMER_DETAIL: { r: true },
     },
     CUSTOMER: {
-      DASHBOARD: { r: true },
       CUSTOMER_KAVLING: { r: true },
-      TAGIHAN: { r: true, u: true },
-      PROGRESS_PROYEK: { r: true },
     },
   };
 

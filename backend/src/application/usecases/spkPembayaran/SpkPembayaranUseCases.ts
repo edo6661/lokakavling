@@ -27,7 +27,6 @@ import {
   type SpkPembayaranStatusRow,
   type SpkPengurangTerminRow,
 } from "../../../domain/spk/spkPembayaranCalc.js";
-import { resolveSpkTerminScheme } from "../../../domain/spk/spkTerminScheme.js";
 import type { CloudinaryService } from "../../../infrastructure/external/CloudinaryService.js";
 import type { NotificationService } from "../../../infrastructure/notifications/NotificationService.js";
 import {

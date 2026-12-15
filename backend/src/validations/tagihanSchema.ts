@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { TagihanTujuan } from "@prisma/client";
 import { emptyAsUndefined } from "./emptySchema.js";
-import {
-  cursorPaginationQuerySchema,
-  offsetPaginationQuerySchema,
-} from "./paginationSchema.js";
+import { offsetPaginationQuerySchema } from "./paginationSchema.js";
 import { PaymentStatus } from "@prisma/client";
 
 export const createTagihanSchema = {
@@ -43,7 +40,7 @@ export const getTagihansPaginatedSchema = {
       z.coerce.number().int().positive().optional(),
     ),
     status: emptyAsUndefined(z.nativeEnum(PaymentStatus).optional()),
-    kso: emptyAsUndefined(z.enum(["MAHLIGAI", "GAJAH"]).optional()),
+    kso: emptyAsUndefined(z.string().optional()),
   }),
 };
 

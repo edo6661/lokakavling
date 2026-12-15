@@ -3,7 +3,6 @@ import {
   SchemaType,
   type Schema,
 } from "@google/generative-ai";
-import { normalizeKasbonNamaSupplier } from "../../domain/spk/kasbonNamaSupplier.js";
 import { normalizeNopd } from "../utils/pbbPdfUtils.js";
 import { AppError } from "../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
@@ -38,8 +37,8 @@ const parseBonTanggalToIso = (raw: string | null | undefined): string | null => 
   const isoMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (isoMatch) return s;
 
-  const dmySpace = /^(\d{1,2})[\/\-.](\d{1,2})\s+(\d{2,4})$/.exec(s);
-  const dmy = dmySpace ?? /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/.exec(s);
+  const dmySpace = /^(\d{1,2})[/.-](\d{1,2})\s+(\d{2,4})$/.exec(s);
+  const dmy = dmySpace ?? /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(s);
   if (dmy) {
     const day = Number(dmy[1]);
     const month = Number(dmy[2]);
@@ -67,10 +66,8 @@ const KASBON_BON_EXAMPLES_DIR = join(
   "kasbon",
 );
 
-const loadKasbonBonExampleParts = (): Array<
-  { text: string } | { inlineData: { data: string; mimeType: string } }
-> => {
-  const examples: Array<{ file: string; hint: string }> = [
+const loadKasbonBonExampleParts = (): ({ text: string } | { inlineData: { data: string; mimeType: string } })[] => {
+  const examples: { file: string; hint: string }[] = [
     {
       file: "tulisan_tangan_1.jpeg",
       hint: `Contoh nota tulisan tangan (MITRA BANGUNAN): kolom Banyaknya | Nama Barang | Harga Satuan | Jumlah.
@@ -92,9 +89,7 @@ Barang valid: "Dn Plok" Jumlah 370000, "terpal 4x6" Jumlah 200000. Abaikan baris
     },
   ];
 
-  const parts: Array<
-    { text: string } | { inlineData: { data: string; mimeType: string } }
-  > = [{ text: "REFERENSI FORMAT BON (bukan gambar yang diekstrak):" }];
+  const parts: ({ text: string } | { inlineData: { data: string; mimeType: string } })[] = [{ text: "REFERENSI FORMAT BON (bukan gambar yang diekstrak):" }];
 
   for (const ex of examples) {
     const path = join(KASBON_BON_EXAMPLES_DIR, ex.file);
@@ -130,7 +125,7 @@ const isKasbonRekeningNoiseLine = (keterangan: string): boolean => {
   if (BANK_NAME_PATTERN.test(k.replace(/\s+/g, " "))) return true;
 
   const digitsOnly = k.replace(/[^\d]/g, "");
-  if (digitsOnly.length >= 8 && digitsOnly.length <= 20 && /^\d[\d.\s\-]{6,}\.?$/.test(k)) {
+  if (digitsOnly.length >= 8 && digitsOnly.length <= 20 && /^\d[\d.\s-]{6,}\.?$/.test(k)) {
     return true;
   }
 
@@ -542,7 +537,7 @@ ATURAN:
       interface RawBonJson {
         namaSupplier?: string | null;
         tanggal?: string | null;
-        items?: Array<{ keterangan?: string; nominal?: number | string }>;
+        items?: { keterangan?: string; nominal?: number | string }[];
       }
 
       const parsed = JSON.parse(responseText) as RawBonJson;

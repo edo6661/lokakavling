@@ -8,6 +8,7 @@ describe("BankRekeningPtMapper", () => {
       namaBank: "BCA",
       noRekening: "1234567890",
       atasNama: "PT LokaKavling Group",
+      perumahanId: 1,
       createdAt: new Date(),
     };
 

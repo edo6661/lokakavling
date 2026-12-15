@@ -26,6 +26,7 @@ describe("Integration Test: BankRekeningPtRepository", () => {
         namaBank: "BCA",
         noRekening: "123456789",
         atasNama: "PT LokaKavling",
+        perumahanId: 1,
       };
 
       const result = await repo.create(data);
@@ -41,7 +42,7 @@ describe("Integration Test: BankRekeningPtRepository", () => {
     });
 
     it("harus melempar ConflictError jika nomor rekening sudah terdaftar", async () => {
-      const data = { namaBank: "BCA", noRekening: "111222", atasNama: "PT A" };
+      const data = { namaBank: "BCA", noRekening: "111222", atasNama: "PT A", perumahanId: 1 };
       await repo.create(data);
 
       await expect(repo.create(data)).rejects.toThrow(ConflictError);
@@ -54,6 +55,7 @@ describe("Integration Test: BankRekeningPtRepository", () => {
         namaBank: "BNI",
         noRekening: "333",
         atasNama: "PT B",
+        perumahanId: 1,
       });
       const found = await repo.findById(created.id);
 
@@ -68,6 +70,7 @@ describe("Integration Test: BankRekeningPtRepository", () => {
         namaBank: "Mandiri",
         noRekening: "444",
         atasNama: "PT C",
+        perumahanId: 1,
       });
 
       const updated = await repo.update(created.id, { namaBank: "BSI" });
@@ -81,11 +84,13 @@ describe("Integration Test: BankRekeningPtRepository", () => {
         namaBank: "BCA",
         noRekening: "123",
         atasNama: "PT A",
+        perumahanId: 1,
       });
       const created2 = await repo.create({
         namaBank: "BNI",
         noRekening: "456",
         atasNama: "PT B",
+        perumahanId: 1,
       });
 
       await expect(
@@ -100,6 +105,7 @@ describe("Integration Test: BankRekeningPtRepository", () => {
         namaBank: "BRI",
         noRekening: "999",
         atasNama: "PT D",
+        perumahanId: 1,
       });
       await repo.delete(created.id);
 

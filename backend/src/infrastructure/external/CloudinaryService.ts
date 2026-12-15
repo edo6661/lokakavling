@@ -17,7 +17,7 @@ function assertSecureUrl(
   result: { secure_url?: string } | null | undefined,
 ): string {
   const url = result?.secure_url?.trim();
-  if (!url || !url.startsWith("http")) {
+  if (!url?.startsWith("http")) {
     throw new AppError(
       StatusCodes.INTERNAL_SERVER_ERROR,
       "Gagal mendapatkan URL file dari penyimpanan cloud. Silakan coba unggah lagi.",
@@ -165,7 +165,7 @@ export class CloudinaryService {
           try {
             resolve(assertSecureUrl(result));
           } catch (err) {
-            reject(err);
+            reject(err instanceof Error ? err : new Error(String(err)));
           }
         },
       );
@@ -219,7 +219,7 @@ export class CloudinaryService {
     } catch (error) {
       if (
         error instanceof AppError &&
-        error.statusCode === StatusCodes.REQUEST_TOO_LONG &&
+        error.statusCode === Number(StatusCodes.REQUEST_TOO_LONG) &&
         this.r2
       ) {
         return this.uploadToR2(finalBuffer, folder, {

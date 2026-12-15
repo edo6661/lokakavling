@@ -1,6 +1,6 @@
 import { AppError } from "../../domain/errors/AppError.js";
 import { StatusCodes } from "http-status-codes";
-import { execSync } from "child_process";
+import { execFileSync } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
@@ -33,11 +33,14 @@ export function unlockPdf(buffer: Buffer, password?: string): Buffer {
     // --decrypt pada PDF tidak terenkripsi tetap menghasilkan PDF valid
     // --warning-exit-0: PDF rusak/non-standar (mis. scan KK) sering berhasil diproses
     // dengan peringatan; tanpa flag ini qpdf exit 3 dan execSync menganggap gagal
-    const passwordArg = password ? `--password=${password}` : "";
-    execSync(
-      `qpdf --warning-exit-0 ${passwordArg} --decrypt "${inputPath}" "${outputPath}"`,
-      { stdio: "pipe" },
-    );
+    const qpdfArgs = [
+      "--warning-exit-0",
+      ...(password ? [`--password=${password}`] : []),
+      "--decrypt",
+      inputPath,
+      outputPath,
+    ];
+    execFileSync("qpdf", qpdfArgs, { stdio: "pipe", timeout: 15000 });
 
     return fs.readFileSync(outputPath);
   } catch (err: unknown) {

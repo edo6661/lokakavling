@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   authenticate,
   requirePermission,
+  requireRole,
 } from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validate.js";
 import { upload } from "../../middlewares/upload.js";
@@ -34,14 +35,16 @@ export const createTukangRoutes = (controller: TukangController): Router => {
 
   router.post(
     "/",
-    requirePermission(["SPK", "PROGRESS_PROYEK"], "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR"]),
+    requirePermission(["SPK", "PROGRESS_PROYEK"], "create"),
     validate(upsertTukangSchema),
     controller.upsert,
   );
 
   router.post(
     "/:nik/upload-ktp",
-    requirePermission(["SPK", "PROGRESS_PROYEK"], "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR"]),
+    requirePermission(["SPK", "PROGRESS_PROYEK"], "update"),
     upload.single("file"),
     validate(uploadTukangKtpSchema),
     controller.uploadKtp,
@@ -49,7 +52,8 @@ export const createTukangRoutes = (controller: TukangController): Router => {
 
   router.delete(
     "/:id",
-    requirePermission(["SPK", "PROGRESS_PROYEK"], "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR"]),
+    requirePermission(["SPK", "PROGRESS_PROYEK"], "delete"),
     validate(deleteTukangSchema),
     controller.delete,
   );

@@ -387,14 +387,10 @@ export class PenjualanController {
   };
 
   lunaskanBookingFee = async (
-    req: TypedRequest<
-      undefined,
-      any,
-      { id: string }
-    >,
+    req: Request,
     res: Response,
   ): Promise<void> => {
-    const { id } = req.params;
+    const { id } = req.params as { id: string };
     const result = await this.lunaskanBookingFeeUseCase.execute(id);
     const message = result.alreadyLunas
       ? "Booking fee sudah lunas sebelumnya."

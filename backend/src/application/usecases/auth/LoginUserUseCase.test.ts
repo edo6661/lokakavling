@@ -6,7 +6,7 @@ import { StatusCodes } from "http-status-codes";
 import type { UserEntity } from "../../../domain/entities/User";
 import jwt from "jsonwebtoken";
 import * as hashingUtils from "../../../utils/hashing";
-import { Role } from "@prisma/client";
+import { Role, type PrismaClient } from "@prisma/client";
 
 vi.mock("jsonwebtoken");
 vi.mock("../../../utils/hashing");
@@ -17,7 +17,7 @@ describe("LoginUserUseCase", () => {
 
   beforeEach(() => {
     userRepoMock = mock<IUserRepository>();
-    loginUserUseCase = new LoginUserUseCase(userRepoMock);
+    loginUserUseCase = new LoginUserUseCase(userRepoMock, mock<PrismaClient>());
     vi.clearAllMocks();
   });
 

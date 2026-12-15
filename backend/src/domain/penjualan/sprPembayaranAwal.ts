@@ -1,17 +1,17 @@
-export type SprPembayaranAwalRow = {
+export interface SprPembayaranAwalRow {
   keterangan: string;
   jatuhTempo: Date;
   nominal: number;
-};
+}
 
-type PenjualanSprSource = {
+interface PenjualanSprSource {
   tanggal: Date;
   caraPembayaran?: string | null;
   bookingFee?: unknown;
   dp?: unknown;
   dpDibayar?: unknown;
   dpTidakDibayar?: unknown;
-};
+}
 
 const toAmount = (value: unknown): number => {
   if (value == null) return 0;

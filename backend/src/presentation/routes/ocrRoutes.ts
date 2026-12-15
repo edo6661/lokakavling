@@ -1,5 +1,9 @@
 import { Router } from "express";
-import { authenticate } from "../../middlewares/authMiddleware.js";
+import {
+  authenticate,
+  requirePermission,
+  requireRole,
+} from "../../middlewares/authMiddleware.js";
 import { upload } from "../../middlewares/upload.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -15,6 +19,8 @@ export const createOcrRoutes = (controller: OcrController): Router => {
 
   router.post(
     "/extract-ktp",
+    requireRole(["SUPERADMIN", "ADMIN", "MARKETING", "AGENT", "FINANCE", "MANDOR"]),
+    requirePermission(["CUSTOMER", "AGENT", "PENJUALAN", "SPK"], "read"),
     upload.single("foto_ktp"),
     validate(ocrExtractSchema),
     controller.extractKtpData,
@@ -22,6 +28,8 @@ export const createOcrRoutes = (controller: OcrController): Router => {
 
   router.post(
     "/extract-kasbon-bon",
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS", "FINANCE"]),
+    requirePermission(["SPK", "PROGRESS_PROYEK"], "read"),
     upload.single("foto_bon"),
     validate(ocrKasbonBonExtractSchema),
     controller.extractKasbonBon,

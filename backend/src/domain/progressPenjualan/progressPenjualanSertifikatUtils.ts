@@ -111,7 +111,7 @@ export function sumBiayaPph(
 
 export function isSertifikatSlotComplete(
   slot: ProgressSertifikatSlot | null | undefined,
-  fields: Array<keyof ProgressSertifikatSlot>,
+  fields: (keyof ProgressSertifikatSlot)[],
 ): boolean {
   if (!slot) return false;
   return fields.every((field) => {
@@ -127,12 +127,12 @@ export function isAllSertifikatTanahFilesComplete(
     fileSertifikatTanah?: string | null;
     fileNopPbb?: string | null;
   },
-  tambahan: Array<{
+  tambahan: {
     urutan: number;
     filePbg?: string | null;
     fileSertifikatTanah?: string | null;
     fileNopPbb?: string | null;
-  }> = [],
+  }[] = [],
 ): boolean {
   for (let urutan = 1; urutan <= jumlahSertifikatTanah; urutan++) {
     const row =

@@ -80,7 +80,7 @@ export class UpdatePenjualanUseCase {
 
       const updateData: Prisma.PenjualanUpdateInput = {};
 
-      if (data.agent !== undefined && data.agent.trim()) {
+      if (data.agent?.trim()) {
         const agentNama = data.agent.trim();
         const currentAgentNama = old.agent?.nama ?? null;
 

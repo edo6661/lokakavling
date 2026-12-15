@@ -1,4 +1,4 @@
-import { Server as SocketIOServer } from "socket.io";
+import { Server as SocketIOServer, type Socket } from "socket.io";
 import type { Server } from "http";
 import jwt from "jsonwebtoken";
 import { Role } from "@prisma/client";
@@ -89,7 +89,7 @@ export class SocketService {
   }
 
   private async joinUserRooms(
-    socket: import("socket.io").Socket,
+    socket: Socket,
     user: JwtUserPayload,
   ): Promise<void> {
     try {

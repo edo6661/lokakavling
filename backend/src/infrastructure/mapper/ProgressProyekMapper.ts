@@ -19,10 +19,10 @@ export type ProgressProyekWithRelations = Prisma.ProgressProyekGetPayload<{
   include: typeof progressProyekInclude;
 }>;
 
-export type ProgressProyekMapperOptions = {
+export interface ProgressProyekMapperOptions {
   pekerjaanItemCount?: number;
   isInfra?: boolean;
-};
+}
 
 export class ProgressProyekMapper {
   static readonly include = progressProyekInclude;

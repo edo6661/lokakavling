@@ -1,5 +1,5 @@
-import type { PrismaClient, SpkPembayaranStatus } from "@prisma/client";
-import { Prisma } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type {
   BiayaProyekReportDTO,
   BiayaProyekReportFilterDTO,
@@ -263,7 +263,7 @@ export class GetBiayaProyekReportUseCase {
           jenis: p.jenis,
           jenisLabel: SPK_PEMBAYARAN_JENIS_LABEL[p.jenis],
           nominal,
-          status: p.status as SpkPembayaranStatus,
+          status: p.status,
           keterangan: p.keterangan,
           tanggalPembayaran: toIsoDate(p.tanggalPembayaran),
           tanggalPo: toIsoDate(p.tanggalPo),

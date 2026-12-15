@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
   DashboardDrilldownQueryDTO,
   DrilldownItemDTO,
@@ -220,7 +220,7 @@ export class GetDashboardDrilldownUseCase {
             ...buildPenjualanCaraWhere(penjualanBulanFilter.caraPembayaran),
             status: { not: "BATAL" },
             createdAt: { gte: start, lte: end },
-          },
+          } as Prisma.PenjualanWhereInput,
           orderBy: { createdAt: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
@@ -242,7 +242,7 @@ export class GetDashboardDrilldownUseCase {
             ...buildPenjualanCaraWhere(penjualanPeriodeFilter.caraPembayaran),
             status: { not: "BATAL" },
             createdAt: { gte: range.start, lte: range.end },
-          },
+          } as Prisma.PenjualanWhereInput,
           orderBy: { createdAt: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,

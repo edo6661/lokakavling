@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   authenticate,
   requirePermission,
+  requireRole,
 } from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validate.js";
 import { upload } from "../../middlewares/upload.js";
@@ -51,6 +52,7 @@ export const createKodeBillingPphRoutes = (
 
   router.patch(
     "/:id/upload-bukti",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     validate(kodeBillingPphIdParamsSchema),
     upload.single("file"),

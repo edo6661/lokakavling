@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   authenticate,
   requirePermission,
+  requireRole,
 } from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -65,6 +66,7 @@ export const createReportRoutes = (controller: ReportController): Router => {
 
   router.get(
     "/keuangan",
+    requireRole(["SUPERADMIN", "ADMIN", "FINANCE"]),
     requirePermission(["LAPORAN", "TAGIHAN"], "read"),
     validate(getKeuanganReportSchema),
     controller.getKeuangan,

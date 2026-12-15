@@ -4,6 +4,9 @@ import { UserController } from "./userController";
 import type { GetAllUsersUseCase } from "../../application/usecases/user/GetAllUsersUseCase";
 import type { UpdateUserUseCase } from "../../application/usecases/user/UpdateUserUseCase";
 import type { GetUsersPaginatedUseCase } from "../../application/usecases/user/GetUsersPaginatedUseCase";
+import type { CreateUserUseCase } from "../../application/usecases/user/CreateUserUseCase";
+import type { GetUserByIdUseCase } from "../../application/usecases/user/GetUserByIdUseCase";
+import type { DeleteUserUseCase } from "../../application/usecases/user/DeleteUserUseCase";
 import { StatusCodes } from "http-status-codes";
 import type { Request, Response } from "express";
 
@@ -28,6 +31,9 @@ describe("UserController", () => {
       getAllUsersUseCase,
       updateUserUseCase,
       getUsersPaginatedUseCase,
+      mock<CreateUserUseCase>(),
+      mock<GetUserByIdUseCase>(),
+      mock<DeleteUserUseCase>(),
     );
 
     req = {};

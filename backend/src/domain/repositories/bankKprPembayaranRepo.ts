@@ -1,5 +1,5 @@
-import { BankKprPembayaranStatus, Prisma } from "@prisma/client";
-import type { PrismaClient } from "@prisma/client";
+import { BankKprPembayaranStatus } from "@prisma/client";
+import type { PrismaClient , Prisma } from "@prisma/client";
 import type { IBankKprPembayaranRepository } from "./IBankKprPembayaranRepo.js";
 import type {
   BayarBankKprPembayaranDTO,

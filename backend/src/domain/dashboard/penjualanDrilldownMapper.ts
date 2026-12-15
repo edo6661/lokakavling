@@ -39,7 +39,7 @@ function resolveBookingFeePaymentDate(
   tagihan: PenjualanDrilldownRow["tagihan"],
 ): string | undefined {
   const bookingFee = tagihan[0];
-  if (!bookingFee || bookingFee.status !== "LUNAS") return undefined;
+  if (bookingFee?.status !== "LUNAS") return undefined;
   return bookingFee.jatuhTempo.toISOString().substring(0, 10);
 }
 

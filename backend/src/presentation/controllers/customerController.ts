@@ -46,7 +46,10 @@ export class CustomerController {
     req: TypedRequest<typeof createCustomerSchema.body>,
     res: Response,
   ): Promise<void> => {
-    const result = await this.createCustomerUseCase.execute(req.body);
+    const result = await this.createCustomerUseCase.execute({
+      ...req.body,
+      nikKtp: req.body.nikKtp ?? "",
+    });
     sendResponse(
       res,
       StatusCodes.CREATED,
@@ -175,8 +178,9 @@ export class CustomerController {
       result,
     );
   };
-  exportExcel = async (_req: Request, res: Response): Promise<void> => {
-    const excelBuffer = await this.exportCustomersUseCase.execute();
+  exportExcel = async (req: Request, res: Response): Promise<void> => {
+    const agentId = await resolveAgentIdFilter(req);
+    const excelBuffer = await this.exportCustomersUseCase.execute(agentId);
     const timestamp = new Date().toISOString().slice(0, 10);
     const filename = `Data_Customer_${timestamp}.xlsx`;
 
@@ -188,8 +192,9 @@ export class CustomerController {
     res.status(StatusCodes.OK).send(excelBuffer);
   };
 
-  exportPdf = async (_req: Request, res: Response): Promise<void> => {
-    const pdfBuffer = await this.exportCustomersPdfUseCase.execute();
+  exportPdf = async (req: Request, res: Response): Promise<void> => {
+    const agentId = await resolveAgentIdFilter(req);
+    const pdfBuffer = await this.exportCustomersPdfUseCase.execute(agentId);
     const timestamp = new Date().toISOString().slice(0, 10);
     const filename = `Data_Customer_${timestamp}.pdf`;
 
@@ -247,11 +252,29 @@ export class CustomerController {
     sendResponse(res, StatusCodes.OK, "Dokumen berhasil diunggah", result);
   };
   uploadMyTagihan = async (req: Request, res: Response): Promise<void> => {
+    const userId = req.user?.userId;
+    if (!userId) {
+      throw new AppError(StatusCodes.UNAUTHORIZED, "User tidak valid");
+    }
+
     const id = parseInt(req.params.id as string, 10);
     if (isNaN(id)) {
       sendResponse(res, StatusCodes.BAD_REQUEST, "ID tidak valid");
       return;
     }
+
+    const dashboardData =
+      await this.getCustomerDashboardUseCase.execute(userId);
+    const ownsTagihan = dashboardData.transaksi.some((trx) =>
+      trx.tagihan.some((t) => t.id === id),
+    );
+    if (!ownsTagihan) {
+      throw new AppError(
+        StatusCodes.FORBIDDEN,
+        "Anda tidak memiliki akses untuk tagihan ini",
+      );
+    }
+
     const files = req.files as Express.Multer.File[] | undefined;
     const buffers =
       files?.map((file) => file.buffer) ??

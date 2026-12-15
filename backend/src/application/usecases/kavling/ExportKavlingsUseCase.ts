@@ -35,7 +35,9 @@ const STATUS_FONT: Record<UnitStatus, string> = {
 
 const getDefaultDiskon = (namaTipe: string): number => {
   const tipeKavling = namaTipe?.toLowerCase() || "";
-  return tipeKavling === "aruna" ? 10000000 : 6000000;
+  return tipeKavling.includes("premium") || tipeKavling.includes("60")
+    ? 10000000
+    : 6000000;
 };
 
 const sanitizeSheetName = (name: string): string => {
@@ -71,7 +73,7 @@ const styleHeaderRow = (worksheet: ExcelJS.Worksheet) => {
 
 const appendDataRows = (worksheet: ExcelJS.Worksheet, items: KavlingEntity[]) => {
   items.forEach((item) => {
-    const status = item.status as UnitStatus;
+    const status = item.status;
     const row = worksheet.addRow({
       blok: item.blok,
       nomorUnit: item.nomorUnit,

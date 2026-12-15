@@ -1,9 +1,9 @@
 import {
-  BankKprPembayaranJenis,
   BankKprPembayaranStatus,
   Prisma,
 } from "@prisma/client";
-import type { PrismaClient } from "@prisma/client";
+import type { PrismaClient ,
+  BankKprPembayaranJenis} from "@prisma/client";
 
 type SyncClient = Prisma.TransactionClient | PrismaClient;
 
@@ -55,7 +55,7 @@ async function loadSyncContext(
     },
   });
 
-  if (!penjualan || penjualan.caraPembayaran !== "KPR") return null;
+  if (penjualan?.caraPembayaran !== "KPR") return null;
 
   return {
     biayaKpr: penjualan.biayaKpr ? Number(penjualan.biayaKpr) : 0,

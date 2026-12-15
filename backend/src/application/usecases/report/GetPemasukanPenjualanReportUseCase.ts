@@ -1,5 +1,5 @@
 import type { PrismaClient, TagihanTujuan } from "@prisma/client";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type { PaymentMethod } from "@prisma/client";
 import type {
   PemasukanPenjualanBucketDTO,
@@ -36,11 +36,11 @@ function toOptionalInt(value: unknown): number | undefined {
 }
 
 function extractCicilanOrder(pembayaran: string): number {
-  const match = pembayaran.match(/(\d+)/);
+  const match = /(\d+)/.exec(pembayaran);
   return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
 }
 
-type TagihanRow = {
+interface TagihanRow {
   id: number;
   noTagihan: string;
   nominal: unknown;
@@ -51,9 +51,9 @@ type TagihanRow = {
   fileBukti: string | null;
   fileBuktiList: Prisma.JsonValue | null;
   updatedAt: Date;
-};
+}
 
-type PenjualanRow = {
+interface PenjualanRow {
   id: number;
   noTransaksi: string;
   hargaJual: Prisma.Decimal | null;
@@ -67,7 +67,7 @@ type PenjualanRow = {
     perumahan: { nama: string };
   };
   tagihan: TagihanRow[];
-};
+}
 
 const penjualanSelect = {
   id: true,
@@ -216,13 +216,13 @@ function mapPenjualanRowToItem(row: PenjualanRow): PemasukanPenjualanReportItemD
   };
 }
 
-type SummarySourceRow = {
+interface SummarySourceRow {
   hargaJual: Prisma.Decimal | null;
   dp: Prisma.Decimal | null;
   bookingFee: Prisma.Decimal | null;
   caraPembayaran: string | null;
   tagihan: TagihanRow[];
-};
+}
 
 function buildSummary(rows: SummarySourceRow[]) {
   return rows.reduce(

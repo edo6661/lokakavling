@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type RequestHandler } from "express";
 import {
   authenticate,
   requirePermission,
@@ -45,7 +45,7 @@ export const createFakturPajakPpnRoutes = (
     "/penjualan/:penjualanId",
     requirePermission("PROGRESS_PENJUALAN", "update"),
     validate(deleteFakturPajakPpnSchema),
-    controller.deleteByPenjualan,
+    controller.deleteByPenjualan as unknown as RequestHandler,
   );
 
   return router;

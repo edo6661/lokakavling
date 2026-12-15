@@ -44,7 +44,9 @@ export class SpkController {
     req: TypedRequest<typeof createSpkSchema.body>,
     res: Response,
   ): Promise<void> => {
-    const { fileSpkBuffer, fileRabBuffer } = getSpkUploadBuffers(req);
+    const { fileSpkBuffer, fileRabBuffer } = getSpkUploadBuffers(
+      req as unknown as Request,
+    );
     const result = await this.createUseCase.execute(
       omitUndefined(req.body),
       fileSpkBuffer,
@@ -63,7 +65,9 @@ export class SpkController {
     res: Response,
   ): Promise<void> => {
     const id = parseInt(req.params.id, 10);
-    const { fileSpkBuffer, fileRabBuffer } = getSpkUploadBuffers(req);
+    const { fileSpkBuffer, fileRabBuffer } = getSpkUploadBuffers(
+      req as unknown as Request,
+    );
     const result = await this.updateUseCase.execute(
       id,
       omitUndefined(req.body),

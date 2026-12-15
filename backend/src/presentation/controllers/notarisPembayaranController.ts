@@ -38,7 +38,7 @@ export class NotarisPembayaranController {
 
   bayar = async (req: Request, res: Response): Promise<void> => {
     const id = parseInt(routeParam(req.params.id), 10);
-    const file = req.file as Express.Multer.File | undefined;
+    const file = req.file;
     const tanggalRaw = req.body?.tanggalPembayaran;
     const tanggalPembayaran = tanggalRaw ? new Date(tanggalRaw) : undefined;
 

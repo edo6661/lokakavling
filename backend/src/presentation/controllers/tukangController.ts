@@ -56,7 +56,7 @@ export class TukangController {
     try {
       const result = await this.tukangRepo.upsertForUser(
         req.body,
-        this.listContext(req),
+        this.listContext(req as unknown as Request),
       );
       sendResponse(res, StatusCodes.OK, "Data tukang berhasil disimpan", result);
     } catch (err) {

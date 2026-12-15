@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 import {
   authenticate,
   requirePermission,
+  requireRole,
 } from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validate.js";
 import { upload } from "../../middlewares/upload.js";
@@ -52,61 +53,70 @@ export const createSpkPembayaranRoutes = (
 
   router.put(
     "/spk/:spkId/kasbon-draft",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     validate(saveSpkKasbonDraftSchema),
     controller.saveKasbonDraft as unknown as RequestHandler,
   );
 
   router.post(
     "/spk/:spkId/kasbon-draft/submit",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     validate(submitSpkKasbonDraftSchema),
     controller.submitKasbonDraft as unknown as RequestHandler,
   );
 
   router.post(
     "/upload-foto-bon",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     upload.single("foto_bon"),
     controller.uploadFotoBon,
   );
 
   router.post(
     "/upload-dokumen-pengajuan",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     upload.single("dokumen_pengajuan"),
     controller.uploadDokumenPengajuan,
   );
 
   router.post(
     "/spk/:spkId",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     validate(createSpkPembayaranSchema),
     controller.createRequest as unknown as RequestHandler,
   );
 
   router.patch(
     "/:id/kasbon",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     validate(updateSpkKasbonSchema),
     controller.updateKasbon as unknown as RequestHandler,
   );
 
   router.patch(
     "/:id/upah",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN", "MANDOR", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
     validate(updateSpkUpahSchema),
     controller.updateUpah as unknown as RequestHandler,
   );
 
   router.delete(
     "/:id",
-    requirePermission("SPK", "read"),
+    requireRole(["SUPERADMIN", "ADMIN"]),
+    requirePermission("SPK", "delete"),
     controller.deletePengurangan,
   );
 
   router.patch(
     "/:id/approve",
+    requireRole(["SUPERADMIN", "ADMIN", "PENGAWAS"]),
     requirePermission("SPK", "update"),
     validate(approveSpkPembayaranSchema),
     controller.approve as unknown as RequestHandler,
@@ -114,6 +124,7 @@ export const createSpkPembayaranRoutes = (
 
   router.patch(
     "/:id/bayar",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     upload.array("buktiPembayaran", 10),
     validate(bayarSpkPembayaranSchema),
@@ -122,6 +133,7 @@ export const createSpkPembayaranRoutes = (
 
   router.patch(
     "/:id/bukti",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     upload.array("buktiPembayaran", 10),
     validate(addBuktiSpkPembayaranSchema),
@@ -130,6 +142,7 @@ export const createSpkPembayaranRoutes = (
 
   router.delete(
     "/:id/bukti",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     validate(removeBuktiSpkPembayaranSchema),
     controller.removeBukti as unknown as RequestHandler,
@@ -137,6 +150,7 @@ export const createSpkPembayaranRoutes = (
 
   router.patch(
     "/bsi-cms-dilaporkan",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     validate(setBsiCmsDilaporkanSchema),
     controller.setBsiCmsDilaporkan,

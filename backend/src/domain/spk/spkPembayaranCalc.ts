@@ -13,7 +13,6 @@ import {
   getTerminStep,
   isKasbonTargetTermin,
   isTerminJenisForScheme,
-  type SpkCustomTerminStep,
   type SpkTerminPembayaranJenis,
   type SpkTerminSchemeInput,
   type SpkTerminSchemeKey,
@@ -313,12 +312,11 @@ export function getKasbonTargetTermin(
   const targets = getKasbonTargetSteps(scheme);
   const terminStatus = getTerminPaymentStatus(pembayaranList, terminScheme);
 
-  for (let i = 0; i < targets.length; i++) {
-    const step = targets[i]!;
+  for (const step of targets) {
     const target = step.jenis as SpkKasbonTargetTermin;
     const terminRow = pembayaranList.find((p) => p.jenis === step.jenis);
 
-    if (!terminRow || terminRow.status !== "SUDAH_DIBAYAR") {
+    if (terminRow?.status !== "SUDAH_DIBAYAR") {
       if (
         options?.nilaiKontrak != null &&
         options.nilaiKontrak > 0 &&

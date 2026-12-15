@@ -119,14 +119,13 @@ export class TagihanRepository implements ITagihanRepository {
     if (filters?.status) where.status = filters.status;
 
     if (filters?.kso) {
-      const ksoKeyword = filters.kso === "MAHLIGAI" ? "Mahligai" : "Gajah";
       where.penjualan = {
         AND: [
           { status: { not: "BATAL" } },
           {
             kavling: {
               rekeningTujuan: {
-                atasNama: { contains: ksoKeyword },
+                atasNama: { contains: filters.kso },
               },
             },
           },

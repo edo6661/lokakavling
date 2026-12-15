@@ -96,7 +96,7 @@ export class UploadProgressDocumentUseCase {
     }
 
     if (existing[docType]) {
-      await this.cloudinaryService.deleteImageByUrl(existing[docType]!);
+      await this.cloudinaryService.deleteImageByUrl(existing[docType]);
     }
 
     const fileUrl = await this.cloudinaryService.uploadFile(

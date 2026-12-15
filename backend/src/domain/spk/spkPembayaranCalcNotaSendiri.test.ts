@@ -19,7 +19,7 @@ describe("SPK Pembayaran Nota Material Sendiri (isMandorSendiri)", () => {
         jenis: "KASBON",
         nominal: 5000000,
         status: "SUDAH_DIBAYAR",
-        mengurangiTermin: "TERMIN_1",
+        mengurangiTermin: "TERMIN_55",
         isMandorSendiri: false,
       },
       {
@@ -45,7 +45,6 @@ describe("SPK Pembayaran Nota Material Sendiri (isMandorSendiri)", () => {
         id: 1,
         jenis: "KASBON",
         nominal: 10000000,
-        status: "SUDAH_DIBAYAR",
         mengurangiTermin: null,
         isMandorSendiri: true, // Non-reimburse
       },
@@ -57,7 +56,7 @@ describe("SPK Pembayaran Nota Material Sendiri (isMandorSendiri)", () => {
     const validation = validatePengurangTerminNominal(
       nilaiKontrak,
       activePengurangRows,
-      "TERMIN_1",
+      "TERMIN_55",
       20000000, // Request 20jt
     );
 
@@ -72,7 +71,7 @@ describe("SPK Pembayaran Nota Material Sendiri (isMandorSendiri)", () => {
         jenis: "KASBON",
         nominal: 25000000,
         status: "SUDAH_DIBAYAR",
-        mengurangiTermin: "TERMIN_1",
+        mengurangiTermin: "TERMIN_55",
         isMandorSendiri: true, // Nota sendiri 25jt
       },
     ];

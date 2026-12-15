@@ -5,13 +5,13 @@ import { ConflictError } from "../../../domain/errors/ConflictError.js";
 import { effectiveTagihanTujuan } from "../../../domain/tagihan/tagihanTujuan.js";
 
 function findBookingFeeTagihan(
-  tagihanList: Array<{
+  tagihanList: {
     id: number;
     noTagihan: string;
     pembayaran: string;
     tujuan: string | null;
     status: string;
-  }>,
+  }[],
   noTransaksi: string,
 ) {
   return tagihanList.find(

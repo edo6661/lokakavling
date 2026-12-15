@@ -106,7 +106,20 @@ export class AjukanAgentPencairanUseCase {
       throw new NotFoundError("Data fee agent tidak ditemukan");
     }
 
-    const progress = feeAgent.penjualan.progressPenjualan;
+    const rawProgress = feeAgent.penjualan.progressPenjualan;
+    const progress = rawProgress
+      ? {
+          ...rawProgress,
+          nilaiAjb:
+            rawProgress.nilaiAjb !== null
+              ? Number(rawProgress.nilaiAjb)
+              : null,
+          sertifikatTambahan: rawProgress.sertifikatTambahan.map((s) => ({
+            ...s,
+            nilaiAjb: s.nilaiAjb !== null ? Number(s.nilaiAjb) : null,
+          })),
+        }
+      : null;
     const jumlahSertifikatTanah =
       feeAgent.penjualan.kavling?.jumlahSertifikatTanah ?? 1;
     const nilaiAjb = resolveNilaiAjbTotal(progress);
@@ -184,7 +197,7 @@ export class AjukanAgentPencairanUseCase {
 
     if (amounts.mergeIntoExistingId) {
       const pending = existingList.find((r) => r.id === amounts.mergeIntoExistingId);
-      if (!pending || pending.status !== "MENUNGGU_PEMBAYARAN") {
+      if (pending?.status !== "MENUNGGU_PEMBAYARAN") {
         throw new ConflictError(
           "Pengajuan PPJB sudah diproses — tidak bisa menambah komponen.",
         );

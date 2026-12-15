@@ -7,7 +7,7 @@ import type { GoogleVisionService } from "../external/GoogleVisionService.js";
 
 /** NOPD SPPT PBB: digit, titik, strip (contoh 32.03.140.007.037-2439.0). */
 const NOPD_LABELED_RE =
-  /N\s*O\s*P\s*D\s*[:\)]?\s*:?\s*([0-9][0-9.\-]+)/gi;
+  /N\s*O\s*P\s*D\s*[:)]?\s*:?\s*([0-9][0-9.-]+)/gi;
 
 export function normalizeNopd(raw: string): string | null {
   const trimmed = raw.trim().replace(/\s+/g, "");
@@ -37,9 +37,7 @@ export function extractNopdFromText(text: string): string | null {
   for (let i = 0; i < lines.length; i++) {
     if (!/N\s*O\s*P\s*D/i.test(lines[i]!)) continue;
 
-    const inline = lines[i]!.match(
-      /N\s*O\s*P\s*D\s*[:\)]?\s*:?\s*([0-9][0-9.\-]+)/i,
-    );
+    const inline = /N\s*O\s*P\s*D\s*[:)]?\s*:?\s*([0-9][0-9.-]+)/i.exec((lines[i]!));
     if (inline?.[1]) {
       candidates.push(inline[1]);
       continue;
@@ -48,7 +46,7 @@ export function extractNopdFromText(text: string): string | null {
     for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
       const next = lines[j]!;
       if (/^(TAHUN|NPWPD|LETAK|OBJEK|SPPT)/i.test(next)) break;
-      const lineMatch = next.match(/^([0-9][0-9.\-]+)$/);
+      const lineMatch = /^([0-9][0-9.-]+)$/.exec(next);
       if (lineMatch?.[1]) {
         candidates.push(lineMatch[1]);
         break;

@@ -22,6 +22,7 @@ export const createTagihanRoutes = (controller: TagihanController): Router => {
 
   router.post(
     "/",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "create"),
     validate(createTagihanSchema),
     controller.create,
@@ -40,12 +41,14 @@ export const createTagihanRoutes = (controller: TagihanController): Router => {
   );
   router.patch(
     "/:id",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "update"),
     validate(updateTagihanSchema),
     controller.update,
   );
   router.delete(
     "/:id",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "delete"),
     validate({ params: updateTagihanSchema.params }),
     controller.delete,
@@ -53,24 +56,28 @@ export const createTagihanRoutes = (controller: TagihanController): Router => {
 
   router.patch(
     "/:id/upload-bukti",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "update"),
     upload.array("fileBukti", 10),
     controller.uploadBukti,
   );
   router.delete(
     "/:id/bukti",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "update"),
     validate(removeBuktiTagihanSchema),
     controller.removeBukti,
   );
   router.patch(
     "/:id/refund",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "update"),
     upload.single("fileBuktiRefund"),
     controller.uploadBuktiRefund,
   );
   router.post(
     "/:id/signature",
+    requireRole(["SUPERADMIN", "FINANCE", "ADMIN"]),
     requirePermission("TAGIHAN", "update"),
     validate(uploadSignatureSchema),
     controller.uploadSignature,

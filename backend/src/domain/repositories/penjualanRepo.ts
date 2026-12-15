@@ -28,14 +28,14 @@ type ProgressProyekSummary = NonNullable<
   PenjualanPaginatedItem["progressProyek"]
 >;
 
-type KavlingWithSpkRelation = {
+interface KavlingWithSpkRelation {
   spkItem?: {
     spk: {
       mandorId: number;
       mandor: { id: number; username: string };
     };
   } | null;
-};
+}
 
 const penjualanCompleteInclude = {
   customer: true,

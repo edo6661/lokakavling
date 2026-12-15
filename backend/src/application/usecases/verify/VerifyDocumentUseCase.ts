@@ -3,6 +3,14 @@ import { AppError } from "../../../domain/errors/AppError.js";
 import type { PrismaClient } from "@prisma/client";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 
+function maskPhoneNumber(noHp: string): string {
+  const trimmed = noHp.trim();
+  if (trimmed.length <= 6) {
+    return "****";
+  }
+  return `${trimmed.slice(0, 4)}****${trimmed.slice(-3)}`;
+}
+
 export class VerifyDocumentUseCase {
   constructor(private readonly db: PrismaClient) {}
 
@@ -22,7 +30,7 @@ export class VerifyDocumentUseCase {
       const penjualan = await this.db.penjualan.findUnique({
         where: { noTransaksi: documentNumber },
         include: {
-          customer: { select: { nama: true, noHp: true, alamatKtp: true } },
+          customer: { select: { nama: true, noHp: true } },
           kavling: {
             include: {
               perumahan: { select: { nama: true, logo: true } },
@@ -50,8 +58,7 @@ export class VerifyDocumentUseCase {
           pembuat: penjualan.createdBy ?? "Admin",
           customer: {
             nama: penjualan.customer.nama,
-            noHp: penjualan.customer.noHp,
-            alamat: penjualan.customer.alamatKtp,
+            noHp: maskPhoneNumber(penjualan.customer.noHp),
           },
           kavling: {
             perumahan: penjualan.kavling.perumahan.nama,
@@ -78,7 +85,7 @@ export class VerifyDocumentUseCase {
     const tagihan = await this.db.tagihan.findUnique({
       where: { noTagihan: searchNoTagihan },
       include: {
-        customer: { select: { nama: true, noHp: true, alamatKtp: true } },
+        customer: { select: { nama: true, noHp: true } },
         penjualan: {
           include: {
             kavling: {
@@ -120,8 +127,7 @@ export class VerifyDocumentUseCase {
         pembuat: tagihan.penjualan.createdBy ?? "Admin",
         customer: {
           nama: tagihan.customer.nama,
-          noHp: tagihan.customer.noHp,
-          alamat: tagihan.customer.alamatKtp,
+          noHp: maskPhoneNumber(tagihan.customer.noHp),
         },
         kavling: {
           perumahan: tagihan.penjualan.kavling.perumahan.nama,
@@ -139,7 +145,7 @@ export class VerifyDocumentUseCase {
           hargaJual: hargaJual,
           sisaBelumDibayar: sisaBelumDibayar,
         },
-        ttdData: tagihan.ttdData ?? null,
+        hasSignature: Boolean(tagihan.ttdData),
       },
     };
   }

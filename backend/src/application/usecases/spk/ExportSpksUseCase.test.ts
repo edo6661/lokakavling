@@ -144,7 +144,7 @@ describe("ExportSpksUseCase", () => {
 
     const buffer = await useCase.execute();
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer);
+    await workbook.xlsx.load(buffer as unknown as ExcelJS.Buffer);
 
     expect(repo.findAll).toHaveBeenCalledWith({
       statusApproval: "APPROVED",
@@ -182,13 +182,13 @@ describe("ExportSpksUseCase", () => {
 
     const buffer = await useCase.execute();
     const workbook = new ExcelJS.Workbook();
-    await workbook.xlsx.load(buffer);
+    await workbook.xlsx.load(buffer as unknown as ExcelJS.Buffer);
 
     for (const worksheet of workbook.worksheets) {
-      const headers = worksheet
-        .getRow(1)
-        .values
-        .map((value) => String(value ?? "").toLowerCase());
+      const rowValues = worksheet.getRow(1).values;
+      const headers = (Array.isArray(rowValues) ? rowValues : []).map((value) =>
+        String(value ?? "").toLowerCase(),
+      );
       expect(headers.some((header) => header.includes("nik"))).toBe(false);
       expect(headers.some((header) => header.includes("rekening"))).toBe(false);
     }

@@ -1,5 +1,5 @@
-import { Prisma, Role, SpkJenis, SpkTerminScheme, ApprovalStatus } from "@prisma/client";
-import type { PrismaClient } from "@prisma/client";
+import { Prisma, Role, SpkJenis, ApprovalStatus } from "@prisma/client";
+import type { PrismaClient , SpkTerminScheme} from "@prisma/client";
 import type { ISpkRepository } from "./ISpkRepo.js";
 import type { CreateSpkDTO, SpkFilterDTO, UpdateSpkDTO } from "../dtos/SpkDTO.js";
 import type { SpkEntity } from "../entities/Spk.js";
@@ -357,7 +357,7 @@ export class SpkRepository implements ISpkRepository {
             noSpk: data.noSpk,
             jenis: SpkJenis.RUMAH,
             terminScheme: this.resolveCreateTerminScheme(SpkJenis.RUMAH, data.terminScheme),
-            terminConfig: data.terminConfig ? (data.terminConfig as Prisma.InputJsonValue) : Prisma.JsonNull,
+            terminConfig: data.terminConfig ? (data.terminConfig as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
             tanggalSpk: data.tanggalSpk,
             judulPekerjaan: data.judulPekerjaan,
             nilaiKontrak: new Prisma.Decimal(data.nilaiKontrak),
@@ -404,7 +404,7 @@ export class SpkRepository implements ISpkRepository {
             SpkJenis.INFRASTRUKTUR,
             data.terminScheme,
           ),
-          terminConfig: data.terminConfig ? (data.terminConfig as Prisma.InputJsonValue) : Prisma.JsonNull,
+          terminConfig: data.terminConfig ? (data.terminConfig as unknown as Prisma.InputJsonValue) : Prisma.JsonNull,
           tanggalSpk: data.tanggalSpk,
           judulPekerjaan: data.judulPekerjaan,
           nilaiKontrak: new Prisma.Decimal(data.nilaiKontrak),
@@ -567,7 +567,7 @@ export class SpkRepository implements ISpkRepository {
         }
         if (data.terminConfig !== undefined) {
           updateData.terminConfig = data.terminConfig
-            ? (data.terminConfig as Prisma.InputJsonValue)
+            ? (data.terminConfig as unknown as Prisma.InputJsonValue)
             : Prisma.JsonNull;
         }
 
@@ -671,7 +671,7 @@ export class SpkRepository implements ISpkRepository {
       }
       if (data.terminConfig !== undefined) {
         updateData.terminConfig = data.terminConfig
-          ? (data.terminConfig as Prisma.InputJsonValue)
+          ? (data.terminConfig as unknown as Prisma.InputJsonValue)
           : Prisma.JsonNull;
       }
 

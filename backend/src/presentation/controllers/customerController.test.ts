@@ -6,6 +6,12 @@ import type { UpdateCustomerUseCase } from "../../application/usecases/customer/
 import type { GetCustomerByIdUseCase } from "../../application/usecases/customer/GetCustomerByIdUseCase";
 import type { GetCustomersPaginatedUseCase } from "../../application/usecases/customer/GetCustomersPaginatedUseCase";
 import type { DeleteCustomerUseCase } from "../../application/usecases/customer/DeleteCustomerUseCase";
+import type { UploadCustomerDocumentUseCase } from "../../application/usecases/customer/UploadCustomerDocumentUseCase";
+import type { GenerateCustomerAccountUseCase } from "../../application/usecases/customer/GenerateCustomerAccountUseCase";
+import type { ExportCustomersUseCase } from "../../application/usecases/customer/ExportCustomersUseCase";
+import type { ExportCustomersPdfUseCase } from "../../application/usecases/customer/ExportCustomersPdfUseCase";
+import type { GetCustomerDashboardUseCase } from "../../application/usecases/customer/GetCustomerDashboardUseCase";
+import type { UploadBuktiTagihanUseCase } from "../../application/usecases/tagihan/UploadBuktiTagihanUseCase";
 import { StatusCodes } from "http-status-codes";
 import type { Request, Response } from "express";
 
@@ -39,6 +45,12 @@ describe("CustomerController", () => {
       getByIdUseCaseMock,
       getPaginatedUseCaseMock,
       deleteUseCaseMock,
+      mock<UploadCustomerDocumentUseCase>(),
+      mock<GenerateCustomerAccountUseCase>(),
+      mock<ExportCustomersUseCase>(),
+      mock<ExportCustomersPdfUseCase>(),
+      mock<GetCustomerDashboardUseCase>(),
+      mock<UploadBuktiTagihanUseCase>(),
     );
 
     req = { params: {}, body: {}, query: {} };

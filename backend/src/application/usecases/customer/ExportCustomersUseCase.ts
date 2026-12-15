@@ -4,8 +4,11 @@ import type { PrismaClient } from "@prisma/client";
 export class ExportCustomersUseCase {
   constructor(private readonly db: PrismaClient) {}
 
-  async execute(): Promise<Buffer> {
+  async execute(agentId?: number): Promise<Buffer> {
     const customers = await this.db.customer.findMany({
+      ...(agentId !== undefined
+        ? { where: { penjualan: { some: { agentId } } } }
+        : {}),
       orderBy: { nama: "asc" },
     });
 

@@ -1,5 +1,5 @@
 import type { PaymentMethod, PrismaClient, TagihanTujuan } from "@prisma/client";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type {
   RekapPemasukanDetailItemDTO,
   RekapPemasukanKategoriDTO,
@@ -44,7 +44,7 @@ function isCicilanDpPembayaran(pembayaran: string): boolean {
   return /cicilan/i.test(pembayaran);
 }
 
-type TagihanRow = {
+interface TagihanRow {
   id: number;
   noTagihan: string;
   nominal: unknown;
@@ -55,9 +55,9 @@ type TagihanRow = {
   fileBukti: string | null;
   fileBuktiList: Prisma.JsonValue | null;
   updatedAt: Date;
-};
+}
 
-type PenjualanRow = {
+interface PenjualanRow {
   id: number;
   noTransaksi: string;
   caraPembayaran: string | null;
@@ -70,9 +70,9 @@ type PenjualanRow = {
   };
   detailKavlingPajak: { pembiayaan: string | null } | null;
   tagihan: TagihanRow[];
-};
+}
 
-type Accumulator = {
+interface Accumulator {
   bookingFee: number;
   dp: number;
   cicilanCashBertahap: number;
@@ -80,10 +80,10 @@ type Accumulator = {
   cicilanKpr: number;
   cicilanDp: number;
   cicilanRumah: number;
-};
+}
 
 function extractCicilanOrder(pembayaran: string): number {
-  const match = pembayaran.match(/(\d+)/);
+  const match = /(\d+)/.exec(pembayaran);
   return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
 }
 
@@ -154,7 +154,7 @@ function getTagihanCategories(
 
   if (isCicilanHargaJualTagihan(tagihan)) {
     if (caraPembayaran === "KPR") {
-      return ["pencairanKpr", "cicilanKpr"];
+      return ["pencairanKpr"];
     }
     if (caraPembayaran === "CASH_BERTAHAP") {
       return ["cicilanRumah", "cicilanCashBertahap"];
@@ -181,7 +181,6 @@ function pushToBucket(
       buckets.cicilanDp.push(detail);
       break;
     case "pencairanKpr":
-    case "cicilanKpr":
       buckets.cicilanKpr.push(detail);
       break;
     case "cicilanCashBertahap":
@@ -357,11 +356,11 @@ function buildRingkasan(totals: Accumulator): RekapPemasukanKategoriDTO[] {
       "Belum ada definisi kalkulasi pembiayaan BSI",
     ),
     kategori(
-      "pembiayaanBsg",
-      "Pembiayaan BSG",
+      "pembiayaanMitraBank",
+      "Pembiayaan Mitra Bank",
       null,
       false,
-      "Belum ada definisi kalkulasi pembiayaan BSG",
+      "Belum ada definisi kalkulasi pembiayaan mitra bank",
     ),
     kategori("bookingFee", "Booking Fee", totals.bookingFee, true),
     kategori("dp", "DP", totals.dp, true),
@@ -424,7 +423,7 @@ function appendKategoriTerbayar(
   if (!aggregate[category]) {
     aggregate[category] = [];
   }
-  aggregate[category]!.push(detail);
+  aggregate[category].push(detail);
 }
 
 function finalizeKategoriTerbayar(

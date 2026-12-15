@@ -38,7 +38,6 @@ import type {
   setTotalProgressByKavlingSchema,
   resetTotalProgressByKavlingSchema,
   getProgressInfraBySpkSchema,
-  addTahapanLogBySpkSchema,
   setTotalProgressBySpkSchema,
   resetTotalProgressBySpkSchema,
 } from "../../validations/progressProyekSchema.js";

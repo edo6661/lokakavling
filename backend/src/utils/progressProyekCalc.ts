@@ -1,9 +1,9 @@
-type TahapanLike = {
+interface TahapanLike {
   namaTahapan: string;
   persentase: number | { toString(): string };
   tanggal: Date;
   id?: number;
-};
+}
 
 export const TOTAL_TAHAPAN_PROYEK = 9;
 

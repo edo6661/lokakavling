@@ -61,7 +61,7 @@ export class AgentRepository implements IAgentRepository {
 
     if (data.status) createData.status = data.status;
     if (data.type) createData.type = data.type;
-    if (data.perusahaanAgentId !== undefined) {
+    if (data.perusahaanAgentId != null) {
       createData.perusahaanAgent = { connect: { id: data.perusahaanAgentId } };
     }
 
@@ -76,7 +76,7 @@ export class AgentRepository implements IAgentRepository {
         feeClosingNominal: data.feeClosingNominal,
       });
       if (data.isInHouse !== undefined) createData.isInHouse = data.isInHouse;
-      if (commercial.feeMarketingPct !== undefined)
+      if (commercial.feeMarketingPct != null)
         createData.feeMarketingPct = commercial.feeMarketingPct;
       if (commercial.feeClosingNominal !== undefined)
         createData.feeClosingNominal = commercial.feeClosingNominal;

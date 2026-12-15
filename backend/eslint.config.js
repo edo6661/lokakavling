@@ -6,8 +6,7 @@ export default tseslint.config(
     ignores: [
       "dist/**",
       "node_modules/**",
-      "prisma/seed.ts",
-      "prisma/seeds/**",
+      "prisma/**",
       "eslint.config.js",
       "*.config.ts",
       "**/*.test.ts",
@@ -16,8 +15,14 @@ export default tseslint.config(
 
   eslint.configs.recommended,
 
-  ...tseslint.configs.recommendedTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
+  ...tseslint.configs.recommendedTypeChecked.map((config) => ({
+    ...config,
+    files: ["src/**/*.ts"],
+  })),
+  ...tseslint.configs.stylisticTypeChecked.map((config) => ({
+    ...config,
+    files: ["src/**/*.ts"],
+  })),
 
   {
     files: ["src/**/*.ts"],
@@ -42,6 +47,10 @@ export default tseslint.config(
       "@typescript-eslint/no-misused-promises": "off",
       "@typescript-eslint/no-unsafe-argument": "off",
       "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/prefer-nullish-coalescing": "off",
     },
   },
 );

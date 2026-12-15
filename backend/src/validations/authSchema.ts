@@ -66,6 +66,9 @@ export const updateSelfSchema = {
       email: emptyAsUndefined(
         z.string().email("Format email tidak valid").optional(),
       ),
+      currentPassword: emptyAsUndefined(
+        z.string().min(1, "Password saat ini wajib diisi").optional(),
+      ),
       password: emptyAsUndefined(
         z.string().min(6, "Password minimal 6 karakter").optional(),
       ),
@@ -74,6 +77,13 @@ export const updateSelfSchema = {
         z.array(selfMandorRekeningSchema).min(1).optional(),
       ),
     })
+    .refine(
+      (data) => !data.password || Boolean(data.currentPassword),
+      {
+        message: "Password saat ini wajib diisi untuk mengubah password",
+        path: ["currentPassword"],
+      },
+    )
     .refine(
       (data) =>
         data.username ??

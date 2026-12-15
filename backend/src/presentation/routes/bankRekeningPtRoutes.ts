@@ -27,14 +27,14 @@ export const createBankRekeningPtRoutes = (
 
   router.get(
     "/",
-    requirePermission(["BANK", "SPK"], "read"),
+    requirePermission(["BANK", "SPK", "PENJUALAN", "KAVLING"], "read"),
     validate(getBankRekeningPtPaginatedSchema),
     controller.getPaginated,
   );
 
   router.get(
     "/:id",
-    requirePermission(["BANK", "SPK"], "read"),
+    requirePermission(["BANK", "SPK", "PENJUALAN", "KAVLING"], "read"),
     validate({ params: updateBankRekeningPtSchema.params }),
     controller.getById,
   );

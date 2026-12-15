@@ -50,11 +50,10 @@ const TAGIHAN_STATUS_LABELS: Record<string, string> = {
 };
 
 function rekeningLabelFromAtasNama(atasNama: string): string {
-  const upper = atasNama.toUpperCase();
-  if (upper.includes("GAJAH")) return "Gajah";
-  if (upper.includes("MAHLIGAI")) return "Mahligai";
-  const words = atasNama.trim().split(/\s+/);
-  return words[words.length - 1] ?? atasNama;
+  const trimmed = atasNama.trim();
+  if (!trimmed) return "Rekening PT";
+  const words = trimmed.split(/\s+/);
+  return words.slice(0, 3).join(" ");
 }
 
 function monthStart(date: Date): Date {

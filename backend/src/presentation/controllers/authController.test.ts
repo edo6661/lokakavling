@@ -4,6 +4,10 @@ import { AuthController } from "./authController";
 import type { RegisterUserUseCase } from "../../application/usecases/auth/RegisterUserUseCase";
 import type { LoginUserUseCase } from "../../application/usecases/auth/LoginUserUseCase";
 import type { GetProfileUseCase } from "../../application/usecases/auth/GetProfileUseCase";
+import type { CustomerLoginUseCase } from "../../application/usecases/auth/CustomerLoginUseCase";
+import type { UpdateCustomerSelfUseCase } from "../../application/usecases/auth/UpdateCustomerSelfUseCase";
+import type { AgentLoginUseCase } from "../../application/usecases/auth/AgentLoginUseCase";
+import type { RegisterAgentUseCase } from "../../application/usecases/auth/AgentRegisterUseCase";
 import { StatusCodes } from "http-status-codes";
 import type { Request, Response } from "express";
 import { Role } from "@prisma/client";
@@ -30,6 +34,10 @@ describe("AuthController", () => {
       registerUseCaseMock,
       loginUseCaseMock,
       getProfileUseCaseMock,
+      mock<CustomerLoginUseCase>(),
+      mock<UpdateCustomerSelfUseCase>(),
+      mock<AgentLoginUseCase>(),
+      mock<RegisterAgentUseCase>(),
     );
 
     mockReq = { body: {} };

@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   authenticate,
   requirePermission,
+  requireRole,
 } from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validate.js";
 import { upload } from "../../middlewares/upload.js";
@@ -28,12 +29,14 @@ export const createBankKprPembayaranRoutes = (
 
   router.post(
     "/sync",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     controller.syncAll,
   );
 
   router.patch(
     "/:id/bayar",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     upload.single("buktiPembayaran"),
     validate(bayarBankKprPembayaranSchema),
@@ -42,6 +45,7 @@ export const createBankKprPembayaranRoutes = (
 
   router.patch(
     "/bsi-cms-dilaporkan",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     validate(setBankKprBsiCmsDilaporkanSchema),
     controller.setBsiCmsDilaporkan,

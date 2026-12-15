@@ -1,7 +1,7 @@
 import { AgentType } from "@prisma/client";
 
 export interface AgentCommercialSource {
-  type: AgentType | string;
+  type: string;
   feeMarketingPct?: unknown;
   feeClosingNominal?: unknown;
   potonganPph?: unknown;
@@ -36,7 +36,7 @@ function toNum(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export function isAgentPerusahaan(type: AgentType | string): boolean {
+export function isAgentPerusahaan(type: string): boolean {
   return type === AgentType.PERUSAHAAN || type === "PERUSAHAAN";
 }
 

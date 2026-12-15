@@ -1,5 +1,5 @@
-import { NotarisPembayaranStatus, Prisma } from "@prisma/client";
-import type { PrismaClient } from "@prisma/client";
+import { NotarisPembayaranStatus } from "@prisma/client";
+import type { PrismaClient , Prisma } from "@prisma/client";
 import type { INotarisPembayaranRepository } from "./INotarisPembayaranRepo.js";
 import type {
   BayarNotarisPembayaranDTO,

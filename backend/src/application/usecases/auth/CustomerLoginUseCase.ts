@@ -44,9 +44,14 @@ export class CustomerLoginUseCase {
       ? await comparePassword(data.password, user.password)
       : false;
 
-    const isNikValid = customerProfile
-      ? data.password === customerProfile.nikKtp
-      : false;
+    // Nonaktifkan fallback login NIK setelah user pernah mengubah profil/password
+    const hasUpdatedAccount =
+      Boolean(user.password) &&
+      user.updatedAt.getTime() - user.createdAt.getTime() > 5000;
+    const isNikValid =
+      !hasUpdatedAccount && customerProfile
+        ? data.password === customerProfile.nikKtp
+        : false;
 
     if (!isPasswordValid && !isNikValid) {
       throw invalidCredentialsError;

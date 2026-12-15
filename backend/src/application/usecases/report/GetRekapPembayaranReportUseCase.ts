@@ -1,5 +1,5 @@
 import type { PrismaClient, SpkPembayaranJenis } from "@prisma/client";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import type {
   RekapPembayaranBucketDTO,
   RekapPembayaranReportDTO,
@@ -48,7 +48,7 @@ function toOptionalInt(value: unknown): number | undefined {
 }
 
 function extractCicilanOrder(pembayaran: string): number {
-  const match = pembayaran.match(/(\d+)/);
+  const match = /(\d+)/.exec(pembayaran);
   return match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;
 }
 

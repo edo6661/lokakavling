@@ -1,6 +1,6 @@
 import type { IUserRepository } from "../../../domain/repositories/IUserRepo.js";
 import type { ICustomerRepository } from "../../../domain/repositories/ICustomerRepo.js";
-import { hashPassword } from "../../../utils/hashing.js";
+import { comparePassword, hashPassword } from "../../../utils/hashing.js";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { ConflictError } from "../../../domain/errors/ConflictError.js";
 import type { MandorProfileDTO, UpdateUserDTO } from "../../../domain/dtos/UserDTO.js";
@@ -12,6 +12,7 @@ import { StatusCodes } from "http-status-codes";
 export interface UpdateSelfDTO {
   username?: string;
   email?: string;
+  currentPassword?: string;
   password?: string;
   mandor?: MandorProfileDTO;
   mandorRekeningList?: MandorRekeningInput[];
@@ -42,6 +43,23 @@ export class UpdateCustomerSelfUseCase {
     }
 
     if (data.password) {
+      if (!data.currentPassword) {
+        throw new AppError(
+          StatusCodes.BAD_REQUEST,
+          "Password saat ini wajib diisi untuk mengubah password",
+        );
+      }
+
+      const isCurrentValid = user.password
+        ? await comparePassword(data.currentPassword, user.password)
+        : false;
+      if (!isCurrentValid) {
+        throw new AppError(
+          StatusCodes.UNAUTHORIZED,
+          "Password saat ini tidak sesuai",
+        );
+      }
+
       updateData.password = await hashPassword(data.password);
     }
 

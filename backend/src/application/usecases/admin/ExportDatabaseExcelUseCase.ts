@@ -21,7 +21,7 @@ function resolveTableName(row: TableNameRow): string | null {
 }
 
 function toSheetName(tableName: string, used: Set<string>): string {
-  let base = tableName.slice(0, 31);
+  const base = tableName.slice(0, 31);
   let candidate = base;
   let i = 1;
   while (used.has(candidate)) {
@@ -55,7 +55,7 @@ function cellValue(value: unknown): string | number | boolean | Date | null {
   }
   if (typeof value === "string") return truncateCell(value);
   if (typeof value === "number" || typeof value === "boolean") return value;
-  return truncateCell(String(value));
+  return truncateCell(JSON.stringify(value));
 }
 
 export class ExportDatabaseExcelUseCase {

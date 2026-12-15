@@ -25,6 +25,7 @@ describe("BankRekeningPtUseCases", () => {
         namaBank: "BCA",
         noRekening: "123456",
         atasNama: "PT ABC",
+        perumahanId: 1,
       };
       const mockResult = { id: 1, ...payload, createdAt: new Date() };
 
@@ -45,6 +46,7 @@ describe("BankRekeningPtUseCases", () => {
         namaBank: "BCA",
         noRekening: "123456",
         atasNama: "PT ABC",
+        perumahanId: 1,
         createdAt: new Date(),
       };
 
@@ -73,6 +75,7 @@ describe("BankRekeningPtUseCases", () => {
         namaBank: "Mandiri",
         noRekening: "123456",
         atasNama: "PT ABC",
+        perumahanId: 1,
         createdAt: new Date(),
       };
 
@@ -95,6 +98,7 @@ describe("BankRekeningPtUseCases", () => {
             namaBank: "BCA",
             noRekening: "123456",
             atasNama: "PT ABC",
+            perumahanId: 1,
             createdAt: new Date(),
           },
         ],

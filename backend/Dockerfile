@@ -22,7 +22,6 @@ COPY prisma ./prisma/
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/constants ./src/constants
 COPY --from=builder /app/assets ./assets
-COPY --from=builder /app/template ./template
 RUN npx prisma generate
 
 EXPOSE 3000

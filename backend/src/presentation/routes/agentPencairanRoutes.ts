@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   authenticate,
   requirePermission,
+  requireRole,
 } from "../../middlewares/authMiddleware.js";
 import { validate } from "../../middlewares/validate.js";
 import { upload } from "../../middlewares/upload.js";
@@ -38,6 +39,7 @@ export const createAgentPencairanRoutes = (
 
   router.patch(
     "/bsi-cms-dilaporkan",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     validate(setAgentBsiCmsDilaporkanSchema),
     controller.setBsiCmsDilaporkan,
@@ -45,6 +47,7 @@ export const createAgentPencairanRoutes = (
 
   router.patch(
     "/:id/bayar",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     upload.single("buktiPembayaran"),
     validate(bayarAgentPencairanSchema),
@@ -53,6 +56,7 @@ export const createAgentPencairanRoutes = (
 
   router.patch(
     "/:id/batal",
+    requireRole(["SUPERADMIN", "FINANCE"]),
     requirePermission("TAGIHAN", "update"),
     validate(batalAgentPencairanSchema),
     controller.batal,

@@ -6,6 +6,7 @@ import type {
   UserFilterDTO,
 } from "../dtos/UserDTO";
 import type { CursorPaginatedData } from "../../types/response";
+import type { MandorRekeningSnapshot } from "../mandor/mandorRekening.js";
 
 export interface MandorListItem {
   id: number;
@@ -18,9 +19,9 @@ export interface IUserRepository {
   findById(id: number): Promise<UserEntity | null>;
   findAll(): Promise<UserEntity[]>;
   findByRole(role: Role): Promise<MandorListItem[]>;
-  findMandorRekeningByUserId(userId: number): Promise<
-    import("../mandor/mandorRekening.js").MandorRekeningSnapshot[] | null
-  >;
+  findMandorRekeningByUserId(
+    userId: number,
+  ): Promise<MandorRekeningSnapshot[] | null>;
   update(id: number, data: UpdateUserDTO): Promise<UserEntity>;
   delete(id: number): Promise<void>;
   findWithCursorPagination(
