@@ -93,6 +93,11 @@ export class TagihanRepository implements ITagihanRepository {
         ? new Date(data.reminderBerikutnya)
         : null;
     }
+    if (data.tanggalBayar !== undefined) {
+      updateData.tanggalBayar = data.tanggalBayar
+        ? new Date(data.tanggalBayar)
+        : null;
+    }
 
     const result = await this.db.tagihan.update({
       where: { id },

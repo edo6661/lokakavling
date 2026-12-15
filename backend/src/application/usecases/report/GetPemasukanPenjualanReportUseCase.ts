@@ -13,6 +13,7 @@ import {
   effectiveTagihanTujuan,
   isCicilanHargaJualTagihan,
 } from "../../../domain/tagihan/tagihanTujuan.js";
+import { resolveSisaPembayaran } from "../../../domain/report/pemasukanKategori.js";
 import { normalizeTagihanFileBuktiList } from "../../../utils/tagihanBukti.js";
 import { parseWibDateEnd, parseWibDateStart } from "../../../utils/wibDate.js";
 
@@ -151,6 +152,7 @@ function resolveSkemaPembayaran(
   caraPembayaran: string | null,
 ): string | null {
   if (caraPembayaran === "CASH_BERTAHAP") return "Bertahap";
+  if (caraPembayaran === "CASH_KERAS") return "Cash Keras";
   if (caraPembayaran === "KPR") return "KPR";
   return null;
 }
@@ -180,7 +182,11 @@ function mapPenjualanRowToItem(row: PenjualanRow): PemasukanPenjualanReportItemD
   const hargaJual = Number(row.hargaJual ?? 0);
   const dp = Number(row.dp ?? 0);
   const bookingNominal = Number(row.bookingFee ?? 0);
-  const sisaPembayaran = Math.max(0, hargaJual - dp);
+  const sisaPembayaran = resolveSisaPembayaran({
+    hargaJual,
+    dp,
+    bookingFee: bookingNominal,
+  });
   const lunasTagihan = row.tagihan;
 
   const bookingTagihan = lunasTagihan.filter(
@@ -270,6 +276,7 @@ function resolveCaraPembayaranFilter(
   filters: PemasukanPenjualanReportFilterDTO,
 ): PaymentMethod | undefined {
   if (filters.skemaPembayaran === "Bertahap") return "CASH_BERTAHAP";
+  if (filters.skemaPembayaran === "Cash Keras") return "CASH_KERAS";
   if (filters.skemaPembayaran === "KPR") return "KPR";
   return filters.caraPembayaran;
 }

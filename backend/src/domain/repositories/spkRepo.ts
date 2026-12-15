@@ -17,6 +17,11 @@ import {
   type SpkTerminSchemeKey,
 } from "../spk/spkTerminScheme.js";
 import { findBlockedKavlingTransferSource } from "../spk/spkKavlingTransfer.js";
+import {
+  resolveSpkProgressPercent,
+  type ProgressProyekLite,
+} from "../spk/spkProgress.js";
+import { getEffectiveInfraTotalProgress } from "../../utils/progressProyekCalc.js";
 
 export class SpkRepository implements ISpkRepository {
   constructor(private readonly db: PrismaClient) {}
@@ -54,6 +59,35 @@ export class SpkRepository implements ISpkRepository {
           progressIsOverride: mapped.persentaseIsOverride,
         };
       }
+    }
+
+    if (entity.jenis === SpkJenis.RUMAH) {
+      const kavlingIds = entity.kavlingItems.map((item) => item.kavlingId);
+      const progressRows = await this.db.progressProyek.findMany({
+        where: {
+          OR: [
+            { spkId: entity.id },
+            ...(kavlingIds.length > 0
+              ? [{ kavlingId: { in: kavlingIds } }]
+              : []),
+          ],
+        },
+        select: {
+          spkId: true,
+          kavlingId: true,
+          persentase: true,
+          persentaseOverride: true,
+        },
+      });
+
+      return {
+        ...entity,
+        progress: resolveSpkProgressPercent(
+          { id: entity.id, progressOverride: null, kavlingIds },
+          progressRows,
+        ),
+        progressIsOverride: false,
+      };
     }
 
     return {
@@ -761,24 +795,116 @@ export class SpkRepository implements ISpkRepository {
   private async buildListSummary(
     where: Prisma.SpkWhereInput,
   ): Promise<SpkListSummary> {
-    const [totalSpk, aggregates, totalKavling, progressSelesai] =
-      await Promise.all([
-        this.db.spk.count({ where }),
-        this.db.spk.aggregate({
-          where,
-          _sum: {
-            nilaiKontrak: true,
-            nilaiSudahDibayarkan: true,
-            sisaNilaiKontrak: true,
+    const [totalSpk, aggregates, totalKavling, spkRows] = await Promise.all([
+      this.db.spk.count({ where }),
+      this.db.spk.aggregate({
+        where,
+        _sum: {
+          nilaiKontrak: true,
+          nilaiSudahDibayarkan: true,
+          sisaNilaiKontrak: true,
+        },
+      }),
+      this.db.spkPenjualan.count({ where: { spk: where } }),
+      this.db.spk.findMany({
+        where,
+        select: {
+          id: true,
+          jenis: true,
+          progressOverride: true,
+          _count: { select: { pekerjaanInfraItems: true } },
+          penjualanItems: {
+            select: {
+              kavlingId: true,
+              kavling: {
+                select: {
+                  progressProyek: {
+                    select: {
+                      id: true,
+                      spkId: true,
+                      kavlingId: true,
+                      persentase: true,
+                      persentaseOverride: true,
+                    },
+                  },
+                },
+              },
+            },
           },
-        }),
-        this.db.spkPenjualan.count({ where: { spk: where } }),
-        this.db.spk.count({
-          where: {
-            AND: [where, { progressOverride: { gte: 100 } }],
+          progressProyek: {
+            select: {
+              id: true,
+              spkId: true,
+              kavlingId: true,
+              persentase: true,
+              persentaseOverride: true,
+              tahapan: {
+                select: {
+                  id: true,
+                  namaTahapan: true,
+                  persentase: true,
+                  tanggal: true,
+                },
+              },
+            },
           },
-        }),
-      ]);
+        },
+      }),
+    ]);
+
+    const progressSelesai = spkRows.reduce((count, row) => {
+      if (row.progressOverride != null) {
+        return count + (Number(row.progressOverride) >= 100 ? 1 : 0);
+      }
+
+      if (row.jenis === SpkJenis.INFRASTRUKTUR) {
+        const progress = row.progressProyek;
+        if (!progress) return count;
+        const persentase = getEffectiveInfraTotalProgress({
+          persentase:
+            progress.persentaseOverride != null
+              ? Number(progress.persentaseOverride)
+              : Number(progress.persentase),
+          persentaseIsOverride: progress.persentaseOverride != null,
+          tahapan: progress.tahapan.map((t) => ({
+            id: t.id,
+            namaTahapan: t.namaTahapan,
+            persentase: Number(t.persentase),
+            tanggal: t.tanggal,
+          })),
+          pekerjaanItemCount: row._count.pekerjaanInfraItems,
+        });
+        return count + (persentase >= 100 ? 1 : 0);
+      }
+
+      const progressRows: ProgressProyekLite[] = [];
+      const seenProgressIds = new Set<number>();
+      const pushProgress = (
+        progress: ProgressProyekLite | null | undefined,
+      ): void => {
+        if (!progress) return;
+        if (progress.id != null) {
+          if (seenProgressIds.has(progress.id)) return;
+          seenProgressIds.add(progress.id);
+        }
+        progressRows.push(progress);
+      };
+
+      pushProgress(row.progressProyek);
+      for (const item of row.penjualanItems) {
+        pushProgress(item.kavling.progressProyek);
+      }
+
+      const progress = resolveSpkProgressPercent(
+        {
+          id: row.id,
+          progressOverride: null,
+          kavlingIds: row.penjualanItems.map((item) => item.kavlingId),
+        },
+        progressRows,
+      );
+      return count + (progress >= 100 ? 1 : 0);
+    }, 0);
 
     return {
       totalSpk,

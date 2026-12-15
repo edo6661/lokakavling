@@ -12,6 +12,7 @@ import {
   parseWibDateEnd,
   parseWibDateStart,
 } from "../../../utils/wibDate.js";
+import { sumFeeAgentPencairanNominal } from "../../../domain/report/feeAgentPaid.js";
 
 const STATUS_LABEL: Record<string, string> = {
   BOOKED: "Booked",
@@ -65,18 +66,45 @@ function isFeePaid(
   return toNumber(nominal) > 0 && !!bukti;
 }
 
-function feeBelumCount(
-  nominal: Prisma.Decimal | null | undefined,
-  bukti: string | null | undefined,
-): number {
-  return toNumber(nominal) > 0 && !bukti ? toNumber(nominal) : 0;
+interface FeePencairanPaidRow {
+  closingNominal: Prisma.Decimal;
+  marketingNominal: Prisma.Decimal;
 }
 
-function feeSudahCount(
-  nominal: Prisma.Decimal | null | undefined,
-  bukti: string | null | undefined,
-): number {
-  return isFeePaid(nominal, bukti) ? toNumber(nominal) : 0;
+interface FeeNominalRow {
+  bookingNominal: Prisma.Decimal | null;
+  bookingBukti: string | null;
+  closingNominal: Prisma.Decimal | null;
+  marketingNominal: Prisma.Decimal | null;
+  pencairanList: FeePencairanPaidRow[];
+}
+
+/**
+ * Status bayar per komponen fee: booking memakai bukti (tidak ada tahap
+ * pencairan booking), closing & marketing memakai baris AgentPencairan
+ * `SUDAH_DIBAYAR`.
+ */
+function resolveFeePaid(fee: FeeNominalRow) {
+  const booking = toNumber(fee.bookingNominal);
+  const closing = toNumber(fee.closingNominal);
+  const marketing = toNumber(fee.marketingNominal);
+
+  const paid = sumFeeAgentPencairanNominal(fee.pencairanList);
+  const bookingPaid = isFeePaid(fee.bookingNominal, fee.bookingBukti)
+    ? booking
+    : 0;
+  const paidTotal = bookingPaid + paid.closingNominal + paid.marketingNominal;
+
+  return {
+    booking,
+    closing,
+    marketing,
+    bookingPaid,
+    closingPaid: paid.closingNominal,
+    marketingPaid: paid.marketingNominal,
+    paidTotal,
+    outstanding: Math.max(0, booking + closing + marketing - paidTotal),
+  };
 }
 
 export class GetMarketingReportUseCase {
@@ -113,8 +141,17 @@ export class GetMarketingReportUseCase {
       feeRows,
       agentAktifCount,
     ] = await Promise.all([
-      this.db.kavling.count(),
-      this.db.kavling.count({ where: { status: "TERJUAL" } }),
+      this.db.kavling.count({
+        where: filters.perumahanId
+          ? { perumahanId: filters.perumahanId }
+          : {},
+      }),
+      this.db.kavling.count({
+        where: {
+          status: "TERJUAL",
+          ...(filters.perumahanId ? { perumahanId: filters.perumahanId } : {}),
+        },
+      }),
       this.db.penjualan.findMany({
         where: penjualanWhere,
         orderBy: { tanggal: "desc" },
@@ -145,6 +182,10 @@ export class GetMarketingReportUseCase {
               closingBukti: true,
               marketingNominal: true,
               marketingBukti: true,
+              pencairanList: {
+                where: { status: "SUDAH_DIBAYAR" },
+                select: { closingNominal: true, marketingNominal: true },
+              },
             },
           },
         },
@@ -165,6 +206,10 @@ export class GetMarketingReportUseCase {
           closingBukti: true,
           marketingNominal: true,
           marketingBukti: true,
+          pencairanList: {
+            where: { status: "SUDAH_DIBAYAR" },
+            select: { closingNominal: true, marketingNominal: true },
+          },
           penjualan: {
             select: {
               id: true,
@@ -194,12 +239,16 @@ export class GetMarketingReportUseCase {
       }))
       .sort((a, b) => b.count - a.count);
 
+    // Baris BATAL tetap ditampilkan di `byStatus`/`feeItems` untuk audit,
+    // tetapi tidak dihitung sebagai penjualan/omzet.
+    const penjualanAktifRows = penjualanRows.filter((p) => p.status !== "BATAL");
+
     const monthMap = new Map<
       string,
       { bulan: string; bulanLabel: string; count: number; nominal: number }
     >();
 
-    for (const p of penjualanRows) {
+    for (const p of penjualanAktifRows) {
       const d = new Date(p.tanggal);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
       const existing = monthMap.get(key) ?? {
@@ -257,21 +306,13 @@ export class GetMarketingReportUseCase {
       const row = agentMap.get(fee.agentId);
       if (!row) continue;
 
-      const booking = toNumber(fee.bookingNominal);
-      const closing = toNumber(fee.closingNominal);
-      const marketing = toNumber(fee.marketingNominal);
+      const paid = resolveFeePaid(fee);
 
-      row.totalFeeBooking += booking;
-      row.totalFeeClosing += closing;
-      row.totalFeeMarketing += marketing;
-      row.feeSudahDibayar +=
-        feeSudahCount(fee.bookingNominal, fee.bookingBukti) +
-        feeSudahCount(fee.closingNominal, fee.closingBukti) +
-        feeSudahCount(fee.marketingNominal, fee.marketingBukti);
-      row.feeBelumDibayar +=
-        feeBelumCount(fee.bookingNominal, fee.bookingBukti) +
-        feeBelumCount(fee.closingNominal, fee.closingBukti) +
-        feeBelumCount(fee.marketingNominal, fee.marketingBukti);
+      row.totalFeeBooking += paid.booking;
+      row.totalFeeClosing += paid.closing;
+      row.totalFeeMarketing += paid.marketing;
+      row.feeSudahDibayar += paid.paidTotal;
+      row.feeBelumDibayar += paid.outstanding;
     }
 
     for (const row of agentMap.values()) {
@@ -325,9 +366,7 @@ export class GetMarketingReportUseCase {
 
     const feeItems: MarketingReportFeeItemDTO[] = feeRows.map((fee) => {
       const p = fee.penjualan;
-      const booking = toNumber(fee.bookingNominal);
-      const closing = toNumber(fee.closingNominal);
-      const marketing = toNumber(fee.marketingNominal);
+      const paid = resolveFeePaid(fee);
 
       return {
         feeId: fee.id,
@@ -338,16 +377,14 @@ export class GetMarketingReportUseCase {
         customerNama: p.customer.nama,
         kavlingLabel: `Blok ${p.kavling.blok} - ${p.kavling.nomorUnit}`,
         agentNama: p.agent?.nama ?? "—",
-        bookingNominal: booking,
-        bookingSudahDibayar: isFeePaid(fee.bookingNominal, fee.bookingBukti),
-        closingNominal: closing,
-        closingSudahDibayar: isFeePaid(fee.closingNominal, fee.closingBukti),
-        marketingNominal: marketing,
-        marketingSudahDibayar: isFeePaid(
-          fee.marketingNominal,
-          fee.marketingBukti,
-        ),
-        totalFee: booking + closing + marketing,
+        bookingNominal: paid.booking,
+        bookingSudahDibayar: paid.booking > 0 && paid.bookingPaid >= paid.booking,
+        closingNominal: paid.closing,
+        closingSudahDibayar: paid.closing > 0 && paid.closingPaid >= paid.closing,
+        marketingNominal: paid.marketing,
+        marketingSudahDibayar:
+          paid.marketing > 0 && paid.marketingPaid >= paid.marketing,
+        totalFee: paid.booking + paid.closing + paid.marketing,
       };
     });
 
@@ -360,29 +397,18 @@ export class GetMarketingReportUseCase {
     let feeBelumDibayar = 0;
 
     for (const fee of feeRows) {
-      totalFeeBooking += toNumber(fee.bookingNominal);
-      totalFeeClosing += toNumber(fee.closingNominal);
-      totalFeeMarketing += toNumber(fee.marketingNominal);
-      feeBookingSudahDibayar += feeSudahCount(
-        fee.bookingNominal,
-        fee.bookingBukti,
-      );
-      feeClosingSudahDibayar += feeSudahCount(
-        fee.closingNominal,
-        fee.closingBukti,
-      );
-      feeMarketingSudahDibayar += feeSudahCount(
-        fee.marketingNominal,
-        fee.marketingBukti,
-      );
-      feeBelumDibayar +=
-        feeBelumCount(fee.bookingNominal, fee.bookingBukti) +
-        feeBelumCount(fee.closingNominal, fee.closingBukti) +
-        feeBelumCount(fee.marketingNominal, fee.marketingBukti);
+      const paid = resolveFeePaid(fee);
+      totalFeeBooking += paid.booking;
+      totalFeeClosing += paid.closing;
+      totalFeeMarketing += paid.marketing;
+      feeBookingSudahDibayar += paid.bookingPaid;
+      feeClosingSudahDibayar += paid.closingPaid;
+      feeMarketingSudahDibayar += paid.marketingPaid;
+      feeBelumDibayar += paid.outstanding;
     }
 
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const penjualanPeriode = penjualanRows.filter((p) => {
+    const penjualanPeriode = penjualanAktifRows.filter((p) => {
       const d = new Date(p.tanggal);
       return d >= monthStart;
     }).length;
@@ -392,7 +418,7 @@ export class GetMarketingReportUseCase {
       summary: {
         totalKavling,
         kavlingTerjual,
-        jumlahPenjualan: penjualanRows.length,
+        jumlahPenjualan: penjualanAktifRows.length,
         penjualanPeriode,
         totalAgentAktif: agentAktifCount,
         totalFeeBooking,

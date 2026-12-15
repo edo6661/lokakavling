@@ -15,6 +15,11 @@ import {
   PENJUALAN_DRILLDOWN_INCLUDE,
 } from "../../../domain/dashboard/penjualanDrilldownMapper.js";
 import { normalizeTagihanFileBuktiList } from "../../../utils/tagihanBukti.js";
+import {
+  tagihanMasukWhere,
+  tanggalBayarEfektif,
+} from "../../../domain/report/pemasukanScope.js";
+import { formatWibDate } from "../../../utils/wibDate.js";
 
 const KAVLING_STATUS_LABELS: Record<string, string> = {
   AVAILABLE: "Tersedia",
@@ -67,25 +72,30 @@ export class GetDashboardDrilldownUseCase {
   constructor(private readonly db: PrismaClient) {}
 
   async execute(query: DashboardDrilldownQueryDTO): Promise<DrilldownItemDTO[]> {
-    const { category, filter, blok } = query;
+    const { category, filter, blok, perumahanId } = query;
 
     switch (category) {
       case "kavling":
-        return this.drilldownKavling(filter, blok);
+        return this.drilldownKavling(filter, blok, perumahanId);
       case "penjualan":
-        return this.drilldownPenjualan(filter);
+        return this.drilldownPenjualan(filter, perumahanId);
       case "tagihan":
-        return this.drilldownTagihan(filter);
+        return this.drilldownTagihan(filter, perumahanId);
       case "progress":
-        return this.drilldownProgress(filter);
+        return this.drilldownProgress(filter, perumahanId);
       default:
         return [];
     }
   }
 
-  private async drilldownKavling(status?: string, blok?: string): Promise<DrilldownItemDTO[]> {
+  private async drilldownKavling(
+    status?: string,
+    blok?: string,
+    perumahanId?: number,
+  ): Promise<DrilldownItemDTO[]> {
     const kavlings = await this.db.kavling.findMany({
       where: {
+        ...(perumahanId ? { perumahanId } : {}),
         ...(status && ["AVAILABLE", "BOOKING", "TERJUAL", "HOLD"].includes(status)
           ? { status: status as "AVAILABLE" | "BOOKING" | "TERJUAL" | "HOLD" }
           : {}),
@@ -105,21 +115,26 @@ export class GetDashboardDrilldownUseCase {
     }));
   }
 
-  private async drilldownPenjualan(status?: string): Promise<DrilldownItemDTO[]> {
+  private async drilldownPenjualan(
+    status?: string,
+    perumahanId?: number,
+  ): Promise<DrilldownItemDTO[]> {
     const now = new Date();
     const todayStart = dayStart(now);
     const todayEnd = dayEnd(now);
     const monthStartDate = new Date(now.getFullYear(), now.getMonth(), 1);
     const monthEndDate = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    const kavlingScope = perumahanId ? { kavling: { perumahanId } } : {};
 
     if (status === "BOOKED_TODAY") {
       return mapPenjualanListToDrilldownItems(
         await this.db.penjualan.findMany({
           where: {
             status: { not: "BATAL" },
-            createdAt: { gte: todayStart, lte: todayEnd },
+            tanggal: { gte: todayStart, lte: todayEnd },
+            ...kavlingScope,
           },
-          orderBy: { createdAt: "desc" },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -132,6 +147,7 @@ export class GetDashboardDrilldownUseCase {
           where: {
             status: "PROSES",
             updatedAt: { gte: todayStart, lte: todayEnd },
+            ...kavlingScope,
           },
           orderBy: { updatedAt: "desc" },
           take: 50,
@@ -143,8 +159,12 @@ export class GetDashboardDrilldownUseCase {
     if (status === "KPR") {
       return mapPenjualanListToDrilldownItems(
         await this.db.penjualan.findMany({
-          where: { caraPembayaran: "KPR", status: { not: "BATAL" } },
-          orderBy: { createdAt: "desc" },
+          where: {
+            caraPembayaran: "KPR",
+            status: { not: "BATAL" },
+            ...kavlingScope,
+          },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -154,8 +174,12 @@ export class GetDashboardDrilldownUseCase {
     if (status === "CASH_BERTAHAP") {
       return mapPenjualanListToDrilldownItems(
         await this.db.penjualan.findMany({
-          where: { caraPembayaran: "CASH_BERTAHAP", status: { not: "BATAL" } },
-          orderBy: { createdAt: "desc" },
+          where: {
+            caraPembayaran: "CASH_BERTAHAP",
+            status: { not: "BATAL" },
+            ...kavlingScope,
+          },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -171,7 +195,7 @@ export class GetDashboardDrilldownUseCase {
       const akadDetails = await this.db.detailKavlingPajak.findMany({
         where: {
           tanggalAkadPpjb: { gte: range.start, lte: range.end },
-          penjualan: { status: { not: "BATAL" } },
+          penjualan: { status: { not: "BATAL" }, ...kavlingScope },
         },
         orderBy: { tanggalAkadPpjb: "desc" },
         take: 50,
@@ -185,7 +209,7 @@ export class GetDashboardDrilldownUseCase {
       return akadDetails.map((d) =>
         mapPenjualanToDrilldownItem(d.penjualan, {
           status: d.tanggalAkadPpjb
-            ? d.tanggalAkadPpjb.toISOString().substring(0, 10)
+            ? formatWibDate(d.tanggalAkadPpjb)
             : "Akad PPJB",
         }),
       );
@@ -199,9 +223,10 @@ export class GetDashboardDrilldownUseCase {
           where: {
             caraPembayaran: { in: ["CASH_KERAS", "CASH_BERTAHAP"] },
             status: { not: "BATAL" },
-            createdAt: { gte: start, lte: end },
+            tanggal: { gte: start, lte: end },
+            ...kavlingScope,
           },
-          orderBy: { createdAt: "desc" },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -219,9 +244,10 @@ export class GetDashboardDrilldownUseCase {
           where: {
             ...buildPenjualanCaraWhere(penjualanBulanFilter.caraPembayaran),
             status: { not: "BATAL" },
-            createdAt: { gte: start, lte: end },
+            tanggal: { gte: start, lte: end },
+            ...kavlingScope,
           } as Prisma.PenjualanWhereInput,
-          orderBy: { createdAt: "desc" },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -241,9 +267,10 @@ export class GetDashboardDrilldownUseCase {
           where: {
             ...buildPenjualanCaraWhere(penjualanPeriodeFilter.caraPembayaran),
             status: { not: "BATAL" },
-            createdAt: { gte: range.start, lte: range.end },
+            tanggal: { gte: range.start, lte: range.end },
+            ...kavlingScope,
           } as Prisma.PenjualanWhereInput,
-          orderBy: { createdAt: "desc" },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -260,9 +287,10 @@ export class GetDashboardDrilldownUseCase {
         await this.db.penjualan.findMany({
           where: {
             status: { not: "BATAL" },
-            createdAt: { gte: start, lte: end },
+            tanggal: { gte: start, lte: end },
+            ...kavlingScope,
           },
-          orderBy: { createdAt: "desc" },
+          orderBy: { tanggal: "desc" },
           take: 50,
           include: PENJUALAN_DRILLDOWN_INCLUDE,
         }),
@@ -270,8 +298,13 @@ export class GetDashboardDrilldownUseCase {
     }
 
     const penjualan = await this.db.penjualan.findMany({
-      where: status ? { status: status as "BOOKED" | "PROSES" | "LUNAS" | "BATAL" } : { status: { not: "BATAL" } },
-      orderBy: { createdAt: "desc" },
+      where: status
+        ? {
+            status: status as "BOOKED" | "PROSES" | "LUNAS" | "BATAL",
+            ...kavlingScope,
+          }
+        : { status: { not: "BATAL" }, ...kavlingScope },
+      orderBy: { tanggal: "desc" },
       take: 50,
       include: PENJUALAN_DRILLDOWN_INCLUDE,
     });
@@ -293,19 +326,18 @@ export class GetDashboardDrilldownUseCase {
     return { year, month };
   }
 
-  private async drilldownTagihan(status?: string): Promise<DrilldownItemDTO[]> {
+  private async drilldownTagihan(
+    status?: string,
+    perumahanId?: number,
+  ): Promise<DrilldownItemDTO[]> {
     const pendapatanFilter = parsePendapatanFilter(status);
     if (pendapatanFilter) {
       const { year, month } = pendapatanFilter;
       const { start, end } = monthRange(year, month - 1);
 
       const tagihan = await this.db.tagihan.findMany({
-        where: {
-          status: "LUNAS",
-          isRefunded: false,
-          jatuhTempo: { gte: start, lte: end },
-        },
-        orderBy: [{ jatuhTempo: "asc" }, { id: "asc" }],
+        where: tagihanMasukWhere({ perumahanId, start, end }),
+        orderBy: [{ tanggalBayar: "asc" }, { id: "asc" }],
         include: {
           customer: { select: { nama: true } },
           penjualan: {
@@ -314,22 +346,36 @@ export class GetDashboardDrilldownUseCase {
         },
       });
 
-      return tagihan.map((t) => ({
-        id: t.noTagihan,
-        label: t.customer.nama,
-        sublabel: `Blok ${t.penjualan.kavling.blok} - ${t.penjualan.kavling.nomorUnit}`,
-        pembayaran: t.pembayaran,
-        value: `Rp ${Number(t.nominal).toLocaleString("id-ID")}`,
-        status: t.jatuhTempo.toISOString().substring(0, 10),
-        tanggalBayar: t.jatuhTempo.toISOString().substring(0, 10),
-        buktiUrls: normalizeTagihanFileBuktiList(t.fileBuktiList, t.fileBukti),
-      }));
+      return tagihan.map((t) => {
+        const paidAt = formatWibDate(tanggalBayarEfektif(t));
+        return {
+          id: t.noTagihan,
+          label: t.customer.nama,
+          sublabel: `Blok ${t.penjualan.kavling.blok} - ${t.penjualan.kavling.nomorUnit}`,
+          pembayaran: t.pembayaran,
+          value: `Rp ${Number(t.nominal).toLocaleString("id-ID")}`,
+          status: paidAt,
+          tanggalBayar: paidAt,
+          buktiUrls: normalizeTagihanFileBuktiList(t.fileBuktiList, t.fileBukti),
+        };
+      });
     }
+
+    const tagihanScope: Prisma.TagihanWhereInput = perumahanId
+      ? { penjualan: { kavling: { perumahanId } } }
+      : {};
 
     const tagihan = await this.db.tagihan.findMany({
       ...(status
-        ? { where: { status: status as "BELUM_BAYAR" | "MENUNGGU_KONFIRMASI" | "LUNAS" } }
-        : {}),
+        ? {
+            where: {
+              status: status as "BELUM_BAYAR" | "MENUNGGU_KONFIRMASI" | "LUNAS",
+              ...tagihanScope,
+            },
+          }
+        : Object.keys(tagihanScope).length > 0
+          ? { where: tagihanScope }
+          : {}),
       orderBy: { jatuhTempo: "desc" },
       take: 50,
       include: {
@@ -349,8 +395,19 @@ export class GetDashboardDrilldownUseCase {
     }));
   }
 
-  private async drilldownProgress(range?: string): Promise<DrilldownItemDTO[]> {
+  private async drilldownProgress(
+    range?: string,
+    perumahanId?: number,
+  ): Promise<DrilldownItemDTO[]> {
     const progressList = await this.db.progressProyek.findMany({
+      where: perumahanId
+        ? {
+            OR: [
+              { kavling: { perumahanId } },
+              { penjualan: { kavling: { perumahanId } } },
+            ],
+          }
+        : {},
       include: {
         kavling: { select: { blok: true, nomorUnit: true } },
         penjualan: { include: { customer: { select: { nama: true } } } },

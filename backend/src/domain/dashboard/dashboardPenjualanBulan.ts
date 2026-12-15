@@ -65,7 +65,8 @@ export function buildPenjualanByCaraTahunIni(
   year: number,
   penjualanYear: {
     hargaJual: unknown;
-    createdAt: Date;
+    createdAt?: Date;
+    tanggal?: Date;
     caraPembayaran: string | null;
   }[],
 ): {
@@ -73,13 +74,16 @@ export function buildPenjualanByCaraTahunIni(
   cashBertahap: MonthlyPenjualanCountRow[];
   cashKeras: MonthlyPenjualanCountRow[];
 } {
+  const rowDate = (p: { createdAt?: Date; tanggal?: Date }): Date =>
+    p.tanggal ?? p.createdAt ?? new Date(0);
+
   const buildForCara = (cara: PenjualanBulanCaraPembayaran) =>
     FULL_MONTH_LABELS.map((monthLabel, monthIndex) => {
       const { start, end } = monthRange(year, monthIndex);
-      const inMonth = penjualanYear.filter(
-        (p) =>
-          p.caraPembayaran === cara && p.createdAt >= start && p.createdAt <= end,
-      );
+      const inMonth = penjualanYear.filter((p) => {
+        const d = rowDate(p);
+        return p.caraPembayaran === cara && d >= start && d <= end;
+      });
 
       return {
         month: monthIndex + 1,

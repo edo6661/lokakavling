@@ -8,18 +8,22 @@ export type RekapPemasukanKategoriKey =
   | "cicilanDp"
   | "pencairanKpr"
   | "cicilanCashBertahap"
+  | "cashKeras"
   | "dpKpr"
   | "cicilanRumah"
-  | "dpCashBertahap";
+  | "dpCashBertahap"
+  | "lainnya";
 
 export interface RekapPemasukanTerbayarBucketsDTO {
   bookingFee: PemasukanTerbayarDetailDTO[];
   dp: PemasukanTerbayarDetailDTO[];
   cicilanCashBertahap: PemasukanTerbayarDetailDTO[];
+  cashKeras: PemasukanTerbayarDetailDTO[];
   cicilanDp: PemasukanTerbayarDetailDTO[];
   cicilanRumah: PemasukanTerbayarDetailDTO[];
   dpKpr: PemasukanTerbayarDetailDTO[];
   cicilanKpr: PemasukanTerbayarDetailDTO[];
+  lainnya: PemasukanTerbayarDetailDTO[];
 }
 
 export interface RekapPemasukanTerbayarDetailDTO extends PemasukanTerbayarDetailDTO {
@@ -67,10 +71,12 @@ export interface RekapPemasukanDetailItemDTO {
   bookingFee: number;
   dp: number;
   cicilanCashBertahap: number;
+  cashKeras: number;
   cicilanDp: number;
   cicilanRumah: number;
   dpKpr: number;
   cicilanKpr: number;
+  lainnya: number;
   totalTerima: number;
   terbayar: RekapPemasukanTerbayarBucketsDTO;
 }

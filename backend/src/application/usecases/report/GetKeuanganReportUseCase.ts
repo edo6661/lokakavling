@@ -7,6 +7,10 @@ import type {
 } from "../../../domain/dtos/KeuanganReportDTO.js";
 import { SPK_PEMBAYARAN_JENIS_LABEL } from "../../../domain/spk/spkPembayaranCalc.js";
 import {
+  tagihanMasukWhere,
+  tanggalBayarEfektif,
+} from "../../../domain/report/pemasukanScope.js";
+import {
   formatWibDate,
   parseWibDateEnd,
   parseWibDateStart,
@@ -92,6 +96,9 @@ export class GetKeuanganReportUseCase {
     const includeSpk = kategori === "ALL" || kategori === "SPK";
     const includeNotaris = kategori === "ALL" || kategori === "NOTARIS";
     const includeKpr = kategori === "ALL" || kategori === "KPR";
+    const includeAgent = kategori === "ALL" || kategori === "AGENT";
+
+    const perumahanId = filters.perumahanId;
 
     const pemasukan: KeuanganReportDTO["pemasukan"] = [];
     const pengeluaran: KeuanganPengeluaranItemDTO[] = [];
@@ -100,6 +107,7 @@ export class GetKeuanganReportUseCase {
     let spkKeluar = 0;
     let notarisKeluar = 0;
     let kprKeluar = 0;
+    let agentKeluar = 0;
     let totalMenungguKeluar = 0;
     let bsiCmsSudahDilaporkan = 0;
     let bsiCmsBelumDilaporkan = 0;
@@ -115,24 +123,14 @@ export class GetKeuanganReportUseCase {
 
     if (includeMasuk) {
       const tagihanRows = await this.db.tagihan.findMany({
-        where: {
-          isRefunded: false,
-          status: "LUNAS",
-          ...(start || end
-            ? {
-                updatedAt: {
-                  ...(start ? { gte: start } : {}),
-                  ...(end ? { lte: end } : {}),
-                },
-              }
-            : {}),
-        },
-        orderBy: { updatedAt: "desc" },
+        where: tagihanMasukWhere({ perumahanId, start, end }),
+        orderBy: [{ tanggalBayar: "desc" }, { updatedAt: "desc" }],
         select: {
           id: true,
           noTagihan: true,
           nominal: true,
           tujuan: true,
+          tanggalBayar: true,
           updatedAt: true,
           customer: { select: { nama: true } },
           penjualan: {
@@ -145,8 +143,9 @@ export class GetKeuanganReportUseCase {
 
       for (const t of tagihanRows) {
         const nominal = Number(t.nominal);
+        const paidAt = tanggalBayarEfektif(t);
         totalMasuk += nominal;
-        addArus(monthKey(t.updatedAt), nominal, 0);
+        addArus(monthKey(paidAt), nominal, 0);
         pemasukan.push({
           id: t.id,
           kategori: "TAGIHAN",
@@ -154,7 +153,7 @@ export class GetKeuanganReportUseCase {
           nominal,
           tujuan: t.tujuan,
           tujuanLabel: TUJUAN_LABEL[t.tujuan] ?? t.tujuan,
-          tanggalLunas: toIsoDate(t.updatedAt) ?? "",
+          tanggalLunas: toIsoDate(paidAt) ?? "",
           customerNama: t.customer.nama,
           kavlingLabel: `Blok ${t.penjualan.kavling.blok} No. ${t.penjualan.kavling.nomorUnit}`,
         });
@@ -172,6 +171,15 @@ export class GetKeuanganReportUseCase {
         where: {
           status: { not: "DRAFT" },
           ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
+          ...(perumahanId
+            ? {
+                spk: {
+                  penjualanItems: {
+                    some: { kavling: { perumahanId } },
+                  },
+                },
+              }
+            : {}),
         },
         orderBy: { tanggalPembayaran: "desc" },
         select: {
@@ -232,6 +240,7 @@ export class GetKeuanganReportUseCase {
       const notarisRows = await this.db.notarisPembayaran.findMany({
         where: {
           ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
+          ...(perumahanId ? { penjualan: { kavling: { perumahanId } } } : {}),
         },
         orderBy: { tanggalPembayaran: "desc" },
         select: {
@@ -298,6 +307,7 @@ export class GetKeuanganReportUseCase {
       const kprRows = await this.db.bankKprPembayaran.findMany({
         where: {
           ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
+          ...(perumahanId ? { penjualan: { kavling: { perumahanId } } } : {}),
         },
         orderBy: { tanggalPembayaran: "desc" },
         select: {
@@ -360,7 +370,77 @@ export class GetKeuanganReportUseCase {
       }
     }
 
-    const totalKeluar = spkKeluar + notarisKeluar + kprKeluar;
+    if (includeAgent) {
+      const agentRows = await this.db.agentPencairan.findMany({
+        where: {
+          ...(statusFilter !== "ALL" ? { status: statusFilter } : {}),
+          ...(perumahanId ? { penjualan: { kavling: { perumahanId } } } : {}),
+        },
+        orderBy: [{ tanggalPembayaran: "desc" }, { createdAt: "desc" }],
+        select: {
+          id: true,
+          tahap: true,
+          totalNominal: true,
+          status: true,
+          tanggalPembayaran: true,
+          bsiCmsDilaporkan: true,
+          createdAt: true,
+          agent: { select: { nama: true } },
+          penjualan: {
+            select: {
+              noTransaksi: true,
+              kavling: { select: { blok: true, nomorUnit: true } },
+            },
+          },
+        },
+      });
+
+      for (const row of agentRows) {
+        if (!matchesBsiFilter(row.bsiCmsDilaporkan, filters.bsiCms)) continue;
+
+        const payDate = row.tanggalPembayaran ?? row.createdAt;
+        if (
+          row.status === "SUDAH_DIBAYAR" &&
+          (start || end) &&
+          !inDateRange(payDate, start, end)
+        ) {
+          continue;
+        }
+        if (
+          row.status !== "SUDAH_DIBAYAR" &&
+          (start || end) &&
+          !inDateRange(row.createdAt, start, end)
+        ) {
+          continue;
+        }
+
+        const nominal = Number(row.totalNominal);
+        trackBsi(row.bsiCmsDilaporkan, row.status);
+
+        if (row.status === "SUDAH_DIBAYAR") {
+          agentKeluar += nominal;
+          addArus(monthKey(payDate), 0, nominal);
+        } else {
+          totalMenungguKeluar += nominal;
+        }
+
+        pengeluaran.push({
+          id: row.id,
+          kategori: "AGENT",
+          jenis: row.tahap,
+          jenisLabel:
+            row.tahap === "PPJB" ? "Fee Agent PPJB" : "Fee Agent AJB",
+          nominal,
+          status: row.status,
+          tanggalPembayaran: toIsoDate(row.tanggalPembayaran),
+          bsiCmsDilaporkan: row.bsiCmsDilaporkan,
+          referensi: row.penjualan.noTransaksi,
+          sublabel: `${row.agent.nama} · Blok ${row.penjualan.kavling.blok} No. ${row.penjualan.kavling.nomorUnit}`,
+        });
+      }
+    }
+
+    const totalKeluar = spkKeluar + notarisKeluar + kprKeluar + agentKeluar;
 
     const byKategori = [
       {
@@ -399,6 +479,20 @@ export class GetKeuanganReportUseCase {
           (p) => p.kategori === "KPR" && p.status === "SUDAH_DIBAYAR" && !p.bsiCmsDilaporkan,
         ).length,
       },
+      {
+        kategori: "AGENT",
+        label: "Fee Agent",
+        sudahDibayar: agentKeluar,
+        menungguPembayaran: pengeluaran
+          .filter((p) => p.kategori === "AGENT" && p.status !== "SUDAH_DIBAYAR")
+          .reduce((s, p) => s + p.nominal, 0),
+        bsiBelumDilaporkan: pengeluaran.filter(
+          (p) =>
+            p.kategori === "AGENT" &&
+            p.status === "SUDAH_DIBAYAR" &&
+            !p.bsiCmsDilaporkan,
+        ).length,
+      },
     ].filter((row) => {
       if (kategori === "ALL") return true;
       if (kategori === "MASUK") return false;
@@ -423,6 +517,7 @@ export class GetKeuanganReportUseCase {
         spkKeluar,
         notarisKeluar,
         kprKeluar,
+        agentKeluar,
         bsiCmsSudahDilaporkan,
         bsiCmsBelumDilaporkan,
         arusKasBersih: totalMasuk - totalKeluar,

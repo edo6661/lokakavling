@@ -1,6 +1,6 @@
 import type { PaymentMethod, PenjualanStatus } from "@prisma/client";
 
-export type PemasukanSkemaPembayaranFilter = "Bertahap" | "KPR";
+export type PemasukanSkemaPembayaranFilter = "Bertahap" | "KPR" | "Cash Keras";
 
 export interface PemasukanPenjualanReportFilterDTO {
   perumahanId?: number;

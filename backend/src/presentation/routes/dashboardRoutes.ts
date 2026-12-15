@@ -3,6 +3,12 @@ import {
   authenticate,
   requirePermission,
 } from "../../middlewares/authMiddleware.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  getDashboardDrilldownSchema,
+  getDashboardSummarySchema,
+  getPenjualanPeriodeSchema,
+} from "../../validations/dashboardSchema.js";
 import type { DashboardController } from "../controllers/dashboardController.js";
 
 export const createDashboardRoutes = (
@@ -14,16 +20,19 @@ export const createDashboardRoutes = (
   router.get(
     "/summary",
     requirePermission(["DASHBOARD", "LAPORAN"], "read"),
+    validate(getDashboardSummarySchema),
     controller.getSummary,
   );
   router.get(
     "/drilldown",
     requirePermission(["DASHBOARD", "LAPORAN"], "read"),
+    validate(getDashboardDrilldownSchema),
     controller.getDrilldown,
   );
   router.get(
     "/penjualan-periode",
     requirePermission(["DASHBOARD", "LAPORAN"], "read"),
+    validate(getPenjualanPeriodeSchema),
     controller.getPenjualanPeriodeSummary,
   );
 

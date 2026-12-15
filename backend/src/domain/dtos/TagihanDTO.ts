@@ -23,6 +23,8 @@ export interface UpdateTagihanDTO {
   reminderBerikutnya?: string | Date | null | undefined;
   fileBukti?: string | null | undefined;
   fileBuktiList?: string[] | null | undefined;
+  /** Tanggal pembayaran efektif — diisi saat tagihan menjadi LUNAS. */
+  tanggalBayar?: string | Date | null | undefined;
 }
 
 export interface TagihanResponseDTO {
@@ -46,6 +48,8 @@ export interface TagihanResponseDTO {
   isRefunded?: boolean;
   fileBuktiRefund?: string | null;
   ttdData?: any;
+  /** Tanggal pembayaran efektif (null jika belum lunas). */
+  tanggalBayar: Date | null;
   rekeningTujuan?: {
     namaBank: string;
     noRekening: string;

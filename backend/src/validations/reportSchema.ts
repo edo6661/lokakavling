@@ -29,12 +29,13 @@ export const getKeuanganReportSchema = {
     startDate: dateOnlySchema,
     endDate: dateOnlySchema,
     kategori: emptyAsUndefined(
-      z.enum(["ALL", "SPK", "NOTARIS", "KPR", "MASUK"]).optional(),
+      z.enum(["ALL", "SPK", "NOTARIS", "KPR", "AGENT", "MASUK"]).optional(),
     ),
     bsiCms: emptyAsUndefined(z.enum(["ALL", "SUDAH", "BELUM"]).optional()),
     status: emptyAsUndefined(
       z.enum(["ALL", "SUDAH_DIBAYAR", "MENUNGGU_PEMBAYARAN"]).optional(),
     ),
+    perumahanId: emptyAsUndefined(z.coerce.number().int().positive().optional()),
   }),
 };
 
@@ -60,7 +61,7 @@ const pemasukanPenjualanReportQuerySchema = z.object({
   ),
   caraPembayaran: emptyAsUndefined(z.nativeEnum(PaymentMethod).optional()),
   skemaPembayaran: emptyAsUndefined(
-    z.enum(["Bertahap", "KPR"]).optional(),
+    z.enum(["Bertahap", "KPR", "Cash Keras"]).optional(),
   ),
   startDate: dateOnlySchema,
   endDate: dateOnlySchema,

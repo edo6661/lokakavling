@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
   BookingRateRowDTO,
   ExecutiveDashboardDTO,
@@ -7,6 +7,10 @@ import type {
   TodayUnitItemDTO,
 } from "../../../domain/dtos/DashboardDTO.js";
 import { buildPenjualanByCaraTahunIni } from "../../../domain/dashboard/dashboardPenjualanBulan.js";
+import {
+  tagihanMasukWhere,
+  tanggalBayarEfektif,
+} from "../../../domain/report/pemasukanScope.js";
 import { formatWibDate, getTodayWibRange } from "../../../utils/wibDate.js";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
@@ -82,7 +86,11 @@ function buildMonthlyRows(
 }
 
 function buildPendapatanAllTimeRows(
-  tagihan: { nominal: unknown; jatuhTempo: Date }[],
+  tagihan: {
+    nominal: unknown;
+    tanggalBayar?: Date | null;
+    updatedAt: Date;
+  }[],
 ): MonthlyMetricRowDTO[] {
   const buckets = new Map<
     string,
@@ -90,7 +98,7 @@ function buildPendapatanAllTimeRows(
   >();
 
   for (const t of tagihan) {
-    const d = t.jatuhTempo;
+    const d = tanggalBayarEfektif(t);
     const year = d.getFullYear();
     const month = d.getMonth() + 1;
     const key = `${year}-${month}`;
@@ -114,13 +122,24 @@ function buildPendapatanAllTimeRows(
 export class GetExecutiveDashboardUseCase {
   constructor(private readonly db: PrismaClient) {}
 
-  async execute(now: Date = new Date()): Promise<ExecutiveDashboardDTO> {
+  async execute(
+    now: Date = new Date(),
+    perumahanId?: number,
+  ): Promise<ExecutiveDashboardDTO> {
     const year = now.getFullYear();
     const yearStart = new Date(year, 0, 1);
     const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999);
     const { start: todayStart, end: todayEnd } = getTodayWibRange(now);
     const monthStartDate = new Date(year, now.getMonth(), 1);
     const monthEndDate = new Date(year, now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+    const kavlingScope: Prisma.KavlingWhereInput = perumahanId
+      ? { perumahanId }
+      : {};
+    const penjualanScope: Prisma.PenjualanWhereInput = {
+      status: { not: "BATAL" },
+      ...(perumahanId ? { kavling: { perumahanId } } : {}),
+    };
 
     const [
       unitTersedia,
@@ -138,51 +157,57 @@ export class GetExecutiveDashboardUseCase {
       bookingHariIniRows,
       prosesHariIniRows,
     ] = await Promise.all([
-      this.db.kavling.count({ where: { status: "AVAILABLE" } }),
+      this.db.kavling.count({
+        where: { ...kavlingScope, status: "AVAILABLE" },
+      }),
       this.db.detailKavlingPajak.count({
         where: {
           tanggalAkadPpjb: { gte: monthStartDate, lte: monthEndDate },
-          penjualan: { status: { not: "BATAL" } },
+          penjualan: {
+            status: { not: "BATAL" },
+            ...(perumahanId ? { kavling: { perumahanId } } : {}),
+          },
         },
       }),
       this.db.penjualan.count({
         where: {
-          status: { not: "BATAL" },
-          createdAt: { gte: todayStart, lte: todayEnd },
+          ...penjualanScope,
+          tanggal: { gte: todayStart, lte: todayEnd },
         },
       }),
       this.db.penjualan.count({
         where: {
           status: "PROSES",
           updatedAt: { gte: todayStart, lte: todayEnd },
+          ...(perumahanId ? { kavling: { perumahanId } } : {}),
         },
       }),
       this.db.penjualan.count({
-        where: { caraPembayaran: "KPR", status: { not: "BATAL" } },
+        where: { ...penjualanScope, caraPembayaran: "KPR" },
       }),
       this.db.penjualan.count({
-        where: { caraPembayaran: "CASH_BERTAHAP", status: { not: "BATAL" } },
+        where: { ...penjualanScope, caraPembayaran: "CASH_BERTAHAP" },
       }),
-      this.db.kavling.count(),
+      this.db.kavling.count({ where: kavlingScope }),
       this.db.tagihan.findMany({
-        where: {
-          status: "LUNAS",
-          isRefunded: false,
-          jatuhTempo: { gte: yearStart, lte: yearEnd },
-        },
-        select: { nominal: true, jatuhTempo: true },
+        where: tagihanMasukWhere({
+          perumahanId,
+          start: yearStart,
+          end: yearEnd,
+        }),
+        select: { nominal: true, tanggalBayar: true, updatedAt: true },
       }),
       this.db.tagihan.findMany({
-        where: {
-          status: "LUNAS",
-          isRefunded: false,
-        },
-        select: { nominal: true, jatuhTempo: true },
+        where: tagihanMasukWhere({ perumahanId }),
+        select: { nominal: true, tanggalBayar: true, updatedAt: true },
       }),
       this.db.detailKavlingPajak.findMany({
         where: {
           tanggalAkadPpjb: { gte: yearStart, lte: yearEnd },
-          penjualan: { status: { not: "BATAL" } },
+          penjualan: {
+            status: { not: "BATAL" },
+            ...(perumahanId ? { kavling: { perumahanId } } : {}),
+          },
         },
         select: {
           tanggalAkadPpjb: true,
@@ -191,25 +216,22 @@ export class GetExecutiveDashboardUseCase {
       }),
       this.db.penjualan.findMany({
         where: {
+          ...penjualanScope,
           caraPembayaran: { in: ["CASH_KERAS", "CASH_BERTAHAP"] },
-          status: { not: "BATAL" },
-          createdAt: { gte: yearStart, lte: yearEnd },
+          tanggal: { gte: yearStart, lte: yearEnd },
         },
-        select: { hargaJual: true, createdAt: true },
+        select: { hargaJual: true, tanggal: true },
+      }),
+      this.db.penjualan.findMany({
+        where: { ...penjualanScope, tanggal: { gte: yearStart, lte: yearEnd } },
+        select: { tanggal: true, hargaJual: true, caraPembayaran: true },
       }),
       this.db.penjualan.findMany({
         where: {
-          status: { not: "BATAL" },
-          createdAt: { gte: yearStart, lte: yearEnd },
+          ...penjualanScope,
+          tanggal: { gte: todayStart, lte: todayEnd },
         },
-        select: { createdAt: true, hargaJual: true, caraPembayaran: true },
-      }),
-      this.db.penjualan.findMany({
-        where: {
-          status: { not: "BATAL" },
-          createdAt: { gte: todayStart, lte: todayEnd },
-        },
-        orderBy: { createdAt: "desc" },
+        orderBy: { tanggal: "desc" },
         include: {
           customer: { select: { nama: true } },
           kavling: { select: { blok: true, nomorUnit: true } },
@@ -219,6 +241,7 @@ export class GetExecutiveDashboardUseCase {
         where: {
           status: "PROSES",
           updatedAt: { gte: todayStart, lte: todayEnd },
+          ...(perumahanId ? { kavling: { perumahanId } } : {}),
         },
         orderBy: { updatedAt: "desc" },
         include: {
@@ -247,7 +270,10 @@ export class GetExecutiveDashboardUseCase {
     const pendapatanTahunIni = buildMonthlyRows(year, (monthIndex) => {
       const { start, end } = monthRange(year, monthIndex);
       const inMonth = paidTagihanYear.filter(
-        (t) => t.jatuhTempo >= start && t.jatuhTempo <= end,
+        (t) => {
+          const paidAt = tanggalBayarEfektif(t);
+          return paidAt >= start && paidAt <= end;
+        },
       );
       return {
         total: inMonth.reduce((sum, t) => sum + Number(t.nominal), 0),
@@ -277,7 +303,7 @@ export class GetExecutiveDashboardUseCase {
     const penjualanCashTahunIni = buildMonthlyRows(year, (monthIndex) => {
       const { start, end } = monthRange(year, monthIndex);
       const inMonth = penjualanCashYear.filter(
-        (p) => p.createdAt >= start && p.createdAt <= end,
+        (p) => p.tanggal >= start && p.tanggal <= end,
       );
       return {
         total: inMonth.reduce((sum, p) => sum + Number(p.hargaJual ?? 0), 0),
@@ -291,7 +317,7 @@ export class GetExecutiveDashboardUseCase {
       (monthLabel, monthIndex) => {
         const { start, end } = monthRange(year, monthIndex);
         const jumlahPemesanan = penjualanYear.filter(
-          (p) => p.createdAt >= start && p.createdAt <= end,
+          (p) => p.tanggal >= start && p.tanggal <= end,
         ).length;
         const tingkatPersen =
           totalKavling > 0

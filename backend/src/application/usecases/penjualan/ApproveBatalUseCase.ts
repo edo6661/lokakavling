@@ -1,8 +1,12 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { ActionType } from "@prisma/client";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { ConflictError } from "../../../domain/errors/ConflictError.js";
 import { effectiveTagihanTujuan } from "../../../domain/tagihan/tagihanTujuan.js";
+import {
+  planAgentPencairanBatalReversal,
+  type PencairanBatalPlan,
+} from "../../../domain/agent/agentPencairanBatal.js";
 import type { AuditLogService } from "../../services/AuditLogService.js";
 
 export class ApproveBatalUseCase {
@@ -16,6 +20,7 @@ export class ApproveBatalUseCase {
     isApproved: boolean,
   ) {
     let before: unknown = null;
+    let feeReversal: PencairanBatalPlan | null = null;
     const result = await this.db.$transaction(async (tx) => {
       const pengajuan = await tx.pengajuanBatal.findUnique({
         where: { id: pengajuanId },
@@ -67,6 +72,13 @@ export class ApproveBatalUseCase {
           status: "BELUM_BAYAR",
         },
       });
+
+      feeReversal = await this.reverseFeeAgent(
+        tx,
+        pengajuan.penjualanId,
+        bookingFeeLunas,
+      );
+
       return updatedPengajuan;
     });
 
@@ -75,10 +87,75 @@ export class ApproveBatalUseCase {
       entityId: pengajuanId,
       action: ActionType.UPDATE,
       before,
-      after: result,
+      after: {
+        pengajuan: result,
+        feeAgentReversal: feeReversal,
+      },
       userId: approvedById,
     });
 
     return result;
+  }
+
+  /**
+   * Pembatalan transaksi membatalkan fee agent yang belum dibayar.
+   * Baris `SUDAH_DIBAYAR` tidak diubah karena uang sudah keluar.
+   */
+  private async reverseFeeAgent(
+    tx: Prisma.TransactionClient,
+    penjualanId: number,
+    bookingFeeLunas: boolean,
+  ): Promise<PencairanBatalPlan | null> {
+    const feeAgent = await tx.feeAgent.findUnique({
+      where: { penjualanId },
+      select: {
+        agent: { select: { potonganPph: true } },
+        pencairanList: {
+          select: {
+            id: true,
+            status: true,
+            closingNominal: true,
+            marketingNominal: true,
+            potonganPph: true,
+            totalNominal: true,
+          },
+        },
+      },
+    });
+
+    if (!feeAgent || feeAgent.pencairanList.length === 0) return null;
+
+    const plan = planAgentPencairanBatalReversal({
+      rows: feeAgent.pencairanList.map((row) => ({
+        id: row.id,
+        status: row.status,
+        closingNominal: Number(row.closingNominal),
+        marketingNominal: Number(row.marketingNominal),
+        potonganPph: Number(row.potonganPph),
+        totalNominal: Number(row.totalNominal),
+      })),
+      bookingFeeLunasBatal: bookingFeeLunas,
+      potonganPphPct: Number(feeAgent.agent.potonganPph ?? 0),
+    });
+
+    for (const row of plan.update) {
+      await tx.agentPencairan.update({
+        where: { id: row.id },
+        data: {
+          closingNominal: row.closingNominal,
+          marketingNominal: row.marketingNominal,
+          potonganPph: row.potonganPph,
+          totalNominal: row.totalNominal,
+        },
+      });
+    }
+
+    if (plan.deleteIds.length > 0) {
+      await tx.agentPencairan.deleteMany({
+        where: { id: { in: plan.deleteIds } },
+      });
+    }
+
+    return plan;
   }
 }

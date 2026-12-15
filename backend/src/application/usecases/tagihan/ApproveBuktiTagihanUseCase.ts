@@ -4,6 +4,7 @@ import type { CloudinaryService } from "../../../infrastructure/external/Cloudin
 import type { GenerateSprPdfUseCase } from "../penjualan/GenerateSprPdfUseCase.js";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import { collectTagihanFileBuktiUrls } from "../../../utils/tagihanBukti.js";
+import { getTodayWibDateOnly } from "../../../utils/wibDate.js";
 import { ActionType } from "@prisma/client";
 import type { AuditLogService } from "../../services/AuditLogService.js";
 
@@ -35,6 +36,7 @@ export class ApproveBuktiTagihanUseCase {
         status: "BELUM_BAYAR",
         fileBukti: null,
         fileBuktiList: null,
+        tanggalBayar: null,
       });
 
       if (isBookingFee) {
@@ -58,6 +60,7 @@ export class ApproveBuktiTagihanUseCase {
 
     const updatedTagihan = await this.repo.update(id, {
       status: "LUNAS",
+      tanggalBayar: getTodayWibDateOnly(),
     });
 
     if (isBookingFee) {

@@ -15,6 +15,8 @@ import {
   sumBiayaPph,
   sumNilaiAjb,
 } from "../../../domain/progressPenjualan/progressPenjualanSertifikatUtils.js";
+import { resolveSisaPembayaran } from "../../../domain/report/pemasukanKategori.js";
+import { sumFeeAgentPencairanNominal } from "../../../domain/report/feeAgentPaid.js";
 import { parseWibDateEnd, parseWibDateStart } from "../../../utils/wibDate.js";
 
 const MATERIAL_JENIS: SpkPembayaranJenis[] = [
@@ -64,53 +66,40 @@ function bucket(utama: number, terbayar: number[]): RekapPembayaranBucketDTO {
   return { utama, terbayar };
 }
 
-function sumTerbayar(items: number[]): number {
-  return items.reduce((sum, n) => sum + n, 0);
-}
-
 function calcMarketingFees(
   nilaiAjb: number,
   feeMarketingPct: number,
   closingFeeUtama: number,
   potonganPphPct: number,
   feeAgent: {
-    marketingNominal: Prisma.Decimal | null;
-    marketingTanggal: Date | null;
-    closingNominal: Prisma.Decimal | null;
-    closingTanggal: Date | null;
+    pencairanList: {
+      closingNominal: Prisma.Decimal;
+      marketingNominal: Prisma.Decimal;
+      potonganPph: Prisma.Decimal;
+    }[];
   } | null,
 ) {
   const marketingFeeUtama =
     nilaiAjb > 0 && feeMarketingPct > 0
       ? nilaiAjb * (feeMarketingPct / 100)
       : 0;
-  const closingFeeResolved =
-    feeAgent?.closingNominal != null
-      ? Number(feeAgent.closingNominal)
-      : closingFeeUtama;
+  const closingFeeResolved = closingFeeUtama;
   const potonganPphUtama =
     (marketingFeeUtama + closingFeeResolved) * (potonganPphPct / 100);
   const netUtama = marketingFeeUtama + closingFeeResolved - potonganPphUtama;
 
-  const marketingTerbayar =
-    feeAgent?.marketingTanggal && feeAgent.marketingNominal
-      ? [Number(feeAgent.marketingNominal)]
-      : [];
-  const closingTerbayar =
-    feeAgent?.closingTanggal && feeAgent.closingNominal
-      ? [Number(feeAgent.closingNominal)]
-      : [];
+  // Fee dianggap terbayar hanya jika ada AgentPencairan berstatus SUDAH_DIBAYAR.
+  const {
+    closingNominal: closingPaid,
+    marketingNominal: marketingPaid,
+    potonganPph: potonganPaid,
+  } = sumFeeAgentPencairanNominal(feeAgent?.pencairanList ?? []);
 
-  const marketingPaid = sumTerbayar(marketingTerbayar);
-  const closingPaid = sumTerbayar(closingTerbayar);
-  const potonganTerbayar =
-    marketingPaid + closingPaid > 0
-      ? [(marketingPaid + closingPaid) * (potonganPphPct / 100)]
-      : [];
-  const netTerbayar =
-    marketingPaid + closingPaid > 0
-      ? [marketingPaid + closingPaid - sumTerbayar(potonganTerbayar)]
-      : [];
+  const marketingTerbayar = marketingPaid > 0 ? [marketingPaid] : [];
+  const closingTerbayar = closingPaid > 0 ? [closingPaid] : [];
+  const potonganTerbayar = potonganPaid > 0 ? [potonganPaid] : [];
+  const netPaid = marketingPaid + closingPaid - potonganPaid;
+  const netTerbayar = netPaid !== 0 ? [netPaid] : [];
 
   return {
     marketingFee: bucket(marketingFeeUtama, marketingTerbayar),
@@ -194,10 +183,14 @@ export class GetRekapPembayaranReportUseCase {
         },
         feeAgent: {
           select: {
-            marketingNominal: true,
-            marketingTanggal: true,
-            closingNominal: true,
-            closingTanggal: true,
+            pencairanList: {
+              where: { status: "SUDAH_DIBAYAR" },
+              select: {
+                closingNominal: true,
+                marketingNominal: true,
+                potonganPph: true,
+              },
+            },
           },
         },
         biayaKpr: true,
@@ -272,7 +265,12 @@ export class GetRekapPembayaranReportUseCase {
     const items: RekapPembayaranReportItemDTO[] = rows.map((row) => {
       const hargaJual = Number(row.hargaJual ?? 0);
       const dp = Number(row.dp ?? 0);
-      const sisaPembayaran = Math.max(0, hargaJual - dp);
+      const bookingFee = Number(row.bookingFee ?? 0);
+      const sisaPembayaran = resolveSisaPembayaran({
+        hargaJual,
+        dp,
+        bookingFee,
+      });
       const isKpr = row.caraPembayaran === "KPR";
 
       const bookingTagihan = row.tagihan.filter(

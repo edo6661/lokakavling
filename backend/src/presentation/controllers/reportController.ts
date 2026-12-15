@@ -29,6 +29,7 @@ import {
 } from "../../validations/reportSchema.js";
 import type { KeuanganReportFilterDTO } from "../../domain/dtos/KeuanganReportDTO.js";
 import type { MarketingReportFilterDTO } from "../../domain/dtos/MarketingReportDTO.js";
+import { withPerumahanFilter } from "../utils/perumahanScope.js";
 
 export class ReportController {
   constructor(
@@ -60,7 +61,7 @@ export class ReportController {
 
   getBiayaProyek = async (req: Request, res: Response): Promise<void> => {
     const result = await this.getBiayaProyekReportUseCase.execute(
-      req.query as BiayaProyekReportFilterDTO,
+      withPerumahanFilter(req, req.query as BiayaProyekReportFilterDTO),
     );
     sendResponse(
       res,
@@ -72,7 +73,7 @@ export class ReportController {
 
   getProgressProyek = async (req: Request, res: Response): Promise<void> => {
     const result = await this.getProgressProyekReportUseCase.execute(
-      req.query as ProgressProyekReportFilterDTO,
+      withPerumahanFilter(req, req.query as ProgressProyekReportFilterDTO),
     );
     sendResponse(
       res,
@@ -84,7 +85,7 @@ export class ReportController {
 
   getPenjualan = async (req: Request, res: Response): Promise<void> => {
     const result = await this.getPenjualanReportUseCase.execute(
-      req.query as PenjualanReportFilterDTO,
+      withPerumahanFilter(req, req.query as PenjualanReportFilterDTO),
     );
     sendResponse(
       res,
@@ -95,9 +96,12 @@ export class ReportController {
   };
 
   getRekapPembayaran = async (req: Request, res: Response): Promise<void> => {
-    const filters = getRekapPembayaranReportSchema.query.parse(
-      req.query,
-    ) as RekapPembayaranReportFilterDTO;
+    const filters = withPerumahanFilter(
+      req,
+      getRekapPembayaranReportSchema.query.parse(
+        req.query,
+      ) as RekapPembayaranReportFilterDTO,
+    );
     const result = await this.getRekapPembayaranReportUseCase.execute(filters);
     sendResponse(
       res,
@@ -108,9 +112,12 @@ export class ReportController {
   };
 
   getPemasukanPenjualan = async (req: Request, res: Response): Promise<void> => {
-    const filters = getPemasukanPenjualanReportSchema.query.parse(
-      req.query,
-    ) as PemasukanPenjualanReportFilterDTO;
+    const filters = withPerumahanFilter(
+      req,
+      getPemasukanPenjualanReportSchema.query.parse(
+        req.query,
+      ) as PemasukanPenjualanReportFilterDTO,
+    );
     const result = await this.getPemasukanPenjualanReportUseCase.execute(filters);
     sendResponse(
       res,
@@ -121,9 +128,12 @@ export class ReportController {
   };
 
   getRekapPemasukan = async (req: Request, res: Response): Promise<void> => {
-    const filters = getRekapPemasukanReportSchema.query.parse(
-      req.query,
-    ) as RekapPemasukanReportFilterDTO;
+    const filters = withPerumahanFilter(
+      req,
+      getRekapPemasukanReportSchema.query.parse(
+        req.query,
+      ) as RekapPemasukanReportFilterDTO,
+    );
     const result = await this.getRekapPemasukanReportUseCase.execute(filters);
     sendResponse(
       res,
@@ -135,7 +145,7 @@ export class ReportController {
 
   getKeuangan = async (req: Request, res: Response): Promise<void> => {
     const result = await this.getKeuanganReportUseCase.execute(
-      req.query as KeuanganReportFilterDTO,
+      withPerumahanFilter(req, req.query as KeuanganReportFilterDTO),
     );
     sendResponse(
       res,
@@ -147,7 +157,7 @@ export class ReportController {
 
   getMarketing = async (req: Request, res: Response): Promise<void> => {
     const result = await this.getMarketingReportUseCase.execute(
-      req.query as MarketingReportFilterDTO,
+      withPerumahanFilter(req, req.query as MarketingReportFilterDTO),
     );
     sendResponse(
       res,
@@ -159,7 +169,7 @@ export class ReportController {
 
   exportMarketingExcel = async (req: Request, res: Response): Promise<void> => {
     const excelBuffer = await this.exportMarketingReportUseCase.execute(
-      req.query as MarketingReportFilterDTO,
+      withPerumahanFilter(req, req.query as MarketingReportFilterDTO),
     );
     const timestamp = new Date().toISOString().slice(0, 10);
     this.sendExcel(
@@ -171,7 +181,7 @@ export class ReportController {
 
   exportPenjualanExcel = async (req: Request, res: Response): Promise<void> => {
     const excelBuffer = await this.exportPenjualanReportUseCase.execute(
-      req.query as PenjualanReportFilterDTO,
+      withPerumahanFilter(req, req.query as PenjualanReportFilterDTO),
     );
     const timestamp = new Date().toISOString().slice(0, 10);
     this.sendExcel(res, excelBuffer, `Laporan_Penjualan_${timestamp}.xlsx`);
@@ -181,9 +191,12 @@ export class ReportController {
     req: Request,
     res: Response,
   ): Promise<void> => {
-    const filters = getRekapPembayaranReportSchema.query.parse(
-      req.query,
-    ) as RekapPembayaranReportFilterDTO;
+    const filters = withPerumahanFilter(
+      req,
+      getRekapPembayaranReportSchema.query.parse(
+        req.query,
+      ) as RekapPembayaranReportFilterDTO,
+    );
     const excelBuffer =
       await this.exportRekapPembayaranReportUseCase.execute(filters);
     const timestamp = new Date().toISOString().slice(0, 10);
@@ -198,9 +211,12 @@ export class ReportController {
     req: Request,
     res: Response,
   ): Promise<void> => {
-    const filters = getPemasukanPenjualanReportSchema.query.parse(
-      req.query,
-    ) as PemasukanPenjualanReportFilterDTO;
+    const filters = withPerumahanFilter(
+      req,
+      getPemasukanPenjualanReportSchema.query.parse(
+        req.query,
+      ) as PemasukanPenjualanReportFilterDTO,
+    );
     const excelBuffer =
       await this.exportPemasukanPenjualanReportUseCase.execute(filters);
     const timestamp = new Date().toISOString().slice(0, 10);
@@ -215,9 +231,12 @@ export class ReportController {
     req: Request,
     res: Response,
   ): Promise<void> => {
-    const filters = getRekapPemasukanReportSchema.query.parse(
-      req.query,
-    ) as RekapPemasukanReportFilterDTO;
+    const filters = withPerumahanFilter(
+      req,
+      getRekapPemasukanReportSchema.query.parse(
+        req.query,
+      ) as RekapPemasukanReportFilterDTO,
+    );
     const excelBuffer =
       await this.exportRekapPemasukanReportUseCase.execute(filters);
     const timestamp = new Date().toISOString().slice(0, 10);
@@ -230,7 +249,7 @@ export class ReportController {
 
   exportKeuanganExcel = async (req: Request, res: Response): Promise<void> => {
     const excelBuffer = await this.exportKeuanganReportUseCase.execute(
-      req.query as KeuanganReportFilterDTO,
+      withPerumahanFilter(req, req.query as KeuanganReportFilterDTO),
     );
     const timestamp = new Date().toISOString().slice(0, 10);
     this.sendExcel(res, excelBuffer, `Laporan_Keuangan_${timestamp}.xlsx`);
@@ -241,7 +260,7 @@ export class ReportController {
     res: Response,
   ): Promise<void> => {
     const excelBuffer = await this.exportProgressProyekReportUseCase.execute(
-      req.query as ProgressProyekReportFilterDTO,
+      withPerumahanFilter(req, req.query as ProgressProyekReportFilterDTO),
     );
     const timestamp = new Date().toISOString().slice(0, 10);
     this.sendExcel(

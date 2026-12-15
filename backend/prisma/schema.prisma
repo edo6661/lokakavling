@@ -507,6 +507,8 @@ model Tagihan {
   status             PaymentStatus @default(BELUM_BAYAR)
   /// Tujuan alokasi pembayaran (bucket). Data lama di-backfill lewat migrasi SQL.
   tujuan             TagihanTujuan @default(LAINNYA) @map("tujuan")
+  /// Tanggal pembayaran efektif (diisi saat status menjadi LUNAS). Agregasi memakai fallback `updated_at`.
+  tanggalBayar       DateTime?     @map("tanggal_bayar") @db.Date
   fileBukti          String?       @map("file_bukti") @db.VarChar(255)
   /// Daftar URL bukti pembayaran (JSON array). `file_bukti` tetap = bukti pertama untuk kompatibilitas API lama.
   fileBuktiList      Json?         @map("file_bukti_list")

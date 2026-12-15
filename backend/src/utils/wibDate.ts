@@ -26,6 +26,23 @@ export function parseWibDateEnd(value: string): Date {
   return assertValidDate(new Date(`${value}T23:59:59.999+07:00`), value);
 }
 
+/**
+ * Tanggal kalender WIB sebagai `Date` UTC-midnight.
+ * Dipakai untuk kolom `@db.Date` (Prisma mengirim literal UTC sehingga tersimpan
+ * sebagai tanggal yang sama, bukan bergeser satu hari).
+ */
+export function parseWibDateOnly(value: string): Date {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    throw new RangeError(`Tanggal WIB tidak valid: ${value}`);
+  }
+  const [, year, month, day] = match;
+  const date = new Date(
+    Date.UTC(Number(year), Number(month) - 1, Number(day)),
+  );
+  return assertValidDate(date, value);
+}
+
 export function getTodayWibRange(now: Date = new Date()): {
   start: Date;
   end: Date;
@@ -34,5 +51,28 @@ export function getTodayWibRange(now: Date = new Date()): {
   return {
     start: parseWibDateStart(today),
     end: parseWibDateEnd(today),
+  };
+}
+
+/** Tanggal hari ini (WIB) sebagai `Date` UTC-midnight untuk kolom `@db.Date`. */
+export function getTodayWibDateOnly(now: Date = new Date()): Date {
+  return parseWibDateOnly(formatWibDate(now));
+}
+
+/** Kunci bulan WIB `YYYY-MM` dari sebuah Date. */
+export function formatWibMonth(date: Date): string {
+  return formatWibDate(date).slice(0, 7);
+}
+
+/** Rentang penuh satu bulan kalender WIB (dipakai filter laporan). */
+export function getWibMonthRange(
+  year: number,
+  monthIndex: number,
+): { start: Date; end: Date } {
+  const firstDay = new Date(Date.UTC(year, monthIndex, 1));
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0));
+  return {
+    start: parseWibDateStart(formatWibDate(firstDay)),
+    end: parseWibDateEnd(formatWibDate(lastDay)),
   };
 }

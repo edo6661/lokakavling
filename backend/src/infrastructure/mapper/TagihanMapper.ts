@@ -47,6 +47,7 @@ export class TagihanMapper {
       isRefunded: prismaTagihan.isRefunded ?? false,
       fileBuktiRefund: prismaTagihan.fileBuktiRefund ?? null,
       ttdData: prismaTagihan.ttdData ?? null,
+      tanggalBayar: prismaTagihan.tanggalBayar ?? null,
       rekeningTujuan: prismaTagihan.penjualan.kavling.rekeningTujuan
         ? {
             namaBank: prismaTagihan.penjualan.kavling.rekeningTujuan.namaBank,

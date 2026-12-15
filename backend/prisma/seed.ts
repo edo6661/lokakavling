@@ -1462,6 +1462,8 @@ async function main(): Promise<void> {
             fileBuktiList: tg.fileBukti ? [tg.fileBukti] : undefined,
             isRefunded: tg.isRefunded ?? false,
             fileBuktiRefund: tg.fileBuktiRefund ?? null,
+            tanggalBayar:
+              tg.status === PaymentStatus.LUNAS ? tg.jatuhTempo : null,
           },
           update: {},
         });

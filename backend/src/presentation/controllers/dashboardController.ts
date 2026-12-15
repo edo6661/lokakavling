@@ -8,6 +8,7 @@ import type {
   DashboardDrilldownCategory,
   DashboardKpiPeriod,
 } from "../../domain/dtos/DashboardDTO.js";
+import { resolvePerumahanId } from "../utils/perumahanScope.js";
 
 const VALID_KPI_PERIODS: DashboardKpiPeriod[] = ["month", "quarter", "year"];
 const VALID_DRILLDOWN_CATEGORIES: DashboardDrilldownCategory[] = [
@@ -25,7 +26,7 @@ export class DashboardController {
   ) {}
 
   getSummary = async (req: Request, res: Response): Promise<void> => {
-    const rawMonths = parseInt(req.query.months as string, 10);
+    const rawMonths = Number(req.query.months);
     const trendMonths = Number.isFinite(rawMonths) ? rawMonths : 6;
 
     const rawPeriod = req.query.period as string;
@@ -36,6 +37,9 @@ export class DashboardController {
     const result = await this.getDashboardSummaryUseCase.execute({
       trendMonths,
       kpiPeriod,
+      ...(resolvePerumahanId(req)
+        ? { perumahanId: resolvePerumahanId(req) }
+        : {}),
     });
 
     sendResponse(
@@ -60,6 +64,9 @@ export class DashboardController {
       category: category as DashboardDrilldownCategory,
       ...(filter !== undefined ? { filter } : {}),
       ...(blok !== undefined ? { blok } : {}),
+      ...(resolvePerumahanId(req)
+        ? { perumahanId: resolvePerumahanId(req) }
+        : {}),
     });
 
     sendResponse(

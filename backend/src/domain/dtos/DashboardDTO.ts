@@ -98,6 +98,8 @@ export type DashboardKpiPeriod = "month" | "quarter" | "year";
 export interface DashboardQueryDTO {
   trendMonths?: number;
   kpiPeriod?: DashboardKpiPeriod;
+  /** Scope cluster (query `perumahanId` atau header `x-perumahan-id`). */
+  perumahanId?: number;
 }
 
 export interface BlokHeatmapDTO {
@@ -122,6 +124,8 @@ export interface DashboardFiltersDTO {
   kpiPeriod: DashboardKpiPeriod;
   kpiPeriodLabel: string;
   comparisonLabel: string;
+  /** Filter cluster aktif (null = semua perumahan). */
+  perumahanId: number | null;
 }
 
 export interface DrilldownItemDTO {
@@ -158,6 +162,8 @@ export interface DashboardDrilldownQueryDTO {
   category: DashboardDrilldownCategory;
   filter?: string;
   blok?: string;
+  /** Scope cluster (query `perumahanId` atau header `x-perumahan-id`). */
+  perumahanId?: number;
 }
 
 /** Baris metrik bulanan untuk dashboard eksekutif */

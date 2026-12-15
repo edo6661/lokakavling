@@ -12,10 +12,13 @@ import type {
 } from "../../../domain/dtos/RekapPemasukanReportDTO.js";
 import type { PemasukanTerbayarDetailDTO } from "../../../domain/dtos/PemasukanPenjualanReportDTO.js";
 import {
-  effectiveTagihanTujuan,
-  isCicilanHargaJualTagihan,
-} from "../../../domain/tagihan/tagihanTujuan.js";
-import { parseDpSequenceFromPembayaran } from "../../../domain/tagihan/noTagihan.js";
+  accumulatePemasukan,
+  classifyTagihanPemasukan,
+  emptyPemasukanTotals,
+  PEMASUKAN_BUCKET_LABEL,
+  sumPemasukanTotals,
+  type PemasukanTotals,
+} from "../../../domain/report/pemasukanKategori.js";
 import { normalizeTagihanFileBuktiList } from "../../../utils/tagihanBukti.js";
 import { parseWibDateEnd, parseWibDateStart } from "../../../utils/wibDate.js";
 
@@ -33,12 +36,6 @@ function toOptionalInt(value: unknown): number | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   const n = Number(value);
   return Number.isFinite(n) && n > 0 ? Math.trunc(n) : undefined;
-}
-
-function isCicilanDpPembayaran(pembayaran: string): boolean {
-  const seq = parseDpSequenceFromPembayaran(pembayaran);
-  if (seq == null) return false;
-  return /cicilan/i.test(pembayaran);
 }
 
 interface TagihanRow {
@@ -69,15 +66,7 @@ interface PenjualanRow {
   tagihan: TagihanRow[];
 }
 
-interface Accumulator {
-  bookingFee: number;
-  dp: number;
-  cicilanCashBertahap: number;
-  dpKpr: number;
-  cicilanKpr: number;
-  cicilanDp: number;
-  cicilanRumah: number;
-}
+type Accumulator = PemasukanTotals;
 
 function extractCicilanOrder(pembayaran: string): number {
   const match = /(\d+)/.exec(pembayaran);
@@ -115,10 +104,12 @@ function emptyTerbayarBuckets(): RekapPemasukanTerbayarBucketsDTO {
     bookingFee: [],
     dp: [],
     cicilanCashBertahap: [],
+    cashKeras: [],
     cicilanDp: [],
     cicilanRumah: [],
     dpKpr: [],
     cicilanKpr: [],
+    lainnya: [],
   };
 }
 
@@ -129,36 +120,33 @@ function getTagihanCategories(
   const nominal = Number(tagihan.nominal);
   if (!Number.isFinite(nominal) || nominal <= 0) return [];
 
-  const tujuan = effectiveTagihanTujuan(tagihan);
+  const bucket = classifyTagihanPemasukan({
+    tujuan: tagihan.tujuan,
+    pembayaran: tagihan.pembayaran,
+    nominal,
+    caraPembayaran,
+  });
 
-  if (tujuan === "BOOKING_FEE") {
-    return ["bookingFee"];
-  }
-
-  if (tujuan === "DP") {
-    const isCicilanDp = isCicilanDpPembayaran(tagihan.pembayaran);
-    if (caraPembayaran === "KPR") {
-      return ["dpKpr", "dp"];
-    }
-    if (caraPembayaran === "CASH_BERTAHAP" && isCicilanDp) {
+  switch (bucket) {
+    case "bookingFee":
+      return ["bookingFee"];
+    case "dp":
+      return caraPembayaran === "CASH_BERTAHAP"
+        ? ["dp", "dpCashBertahap"]
+        : ["dp"];
+    case "dpKpr":
+      return ["dpKpr"];
+    case "cicilanDp":
       return ["cicilanDp"];
-    }
-    if (caraPembayaran === "CASH_BERTAHAP" && !isCicilanDp) {
-      return ["dp", "dpCashBertahap"];
-    }
-    return ["dp"];
-  }
-
-  if (isCicilanHargaJualTagihan(tagihan)) {
-    if (caraPembayaran === "KPR") {
+    case "cicilanCashBertahap":
+      return ["cicilanCashBertahap", "cicilanRumah"];
+    case "cicilanCashKeras":
+      return ["cashKeras"];
+    case "cicilanKpr":
       return ["pencairanKpr"];
-    }
-    if (caraPembayaran === "CASH_BERTAHAP") {
-      return ["cicilanRumah", "cicilanCashBertahap"];
-    }
+    default:
+      return ["lainnya"];
   }
-
-  return [];
 }
 
 function pushToBucket(
@@ -176,6 +164,12 @@ function pushToBucket(
       break;
     case "cicilanDp":
       buckets.cicilanDp.push(detail);
+      break;
+    case "cashKeras":
+      buckets.cashKeras.push(detail);
+      break;
+    case "lainnya":
+      buckets.lainnya.push(detail);
       break;
     case "pencairanKpr":
       buckets.cicilanKpr.push(detail);
@@ -214,10 +208,12 @@ function finalizeBuckets(
     bookingFee: sortTerbayarDetails(buckets.bookingFee),
     dp: dedupeTerbayarDetails(buckets.dp),
     cicilanCashBertahap: sortTerbayarDetails(buckets.cicilanCashBertahap),
+    cashKeras: sortTerbayarDetails(buckets.cashKeras),
     cicilanDp: sortTerbayarDetails(buckets.cicilanDp),
     cicilanRumah: sortTerbayarDetails(buckets.cicilanRumah),
     dpKpr: sortTerbayarDetails(buckets.dpKpr),
     cicilanKpr: dedupeTerbayarDetails(buckets.cicilanKpr),
+    lainnya: sortTerbayarDetails(buckets.lainnya),
   };
 }
 
@@ -236,15 +232,7 @@ function buildTerbayarBuckets(
 }
 
 function emptyAccumulator(): Accumulator {
-  return {
-    bookingFee: 0,
-    dp: 0,
-    cicilanCashBertahap: 0,
-    dpKpr: 0,
-    cicilanKpr: 0,
-    cicilanDp: 0,
-    cicilanRumah: 0,
-  };
+  return emptyPemasukanTotals();
 }
 
 function accumulateTagihan(
@@ -252,51 +240,16 @@ function accumulateTagihan(
   tagihan: TagihanRow,
   caraPembayaran: string | null,
 ): void {
-  const nominal = Number(tagihan.nominal);
-  if (!Number.isFinite(nominal) || nominal <= 0) return;
-
-  const tujuan = effectiveTagihanTujuan(tagihan);
-
-  if (tujuan === "BOOKING_FEE") {
-    acc.bookingFee += nominal;
-    return;
-  }
-
-  if (tujuan === "DP") {
-    const isCicilanDp = isCicilanDpPembayaran(tagihan.pembayaran);
-    if (caraPembayaran === "KPR") {
-      acc.dpKpr += nominal;
-      acc.dp += nominal;
-      return;
-    }
-    if (caraPembayaran === "CASH_BERTAHAP" && isCicilanDp) {
-      acc.cicilanDp += nominal;
-      return;
-    }
-    acc.dp += nominal;
-    return;
-  }
-
-  if (isCicilanHargaJualTagihan(tagihan)) {
-    if (caraPembayaran === "KPR") {
-      acc.cicilanKpr += nominal;
-      return;
-    }
-    if (caraPembayaran === "CASH_BERTAHAP") {
-      acc.cicilanRumah += nominal;
-      acc.cicilanCashBertahap += nominal;
-    }
-  }
+  accumulatePemasukan(acc, {
+    tujuan: tagihan.tujuan,
+    pembayaran: tagihan.pembayaran,
+    nominal: Number(tagihan.nominal),
+    caraPembayaran,
+  });
 }
 
 function sumAccumulator(acc: Accumulator): number {
-  return (
-    acc.bookingFee +
-    acc.dp +
-    acc.cicilanDp +
-    acc.cicilanCashBertahap +
-    acc.cicilanKpr
-  );
+  return sumPemasukanTotals(acc);
 }
 
 function kategori(
@@ -321,7 +274,7 @@ function buildSkemaCashBertahap(totals: Accumulator): RekapPemasukanSkemaDTO {
     dp: kategori(
       "dpCashBertahap",
       "DP",
-      Math.max(0, totals.dp - totals.dpKpr),
+      totals.dp,
       true,
       "DP awal cash bertahap (bukan cicilan DP)",
     ),
@@ -332,56 +285,40 @@ function buildSkemaCashBertahap(totals: Accumulator): RekapPemasukanSkemaDTO {
       true,
     ),
     cicilanDp: kategori("cicilanDp", "Cicilan DP", totals.cicilanDp, true),
-    cicilanRumah: kategori("cicilanRumah", "Cicilan Rumah", totals.cicilanRumah, true),
+    cicilanRumah: kategori(
+      "cicilanRumah",
+      "Cicilan Rumah",
+      totals.cicilanCashBertahap,
+      true,
+    ),
   };
 }
 
+/**
+ * Ringkasan memakai bucket yang saling lepas (disjoint), sehingga
+ * `sum(terbayar) === totalTerima`. Baris tanpa definisi kalkulasi dihapus
+ * karena selalu tampil kosong dan membingungkan.
+ */
 function buildRingkasan(totals: Accumulator): RekapPemasukanKategoriDTO[] {
   return [
+    kategori("bookingFee", PEMASUKAN_BUCKET_LABEL.bookingFee, totals.bookingFee, true),
+    kategori("dp", "DP (Cash)", totals.dp, true),
+    kategori("dpKpr", PEMASUKAN_BUCKET_LABEL.dpKpr, totals.dpKpr, true),
+    kategori("cicilanDp", PEMASUKAN_BUCKET_LABEL.cicilanDp, totals.cicilanDp, true),
     kategori(
-      "modalAwal",
-      "Modal Awal",
-      null,
-      false,
-      "Belum ada definisi kalkulasi modal awal",
+      "cicilanCashBertahap",
+      PEMASUKAN_BUCKET_LABEL.cicilanCashBertahap,
+      totals.cicilanCashBertahap,
+      true,
     ),
-    kategori(
-      "pembiayaanBsi",
-      "Pembiayaan BSI",
-      null,
-      false,
-      "Belum ada definisi kalkulasi pembiayaan BSI",
-    ),
-    kategori(
-      "pembiayaanMitraBank",
-      "Pembiayaan Mitra Bank",
-      null,
-      false,
-      "Belum ada definisi kalkulasi pembiayaan mitra bank",
-    ),
-    kategori("bookingFee", "Booking Fee", totals.bookingFee, true),
-    kategori("dp", "DP", totals.dp, true),
-    kategori("cicilanDp", "Cicilan DP", totals.cicilanDp, true),
+    kategori("cashKeras", PEMASUKAN_BUCKET_LABEL.cicilanCashKeras, totals.cicilanCashKeras, true),
     kategori(
       "pencairanKpr",
-      "Pencairan KPR",
+      PEMASUKAN_BUCKET_LABEL.cicilanKpr,
       totals.cicilanKpr,
       true,
     ),
-    kategori(
-      "cicilanCashBertahap",
-      "Cicilan Cash Bertahap",
-      totals.cicilanCashBertahap,
-      true,
-      "Cicilan harga jual (cash bertahap)",
-    ),
-    kategori(
-      "bagiHasilBank",
-      "Bagi Hasil Bank",
-      null,
-      false,
-      "Belum ada definisi kalkulasi bagi hasil bank",
-    ),
+    kategori("lainnya", PEMASUKAN_BUCKET_LABEL.lainnya, totals.lainnya, true),
   ];
 }
 
@@ -403,10 +340,12 @@ function mapPenjualanToDetail(row: PenjualanRow): RekapPemasukanDetailItemDTO {
     bookingFee: acc.bookingFee,
     dp: acc.dp,
     cicilanCashBertahap: acc.cicilanCashBertahap,
+    cashKeras: acc.cicilanCashKeras,
     cicilanDp: acc.cicilanDp,
-    cicilanRumah: acc.cicilanRumah,
+    cicilanRumah: acc.cicilanCashBertahap,
     dpKpr: acc.dpKpr,
     cicilanKpr: acc.cicilanKpr,
+    lainnya: acc.lainnya,
     totalTerima: sumAccumulator(acc),
     terbayar,
   };

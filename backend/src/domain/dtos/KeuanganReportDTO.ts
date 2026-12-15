@@ -1,4 +1,10 @@
-export type KeuanganKategoriFilter = "ALL" | "SPK" | "NOTARIS" | "KPR" | "MASUK";
+export type KeuanganKategoriFilter =
+  | "ALL"
+  | "SPK"
+  | "NOTARIS"
+  | "KPR"
+  | "AGENT"
+  | "MASUK";
 export type KeuanganBsiCmsFilter = "ALL" | "SUDAH" | "BELUM";
 
 export interface KeuanganReportFilterDTO {
@@ -7,6 +13,8 @@ export interface KeuanganReportFilterDTO {
   kategori?: KeuanganKategoriFilter;
   bsiCms?: KeuanganBsiCmsFilter;
   status?: "ALL" | "SUDAH_DIBAYAR" | "MENUNGGU_PEMBAYARAN";
+  /** Scope cluster (query `perumahanId` atau header `x-perumahan-id`). */
+  perumahanId?: number;
 }
 
 export interface KeuanganArusKasBulanDTO {
@@ -26,7 +34,7 @@ export interface KeuanganKategoriRowDTO {
 
 export interface KeuanganPengeluaranItemDTO {
   id: number;
-  kategori: "SPK" | "NOTARIS" | "KPR";
+  kategori: "SPK" | "NOTARIS" | "KPR" | "AGENT";
   jenis: string;
   jenisLabel: string;
   nominal: number;
@@ -56,6 +64,8 @@ export interface KeuanganReportSummaryDTO {
   spkKeluar: number;
   notarisKeluar: number;
   kprKeluar: number;
+  /** Fee agent yang sudah dibayar (AgentPencairan SUDAH_DIBAYAR). */
+  agentKeluar: number;
   bsiCmsSudahDilaporkan: number;
   bsiCmsBelumDilaporkan: number;
   arusKasBersih: number;

@@ -1,4 +1,4 @@
-import type { PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
   BlokHeatmapDTO,
   DashboardQueryDTO,
@@ -13,6 +13,11 @@ import type {
   DashboardKpiPeriod,
 } from "../../../domain/dtos/DashboardDTO.js";
 import { GetExecutiveDashboardUseCase } from "./GetExecutiveDashboardUseCase.js";
+import {
+  tagihanMasukWhere,
+  tanggalBayarEfektif,
+} from "../../../domain/report/pemasukanScope.js";
+import { formatWibDate } from "../../../utils/wibDate.js";
 
 const MONTH_LABELS = [
   "Jan",
@@ -227,6 +232,7 @@ export class GetDashboardSummaryUseCase {
 
   async execute(params: DashboardQueryDTO = {}): Promise<DashboardResponseDTO> {
     const now = new Date();
+    const perumahanId = params.perumahanId;
     const trendMonths = Math.min(12, Math.max(3, params.trendMonths ?? 6));
     const kpiPeriod = params.kpiPeriod ?? "month";
     const periodRanges = getKpiPeriodRanges(now, kpiPeriod);
@@ -236,6 +242,28 @@ export class GetDashboardSummaryUseCase {
       new Date(now.getFullYear(), now.getMonth() - (trendMonths - 1), 1),
     );
     const monthRanges = getLastNMonths(trendMonths, now);
+
+    const kavlingScope: Prisma.KavlingWhereInput = perumahanId
+      ? { perumahanId }
+      : {};
+    const kavlingPerumahan: Prisma.KavlingWhereInput = perumahanId
+      ? { perumahanId }
+      : {};
+    const penjualanScope: Prisma.PenjualanWhereInput = {
+      status: { not: "BATAL" },
+      ...(perumahanId ? { kavling: { perumahanId } } : {}),
+    };
+    const tagihanScope: Prisma.TagihanWhereInput = perumahanId
+      ? { penjualan: { kavling: { perumahanId } } }
+      : {};
+    const progressScope: Prisma.ProgressProyekWhereInput = perumahanId
+      ? {
+          OR: [
+            { kavling: { perumahanId } },
+            { penjualan: { kavling: { perumahanId } } },
+          ],
+        }
+      : {};
 
     const [
       totalTagihanLunas,
@@ -266,25 +294,38 @@ export class GetDashboardSummaryUseCase {
     ] = await Promise.all([
       this.db.tagihan.aggregate({
         _sum: { nominal: true },
-        where: { status: "LUNAS" },
+        where: tagihanMasukWhere({ perumahanId }),
       }),
-      this.db.kavling.count({ where: { status: "TERJUAL" } }),
-      this.db.kavling.count(),
+      this.db.kavling.count({ where: { ...kavlingScope, status: "TERJUAL" } }),
+      this.db.kavling.count({ where: kavlingScope }),
       this.db.bankRekeningPt.findMany({ orderBy: { id: "asc" } }),
       this.db.tagihan.aggregate({
         _sum: { nominal: true },
-        where: { status: "BELUM_BAYAR", jatuhTempo: { lt: now } },
+        where: {
+          status: "BELUM_BAYAR",
+          jatuhTempo: { lt: now },
+          ...tagihanScope,
+        },
       }),
       this.db.tagihan.groupBy({
         by: ["customerId"],
-        where: { status: "BELUM_BAYAR", jatuhTempo: { lt: now } },
+        where: {
+          status: "BELUM_BAYAR",
+          jatuhTempo: { lt: now },
+          ...tagihanScope,
+        },
       }),
-      this.db.spkPenjualan.count(),
-      this.db.progressProyek.aggregate({ _avg: { persentase: true } }),
+      this.db.spkPenjualan.count({
+        where: perumahanId ? { kavling: { perumahanId } } : {},
+      }),
+      this.db.progressProyek.aggregate({
+        _avg: { persentase: true },
+        where: progressScope,
+      }),
       this.db.penjualan.findMany({
         take: 5,
-        orderBy: { createdAt: "desc" },
-        where: { status: { not: "BATAL" } },
+        orderBy: { tanggal: "desc" },
+        where: penjualanScope,
         include: {
           customer: { select: { nama: true } },
           kavling: { select: { blok: true, nomorUnit: true } },
@@ -296,7 +337,8 @@ export class GetDashboardSummaryUseCase {
         where: {
           agentId: { not: null },
           status: { in: ["LUNAS", "PROSES"] },
-          createdAt: { gte: currentPeriod.start },
+          tanggal: { gte: currentPeriod.start },
+          ...(perumahanId ? { kavling: { perumahanId } } : {}),
         },
         orderBy: { _count: { id: "desc" } },
         take: 3,
@@ -304,11 +346,19 @@ export class GetDashboardSummaryUseCase {
       this.db.customer.findMany({
         where: {
           OR: [{ fileKtp: null }, { fileKk: null }, { fileNpwp: null }],
-          penjualan: { some: { status: { in: ["BOOKED", "PROSES"] } } },
+          penjualan: {
+            some: {
+              status: { in: ["BOOKED", "PROSES"] },
+              ...(perumahanId ? { kavling: { perumahanId } } : {}),
+            },
+          },
         },
         include: {
           penjualan: {
-            where: { status: { in: ["BOOKED", "PROSES"] } },
+            where: {
+              status: { in: ["BOOKED", "PROSES"] },
+              ...(perumahanId ? { kavling: { perumahanId } } : {}),
+            },
             include: { kavling: { select: { blok: true, nomorUnit: true } } },
             take: 1,
           },
@@ -317,74 +367,80 @@ export class GetDashboardSummaryUseCase {
       }),
       this.db.tagihan.aggregate({
         _sum: { nominal: true },
-        where: {
-          status: "LUNAS",
-          isRefunded: false,
-          jatuhTempo: { gte: currentPeriod.start, lte: currentPeriod.end },
-        },
+        where: tagihanMasukWhere({
+          perumahanId,
+          start: currentPeriod.start,
+          end: currentPeriod.end,
+        }),
       }),
       this.db.tagihan.aggregate({
         _sum: { nominal: true },
+        where: tagihanMasukWhere({
+          perumahanId,
+          start: previousPeriod.start,
+          end: previousPeriod.end,
+        }),
+      }),
+      this.db.penjualan.count({
         where: {
-          status: "LUNAS",
-          isRefunded: false,
-          jatuhTempo: { gte: previousPeriod.start, lte: previousPeriod.end },
+          ...penjualanScope,
+          tanggal: { gte: currentPeriod.start, lte: currentPeriod.end },
         },
       }),
       this.db.penjualan.count({
         where: {
-          status: { not: "BATAL" },
-          createdAt: { gte: currentPeriod.start, lte: currentPeriod.end },
-        },
-      }),
-      this.db.penjualan.count({
-        where: {
-          status: { not: "BATAL" },
-          createdAt: { gte: previousPeriod.start, lte: previousPeriod.end },
+          ...penjualanScope,
+          tanggal: { gte: previousPeriod.start, lte: previousPeriod.end },
         },
       }),
       this.db.tagihan.aggregate({
         _sum: { nominal: true },
         _count: { id: true },
-        where: { status: "MENUNGGU_KONFIRMASI" },
+        where: { status: "MENUNGGU_KONFIRMASI", ...tagihanScope },
       }),
       this.db.tagihan.findMany({
-        where: {
-          status: "LUNAS",
-          isRefunded: false,
-          jatuhTempo: { gte: trendStart },
-        },
-        select: { nominal: true, jatuhTempo: true },
+        where: tagihanMasukWhere({ perumahanId, start: trendStart }),
+        select: { nominal: true, tanggalBayar: true, updatedAt: true },
       }),
       this.db.penjualan.findMany({
-        where: {
-          createdAt: { gte: trendStart },
-          status: { not: "BATAL" },
-        },
-        select: { createdAt: true },
+        where: { ...penjualanScope, tanggal: { gte: trendStart } },
+        select: { tanggal: true },
       }),
-      this.db.kavling.groupBy({ by: ["status"], _count: { id: true } }),
-      this.db.penjualan.groupBy({ by: ["status"], _count: { id: true } }),
+      this.db.kavling.groupBy({
+        by: ["status"],
+        _count: { id: true },
+        where: kavlingPerumahan,
+      }),
+      this.db.penjualan.groupBy({
+        by: ["status"],
+        _count: { id: true },
+        where: perumahanId ? { kavling: { perumahanId } } : {},
+      }),
       this.db.tagihan.groupBy({
         by: ["status"],
         _count: { id: true },
         _sum: { nominal: true },
+        where: tagihanScope,
       }),
       this.db.progressProyek.findMany({
+        where: progressScope,
         select: { persentase: true, persentaseOverride: true },
       }),
-      this.db.kavling.count({ where: { rekeningTujuanId: null } }),
       this.db.kavling.count({
-        where: { rekeningTujuanId: null, status: "TERJUAL" },
+        where: { ...kavlingScope, rekeningTujuanId: null },
+      }),
+      this.db.kavling.count({
+        where: { ...kavlingScope, rekeningTujuanId: null, status: "TERJUAL" },
       }),
       this.db.kavling.findMany({
+        where: kavlingScope,
         select: { blok: true, status: true },
       }),
     ]);
 
     const kavlingByRekening: KavlingRekeningBreakdownDTO[] = await Promise.all(
       bankRekenings.map(async (bank) => {
-        const whereBase = { rekeningTujuanId: bank.id };
+        const whereBase = { rekeningTujuanId: bank.id, ...kavlingScope };
         const [total, terjual] = await Promise.all([
           this.db.kavling.count({ where: whereBase }),
           this.db.kavling.count({
@@ -417,14 +473,17 @@ export class GetDashboardSummaryUseCase {
     const revenueTrend: TrendPointDTO[] = monthRanges.map((m) => ({
       label: m.label,
       value: paidTagihanRecent
-        .filter((t) => t.jatuhTempo >= m.start && t.jatuhTempo <= m.end)
+        .filter((t) => {
+          const paidAt = tanggalBayarEfektif(t);
+          return paidAt >= m.start && paidAt <= m.end;
+        })
         .reduce((sum, t) => sum + Number(t.nominal), 0),
     }));
 
     const salesTrend: TrendPointDTO[] = monthRanges.map((m) => ({
       label: m.label,
       value: penjualanRecent.filter(
-        (p) => p.createdAt >= m.start && p.createdAt <= m.end,
+        (p) => p.tanggal >= m.start && p.tanggal <= m.end,
       ).length,
     }));
 
@@ -432,6 +491,7 @@ export class GetDashboardSummaryUseCase {
       where: {
         status: "MENUNGGU_KONFIRMASI",
         updatedAt: { gte: trendStart },
+        ...tagihanScope,
       },
       select: { nominal: true, updatedAt: true },
     });
@@ -439,7 +499,10 @@ export class GetDashboardSummaryUseCase {
     const collectionTrend = monthRanges.map((m) => ({
       label: m.label,
       terkumpul: paidTagihanRecent
-        .filter((t) => t.jatuhTempo >= m.start && t.jatuhTempo <= m.end)
+        .filter((t) => {
+          const paidAt = tanggalBayarEfektif(t);
+          return paidAt >= m.start && paidAt <= m.end;
+        })
         .reduce((sum, t) => sum + Number(t.nominal), 0),
       menungguKonfirmasi: menungguTagihanRecent
         .filter((t) => t.updatedAt >= m.start && t.updatedAt <= m.end)
@@ -489,11 +552,12 @@ export class GetDashboardSummaryUseCase {
       type: p.caraPembayaran ?? "",
       amount: Number(p.hargaJual),
       status: p.status,
-      date: p.createdAt.toISOString().substring(0, 10),
+      date: formatWibDate(p.tanggal),
     }));
 
     const latestProgress = await this.db.progressProyek.findMany({
       take: 5,
+      where: progressScope,
       orderBy: { updatedAt: "desc" },
       include: {
         kavling: { select: { blok: true, nomorUnit: true } },
@@ -559,7 +623,7 @@ export class GetDashboardSummaryUseCase {
 
     const blokHeatmap = buildBlokHeatmap(allKavlingsForHeatmap);
     const kpiAlerts = buildKpiAlerts(revenueTrend, salesTrend);
-    const executive = await this.executiveDashboard.execute(now);
+    const executive = await this.executiveDashboard.execute(now, perumahanId);
 
     return {
       stats: {
@@ -605,6 +669,7 @@ export class GetDashboardSummaryUseCase {
         kpiPeriod,
         kpiPeriodLabel: periodRanges.kpiPeriodLabel,
         comparisonLabel: periodRanges.comparisonLabel,
+        perumahanId: perumahanId ?? null,
       },
       executive,
     };
