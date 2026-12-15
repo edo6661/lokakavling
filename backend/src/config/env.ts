@@ -46,6 +46,7 @@ const envSchema = z.object({
   TELEGRAM_NOTIFY_CHAT_IDS: optionalString(),
   SMTP_EMAIL: z.preprocess(emptyToUndefined, z.string().email().optional()),
   SMTP_PASSWORD: optionalString(),
+  UPLOAD_ROOT: optionalString(),
 });
 
 const _env = envSchema.safeParse(process.env);

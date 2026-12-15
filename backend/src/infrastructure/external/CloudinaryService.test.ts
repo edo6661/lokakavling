@@ -26,6 +26,11 @@ vi.mock("sharp", () => ({
   }),
 }));
 
+const VALID_JPEG_BUFFER = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]);
+const VALID_PNG_BUFFER = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00,
+]);
+
 describe("CloudinaryService", () => {
   let service: CloudinaryService;
 
@@ -42,7 +47,7 @@ describe("CloudinaryService", () => {
 
     (cloudinary.uploader.upload_stream as any) = mockUploadStream;
 
-    const result = await service.uploadImage(Buffer.from("image"));
+    const result = await service.uploadImage(VALID_JPEG_BUFFER);
 
     expect(result).toBe("https://cloudinary.com/image.jpg");
     expect(mockUploadStream).toHaveBeenCalled();
@@ -56,7 +61,7 @@ describe("CloudinaryService", () => {
 
     (cloudinary.uploader.upload_stream as any) = mockUploadStream;
 
-    await expect(service.uploadImage(Buffer.from("image"))).rejects.toThrow(
+    await expect(service.uploadImage(VALID_JPEG_BUFFER)).rejects.toThrow(
       /koneksi terlalu lama/,
     );
   });
@@ -69,7 +74,7 @@ describe("CloudinaryService", () => {
 
     (cloudinary.uploader.upload_stream as any) = mockUploadStream;
 
-    await expect(service.uploadImage(Buffer.from("image"))).rejects.toThrow(
+    await expect(service.uploadImage(VALID_JPEG_BUFFER)).rejects.toThrow(
       /penyimpanan cloud/,
     );
   });
@@ -83,8 +88,20 @@ describe("CloudinaryService", () => {
     });
     (cloudinary.uploader.upload_stream as any) = mockUploadStream;
 
-    const result = await service.uploadFile(Buffer.from("not-a-pdf"));
+    const result = await service.uploadFile(VALID_PNG_BUFFER);
     expect(result).toBe("https://cloudinary.com/kavling.jpg");
+  });
+
+  it("harus menolak file SVG dan file teks yang disamarkan sebagai gambar", async () => {
+    const svgBuffer = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+    const textBuffer = Buffer.from("plain text disguised as jpg");
+
+    await expect(service.uploadImage(svgBuffer)).rejects.toMatchObject({
+      statusCode: 400,
+    });
+    await expect(service.uploadFile(textBuffer)).rejects.toMatchObject({
+      statusCode: 400,
+    });
   });
 
   it("uploadFile PDF di atas 10 MB tanpa R2 ditolak dengan pesan limit Cloudinary", async () => {

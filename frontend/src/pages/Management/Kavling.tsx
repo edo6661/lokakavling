@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   UserCircle, ChevronDown, ChevronUp, Filter, ArrowUpDown,
@@ -21,6 +21,8 @@ import { useGetBankRekening } from "../../hooks/queries/useBankRekening";
 import type { KavlingData, CreateKavlingDTO, JenisKavling } from '../../services/kavling.service';
 import { JENIS_KAVLING_LABELS, kavlingService } from '../../services/kavling.service';
 import CurrencyInput from '../../components/shared/CurrencyInput';
+import { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
+import { InlineFilePreview } from '../../components/shared/FilePreviewModal';
 import { handleApiError } from '../../utils/errorHandler';
 
 interface KavlingFormState {
@@ -76,6 +78,13 @@ const renderKavlingStatusBadge = (status: string) => {
 
 const Kavling = () => {
   const { selectedPerumahan } = useAuth();
+  const blobPdfMapRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    const map = blobPdfMapRef.current;
+    return () => {
+      Object.keys(map).forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
+    };
+  }, []);
   const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
@@ -432,6 +441,7 @@ const Kavling = () => {
     }
 
     const previewUrl = URL.createObjectURL(file);
+    blobPdfMapRef.current[previewUrl] = file.type === 'application/pdf';
 
     try {
       if (urutan === 1) {
@@ -477,7 +487,11 @@ const Kavling = () => {
     url: string | null | undefined,
     urutan = 1,
   ) => {
-    const isPdf = url ? (url.split('?')[0].toLowerCase().endsWith('.pdf') || url.includes('application/pdf')) : false;
+    const isPdf = url
+      ? url.startsWith('blob:')
+        ? Boolean(blobPdfMapRef.current[url])
+        : isBuktiPdfUrl(url)
+      : false;
     const isUploading =
       uploadDocMutation.isPending || uploadTambahanDocMutation.isPending;
 
@@ -508,11 +522,7 @@ const Kavling = () => {
 
         {url ? (
           <div className="w-full h-64 bg-slate-100 rounded-lg border border-slate-200 overflow-hidden relative group">
-            {isPdf ? (
-              <iframe src={url} className="w-full h-full border-none" title={title} />
-            ) : (
-              <img src={url} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-            )}
+            <InlineFilePreview url={url} title={title} isPdf={isPdf} />
             {/* Tombol hover untuk buka full screen di tab baru */}
             <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
               <a href={url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">

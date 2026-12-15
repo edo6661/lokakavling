@@ -15,6 +15,7 @@ import rateLimit from "express-rate-limit";
 import pinoHttp from "pino-http";
 import compression from "compression";
 import routes from "./presentation/routes";
+import { createUploadsRouter } from "./presentation/routes/fileRoutes";
 import {
   notFoundHandler,
   globalErrorHandler,
@@ -27,7 +28,11 @@ if (env.SENTRY_DSN) {
 }
 
 app.set("trust proxy", 1);
-app.use(helmet());
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  }),
+);
 app.use(
   cors({
     origin: env.CORS_ORIGINS,
@@ -69,6 +74,7 @@ app.get("/", (_req, res) => {
     server_time: new Date().toISOString(),
   });
 });
+app.use("/uploads", createUploadsRouter());
 app.use("/api/v1", routes);
 
 app.use(notFoundHandler);

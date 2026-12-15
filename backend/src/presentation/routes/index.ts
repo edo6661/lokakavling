@@ -35,10 +35,12 @@ import { createFakturPajakPpnRoutes } from "./fakturPajakPpnRoutes.js";
 import { createNotificationRoutes } from "./notificationRoutes.js";
 import { createReportRoutes } from "./reportRoutes.js";
 import { createAdminExportRoutes } from "./adminExportRoutes.js";
+import { createFilesRouter } from "./fileRoutes.js";
 export const createMainRouter = (deps: typeof container): Router => {
   const router = Router();
 
   router.get("/health", checkHealth);
+  router.use("/files", createFilesRouter());
   router.use("/verify", createVerifyRoutes(deps.verifyController));
 
   router.use("/auth", createAuthRoutes(deps.authController));

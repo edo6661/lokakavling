@@ -1,0 +1,226 @@
+import { useEffect, useState } from 'react';
+import {
+  Download,
+  ExternalLink,
+  FileWarning,
+  Loader2,
+  RotateCcw,
+  ZoomIn,
+  ZoomOut,
+} from 'lucide-react';
+import Modal from './Modal';
+import { useAuthFileUrl } from '../../hooks/useAuthFileUrl';
+import { isBuktiPdfUrl } from './BuktiFileThumbnail';
+
+interface FilePreviewModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  url: string | null | undefined;
+  title?: string;
+  isPdf?: boolean;
+}
+
+const FilePreviewModal = ({
+  isOpen,
+  onClose,
+  url,
+  title = 'Pratinjau Dokumen',
+  isPdf: isPdfOverride,
+}: FilePreviewModalProps) => {
+  const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(
+    isOpen ? url : null,
+  );
+  const [imgError, setImgError] = useState(false);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(() => {
+    setImgError(false);
+    setZoom(1);
+  }, [url, isOpen]);
+
+  const isPdf =
+    isPdfOverride ??
+    (mimeType === 'application/pdf' || (url ? isBuktiPdfUrl(url) : false));
+  const hasError = fetchError || imgError;
+
+  return (
+    <Modal isOpen={isOpen} onClose={onClose} title={title} size="lg">
+      <div className="flex flex-col items-center">
+        <div className="relative w-full min-h-[300px] flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200 shadow-inner overflow-auto max-h-[70vh]">
+          {isLoading ? (
+            <div className="flex flex-col items-center gap-2 text-slate-500 py-16">
+              <Loader2 size={32} className="animate-spin text-slate-600" />
+              <span className="text-xs font-medium">Memuat file...</span>
+            </div>
+          ) : hasError || !resolvedUrl ? (
+            <div className="flex flex-col items-center gap-3 text-slate-500 py-16 px-6 text-center">
+              <div className="p-4 rounded-2xl bg-slate-200/70 text-slate-500">
+                <FileWarning size={36} />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-bold text-slate-700">
+                  File tidak tersedia / telah dibersihkan
+                </p>
+                <p className="text-xs text-slate-500 max-w-sm">
+                  Dokumen tidak dapat dimuat karena telah dihapus dari penyimpanan sementara atau tautan tidak valid.
+                </p>
+              </div>
+            </div>
+          ) : isPdf ? (
+            <iframe
+              src={resolvedUrl}
+              className="w-full h-[65vh] rounded-lg border-none bg-white"
+              title={title}
+            />
+          ) : (
+            <img
+              src={resolvedUrl}
+              alt={title}
+              onError={() => setImgError(true)}
+              style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+              className="max-w-full max-h-[65vh] rounded-lg shadow-xl object-contain transition-transform duration-200"
+            />
+          )}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 w-full">
+          {!isPdf && resolvedUrl && !hasError ? (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
+                className="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+                title="Perkecil"
+              >
+                <ZoomOut size={16} />
+              </button>
+              <span className="text-xs font-bold text-slate-600 min-w-[48px] text-center">
+                {Math.round(zoom * 100)}%
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
+                className="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+                title="Perbesar"
+              >
+                <ZoomIn size={16} />
+              </button>
+              {zoom !== 1 && (
+                <button
+                  type="button"
+                  onClick={() => setZoom(1)}
+                  className="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
+                  title="Reset zoom"
+                >
+                  <RotateCcw size={16} />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div />
+          )}
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            {resolvedUrl && !hasError && (
+              <>
+                <a
+                  href={resolvedUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all cursor-pointer"
+                >
+                  <ExternalLink size={14} />
+                  Buka Tab Baru
+                </a>
+                <a
+                  href={resolvedUrl}
+                  download={title.replace(/[^a-zA-Z0-9._-]/g, '_')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all cursor-pointer"
+                >
+                  <Download size={14} />
+                  Unduh
+                </a>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-8 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer shadow-md"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </Modal>
+  );
+};
+
+interface InlineFilePreviewProps {
+  url: string;
+  title: string;
+  isPdf?: boolean;
+  className?: string;
+}
+
+/**
+ * Inline preview box for cards (Kavling, ProgressPenjualan) with authenticated fetch and onError fallback.
+ */
+export const InlineFilePreview = ({
+  url,
+  title,
+  isPdf: isPdfOverride,
+  className = 'w-full h-full',
+}: InlineFilePreviewProps) => {
+  const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(url);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [url]);
+
+  const isPdf =
+    isPdfOverride ??
+    (mimeType === 'application/pdf' || isBuktiPdfUrl(url));
+  const hasError = fetchError || imgError;
+
+  if (isLoading) {
+    return (
+      <div className={`${className} flex items-center justify-center bg-slate-100 text-slate-400`}>
+        <Loader2 size={24} className="animate-spin" />
+      </div>
+    );
+  }
+
+  if (hasError || !resolvedUrl) {
+    return (
+      <div className={`${className} flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-4 text-center gap-1.5`}>
+        <FileWarning size={28} />
+        <span className="text-xs font-semibold text-slate-500">
+          File tidak tersedia / telah dibersihkan
+        </span>
+      </div>
+    );
+  }
+
+  if (isPdf) {
+    return (
+      <iframe
+        src={resolvedUrl}
+        className={`${className} border-none bg-white`}
+        title={title}
+      />
+    );
+  }
+
+  return (
+    <img
+      src={resolvedUrl}
+      alt={title}
+      onError={() => setImgError(true)}
+      className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`}
+    />
+  );
+};
+
+export default FilePreviewModal;

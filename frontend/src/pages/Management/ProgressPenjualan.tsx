@@ -1,10 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import CurrencyInput from "../../components/shared/CurrencyInput";
 import FileInput from "../../components/shared/FileInput";
+import { isBuktiPdfUrl } from "../../components/shared/BuktiFileThumbnail";
+import { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
 import { useGetPenjualan } from "../../hooks/queries/usePenjualan";
@@ -338,6 +340,7 @@ const ProgressPenjualan = () => {
       if (urutan === 1) {
         await uploadKavlingDocMutation.mutateAsync({ id: selectedPenjualan.kavlingId, docType, file });
         const fileUrl = URL.createObjectURL(file);
+        blobPdfMapRef.current[fileUrl] = file.type === 'application/pdf';
         setSelectedPenjualan((prev: any) => prev ? { ...prev, [docType]: fileUrl } : prev);
       } else {
         await uploadKavlingTambahanDocMutation.mutateAsync({
@@ -347,6 +350,7 @@ const ProgressPenjualan = () => {
           file,
         });
         const fileUrl = URL.createObjectURL(file);
+        blobPdfMapRef.current[fileUrl] = file.type === 'application/pdf';
         setSelectedPenjualan((prev: any) => {
           if (!prev) return prev;
           const existing = Array.isArray(prev.sertifikatTanahTambahan)
@@ -426,9 +430,21 @@ const ProgressPenjualan = () => {
     }
   };
 
+  const blobPdfMapRef = useRef<Record<string, boolean>>({});
+  useEffect(() => {
+    const map = blobPdfMapRef.current;
+    return () => {
+      Object.keys(map).forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
+    };
+  }, []);
+
   const renderKavlingFileBox = (title: string, docType: string, url: string | null, urutan = 1) => {
     const uploadKey = urutan === 1 ? docType : `${urutan}-${docType}`;
-    const isPdf = url ? (url.split('?')[0].toLowerCase().endsWith('.pdf') || url.includes('application/pdf') || url.startsWith('blob:')) : false;
+    const isPdf = url
+      ? url.startsWith('blob:')
+        ? Boolean(blobPdfMapRef.current[url])
+        : isBuktiPdfUrl(url)
+      : false;
     const isUploading =
       (uploadKavlingDocMutation.isPending || uploadKavlingTambahanDocMutation.isPending) &&
       uploadingKavlingDoc === uploadKey;
@@ -503,11 +519,7 @@ const ProgressPenjualan = () => {
           )}
           {url ? (
             <>
-              {isPdf ? (
-                <iframe src={url} className="w-full h-full border-none" title={title} />
-              ) : (
-                <img src={url} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              )}
+              <InlineFilePreview url={url} title={title} isPdf={isPdf} />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10">
                 <a href={url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
                   Buka di Tab Baru
@@ -1492,11 +1504,7 @@ const ProgressPenjualan = () => {
           )}
           {url ? (
             <>
-              {isPdf ? (
-                <iframe src={url} className="w-full h-full border-none" title={title} />
-              ) : (
-                <img src={url} alt={title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-              )}
+              <InlineFilePreview url={url} title={title} isPdf={isPdf} />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10">
                 <a href={url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
                   Buka di Tab Baru

@@ -2,9 +2,17 @@ import multer from "multer";
 import { AppError } from "../domain/errors/AppError";
 import { StatusCodes } from "http-status-codes";
 
-/** Batas transport (Multer/NPM). Penyimpanan Cloudinary: PDF/raw & gambar maks. 10 MB/akun. */
-export const MAX_UPLOAD_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+/** Batas transport (Multer). Disesuaikan dengan limit Nginx (25M) & batas PDF (15M). */
+export const MAX_UPLOAD_FILE_SIZE_BYTES = 15 * 1024 * 1024;
 export const MAX_UPLOAD_FILE_SIZE_MB = MAX_UPLOAD_FILE_SIZE_BYTES / (1024 * 1024);
+
+const ALLOWED_CLIENT_MIMES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "application/pdf",
+]);
 
 const storage = multer.memoryStorage();
 export const upload = multer({
@@ -13,16 +21,14 @@ export const upload = multer({
     fileSize: MAX_UPLOAD_FILE_SIZE_BYTES,
   },
   fileFilter: (_req, file, cb) => {
-    if (
-      file.mimetype.startsWith("image/") ||
-      file.mimetype === "application/pdf"
-    ) {
+    const mime = (file.mimetype || "").toLowerCase();
+    if (ALLOWED_CLIENT_MIMES.has(mime)) {
       cb(null, true);
     } else {
       cb(
         new AppError(
           StatusCodes.BAD_REQUEST,
-          "Hanya file gambar dan PDF yang diperbolehkan!",
+          "Hanya file gambar (JPG, PNG, WebP) dan PDF yang diperbolehkan!",
           true,
         ),
       );

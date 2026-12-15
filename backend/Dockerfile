@@ -22,6 +22,7 @@ COPY prisma ./prisma/
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/src/constants ./src/constants
 COPY --from=builder /app/assets ./assets
+RUN mkdir -p /app/uploads/seed/public /app/uploads/seed/docs /app/uploads/user
 RUN npx prisma generate
 
 EXPOSE 3000

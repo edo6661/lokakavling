@@ -2,7 +2,7 @@ import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import PageLoader from '../PageLoader';
 import Modal from '../../components/shared/Modal';
-import { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import { formatDate, formatRupiah } from '../../utils/formatters';
 import {
   CheckCircle2,
@@ -10,7 +10,6 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
-  FileText,
   Filter,
 } from 'lucide-react';
 import {
@@ -454,30 +453,12 @@ export const ApproveSpkPembayaranReview = ({ step }: { step: ApprovalStep }) => 
         )}
       </Modal>
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!filePreview}
         onClose={() => setFilePreview(null)}
+        url={filePreview?.url}
         title={filePreview?.title ?? 'Preview Dokumen'}
-        size="lg"
-      >
-        {filePreview && (
-          <div className="flex justify-center">
-            {isBuktiPdfUrl(filePreview.url) ? (
-              <a
-                href={filePreview.url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center gap-2 text-red-600 font-bold"
-              >
-                <FileText size={48} />
-                Buka PDF
-              </a>
-            ) : (
-              <img src={filePreview.url} alt={filePreview.title} className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+      />
     </div>
   );
 };

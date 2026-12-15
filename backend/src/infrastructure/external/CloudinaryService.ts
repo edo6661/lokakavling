@@ -2,7 +2,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { env } from "../../config/env";
 import { AppError } from "../../domain/errors/AppError";
 import { StatusCodes } from "http-status-codes";
-import { isPdfBuffer, unlockPdf } from "../utils/pdfUtils.js";
+import { unlockPdf } from "../utils/pdfUtils.js";
 import {
   CLOUDINARY_MAX_IMAGE_FILE_BYTES,
   CLOUDINARY_MAX_IMAGE_FILE_MB,
@@ -12,6 +12,11 @@ import {
 import { compressImageForUpload } from "./imageUploadUtils.js";
 import { isR2Configured } from "./r2Config.js";
 import { isR2StorageUrl, R2StorageService } from "./R2StorageService.js";
+import {
+  isLocalUploadUrl,
+  LocalStorageService,
+} from "./LocalStorageService.js";
+import { validateUploadBuffer } from "../utils/fileValidation.js";
 
 function assertSecureUrl(
   result: { secure_url?: string } | null | undefined,
@@ -114,6 +119,7 @@ function toCloudinaryUploadAppError(
 
 export class CloudinaryService {
   private readonly r2: R2StorageService | null;
+  private readonly localStorage: LocalStorageService;
   private readonly cloudinaryConfigured: boolean;
 
   constructor() {
@@ -123,6 +129,9 @@ export class CloudinaryService {
         env.CLOUDINARY_API_SECRET,
     );
 
+    this.r2 = isR2Configured() ? new R2StorageService() : null;
+    this.localStorage = new LocalStorageService();
+
     if (this.cloudinaryConfigured) {
       cloudinary.config({
         cloud_name: env.CLOUDINARY_CLOUD_NAME!,
@@ -131,30 +140,17 @@ export class CloudinaryService {
       });
     } else if (env.NODE_ENV !== "test") {
       console.warn(
-        "Peringatan: Kredensial Cloudinary belum diset. Upload akan menggunakan R2 (jika aktif) atau fallback demo.",
+        this.r2
+          ? "Info: Kredensial Cloudinary belum diset. Upload menggunakan Cloudflare R2."
+          : "Info: Kredensial Cloudinary/R2 belum diset. Upload disimpan ke penyimpanan lokal (uploads/user/).",
       );
     }
-
-    this.r2 = isR2Configured() ? new R2StorageService() : null;
   }
 
   private uploadBufferToCloudinary(
     buffer: Buffer,
     uploadOptions: Record<string, unknown>,
   ): Promise<string> {
-    if (!this.cloudinaryConfigured && env.NODE_ENV !== "test") {
-      const folder =
-        typeof uploadOptions.folder === "string"
-          ? uploadOptions.folder
-          : "lokakavling";
-      console.warn(
-        `Cloudinary belum dikonfigurasi, mengembalikan URL placeholder demo untuk folder '${folder}'.`,
-      );
-      return Promise.resolve(
-        `https://placehold.co/800x600?text=LokaKavling+Demo+File`,
-      );
-    }
-
     return new Promise((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         uploadOptions,
@@ -193,8 +189,25 @@ export class CloudinaryService {
     folder = "lokakavling",
     pdfPassword?: string,
   ): Promise<string> {
-    const isPdf = isPdfBuffer(buffer);
-    const finalBuffer = isPdf ? unlockPdf(buffer, pdfPassword) : buffer;
+    const fileInfo = validateUploadBuffer(buffer);
+    const isPdf = fileInfo.isPdf;
+    const finalBuffer = isPdf
+      ? unlockPdf(buffer, pdfPassword)
+      : await compressImageForUpload(buffer);
+
+    if (!this.cloudinaryConfigured && env.NODE_ENV !== "test") {
+      if (this.r2) {
+        return this.r2.upload(finalBuffer, folder, {
+          contentType: isPdf ? "application/pdf" : "image/jpeg",
+          extension: isPdf ? ".pdf" : ".jpg",
+        });
+      }
+      return this.localStorage.saveUserFile(
+        finalBuffer,
+        folder,
+        isPdf ? ".pdf" : ".jpg",
+      );
+    }
 
     if (isPdf && finalBuffer.length > CLOUDINARY_MAX_RAW_FILE_BYTES) {
       return this.uploadToR2(finalBuffer, folder, {
@@ -205,8 +218,8 @@ export class CloudinaryService {
 
     if (!isPdf && finalBuffer.length > CLOUDINARY_MAX_IMAGE_FILE_BYTES) {
       return this.uploadToR2(finalBuffer, folder, {
-        contentType: "application/octet-stream",
-        extension: "",
+        contentType: "image/jpeg",
+        extension: ".jpg",
       });
     }
 
@@ -223,8 +236,8 @@ export class CloudinaryService {
         this.r2
       ) {
         return this.uploadToR2(finalBuffer, folder, {
-          contentType: isPdf ? "application/pdf" : "application/octet-stream",
-          extension: isPdf ? ".pdf" : "",
+          contentType: isPdf ? "application/pdf" : "image/jpeg",
+          extension: isPdf ? ".pdf" : ".jpg",
         });
       }
       throw error;
@@ -237,11 +250,22 @@ export class CloudinaryService {
     pdfPassword?: string,
   ): Promise<string> {
     try {
-      if (isPdfBuffer(buffer)) {
+      const fileInfo = validateUploadBuffer(buffer);
+      if (fileInfo.isPdf) {
         return await this.uploadFile(buffer, folder, pdfPassword);
       }
 
       const compressedBuffer = await compressImageForUpload(buffer);
+
+      if (!this.cloudinaryConfigured && env.NODE_ENV !== "test") {
+        if (this.r2) {
+          return this.r2.upload(compressedBuffer, folder, {
+            contentType: "image/jpeg",
+            extension: ".jpg",
+          });
+        }
+        return this.localStorage.saveUserFile(compressedBuffer, folder, ".jpg");
+      }
 
       if (compressedBuffer.length > CLOUDINARY_MAX_IMAGE_FILE_BYTES) {
         return this.uploadToR2(compressedBuffer, folder, {
@@ -272,6 +296,11 @@ export class CloudinaryService {
   async deleteImageByUrl(imageUrl: string): Promise<void> {
     const trimmed = imageUrl?.trim();
     if (!trimmed) return;
+
+    if (isLocalUploadUrl(trimmed)) {
+      await this.localStorage.deleteUserFileByUrl(trimmed);
+      return;
+    }
 
     if (this.r2 && isR2StorageUrl(trimmed)) {
       try {
