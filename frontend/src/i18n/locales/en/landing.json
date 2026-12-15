@@ -1,0 +1,12 @@
+{
+  "brand": "LokaKavling",
+  "hero": {
+    "title": "Integrated Property, Plot & Construction Management System",
+    "subtitle": "Manage unit sales, mortgage administration, construction progress, and financial reporting in one platform."
+  },
+  "cta": {
+    "login": "Sign In",
+    "customerPortal": "Customer Portal",
+    "agentPortal": "Agent Portal"
+  }
+}

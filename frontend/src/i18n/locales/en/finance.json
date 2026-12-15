@@ -1,0 +1,15 @@
+{
+  "title": "Finance & Payments",
+  "approvePembayaran": {
+    "title": "Payment Approvals",
+    "subtitle": "Verify customer installment payment receipts"
+  },
+  "bayarSpk": {
+    "title": "SPK Payments",
+    "subtitle": "Manage contractor milestone and cash advance disbursements"
+  },
+  "bayarAgent": {
+    "title": "Agent Fee Payments",
+    "subtitle": "Process agent sales commission disbursements"
+  }
+}

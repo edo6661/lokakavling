@@ -1,5 +1,6 @@
 import type { SpkPembayaranKasbonBarisData } from '../services/spkPembayaran.service';
 import { formatDate } from './formatters';
+import { toWibDateString } from './wibDate';
 
 export const KASBON_NAMA_SUPPLIER_DEFAULT = '-';
 
@@ -12,10 +13,7 @@ export const kasbonSupplierDisplayName = (nama: string) =>
   nama === KASBON_NAMA_SUPPLIER_DEFAULT ? '-' : nama;
 
 export const toKasbonDateIso = (dateStr: string | null | undefined) => {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  if (Number.isNaN(d.getTime())) return '';
-  return d.toISOString().split('T')[0]!;
+  return toWibDateString(dateStr);
 };
 
 export type KasbonDisplayItem = { id: number; keterangan: string; nominal: number };

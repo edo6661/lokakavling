@@ -1,0 +1,11 @@
+{
+  "title": "Customers & Administration",
+  "administrasi": {
+    "title": "Sales Administration & Progress",
+    "subtitle": "Manage customer document completeness, deeds, and sales progress"
+  },
+  "tagihan": {
+    "title": "Customer Billing",
+    "subtitle": "Track payment schedules and verify transfer receipts"
+  }
+}

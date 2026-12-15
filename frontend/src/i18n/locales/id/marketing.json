@@ -1,0 +1,15 @@
+{
+  "title": "Marketing & Agent",
+  "agentPribadi": {
+    "title": "Agent Pribadi",
+    "subtitle": "Kelola data agent perorangan dan komisi penjualan"
+  },
+  "agentPerusahaan": {
+    "title": "Agent Perusahaan",
+    "subtitle": "Kelola agensi mitra dan struktur fee perusahaan"
+  },
+  "feeAgent": {
+    "title": "Fee Agent",
+    "subtitle": "Pantau perhitungan dan status pencairan komisi agent"
+  }
+}

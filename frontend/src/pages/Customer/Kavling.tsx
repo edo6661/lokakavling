@@ -7,6 +7,7 @@ import Input from "../../components/shared/Input";
 import Select from "../../components/shared/Select";
 import PageLoader from "../PageLoader";
 import { formatRupiah, formatDate } from "../../utils/formatters";
+import { toWibDateString } from "../../utils/wibDate";
 import {
   useGetCustomerKavlingsPaginated,
   useUpdateCustomerKavling,
@@ -219,9 +220,7 @@ const CustomerKavling = () => {
   ];
 
   const formatDateForInput = (dateString: string | null | undefined) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return isNaN(date.getTime()) ? '' : date.toISOString().split('T')[0];
+    return toWibDateString(dateString);
   };
 
   const openModal = (item: any) => {

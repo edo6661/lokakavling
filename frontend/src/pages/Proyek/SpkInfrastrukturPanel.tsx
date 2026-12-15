@@ -21,6 +21,7 @@ import Select from '../../components/shared/Select';
 import FileInput from '../../components/shared/FileInput';
 import PageLoader from '../PageLoader';
 import { formatRupiah, formatDate, formatTanpaDesimal } from '../../utils/formatters';
+import { getTodayWibString } from '../../utils/wibDate';
 import { handleApiError } from '../../utils/errorHandler';
 import { useAuth } from '../../context/AuthContext';
 import { usePermission } from '../../hooks/usePermission';
@@ -75,7 +76,7 @@ interface InfraFormState {
   existingFileSpk: string | null;
 }
 
-const todayIso = () => new Date().toISOString().split('T')[0]!;
+const todayIso = () => getTodayWibString();
 
 const formatFileSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;

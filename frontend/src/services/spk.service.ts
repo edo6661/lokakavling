@@ -1,4 +1,5 @@
 import api from "../lib/axios";
+import { getTodayWibString } from "../utils/wibDate";
 import type { SpkPembayaranData } from "./spkPembayaran.service";
 import type {
   SpkCustomTerminStep,
@@ -247,7 +248,7 @@ export const spkService = {
     const blob = new Blob([response.data], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    const fallback = `Rekap_SPK_Disetujui_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fallback = `Rekap_SPK_Disetujui_${getTodayWibString()}.xlsx`;
     const filename = parseFilenameFromDisposition(
       response.headers["content-disposition"] as string | undefined,
       fallback,

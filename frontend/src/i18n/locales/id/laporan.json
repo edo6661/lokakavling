@@ -1,0 +1,8 @@
+{
+  "title": "Laporan & Analitik",
+  "filters": {
+    "startDate": "Tanggal Mulai",
+    "endDate": "Tanggal Akhir",
+    "cluster": "Perumahan / Cluster"
+  }
+}

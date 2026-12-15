@@ -1,4 +1,5 @@
 import api from "../lib/axios";
+import { getTodayWibString } from "../utils/wibDate";
 
 export type SpkPembayaranStatusFilter =
   | "DRAFT"
@@ -564,7 +565,7 @@ export const reportService = {
     const blob = new Blob([response.data], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    const fallback = `Laporan_Marketing_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fallback = `Laporan_Marketing_${getTodayWibString()}.xlsx`;
     const disposition = response.headers["content-disposition"] as
       | string
       | undefined;

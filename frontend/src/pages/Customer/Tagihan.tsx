@@ -10,6 +10,7 @@ import Select from "../../components/shared/Select";
 import FileInput from "../../components/shared/FileInput";
 import PageLoader from "../PageLoader";
 import { formatRupiah, formatDate } from "../../utils/formatters";
+import { getTodayWibString } from "../../utils/wibDate";
 import { useApproveTagihan } from "../../hooks/queries/useTagihan";
 import {
   Check,
@@ -1699,7 +1700,7 @@ const Tagihan = () => {
             <button onClick={() => {
               setTtdData({
                 nama: 'Marketing',
-                tanggal: new Date().toISOString().split('T')[0],
+                tanggal: getTodayWibString(),
                 sebagai: printTitle.includes('Booking Fee') ? 'Kwitansi_Booking' : 'Kwitansi_DP'
               });
               setIsTtdModalOpen(true);

@@ -17,6 +17,7 @@ import {
 import { useGetSpk } from "../../hooks/queries/useSpk";
 import TotalProgressOverrideControls from '../../components/proyek/TotalProgressOverrideControls';
 import { handleApiError } from '../../utils/errorHandler';
+import { getTodayWibString } from '../../utils/wibDate';
 import type { LucideIcon } from 'lucide-react';
 import {
   HardHat, UploadCloud, Loader2, Trash2, Edit2,
@@ -769,7 +770,7 @@ const parsePersentaseInput = (raw: string): number | null => {
 };
 
 const getEditTahapanFormDefaults = (progressData: ProgressProyekData, namaTahapan: string) => {
-  const today = new Date().toISOString().split('T')[0]!;
+  const today = getTodayWibString();
   const logTerbaru = getLatestTahapanLog(progressData.tahapan, namaTahapan);
   return {
     persentase: clampPersentase(logTerbaru ? Number(logTerbaru.persentase) : 0),

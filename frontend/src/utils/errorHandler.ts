@@ -1,7 +1,12 @@
 import { isAxiosError } from "axios";
+import i18n from "../i18n";
 import type { ActionResult } from "../types/common";
 
 const GENERIC_SERVER_MESSAGES = new Set(["internal server error"]);
+
+function tError(key: string): string {
+  return i18n.t(`common:errors.${key}`);
+}
 
 function isGenericServerMessage(message: string | undefined): boolean {
   if (!message?.trim()) return true;
@@ -22,6 +27,37 @@ function extractDetailMessage(errorPayload: unknown): string | null {
   return null;
 }
 
+function mapKnownServerMessage(serverMessage: string | undefined): string | null {
+  if (!serverMessage?.trim()) return null;
+  const lower = serverMessage.toLowerCase().trim();
+
+  if (
+    lower.includes("access denied") ||
+    lower.includes("token expired") ||
+    lower.includes("invalid token") ||
+    lower.includes("user not authenticated")
+  ) {
+    return tError("unauthorized");
+  }
+
+  if (
+    lower.includes("do not have permission") ||
+    lower.includes("tidak memiliki akses")
+  ) {
+    return tError("forbidden");
+  }
+
+  if (lower.includes("too many requests") || lower.includes("terlalu banyak permintaan")) {
+    return tError("tooManyRequests");
+  }
+
+  if (lower === "validation error" || lower === "invalid json payload passed") {
+    return tError("badRequest");
+  }
+
+  return null;
+}
+
 /** Pesan teknis dari server (dev) disederhanakan agar mudah ditindaklanjuti. */
 function toDevServerErrorMessage(detail: string): string {
   const lower = detail.toLowerCase();
@@ -32,7 +68,7 @@ function toDevServerErrorMessage(detail: string): string {
     lower.includes("p2022") ||
     lower.includes("p2021")
   ) {
-    return "Database belum diperbarui. Jalankan `npx prisma migrate deploy` di backend.";
+    return tError("dbMigrationRequired");
   }
 
   return detail.length > 240 ? `${detail.slice(0, 240)}...` : detail;
@@ -41,7 +77,7 @@ function toDevServerErrorMessage(detail: string): string {
 /** Ubah pesan teknis upload menjadi teks yang ramah pengguna. */
 export function toUploadFriendlyMessage(message: string | undefined): string {
   if (!message?.trim()) {
-    return "Gagal mengunggah file. Silakan coba lagi.";
+    return tError("uploadFailed");
   }
 
   const lower = message.toLowerCase();
@@ -52,7 +88,7 @@ export function toUploadFriendlyMessage(message: string | undefined): string {
     lower.includes("econnaborted") ||
     lower.includes("etimedout")
   ) {
-    return "Unggah file gagal karena koneksi terlalu lama. Periksa koneksi internet Anda, kurangi ukuran file, lalu coba lagi.";
+    return tError("uploadTimeout");
   }
 
   if (
@@ -61,7 +97,7 @@ export function toUploadFriendlyMessage(message: string | undefined): string {
     lower.includes("err_network") ||
     lower.includes("gangguan jaringan")
   ) {
-    return "Unggah file gagal karena gangguan jaringan. Silakan coba lagi dalam beberapa saat.";
+    return tError("uploadNetwork");
   }
 
   if (
@@ -76,14 +112,14 @@ export function toUploadFriendlyMessage(message: string | undefined): string {
   }
 
   if (lower.includes("unknown cloudinary")) {
-    return "Gagal mengunggah file. Silakan coba lagi dalam beberapa saat.";
+    return tError("uploadFailed");
   }
 
   if (
     lower.startsWith("gagal upload file:") ||
     lower.startsWith("gagal memproses gambar:")
   ) {
-    return "Gagal mengunggah file. Silakan periksa file Anda dan coba lagi.";
+    return tError("uploadInvalidFile");
   }
 
   return message;
@@ -104,19 +140,18 @@ export const handleApiError = (error: unknown): ActionResult => {
       if (error.code === "ERR_NETWORK") {
         return {
           success: false,
-          message: "Gagal terhubung. Pastikan internet Anda stabil",
+          message: tError("network"),
         };
       }
       if (error.code === "ECONNABORTED") {
         return {
           success: false,
-          message:
-            "Waktu permintaan habis (Timeout). Server terlalu lama merespons.",
+          message: tError("timeout"),
         };
       }
       return {
         success: false,
-        message: "Terjadi gangguan jaringan yang tidak diketahui.",
+        message: tError("unknownNetwork"),
       };
     }
 
@@ -125,41 +160,37 @@ export const handleApiError = (error: unknown): ActionResult => {
     const errorPayload = error.response.data?.error;
     const detailMessage = extractDetailMessage(errorPayload);
 
-    let defaultMessage = "Terjadi kesalahan pada server.";
+    let defaultMessage = tError("serverError");
 
     switch (status) {
       case 400:
-        defaultMessage =
-          "Data yang dikirim tidak valid. Periksa kembali isian Anda.";
+        defaultMessage = tError("badRequest");
         break;
       case 401:
-        defaultMessage =
-          "Sesi Anda tidak valid atau telah habis. Silakan login kembali.";
+        defaultMessage = tError("unauthorized");
         break;
       case 403:
-        defaultMessage =
-          "Anda tidak memiliki izin (akses ditolak) untuk melakukan tindakan ini.";
+        defaultMessage = tError("forbidden");
         break;
       case 404:
-        defaultMessage = "Data atau endpoint tidak ditemukan di server.";
+        defaultMessage = tError("notFound");
         break;
       case 409:
-        defaultMessage =
-          "Terjadi konflik data (misalnya data sudah terdaftar sebelumnya).";
+        defaultMessage = tError("conflict");
         break;
       case 413:
-        defaultMessage =
-          "Ukuran file terlalu besar. Kurangi ukuran file lalu coba unggah lagi.";
+        defaultMessage = tError("payloadTooLarge");
+        break;
+      case 429:
+        defaultMessage = tError("tooManyRequests");
         break;
       case 500:
-        defaultMessage =
-          "Terjadi masalah internal pada server. Tim kami sedang menanganinya.";
+        defaultMessage = tError("internalServer");
         break;
       case 502:
       case 503:
       case 504:
-        defaultMessage =
-          "Server sedang sibuk atau dalam pemeliharaan. Cobalah beberapa saat lagi.";
+        defaultMessage = tError("serviceUnavailable");
         break;
     }
 
@@ -176,7 +207,7 @@ export const handleApiError = (error: unknown): ActionResult => {
     } else if (status === 413) {
       message = toUploadFriendlyMessage(serverMessage || defaultMessage);
     } else {
-      message = serverMessage || defaultMessage;
+      message = mapKnownServerMessage(serverMessage) || serverMessage || defaultMessage;
     }
 
     const fieldErrors = Array.isArray(errorPayload) ? errorPayload : undefined;
@@ -190,9 +221,6 @@ export const handleApiError = (error: unknown): ActionResult => {
 
   return {
     success: false,
-    message:
-      error instanceof Error
-        ? error.message
-        : "Terjadi kesalahan sistem yang tidak terduga.",
+    message: error instanceof Error ? error.message : tError("unexpected"),
   };
 };

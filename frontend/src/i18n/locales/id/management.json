@@ -1,0 +1,15 @@
+{
+  "title": "Manajemen & Operasional",
+  "kavling": {
+    "title": "Data Kavling",
+    "subtitle": "Kelola daftar kavling, tipe, harga, dan status ketersediaan"
+  },
+  "penjualan": {
+    "title": "Data Penjualan",
+    "subtitle": "Kelola transaksi penjualan dan dokumen terkait"
+  },
+  "auditLog": {
+    "title": "Log Audit",
+    "subtitle": "Riwayat perubahan data sistem"
+  }
+}

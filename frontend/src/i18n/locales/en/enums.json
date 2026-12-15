@@ -1,0 +1,78 @@
+{
+  "kavlingStatus": {
+    "TERSEDIA": "Available",
+    "BOOKED": "Booked",
+    "TERJUAL": "Sold",
+    "PROSES": "In Progress",
+    "LUNAS": "Paid Off",
+    "BATAL": "Cancelled"
+  },
+  "penjualanStatus": {
+    "BOOKED": "Booked",
+    "PROSES": "In Progress",
+    "LUNAS": "Paid Off",
+    "BATAL": "Cancelled",
+    "SELESAI": "Completed"
+  },
+  "metodeBayar": {
+    "CASH_KERAS": "Full Cash",
+    "CASH_BERTAHAP": "Installment Cash",
+    "KPR": "Mortgage (KPR)",
+    "TRANSFER": "Bank Transfer",
+    "TUNAI": "Cash"
+  },
+  "tagihanStatus": {
+    "BELUM_BAYAR": "Unpaid",
+    "MENUNGGU_KONFIRMASI": "Pending Confirmation",
+    "MENUNGGU_APPROVE": "Pending Approval",
+    "LUNAS": "Paid",
+    "SUDAH_DIBAYAR": "Paid",
+    "OVERDUE": "Overdue",
+    "JATUH_TEMPO": "Due",
+    "REFUND": "Refunded",
+    "BATAL": "Cancelled",
+    "DITOLAK": "Rejected"
+  },
+  "spkStatus": {
+    "PENDING": "Pending Approval",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "IN_PROGRESS": "In Progress",
+    "COMPLETED": "Completed",
+    "MENUNGGU_PERSETUJUAN": "Pending Supervisor Approval",
+    "MENUNGGU_APPROVAL_ADMIN": "Pending Admin Approval",
+    "DISETUJUI": "Approved",
+    "DITOLAK": "Rejected",
+    "SUDAH_DIBAYAR": "Paid",
+    "BELUM_DIBAYAR": "Unpaid"
+  },
+  "role": {
+    "SUPERADMIN": "Superadmin",
+    "ADMIN": "Admin",
+    "FINANCE": "Finance",
+    "MARKETING": "Marketing",
+    "CUSTOMER": "Customer",
+    "BANK": "Mortgage Bank",
+    "AGENT": "Agent",
+    "MANDOR": "Foreman",
+    "PENGAWAS": "Supervisor"
+  },
+  "auditAction": {
+    "CREATE": "Create",
+    "UPDATE": "Update",
+    "DELETE": "Delete",
+    "APPROVE": "Approve",
+    "REJECT": "Reject",
+    "LOGIN": "Sign In",
+    "LOGOUT": "Sign Out"
+  },
+  "notificationType": {
+    "INFO": "Information",
+    "WARNING": "Warning",
+    "SUCCESS": "Success",
+    "ERROR": "Error",
+    "APPROVAL": "Approval",
+    "PAYMENT": "Payment",
+    "SYSTEM": "System"
+  }
+}

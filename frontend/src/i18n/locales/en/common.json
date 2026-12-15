@@ -1,0 +1,92 @@
+{
+  "appName": "LokaKavling",
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "create": "Create",
+    "submit": "Submit",
+    "approve": "Approve",
+    "reject": "Reject",
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "export": "Export",
+    "exportExcel": "Export Excel",
+    "exportPdf": "Export PDF",
+    "print": "Print",
+    "download": "Download",
+    "upload": "Upload",
+    "preview": "Preview",
+    "back": "Back",
+    "next": "Next",
+    "previous": "Previous",
+    "refresh": "Refresh",
+    "viewDetail": "View Details"
+  },
+  "language": {
+    "label": "Language",
+    "switchToEn": "Switch language to English",
+    "switchToId": "Switch language to Indonesian",
+    "id": "ID",
+    "en": "EN",
+    "idFull": "Bahasa Indonesia",
+    "enFull": "English"
+  },
+  "table": {
+    "noData": "No data available",
+    "loading": "Loading data...",
+    "showing": "Showing {{from}}–{{to}} of {{total}} items",
+    "pageOf": "Page {{page}} of {{totalPages}}",
+    "rowsPerPage": "Rows per page",
+    "actions": "Actions",
+    "total_one": "{{count}} item",
+    "total_other": "{{count}} items"
+  },
+  "confirm": {
+    "defaultTitle": "Confirm Action",
+    "defaultMessage": "Are you sure you want to proceed with this action?",
+    "deleteTitle": "Delete Data",
+    "deleteMessage": "Deleted data cannot be recovered. Continue?"
+  },
+  "validation": {
+    "required": "This field is required",
+    "invalidEmail": "Invalid email format",
+    "invalidPhone": "Invalid phone number format",
+    "minLength": "Minimum {{count}} characters",
+    "maxLength": "Maximum {{count}} characters"
+  },
+  "errors": {
+    "network": "Unable to connect. Please check your internet connection.",
+    "timeout": "Request timed out. The server took too long to respond.",
+    "unknownNetwork": "An unknown network error occurred.",
+    "serverError": "A server error occurred.",
+    "badRequest": "Invalid request data. Please review your input.",
+    "unauthorized": "Your session is invalid or has expired. Please sign in again.",
+    "forbidden": "You do not have permission to perform this action.",
+    "notFound": "Requested data or endpoint was not found.",
+    "conflict": "Data conflict occurred (the record may already exist).",
+    "payloadTooLarge": "File size is too large. Reduce the file size and try again.",
+    "tooManyRequests": "Too many requests. Please wait a moment before trying again.",
+    "internalServer": "An internal server error occurred. Please try again shortly.",
+    "serviceUnavailable": "The server is currently busy or under maintenance. Please try again later.",
+    "unexpected": "An unexpected system error occurred.",
+    "dbMigrationRequired": "Database schema is out of date. Run `npx prisma migrate deploy` on the backend.",
+    "uploadFailed": "Failed to upload file. Please try again.",
+    "uploadTimeout": "File upload timed out. Reduce the file size and try again.",
+    "uploadNetwork": "File upload failed due to a network issue. Please try again.",
+    "uploadInvalidFile": "Failed to upload file. Please check your file and try again."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "loading": "Loading...",
+    "success": "Success",
+    "failed": "Failed",
+    "empty": "-"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Reports & Analytics",
+  "filters": {
+    "startDate": "Start Date",
+    "endDate": "End Date",
+    "cluster": "Cluster / Project"
+  }
+}

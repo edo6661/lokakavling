@@ -1,0 +1,15 @@
+{
+  "title": "Management & Operations",
+  "kavling": {
+    "title": "Plot Management",
+    "subtitle": "Manage plot inventory, types, pricing, and availability status"
+  },
+  "penjualan": {
+    "title": "Sales Management",
+    "subtitle": "Manage sales transactions and related documents"
+  },
+  "auditLog": {
+    "title": "Audit Log",
+    "subtitle": "System data change history"
+  }
+}

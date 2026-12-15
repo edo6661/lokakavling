@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { ProgressInfraListItem, TahapanProyekData } from '../../services/progressProyek.service';
 import { formatDate } from '../../utils/formatters';
+import { getTodayWibString } from '../../utils/wibDate';
 import {
   groupPekerjaanByKategori,
   getPekerjaanInfraIcon,
@@ -500,7 +501,7 @@ const InfraPekerjaanEditModal = ({
   const PekerjaanIcon = getPekerjaanInfraIcon(pekerjaanItem?.urutan ?? 1);
   const pekerjaanColor = getPekerjaanInfraActiveColor(pekerjaanItem?.urutan ?? 1);
 
-  const today = new Date().toISOString().split('T')[0]!;
+  const today = getTodayWibString();
   const latestLog = useMemo(() => {
     if (!data) return null;
     return getLatestTahapanLog(data.progress.tahapan, namaPekerjaan);

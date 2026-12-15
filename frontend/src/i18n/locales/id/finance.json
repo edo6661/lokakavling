@@ -1,0 +1,15 @@
+{
+  "title": "Keuangan & Pembayaran",
+  "approvePembayaran": {
+    "title": "Persetujuan Pembayaran",
+    "subtitle": "Verifikasi bukti pembayaran tagihan customer"
+  },
+  "bayarSpk": {
+    "title": "Pembayaran SPK",
+    "subtitle": "Kelola pencairan termin dan kasbon kontraktor"
+  },
+  "bayarAgent": {
+    "title": "Pembayaran Fee Agent",
+    "subtitle": "Proses pencairan komisi penjualan agent"
+  }
+}

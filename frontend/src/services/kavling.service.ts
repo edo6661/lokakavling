@@ -1,4 +1,5 @@
 import api from "../lib/axios";
+import { getTodayWibString } from "../utils/wibDate";
 
 export type JenisKavling = 'PERUMAHAN' | 'RUKO';
 
@@ -149,7 +150,7 @@ export const kavlingService = {
     const blob = new Blob([response.data], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    const fallback = `Data_Kavling_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fallback = `Data_Kavling_${getTodayWibString()}.xlsx`;
     const filename = parseFilenameFromDisposition(
       response.headers["content-disposition"] as string | undefined,
       fallback,
@@ -170,7 +171,7 @@ export const kavlingService = {
     const blob = new Blob([response.data], {
       type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     });
-    const fallback = `Pengeluaran_Kavling_${new Date().toISOString().slice(0, 10)}.xlsx`;
+    const fallback = `Pengeluaran_Kavling_${getTodayWibString()}.xlsx`;
     const filename = parseFilenameFromDisposition(
       response.headers["content-disposition"] as string | undefined,
       fallback,

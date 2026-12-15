@@ -1,4 +1,5 @@
 import api from '../lib/axios';
+import { getTodayWibString } from '../utils/wibDate';
 
 export interface TukangData {
   id: number;
@@ -52,7 +53,7 @@ export const tukangService = {
       const blob = new Blob([response.data], {
         type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       });
-      const fallback = `Data_Tukang_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const fallback = `Data_Tukang_${getTodayWibString()}.xlsx`;
       const filename = parseFilenameFromDisposition(
         response.headers['content-disposition'] as string | undefined,
         fallback,

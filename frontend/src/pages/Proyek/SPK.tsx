@@ -23,6 +23,7 @@ import Input from "../../components/shared/Input";
 import CurrencyInput from "../../components/shared/CurrencyInput";
 import Select from "../../components/shared/Select";
 import FileInput from "../../components/shared/FileInput";
+import { getTodayWibString } from "../../utils/wibDate";
 import PageLoader from "../PageLoader";
 import { formatRupiah, formatDate, formatTanpaDesimal } from "../../utils/formatters";
 import { handleApiError } from '../../utils/errorHandler';
@@ -158,7 +159,7 @@ const BlokCheckbox = ({ checked, indeterminate, disabled, onChange }: BlokCheckb
   );
 };
 
-const todayIso = () => new Date().toISOString().split('T')[0]!;
+const todayIso = () => getTodayWibString();
 
 const compareKavlingBlokUnit = (
   a: { blok: string; nomorUnit: string },

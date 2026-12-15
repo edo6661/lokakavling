@@ -1,0 +1,10 @@
+{
+  "title": "Dashboard Eksekutif",
+  "subtitle": "Ringkasan penjualan, arus kas, dan progres proyek secara real-time",
+  "cards": {
+    "totalRevenue": "Total Pendapatan",
+    "activeSales": "Penjualan Aktif",
+    "availablePlots": "Kavling Tersedia",
+    "constructionProgress": "Progres Konstruksi"
+  }
+}

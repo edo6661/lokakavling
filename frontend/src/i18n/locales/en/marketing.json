@@ -1,0 +1,15 @@
+{
+  "title": "Marketing & Agents",
+  "agentPribadi": {
+    "title": "Individual Agents",
+    "subtitle": "Manage individual agent profiles and sales commissions"
+  },
+  "agentPerusahaan": {
+    "title": "Corporate Agents",
+    "subtitle": "Manage partner agencies and corporate fee structures"
+  },
+  "feeAgent": {
+    "title": "Agent Fees",
+    "subtitle": "Track commission calculations and disbursement status"
+  }
+}

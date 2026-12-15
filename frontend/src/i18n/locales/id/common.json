@@ -1,0 +1,92 @@
+{
+  "appName": "LokaKavling",
+  "actions": {
+    "save": "Simpan",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "confirm": "Konfirmasi",
+    "delete": "Hapus",
+    "edit": "Ubah",
+    "add": "Tambah",
+    "create": "Buat",
+    "submit": "Kirim",
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "search": "Cari",
+    "filter": "Filter",
+    "reset": "Reset",
+    "export": "Ekspor",
+    "exportExcel": "Ekspor Excel",
+    "exportPdf": "Ekspor PDF",
+    "print": "Cetak",
+    "download": "Unduh",
+    "upload": "Unggah",
+    "preview": "Pratinjau",
+    "back": "Kembali",
+    "next": "Berikutnya",
+    "previous": "Sebelumnya",
+    "refresh": "Muat Ulang",
+    "viewDetail": "Lihat Detail"
+  },
+  "language": {
+    "label": "Bahasa",
+    "switchToEn": "Ganti bahasa ke Inggris",
+    "switchToId": "Ganti bahasa ke Indonesia",
+    "id": "ID",
+    "en": "EN",
+    "idFull": "Bahasa Indonesia",
+    "enFull": "English"
+  },
+  "table": {
+    "noData": "Belum ada data",
+    "loading": "Memuat data...",
+    "showing": "Menampilkan {{from}}–{{to}} dari {{total}} data",
+    "pageOf": "Halaman {{page}} dari {{totalPages}}",
+    "rowsPerPage": "Baris per halaman",
+    "actions": "Aksi",
+    "total_one": "{{count}} data",
+    "total_other": "{{count}} data"
+  },
+  "confirm": {
+    "defaultTitle": "Konfirmasi Tindakan",
+    "defaultMessage": "Apakah Anda yakin ingin melanjutkan tindakan ini?",
+    "deleteTitle": "Hapus Data",
+    "deleteMessage": "Data yang dihapus tidak dapat dikembalikan. Lanjutkan?"
+  },
+  "validation": {
+    "required": "Wajib diisi",
+    "invalidEmail": "Format email tidak valid",
+    "invalidPhone": "Format nomor telepon tidak valid",
+    "minLength": "Minimal {{count}} karakter",
+    "maxLength": "Maksimal {{count}} karakter"
+  },
+  "errors": {
+    "network": "Gagal terhubung. Pastikan koneksi internet Anda stabil.",
+    "timeout": "Waktu permintaan habis. Server terlalu lama merespons.",
+    "unknownNetwork": "Terjadi gangguan jaringan yang tidak diketahui.",
+    "serverError": "Terjadi kesalahan pada server.",
+    "badRequest": "Data yang dikirim tidak valid. Periksa kembali isian Anda.",
+    "unauthorized": "Sesi Anda tidak valid atau telah berakhir. Silakan login kembali.",
+    "forbidden": "Anda tidak memiliki izin untuk melakukan tindakan ini.",
+    "notFound": "Data atau endpoint tidak ditemukan di server.",
+    "conflict": "Terjadi konflik data (data mungkin sudah terdaftar).",
+    "payloadTooLarge": "Ukuran file terlalu besar. Kurangi ukuran file lalu coba unggah lagi.",
+    "tooManyRequests": "Terlalu banyak permintaan. Silakan tunggu beberapa saat sebelum mencoba lagi.",
+    "internalServer": "Terjadi masalah internal pada server. Silakan coba beberapa saat lagi.",
+    "serviceUnavailable": "Server sedang sibuk atau dalam pemeliharaan. Cobalah beberapa saat lagi.",
+    "unexpected": "Terjadi kesalahan sistem yang tidak terduga.",
+    "dbMigrationRequired": "Database belum diperbarui. Jalankan `npx prisma migrate deploy` di backend.",
+    "uploadFailed": "Gagal mengunggah file. Silakan coba lagi.",
+    "uploadTimeout": "Unggah file gagal karena koneksi terlalu lama. Kurangi ukuran file lalu coba lagi.",
+    "uploadNetwork": "Unggah file gagal karena gangguan jaringan. Silakan coba lagi.",
+    "uploadInvalidFile": "Gagal mengunggah file. Silakan periksa file Anda dan coba lagi."
+  },
+  "status": {
+    "active": "Aktif",
+    "inactive": "Nonaktif",
+    "loading": "Memuat...",
+    "success": "Berhasil",
+    "failed": "Gagal",
+    "empty": "-"
+  }
+}

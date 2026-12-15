@@ -1,0 +1,78 @@
+{
+  "kavlingStatus": {
+    "TERSEDIA": "Tersedia",
+    "BOOKED": "Booked",
+    "TERJUAL": "Terjual",
+    "PROSES": "Dalam Proses",
+    "LUNAS": "Lunas",
+    "BATAL": "Batal"
+  },
+  "penjualanStatus": {
+    "BOOKED": "Booked",
+    "PROSES": "Proses",
+    "LUNAS": "Lunas",
+    "BATAL": "Batal",
+    "SELESAI": "Selesai"
+  },
+  "metodeBayar": {
+    "CASH_KERAS": "Cash Keras",
+    "CASH_BERTAHAP": "Cash Bertahap",
+    "KPR": "KPR",
+    "TRANSFER": "Transfer Bank",
+    "TUNAI": "Tunai"
+  },
+  "tagihanStatus": {
+    "BELUM_BAYAR": "Belum Bayar",
+    "MENUNGGU_KONFIRMASI": "Menunggu Konfirmasi",
+    "MENUNGGU_APPROVE": "Menunggu Persetujuan",
+    "LUNAS": "Lunas",
+    "SUDAH_DIBAYAR": "Sudah Dibayar",
+    "OVERDUE": "Terlambat",
+    "JATUH_TEMPO": "Jatuh Tempo",
+    "REFUND": "Refund",
+    "BATAL": "Batal",
+    "DITOLAK": "Ditolak"
+  },
+  "spkStatus": {
+    "PENDING": "Menunggu Persetujuan",
+    "APPROVED": "Disetujui",
+    "REJECTED": "Ditolak",
+    "IN_PROGRESS": "Sedang Berjalan",
+    "COMPLETED": "Selesai",
+    "MENUNGGU_PERSETUJUAN": "Menunggu Persetujuan",
+    "MENUNGGU_APPROVAL_ADMIN": "Menunggu Persetujuan Admin",
+    "DISETUJUI": "Disetujui",
+    "DITOLAK": "Ditolak",
+    "SUDAH_DIBAYAR": "Sudah Dibayar",
+    "BELUM_DIBAYAR": "Belum Dibayar"
+  },
+  "role": {
+    "SUPERADMIN": "Superadmin",
+    "ADMIN": "Admin",
+    "FINANCE": "Finance",
+    "MARKETING": "Marketing",
+    "CUSTOMER": "Customer",
+    "BANK": "Bank KPR",
+    "AGENT": "Agent",
+    "MANDOR": "Mandor",
+    "PENGAWAS": "Pengawas"
+  },
+  "auditAction": {
+    "CREATE": "Buat",
+    "UPDATE": "Ubah",
+    "DELETE": "Hapus",
+    "APPROVE": "Setujui",
+    "REJECT": "Tolak",
+    "LOGIN": "Masuk",
+    "LOGOUT": "Keluar"
+  },
+  "notificationType": {
+    "INFO": "Informasi",
+    "WARNING": "Peringatan",
+    "SUCCESS": "Berhasil",
+    "ERROR": "Galat",
+    "APPROVAL": "Persetujuan",
+    "PAYMENT": "Pembayaran",
+    "SYSTEM": "Sistem"
+  }
+}

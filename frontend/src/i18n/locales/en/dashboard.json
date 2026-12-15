@@ -1,0 +1,10 @@
+{
+  "title": "Executive Dashboard",
+  "subtitle": "Real-time overview of sales, cash flow, and construction progress",
+  "cards": {
+    "totalRevenue": "Total Revenue",
+    "activeSales": "Active Sales",
+    "availablePlots": "Available Plots",
+    "constructionProgress": "Construction Progress"
+  }
+}

@@ -6,6 +6,7 @@ import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
 import Select from "../../components/shared/Select";
 import { formatDate, formatRupiah, formatTanpaDesimal } from "../../utils/formatters";
+import { getTodayWibString } from "../../utils/wibDate";
 import PenjualanDetailModal from "../../components/penjualan/PenjualanDetailModal";
 import {
   FileText, Receipt, Printer, UploadCloud, Ban, PenTool, Clock, ZoomIn, Eye,
@@ -846,7 +847,7 @@ const Penjualan = () => {
     } else {
       setFormData({
         ...initialFormState,
-        tanggal: new Date().toISOString().split('T')[0],
+        tanggal: getTodayWibString(),
         perumahan: selectedPerumahan ? selectedPerumahan.nama : '',
         agent: isAgentUser ? (myAgentProfile?.nama ?? '') : '',
       });
@@ -1049,7 +1050,7 @@ const Penjualan = () => {
     setTtdSprRow(row);
     setTtdData({
       nama: row.nama,
-      tanggal: new Date().toISOString().split('T')[0],
+      tanggal: getTodayWibString(),
       sebagai: 'Pemesan',
     });
     setIsTtdModalOpen(true);
@@ -3280,7 +3281,7 @@ const Penjualan = () => {
               setTtdSprRow(null);
               setTtdData({
                 nama: 'Marketing',
-                tanggal: new Date().toISOString().split('T')[0],
+                tanggal: getTodayWibString(),
                 sebagai: printTitle.includes('Booking Fee') ? 'Kwitansi_Booking' : 'Kwitansi_DP'
               });
               setIsTtdModalOpen(true);

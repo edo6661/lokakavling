@@ -1,0 +1,11 @@
+{
+  "title": "Projects & Construction",
+  "spk": {
+    "title": "Work Orders (SPK)",
+    "subtitle": "Manage unit construction work orders, milestones, and budgets"
+  },
+  "progress": {
+    "title": "Project Progress",
+    "subtitle": "Track physical construction percentages and field documentation"
+  }
+}

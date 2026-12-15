@@ -9,6 +9,7 @@ import { isBuktiPdfUrl } from "../../components/shared/BuktiFileThumbnail";
 import { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
+import { toWibDateString } from "../../utils/wibDate";
 import { useGetPenjualan } from "../../hooks/queries/usePenjualan";
 import { useGetCustomers, useUpdateCustomer, useUploadCustomerDoc } from "../../hooks/queries/useCustomer";
 import {
@@ -275,7 +276,7 @@ const ProgressPenjualan = () => {
         nextAjbForms[urutan] = {
           nomor: slot.nomorAjb || '',
           tanggal: slot.tanggalAjb
-            ? new Date(slot.tanggalAjb).toISOString().split('T')[0]
+            ? toWibDateString(slot.tanggalAjb)
             : '',
         };
       }

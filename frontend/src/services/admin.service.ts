@@ -1,4 +1,5 @@
 import api from "../lib/axios";
+import { getTodayWibString } from "../utils/wibDate";
 
 function parseFilenameFromDisposition(
   header: string | undefined,
@@ -47,7 +48,7 @@ export const adminService = {
       const blob = new Blob([response.data], {
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       });
-      const fallback = `Export_Database_${new Date().toISOString().slice(0, 10)}.xlsx`;
+      const fallback = `Export_Database_${getTodayWibString()}.xlsx`;
       const filename = parseFilenameFromDisposition(
         response.headers["content-disposition"] as string | undefined,
         fallback,

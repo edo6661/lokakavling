@@ -1,0 +1,11 @@
+{
+  "title": "Customer & Administrasi",
+  "administrasi": {
+    "title": "Administrasi & Progress Penjualan",
+    "subtitle": "Kelola kelengkapan berkas customer, akad, dan progres penjualan"
+  },
+  "tagihan": {
+    "title": "Tagihan Customer",
+    "subtitle": "Pantau jadwal pembayaran dan verifikasi bukti transfer"
+  }
+}

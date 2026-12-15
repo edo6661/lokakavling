@@ -7,6 +7,7 @@ import { AuthProvider } from './providers/AuthProvider';
 import { QueryProvider } from './providers/QueryProvider';
 import PermissionGuard from './components/layouts/PermissionGuard';
 import AdministrasiProgressGuard from './components/layouts/AdministrasiProgressGuard';
+import RouteTitleSync from './components/shared/RouteTitleSync';
 
 const NotFound = lazy(() => import('./pages/Public/NotFound'));
 const LandingPage = lazy(() => import('./pages/Public/LandingPage'));
@@ -104,6 +105,7 @@ const App = () => {
     <QueryProvider>
       <AuthProvider>
         <BrowserRouter>
+          <RouteTitleSync />
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />

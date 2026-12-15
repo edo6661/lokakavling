@@ -13,6 +13,7 @@ import FilePreviewModal from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import SignatureCanvas from 'react-signature-canvas';
 import { formatRupiah, formatDate } from "../../utils/formatters";
+import { getTodayWibString } from "../../utils/wibDate";
 import { useGetPenjualan, useUploadSignature } from "../../hooks/queries/usePenjualan";
 import {
   ShoppingCart, ZoomIn, ImageIcon, PlusCircle,
@@ -159,7 +160,7 @@ const Administrasi = () => {
   const [selectedSpr, setSelectedSpr] = useState<any>(null);
   const [ttdData, setTtdData] = useState({
     nama: '',
-    tanggal: new Date().toISOString().split('T')[0],
+    tanggal: getTodayWibString(),
     sebagai: 'Pemesan'
   });
 
@@ -474,7 +475,7 @@ const Administrasi = () => {
                         setSelectedSpr(sale);
                         setTtdData({
                           nama: sale.nama,
-                          tanggal: new Date().toISOString().split('T')[0],
+                          tanggal: getTodayWibString(),
                           sebagai: 'Pemesan'
                         });
                         setIsTtdModalOpen(true);

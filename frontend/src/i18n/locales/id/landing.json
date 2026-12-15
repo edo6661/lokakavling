@@ -1,0 +1,12 @@
+{
+  "brand": "LokaKavling",
+  "hero": {
+    "title": "Sistem Manajemen Properti, Kavling & Konstruksi Terpadu",
+    "subtitle": "Kelola penjualan unit, administrasi KPR, progres konstruksi, hingga laporan keuangan dalam satu platform."
+  },
+  "cta": {
+    "login": "Masuk ke Sistem",
+    "customerPortal": "Portal Customer",
+    "agentPortal": "Portal Agent"
+  }
+}

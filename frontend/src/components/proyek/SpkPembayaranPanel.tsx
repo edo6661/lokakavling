@@ -7,6 +7,7 @@ import CollapsibleDetailSection from '../shared/CollapsibleDetailSection';
 import CurrencyInput from '../shared/CurrencyInput';
 import BuktiFileThumbnail, { isBuktiPdfUrl } from '../shared/BuktiFileThumbnail';
 import { formatRupiah, formatDate } from '../../utils/formatters';
+import { getTodayWibString } from '../../utils/wibDate';
 import { handleApiError } from '../../utils/errorHandler';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -97,7 +98,7 @@ const JENIS_UI_COLOR = {
   },
 } as const;
 
-const todayIso = () => new Date().toISOString().split('T')[0]!;
+const todayIso = () => getTodayWibString();
 
 const isPdfFile = (file: File) =>
   file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
