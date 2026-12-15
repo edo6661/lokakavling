@@ -29,11 +29,66 @@ import {
 } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { STANDARD_PEKERJAAN_INFRA_ITEMS } from "../src/constants/pekerjaanInfra.js";
+import { generateDemoAssets } from "../scripts/generateDemoAssets.js";
 
 const DEMO_PASSWORD = "Password123!";
 const DEMO_MARKER_EMAIL = "superadmin@lokakavling.example.com";
 const DEMO_MARKER_TRX = "TRX-2026-001";
 const DEMO_MARKER_SPK = "SPK-RMH-2026-001";
+
+function getWibToday(): Date {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const year = Number(parts.find((p) => p.type === "year")?.value ?? 2026);
+  const month = Number(parts.find((p) => p.type === "month")?.value ?? 1);
+  const day = Number(parts.find((p) => p.type === "day")?.value ?? 1);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+const WIB_TODAY = getWibToday();
+
+function daysAgo(days: number): Date {
+  const d = new Date(WIB_TODAY);
+  d.setUTCDate(d.getUTCDate() - days);
+  return d;
+}
+
+function daysFromNow(days: number): Date {
+  const d = new Date(WIB_TODAY);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d;
+}
+
+function currentMonthDay(day: number): Date {
+  const year = WIB_TODAY.getUTCFullYear();
+  const month = WIB_TODAY.getUTCMonth();
+  const maxDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month, Math.min(Math.max(1, day), maxDay)));
+}
+
+function monthsAgoDay(months: number, day: number): Date {
+  const base = new Date(
+    Date.UTC(WIB_TODAY.getUTCFullYear(), WIB_TODAY.getUTCMonth() - months, 1),
+  );
+  const maxDay = new Date(
+    Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + 1, 0),
+  ).getUTCDate();
+  return new Date(
+    Date.UTC(
+      base.getUTCFullYear(),
+      base.getUTCMonth(),
+      Math.min(Math.max(1, day), maxDay),
+    ),
+  );
+}
+
+function monthsFromNowDay(months: number, day: number): Date {
+  return monthsAgoDay(-months, day);
+}
 
 const RESOURCES = [
   "DASHBOARD",
@@ -300,6 +355,7 @@ async function syncMasterTables(tx: Prisma.TransactionClient): Promise<{
 
 async function main(): Promise<void> {
   const forceReset = hasResetFlag(process.argv.slice(2));
+  await generateDemoAssets({ reset: forceReset });
 
   if (!forceReset) {
     const status = await checkAlreadySeeded();
@@ -422,11 +478,11 @@ async function main(): Promise<void> {
       }
 
       const tukangSpecs = [
-        { nik: "3201100101850001", nama: "Slamet Riyadi", sudahMenikah: true, jumlahAnak: 2, mandorId: users.mandor1.id },
-        { nik: "3201100102870002", nama: "Joko Susilo", sudahMenikah: true, jumlahAnak: 1, mandorId: users.mandor1.id },
-        { nik: "3201100103900003", nama: "Agus Mulyana", sudahMenikah: false, jumlahAnak: 0, mandorId: users.mandor1.id },
-        { nik: "3201100104860004", nama: "Taufik Hidayat", sudahMenikah: true, jumlahAnak: 3, mandorId: users.mandor2.id },
-        { nik: "3201100105920005", nama: "Dede Kurniawan", sudahMenikah: false, jumlahAnak: 0, mandorId: users.mandor2.id },
+        { nik: "3201100101850001", nama: "Slamet Riyadi", fileKtp: "/uploads/seed/docs/ktp-tukang-1.jpg", sudahMenikah: true, jumlahAnak: 2, mandorId: users.mandor1.id },
+        { nik: "3201100102870002", nama: "Joko Susilo", fileKtp: "/uploads/seed/docs/ktp-tukang-2.jpg", sudahMenikah: true, jumlahAnak: 1, mandorId: users.mandor1.id },
+        { nik: "3201100103900003", nama: "Agus Mulyana", fileKtp: "/uploads/seed/docs/ktp-tukang-3.jpg", sudahMenikah: false, jumlahAnak: 0, mandorId: users.mandor1.id },
+        { nik: "3201100104860004", nama: "Taufik Hidayat", fileKtp: "/uploads/seed/docs/ktp-tukang-4.jpg", sudahMenikah: true, jumlahAnak: 3, mandorId: users.mandor2.id },
+        { nik: "3201100105920005", nama: "Dede Kurniawan", fileKtp: "/uploads/seed/docs/ktp-tukang-5.jpg", sudahMenikah: false, jumlahAnak: 0, mandorId: users.mandor2.id },
       ];
       const tukangList = [];
       for (const t of tukangSpecs) {
@@ -444,10 +500,11 @@ async function main(): Promise<void> {
         create: {
           nama: "LokaKavling Residence",
           alamat: "Jl. Raya Loka Asri No. 88, Cibubur, Kab. Bogor",
-          logo: "/assets/logo-lokakavling-residence.png",
+          logo: "/uploads/seed/public/logo-residence.png",
         },
         update: {
           alamat: "Jl. Raya Loka Asri No. 88, Cibubur, Kab. Bogor",
+          logo: "/uploads/seed/public/logo-residence.png",
         },
       });
 
@@ -456,10 +513,11 @@ async function main(): Promise<void> {
         create: {
           nama: "LokaKavling Gardenia",
           alamat: "Jl. Boulevard Gardenia Blok A1, Serpong, Tangerang Selatan",
-          logo: "/assets/logo-lokakavling-gardenia.png",
+          logo: "/uploads/seed/public/logo-gardenia.png",
         },
         update: {
           alamat: "Jl. Boulevard Gardenia Blok A1, Serpong, Tangerang Selatan",
+          logo: "/uploads/seed/public/logo-gardenia.png",
         },
       });
 
@@ -546,7 +604,7 @@ async function main(): Promise<void> {
         perusahaanAgent = await tx.perusahaanAgent.create({
           data: {
             nama: "PT Loka Properti Agency",
-            akte: "AHU-0019283.AH.01.01.2023",
+            akte: "/uploads/seed/docs/akta-perusahaan-agent.pdf",
             namaBank: "BCA",
             noRekening: "2910384756",
             atasNamaRekening: "PT Loka Properti Agency",
@@ -565,6 +623,7 @@ async function main(): Promise<void> {
           nik: "3201051505920001",
           kodeSales: "AGT-001",
           nama: "Rizky Pratama",
+          fileKtp: "/uploads/seed/docs/ktp-agent-1.jpg",
           alamat: "Jl. Melati Indah No. 14, Bekasi",
           noHp: "081211112222",
           email: "agent@lokakavling.example.com",
@@ -591,6 +650,7 @@ async function main(): Promise<void> {
           nik: "3201052008940002",
           kodeSales: "AGT-002",
           nama: "Nadia Kusuma",
+          fileKtp: "/uploads/seed/docs/ktp-agent-2.jpg",
           alamat: "Jl. Kemang Pratama Blok D-9, Bekasi",
           noHp: "081322223333",
           email: "nadia.agency@lokakavling.example.com",
@@ -628,6 +688,7 @@ async function main(): Promise<void> {
           nik: "3201051112950003",
           kodeSales: "AGT-003",
           nama: "Fajar Ramadhan (In-House)",
+          fileKtp: "/uploads/seed/docs/ktp-agent-3.jpg",
           alamat: "Kantor Pemasaran LokaKavling Residence",
           noHp: "081533334444",
           email: "fajar.inhouse@lokakavling.example.com",
@@ -654,16 +715,17 @@ async function main(): Promise<void> {
         { perumahanId: perumahan1.id, blok: "A", nomorUnit: "04", namaTipe: "Ansara 36/60", lb: 36, lt: 60, harga: 490000000, status: UnitStatus.AVAILABLE, rekId: rekBsi.id, jenis: JenisKavling.PERUMAHAN, nopd: "32.01.050.001.001-0104.0" },
         { perumahanId: perumahan1.id, blok: "B", nomorUnit: "01", namaTipe: "Adara 52/84", lb: 52, lt: 84, harga: 745000000, status: UnitStatus.BOOKING, rekId: rekBca.id, jenis: JenisKavling.PERUMAHAN, nopd: "32.01.050.001.002-0201.0" },
         { perumahanId: perumahan1.id, blok: "B", nomorUnit: "02", namaTipe: "Adara 52/84", lb: 52, lt: 84, harga: 760000000, status: UnitStatus.BOOKING, rekId: rekBsi.id, jenis: JenisKavling.PERUMAHAN, nopd: "32.01.050.001.002-0202.0" },
-        { perumahanId: perumahan1.id, blok: "B", nomorUnit: "03", namaTipe: "Aruna 73/105", lb: 73, lt: 105, harga: 980000000, status: UnitStatus.HOLD, rekId: rekBca.id, jenis: JenisKavling.PERUMAHAN, nopd: "32.01.050.001.002-0203.0" },
+        { perumahanId: perumahan1.id, blok: "B", nomorUnit: "03", namaTipe: "Aruna 73/105", lb: 73, lt: 105, harga: 980000000, status: UnitStatus.AVAILABLE, rekId: rekBca.id, jenis: JenisKavling.PERUMAHAN, nopd: "32.01.050.001.002-0203.0" },
         { perumahanId: perumahan1.id, blok: "B", nomorUnit: "04", namaTipe: "Aruna 73/105", lb: 73, lt: 105, harga: 995000000, status: UnitStatus.AVAILABLE, rekId: rekBca.id, jenis: JenisKavling.PERUMAHAN, nopd: "32.01.050.001.002-0204.0" },
         { perumahanId: perumahan1.id, blok: "R", nomorUnit: "01", namaTipe: "Ruko Loka 90/60", lb: 90, lt: 60, harga: 1250000000, status: UnitStatus.AVAILABLE, rekId: rekBsi.id, jenis: JenisKavling.RUKO, nopd: "32.01.050.001.003-0301.0" },
-        { perumahanId: perumahan2.id, blok: "C", nomorUnit: "01", namaTipe: "Gardenia 45/72", lb: 45, lt: 72, harga: 680000000, status: UnitStatus.AVAILABLE, rekId: rekMandiri.id, jenis: JenisKavling.PERUMAHAN, nopd: "36.74.020.002.001-0101.0" },
+        { perumahanId: perumahan2.id, blok: "C", nomorUnit: "01", namaTipe: "Gardenia 45/72", lb: 45, lt: 72, harga: 680000000, status: UnitStatus.BOOKING, rekId: rekMandiri.id, jenis: JenisKavling.PERUMAHAN, nopd: "36.74.020.002.001-0101.0" },
         { perumahanId: perumahan2.id, blok: "C", nomorUnit: "02", namaTipe: "Gardenia 60/90", lb: 60, lt: 90, harga: 850000000, status: UnitStatus.AVAILABLE, rekId: rekMandiri.id, jenis: JenisKavling.PERUMAHAN, nopd: "36.74.020.002.001-0102.0" },
         { perumahanId: perumahan2.id, blok: "R", nomorUnit: "02", namaTipe: "Ruko Gardenia 105/75", lb: 105, lt: 75, harga: 1420000000, status: UnitStatus.AVAILABLE, rekId: rekMandiri.id, jenis: JenisKavling.RUKO, nopd: "36.74.020.002.002-0202.0" },
       ];
 
       const kavlings: Record<string, { id: number; hargaDasar: Prisma.Decimal }> = {};
       for (const k of kavlingSpecs) {
+        const clusterSlug = k.perumahanId === perumahan1.id ? "residence" : "gardenia";
         const row = await tx.kavling.upsert({
           where: {
             perumahanId_blok_nomorUnit: {
@@ -684,11 +746,17 @@ async function main(): Promise<void> {
             rekeningTujuanId: k.rekId,
             jenisKavling: k.jenis,
             nopd: k.nopd,
+            filePbg: `/uploads/seed/docs/pbg-${clusterSlug}.pdf`,
+            fileSertifikatTanah: `/uploads/seed/docs/shm-${clusterSlug}.pdf`,
+            fileNopPbb: `/uploads/seed/docs/pbb-${clusterSlug}.pdf`,
           },
           update: {
             status: k.status,
             hargaDasar: k.harga,
             rekeningTujuanId: k.rekId,
+            filePbg: `/uploads/seed/docs/pbg-${clusterSlug}.pdf`,
+            fileSertifikatTanah: `/uploads/seed/docs/shm-${clusterSlug}.pdf`,
+            fileNopPbb: `/uploads/seed/docs/pbb-${clusterSlug}.pdf`,
           },
         });
         kavlings[`${k.perumahanId}-${k.blok}-${k.nomorUnit}`] = row;
@@ -721,6 +789,12 @@ async function main(): Promise<void> {
           pekerjaan: "Karyawan Swasta",
           perusahaan: "PT Teknologi Nusantara",
           bank: "BRI",
+          fileKtp: "/uploads/seed/docs/ktp-cust-1.jpg",
+          fileKk: "/uploads/seed/docs/kk-cust-1.jpg",
+          fileNpwp: "/uploads/seed/docs/npwp-cust-1.jpg",
+          dokumenLainnya: [
+            { nama: "Slip Gaji & Surat Kerja", fileUrl: "/uploads/seed/docs/slip-gaji-cust-1.pdf" },
+          ],
         },
         {
           key: "cust2",
@@ -734,6 +808,12 @@ async function main(): Promise<void> {
           pekerjaan: "Wiraswasta",
           perusahaan: "CV Berkah Niaga",
           bank: "BCA",
+          fileKtp: "/uploads/seed/docs/ktp-cust-2.jpg",
+          fileKk: "/uploads/seed/docs/kk-cust-2.jpg",
+          fileNpwp: "/uploads/seed/docs/npwp-cust-2.jpg",
+          dokumenLainnya: [
+            { nama: "NPWP & SIUP Usaha", fileUrl: "/uploads/seed/docs/npwp-cust-2.jpg" },
+          ],
         },
         {
           key: "cust3",
@@ -747,6 +827,10 @@ async function main(): Promise<void> {
           pekerjaan: "ASN / PNS",
           perusahaan: "Kementerian Keuangan",
           bank: "BSI",
+          fileKtp: "/uploads/seed/docs/ktp-cust-3.jpg",
+          fileKk: null,
+          fileNpwp: null,
+          dokumenLainnya: null,
         },
         {
           key: "cust4",
@@ -760,6 +844,10 @@ async function main(): Promise<void> {
           pekerjaan: "Dokter",
           perusahaan: "RS Medika Sejahtera",
           bank: "Mandiri",
+          fileKtp: "/uploads/seed/docs/ktp-cust-4.jpg",
+          fileKk: "/uploads/seed/docs/kk-cust-4.jpg",
+          fileNpwp: null,
+          dokumenLainnya: null,
         },
         {
           key: "cust5",
@@ -773,6 +861,10 @@ async function main(): Promise<void> {
           pekerjaan: "Manager Operasional",
           perusahaan: "PT Logistik Indonesia",
           bank: "Mandiri",
+          fileKtp: null,
+          fileKk: null,
+          fileNpwp: null,
+          dokumenLainnya: null,
         },
         {
           key: "cust6",
@@ -786,6 +878,29 @@ async function main(): Promise<void> {
           pekerjaan: "Akuntan",
           perusahaan: "KAP Partners",
           bank: "BRI",
+          fileKtp: null,
+          fileKk: null,
+          fileNpwp: null,
+          dokumenLainnya: null,
+        },
+        {
+          key: "cust7",
+          userId: null,
+          nikKtp: "3674072504910007",
+          nama: "Fikri Ramadhan",
+          noHp: "081901234567",
+          alamatKtp: "Jl. Raya Serpong KM 8, Tangerang Selatan",
+          alamatTinggal: "Jl. Raya Serpong KM 8, Tangerang Selatan",
+          email: "fikri.ramadhan@example.com",
+          pekerjaan: "Product Manager",
+          perusahaan: "PT Digital Kreatif",
+          bank: "BSI",
+          fileKtp: "/uploads/seed/docs/ktp-cust-7.jpg",
+          fileKk: "/uploads/seed/docs/kk-cust-7.jpg",
+          fileNpwp: "/uploads/seed/docs/npwp-cust-7.jpg",
+          dokumenLainnya: [
+            { nama: "Slip Gaji", fileUrl: "/uploads/seed/docs/slip-gaji-cust-1.pdf" },
+          ],
         },
       ];
 
@@ -804,22 +919,30 @@ async function main(): Promise<void> {
             pekerjaan: c.pekerjaan,
             perusahaan: c.perusahaan,
             bank: c.bank,
+            fileKtp: c.fileKtp,
+            fileKk: c.fileKk,
+            fileNpwp: c.fileNpwp,
+            dokumenLainnya: c.dokumenLainnya ?? undefined,
           },
           update: {
             userId: c.userId,
             nama: c.nama,
             noHp: c.noHp,
+            fileKtp: c.fileKtp,
+            fileKk: c.fileKk,
+            fileNpwp: c.fileNpwp,
+            dokumenLainnya: c.dokumenLainnya ?? undefined,
           },
         });
         customers[c.key] = row;
       }
 
-      // 9. Penjualan (6 transactions covering LUNAS, PROSES, BOOKED, BATAL & KPR/CASH_KERAS/CASH_BERTAHAP)
+      // 9. Penjualan (7 transactions covering LUNAS, PROSES, BOOKED, BATAL, Gardenia & KPR/CASH_KERAS/CASH_BERTAHAP)
       const trx1 = await tx.penjualan.upsert({
         where: { noTransaksi: "TRX-2026-001" },
         create: {
           noTransaksi: "TRX-2026-001",
-          tanggal: new Date("2026-06-15"),
+          tanggal: monthsAgoDay(4, 10),
           customerId: customers.cust1.id,
           kavlingId: kavlings[`${perumahan1.id}-A-01`].id,
           caraPembayaran: PaymentMethod.KPR,
@@ -842,6 +965,9 @@ async function main(): Promise<void> {
           biayaKpr: 12000000,
           rekeningTujuanId: rekBsi.id,
           status: PenjualanStatus.LUNAS,
+          fileSpr: "/uploads/seed/docs/spr-trx-001.pdf",
+          fileBuktiBooking: "/uploads/seed/finance/bukti-tf-trx-001-bf.jpg",
+          fileBuktiDp: "/uploads/seed/finance/bukti-tf-trx-001-dp.jpg",
           agentId: agent1.id,
           createdBy: users.marketing.username,
         },
@@ -852,7 +978,7 @@ async function main(): Promise<void> {
         where: { noTransaksi: "TRX-2026-002" },
         create: {
           noTransaksi: "TRX-2026-002",
-          tanggal: new Date("2026-07-02"),
+          tanggal: monthsAgoDay(3, 5),
           customerId: customers.cust2.id,
           kavlingId: kavlings[`${perumahan1.id}-A-02`].id,
           caraPembayaran: PaymentMethod.CASH_KERAS,
@@ -865,6 +991,8 @@ async function main(): Promise<void> {
           dpDibayar: 0,
           rekeningTujuanId: rekBca.id,
           status: PenjualanStatus.LUNAS,
+          fileSpr: "/uploads/seed/docs/spr-trx-002.pdf",
+          fileBuktiBooking: "/uploads/seed/finance/bukti-tf-trx-002-bf.jpg",
           agentId: agent2.id,
           createdBy: users.marketing.username,
         },
@@ -875,7 +1003,7 @@ async function main(): Promise<void> {
         where: { noTransaksi: "TRX-2026-003" },
         create: {
           noTransaksi: "TRX-2026-003",
-          tanggal: new Date("2026-08-10"),
+          tanggal: monthsAgoDay(2, 10),
           customerId: customers.cust3.id,
           kavlingId: kavlings[`${perumahan1.id}-A-03`].id,
           caraPembayaran: PaymentMethod.KPR,
@@ -895,6 +1023,8 @@ async function main(): Promise<void> {
           biayaKpr: 15000000,
           rekeningTujuanId: rekBsi.id,
           status: PenjualanStatus.PROSES,
+          fileSpr: "/uploads/seed/docs/spr-trx-003.pdf",
+          fileBuktiDp: "/uploads/seed/finance/bukti-tf-trx-003-dp1.jpg",
           agentId: agent1.id,
           createdBy: users.marketing.username,
         },
@@ -905,7 +1035,7 @@ async function main(): Promise<void> {
         where: { noTransaksi: "TRX-2026-004" },
         create: {
           noTransaksi: "TRX-2026-004",
-          tanggal: new Date("2026-09-05"),
+          tanggal: monthsAgoDay(1, 5),
           customerId: customers.cust4.id,
           kavlingId: kavlings[`${perumahan1.id}-B-01`].id,
           caraPembayaran: PaymentMethod.CASH_BERTAHAP,
@@ -919,6 +1049,7 @@ async function main(): Promise<void> {
           keteranganAngsuran: "Cicilan bertahap 6x @ Rp 98.333.333 / bulan",
           rekeningTujuanId: rekBca.id,
           status: PenjualanStatus.PROSES,
+          fileSpr: "/uploads/seed/docs/spr-trx-004.pdf",
           agentId: agent3.id,
           createdBy: users.marketing.username,
         },
@@ -929,7 +1060,7 @@ async function main(): Promise<void> {
         where: { noTransaksi: "TRX-2026-005" },
         create: {
           noTransaksi: "TRX-2026-005",
-          tanggal: new Date("2026-11-20"),
+          tanggal: daysAgo(7),
           customerId: customers.cust5.id,
           kavlingId: kavlings[`${perumahan1.id}-B-02`].id,
           caraPembayaran: PaymentMethod.KPR,
@@ -941,6 +1072,7 @@ async function main(): Promise<void> {
           nilaiPengajuanKpr: 679000000,
           rekeningTujuanId: rekBsi.id,
           status: PenjualanStatus.BOOKED,
+          fileSpr: "/uploads/seed/docs/spr-trx-005.pdf",
           agentId: agent2.id,
           createdBy: users.marketing.username,
         },
@@ -951,7 +1083,7 @@ async function main(): Promise<void> {
         where: { noTransaksi: "TRX-2026-006" },
         create: {
           noTransaksi: "TRX-2026-006",
-          tanggal: new Date("2026-10-01"),
+          tanggal: monthsAgoDay(2, 1),
           customerId: customers.cust6.id,
           kavlingId: kavlings[`${perumahan1.id}-R-01`].id,
           caraPembayaran: PaymentMethod.KPR,
@@ -963,14 +1095,48 @@ async function main(): Promise<void> {
           status: PenjualanStatus.BATAL,
           alasanBatal: "Pengajuan KPR ditolak karena rasio cicilan melebihi batas",
           bookingFeeLunasBatal: true,
+          fileBuktiBooking: "/uploads/seed/finance/bukti-tf-trx-006-bf.jpg",
           agentId: agent1.id,
           createdBy: users.marketing.username,
         },
         update: {},
       });
 
-      const existingBatal = await tx.pengajuanBatal.findFirst({ where: { penjualanId: trx6.id } });
-      if (!existingBatal) {
+      const trx7 = await tx.penjualan.upsert({
+        where: { noTransaksi: "TRX-2026-007" },
+        create: {
+          noTransaksi: "TRX-2026-007",
+          tanggal: currentMonthDay(2),
+          customerId: customers.cust7.id,
+          kavlingId: kavlings[`${perumahan2.id}-C-01`].id,
+          caraPembayaran: PaymentMethod.KPR,
+          hargaDasar: 680000000,
+          hargaJual: 680000000,
+          bookingFee: 10000000,
+          dp: 68000000,
+          dpDibayar: 68000000,
+          dpTidakDibayar: 0,
+          bank: "BSI",
+          bankKprNamaRekening: "BSI",
+          bankKprAtasNamaRekening: "PT Loka Properti Nusantara - Gardenia",
+          bankKprNoRekening: "1270009876543",
+          nilaiPengajuanKpr: 602000000,
+          plafonAwal: 602000000,
+          plafonKredit: 602000000,
+          biayaKpr: 14000000,
+          rekeningTujuanId: rekMandiri.id,
+          status: PenjualanStatus.PROSES,
+          fileSpr: "/uploads/seed/docs/spr-trx-007.pdf",
+          fileBuktiBooking: "/uploads/seed/finance/bukti-tf-trx-007-bf.jpg",
+          fileBuktiDp: "/uploads/seed/finance/bukti-tf-trx-007-dp.jpg",
+          agentId: agent2.id,
+          createdBy: users.marketing.username,
+        },
+        update: {},
+      });
+
+      const existingBatalApproved = await tx.pengajuanBatal.findFirst({ where: { penjualanId: trx6.id } });
+      if (!existingBatalApproved) {
         await tx.pengajuanBatal.create({
           data: {
             penjualanId: trx6.id,
@@ -982,20 +1148,47 @@ async function main(): Promise<void> {
         });
       }
 
-      // 10. ProgressPenjualan (Progress Administrasi)
+      const existingBatalPending = await tx.pengajuanBatal.findFirst({ where: { penjualanId: trx5.id } });
+      if (!existingBatalPending) {
+        await tx.pengajuanBatal.create({
+          data: {
+            penjualanId: trx5.id,
+            alasan: "Customer meminta pembatalan karena mutasi tugas kerja ke luar kota.",
+            status: ApprovalStatus.PENDING,
+            requestedById: users.marketing.id,
+          },
+        });
+      }
+
+      const existingGantiKavling = await tx.riwayatGantiKavling.findFirst({ where: { penjualanId: trx4.id } });
+      if (!existingGantiKavling) {
+        await tx.riwayatGantiKavling.create({
+          data: {
+            penjualanId: trx4.id,
+            kavlingLamaId: kavlings[`${perumahan1.id}-A-04`].id,
+            kavlingBaruId: kavlings[`${perumahan1.id}-B-01`].id,
+            alasan: "Customer upgrade ke tipe Adara 52/84 Blok B-01 agar lebih dekat taman.",
+            status: ApprovalStatus.APPROVED,
+            requestedById: users.marketing.id,
+            approvedById: users.admin.id,
+          },
+        });
+      }
+
+      // 10. ProgressPenjualan (Progress Administrasi — lengkap untuk semua penjualan aktif)
       await tx.progressPenjualan.upsert({
         where: { penjualanId: trx1.id },
         create: {
           penjualanId: trx1.id,
           berkasCustomerValid: true,
-          fileSp3k: "/uploads/demo/sp3k-trx-001.pdf",
-          fileSuratPernyataanAkadKredit: "/uploads/demo/akad-kredit-trx-001.pdf",
-          filePpjb: "/uploads/demo/ppjb-trx-001.pdf",
-          fileAjb: "/uploads/demo/ajb-trx-001.pdf",
-          fileSalinanAjb: "/uploads/demo/salinan-ajb-trx-001.pdf",
-          fileBast: "/uploads/demo/bast-trx-001.pdf",
+          fileSp3k: "/uploads/seed/docs/sp3k-trx-001.pdf",
+          fileSuratPernyataanAkadKredit: "/uploads/seed/docs/akad-kredit-trx-001.pdf",
+          filePpjb: "/uploads/seed/docs/ppjb-trx-001.pdf",
+          fileAjb: "/uploads/seed/docs/ajb-trx-001.pdf",
+          fileSalinanAjb: "/uploads/seed/docs/salinan-ajb-trx-001.pdf",
+          fileBast: "/uploads/seed/docs/bast-trx-001.pdf",
           nomorAjb: "AJB/104/VII/2026",
-          tanggalAjb: new Date("2026-08-20"),
+          tanggalAjb: monthsAgoDay(2, 20),
           nilaiAjb: 480000000,
           biayaBphtb: 21000000,
           biayaPph: 12000000,
@@ -1009,11 +1202,11 @@ async function main(): Promise<void> {
         create: {
           penjualanId: trx2.id,
           berkasCustomerValid: true,
-          filePpjb: "/uploads/demo/ppjb-trx-002.pdf",
-          fileAjb: "/uploads/demo/ajb-trx-002.pdf",
-          fileBast: "/uploads/demo/bast-trx-002.pdf",
+          filePpjb: "/uploads/seed/docs/ppjb-trx-002.pdf",
+          fileAjb: "/uploads/seed/docs/ajb-trx-002.pdf",
+          fileBast: "/uploads/seed/docs/bast-trx-002.pdf",
           nomorAjb: "AJB/118/VIII/2026",
-          tanggalAjb: new Date("2026-09-10"),
+          tanggalAjb: monthsAgoDay(1, 10),
           nilaiAjb: 600000000,
           biayaBphtb: 27000000,
           biayaPph: 15000000,
@@ -1027,8 +1220,8 @@ async function main(): Promise<void> {
         create: {
           penjualanId: trx3.id,
           berkasCustomerValid: true,
-          fileSp3k: "/uploads/demo/sp3k-trx-003.pdf",
-          filePpjb: "/uploads/demo/ppjb-trx-003.pdf",
+          fileSp3k: "/uploads/seed/docs/sp3k-trx-003.pdf",
+          filePpjb: "/uploads/seed/docs/ppjb-trx-003.pdf",
         },
         update: {},
       });
@@ -1038,12 +1231,31 @@ async function main(): Promise<void> {
         create: {
           penjualanId: trx4.id,
           berkasCustomerValid: true,
-          filePpjb: "/uploads/demo/ppjb-trx-004.pdf",
+          filePpjb: "/uploads/seed/docs/ppjb-trx-004.pdf",
         },
         update: {},
       });
 
-      // 11. Tagihan & Pembayaran
+      await tx.progressPenjualan.upsert({
+        where: { penjualanId: trx5.id },
+        create: {
+          penjualanId: trx5.id,
+          berkasCustomerValid: false,
+        },
+        update: {},
+      });
+
+      await tx.progressPenjualan.upsert({
+        where: { penjualanId: trx7.id },
+        create: {
+          penjualanId: trx7.id,
+          berkasCustomerValid: true,
+          fileSp3k: "/uploads/seed/docs/sp3k-trx-007.pdf",
+        },
+        update: {},
+      });
+
+      // 11. Tagihan & Pembayaran (relatif WIB: bulan lalu, bulan ini, menunggu konfirmasi, overdue, future, batal+refund)
       const tagihanSpecs: {
         noTagihan: string;
         customerId: number;
@@ -1054,114 +1266,183 @@ async function main(): Promise<void> {
         tujuan: TagihanTujuan;
         pembayaran: string;
         fileBukti?: string;
+        isRefunded?: boolean;
+        fileBuktiRefund?: string;
       }[] = [
         {
           noTagihan: "INV-2026-001-BF",
           customerId: customers.cust1.id,
           penjualanId: trx1.id,
           nominal: 5000000,
-          jatuhTempo: new Date("2026-06-20"),
+          jatuhTempo: monthsAgoDay(4, 15),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.BOOKING_FEE,
           pembayaran: "Booking Fee Kavling A-01",
-          fileBukti: "/uploads/demo/bukti-inv-001-bf.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-001-bf.jpg",
         },
         {
           noTagihan: "INV-2026-001-DP",
           customerId: customers.cust1.id,
           penjualanId: trx1.id,
           nominal: 48000000,
-          jatuhTempo: new Date("2026-07-15"),
+          jatuhTempo: monthsAgoDay(3, 15),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.DP,
           pembayaran: "Uang Muka (DP 10%) Kavling A-01",
-          fileBukti: "/uploads/demo/bukti-inv-001-dp.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-001-dp.jpg",
         },
         {
           noTagihan: "INV-2026-001-KPR",
           customerId: customers.cust1.id,
           penjualanId: trx1.id,
           nominal: 427000000,
-          jatuhTempo: new Date("2026-08-20"),
+          jatuhTempo: monthsAgoDay(2, 20),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.HARGA_JUAL,
           pembayaran: "Pencairan Akad KPR BRI Kavling A-01",
-          fileBukti: "/uploads/demo/bukti-inv-001-kpr.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-001-kpr.jpg",
         },
         {
           noTagihan: "INV-2026-002-BF",
           customerId: customers.cust2.id,
           penjualanId: trx2.id,
           nominal: 10000000,
-          jatuhTempo: new Date("2026-07-05"),
+          jatuhTempo: monthsAgoDay(3, 8),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.BOOKING_FEE,
           pembayaran: "Booking Fee Kavling A-02",
-          fileBukti: "/uploads/demo/bukti-inv-002-bf.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-002-bf.jpg",
         },
         {
           noTagihan: "INV-2026-002-CASH",
           customerId: customers.cust2.id,
           penjualanId: trx2.id,
           nominal: 590000000,
-          jatuhTempo: new Date("2026-07-30"),
+          jatuhTempo: monthsAgoDay(2, 25),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.HARGA_JUAL,
           pembayaran: "Pelunasan Cash Keras Kavling A-02",
-          fileBukti: "/uploads/demo/bukti-inv-002-cash.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-002-cash.jpg",
         },
         {
           noTagihan: "INV-2026-003-DP1",
           customerId: customers.cust3.id,
           penjualanId: trx3.id,
           nominal: 30000000,
-          jatuhTempo: new Date("2026-09-10"),
+          jatuhTempo: monthsAgoDay(1, 12),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.DP,
           pembayaran: "DP Tahap 1 Kavling A-03",
-          fileBukti: "/uploads/demo/bukti-inv-003-dp1.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-003-dp1.jpg",
         },
         {
           noTagihan: "INV-2026-003-DP2",
           customerId: customers.cust3.id,
           penjualanId: trx3.id,
           nominal: 33500000,
-          jatuhTempo: new Date("2026-12-15"),
+          jatuhTempo: daysAgo(1),
           status: PaymentStatus.MENUNGGU_KONFIRMASI,
           tujuan: TagihanTujuan.DP,
           pembayaran: "DP Tahap 2 Kavling A-03",
-          fileBukti: "/uploads/demo/bukti-inv-003-dp2.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-003-dp2.jpg",
         },
         {
           noTagihan: "INV-2026-004-T1",
           customerId: customers.cust4.id,
           penjualanId: trx4.id,
           nominal: 98333333,
-          jatuhTempo: new Date("2026-10-05"),
+          jatuhTempo: currentMonthDay(5),
           status: PaymentStatus.LUNAS,
           tujuan: TagihanTujuan.HARGA_JUAL,
           pembayaran: "Angsuran Cash Bertahap #1 Kavling B-01",
-          fileBukti: "/uploads/demo/bukti-inv-004-t1.jpg",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-004-t1.jpg",
         },
         {
           noTagihan: "INV-2026-004-T2",
           customerId: customers.cust4.id,
           penjualanId: trx4.id,
           nominal: 98333333,
-          jatuhTempo: new Date("2026-12-20"),
+          jatuhTempo: daysAgo(10),
           status: PaymentStatus.BELUM_BAYAR,
           tujuan: TagihanTujuan.HARGA_JUAL,
-          pembayaran: "Angsuran Cash Bertahap #2 Kavling B-01",
+          pembayaran: "Angsuran Cash Bertahap #2 Kavling B-01 (Jatuh Tempo)",
+        },
+        {
+          noTagihan: "INV-2026-004-T3",
+          customerId: customers.cust4.id,
+          penjualanId: trx4.id,
+          nominal: 98333333,
+          jatuhTempo: daysFromNow(14),
+          status: PaymentStatus.BELUM_BAYAR,
+          tujuan: TagihanTujuan.HARGA_JUAL,
+          pembayaran: "Angsuran Cash Bertahap #3 Kavling B-01",
+        },
+        {
+          noTagihan: "INV-2026-005-BF",
+          customerId: customers.cust5.id,
+          penjualanId: trx5.id,
+          nominal: 5000000,
+          jatuhTempo: daysAgo(2),
+          status: PaymentStatus.MENUNGGU_KONFIRMASI,
+          tujuan: TagihanTujuan.BOOKING_FEE,
+          pembayaran: "Booking Fee Kavling B-02",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-005-bf.jpg",
         },
         {
           noTagihan: "INV-2026-005-DP",
           customerId: customers.cust5.id,
           penjualanId: trx5.id,
           nominal: 76000000,
-          jatuhTempo: new Date("2026-12-25"),
+          jatuhTempo: daysFromNow(10),
           status: PaymentStatus.BELUM_BAYAR,
           tujuan: TagihanTujuan.DP,
           pembayaran: "Uang Muka (DP 10%) Kavling B-02",
+        },
+        {
+          noTagihan: "INV-2026-006-BF",
+          customerId: customers.cust6.id,
+          penjualanId: trx6.id,
+          nominal: 10000000,
+          jatuhTempo: monthsAgoDay(2, 5),
+          status: PaymentStatus.LUNAS,
+          tujuan: TagihanTujuan.BOOKING_FEE,
+          pembayaran: "Booking Fee Ruko R-01 (Transaksi Batal)",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-006-bf.jpg",
+        },
+        {
+          noTagihan: "INV-2026-006-REFUND",
+          customerId: customers.cust6.id,
+          penjualanId: trx6.id,
+          nominal: 15000000,
+          jatuhTempo: monthsAgoDay(1, 20),
+          status: PaymentStatus.LUNAS,
+          tujuan: TagihanTujuan.DP,
+          pembayaran: "Pengembalian / Refund DP Ruko R-01",
+          fileBukti: "/uploads/seed/finance/bukti-refund-trx-006.jpg",
+          isRefunded: true,
+          fileBuktiRefund: "/uploads/seed/finance/bukti-refund-trx-006.jpg",
+        },
+        {
+          noTagihan: "INV-2026-007-BF",
+          customerId: customers.cust7.id,
+          penjualanId: trx7.id,
+          nominal: 10000000,
+          jatuhTempo: currentMonthDay(2),
+          status: PaymentStatus.LUNAS,
+          tujuan: TagihanTujuan.BOOKING_FEE,
+          pembayaran: "Booking Fee Gardenia Blok C-01",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-007-bf.jpg",
+        },
+        {
+          noTagihan: "INV-2026-007-DP",
+          customerId: customers.cust7.id,
+          penjualanId: trx7.id,
+          nominal: 68000000,
+          jatuhTempo: currentMonthDay(8),
+          status: PaymentStatus.LUNAS,
+          tujuan: TagihanTujuan.DP,
+          pembayaran: "Uang Muka (DP 10%) Gardenia Blok C-01",
+          fileBukti: "/uploads/seed/finance/bukti-tf-trx-007-dp.jpg",
         },
       ];
 
@@ -1179,6 +1460,8 @@ async function main(): Promise<void> {
             pembayaran: tg.pembayaran,
             fileBukti: tg.fileBukti ?? null,
             fileBuktiList: tg.fileBukti ? [tg.fileBukti] : undefined,
+            isRefunded: tg.isRefunded ?? false,
+            fileBuktiRefund: tg.fileBuktiRefund ?? null,
           },
           update: {},
         });
@@ -1193,11 +1476,11 @@ async function main(): Promise<void> {
           lantai: "1",
           luasBangunan: "36",
           lokasiStrategis: "Standard",
-          tanggalAkadPpjb: new Date("2026-07-05"),
+          tanggalAkadPpjb: monthsAgoDay(3, 5),
           akadPpjb: notaris1.nama,
-          tanggalAkadAjbPpat: new Date("2026-08-20"),
-          tanggalPembayaranPph: new Date("2026-08-12"),
-          tanggalPembayaranBphtb: new Date("2026-08-14"),
+          tanggalAkadAjbPpat: monthsAgoDay(2, 20),
+          tanggalPembayaranPph: monthsAgoDay(2, 12),
+          tanggalPembayaranBphtb: monthsAgoDay(2, 14),
           pembiayaan: "KPR BRI",
           sp3r: SP3R.BANK,
           nrNilaiPenyerahan: 480000000,
@@ -1236,11 +1519,11 @@ async function main(): Promise<void> {
           lantai: "1",
           luasBangunan: "48",
           lokasiStrategis: "Hook",
-          tanggalAkadPpjb: new Date("2026-07-20"),
+          tanggalAkadPpjb: monthsAgoDay(2, 20),
           akadPpjb: notaris2.nama,
-          tanggalAkadAjbPpat: new Date("2026-09-10"),
-          tanggalPembayaranPph: new Date("2026-09-02"),
-          tanggalPembayaranBphtb: new Date("2026-09-03"),
+          tanggalAkadAjbPpat: monthsAgoDay(1, 10),
+          tanggalPembayaranPph: monthsAgoDay(1, 2),
+          tanggalPembayaranBphtb: monthsAgoDay(1, 3),
           pembiayaan: "Cash Keras",
           sp3r: SP3R.CASH,
           nrNilaiPenyerahan: 600000000,
@@ -1264,11 +1547,11 @@ async function main(): Promise<void> {
           penjualanId: trx1.id,
           sertifikatUrutan: 1,
           kodeBilling: "0411124026000101",
-          fileBilling: "/uploads/demo/billing-pph-trx-001.pdf",
-          fileBuktiBayar: "/uploads/demo/bukti-pph-trx-001.pdf",
+          fileBilling: "/uploads/seed/docs/billing-pph-trx-001.pdf",
+          fileBuktiBayar: "/uploads/seed/docs/bukti-pph-trx-001.pdf",
           status: StatusKodeBillingPph.SUDAH_BAYAR,
           uploadedBy: users.finance.id,
-          paidAt: new Date("2026-08-12"),
+          paidAt: monthsAgoDay(2, 12),
         },
         update: {},
       });
@@ -1280,11 +1563,11 @@ async function main(): Promise<void> {
           penjualanId: trx2.id,
           sertifikatUrutan: 1,
           kodeBilling: "0411124026000201",
-          fileBilling: "/uploads/demo/billing-pph-trx-002.pdf",
-          fileBuktiBayar: "/uploads/demo/bukti-pph-trx-002.pdf",
+          fileBilling: "/uploads/seed/docs/billing-pph-trx-002.pdf",
+          fileBuktiBayar: "/uploads/seed/docs/bukti-pph-trx-002.pdf",
           status: StatusKodeBillingPph.SUDAH_BAYAR,
           uploadedBy: users.finance.id,
-          paidAt: new Date("2026-09-02"),
+          paidAt: monthsAgoDay(1, 2),
         },
         update: {},
       });
@@ -1296,7 +1579,7 @@ async function main(): Promise<void> {
           penjualanId: trx3.id,
           sertifikatUrutan: 1,
           kodeBilling: "0411124026000301",
-          fileBilling: "/uploads/demo/billing-pph-trx-003.pdf",
+          fileBilling: "/uploads/seed/docs/billing-pph-trx-003.pdf",
           status: StatusKodeBillingPph.MENUNGGU_BAYAR,
           uploadedBy: users.finance.id,
         },
@@ -1309,7 +1592,7 @@ async function main(): Promise<void> {
           customerId: customers.cust1.id,
           penjualanId: trx1.id,
           sertifikatUrutan: 1,
-          fileSuket: "/uploads/demo/suket-pph-trx-001.pdf",
+          fileSuket: "/uploads/seed/docs/suket-pph-trx-001.pdf",
           uploadedBy: users.finance.id,
         },
         update: {},
@@ -1321,7 +1604,7 @@ async function main(): Promise<void> {
           customerId: customers.cust2.id,
           penjualanId: trx2.id,
           sertifikatUrutan: 1,
-          fileSuket: "/uploads/demo/suket-pph-trx-002.pdf",
+          fileSuket: "/uploads/seed/docs/suket-pph-trx-002.pdf",
           uploadedBy: users.finance.id,
         },
         update: {},
@@ -1333,7 +1616,7 @@ async function main(): Promise<void> {
           customerId: customers.cust1.id,
           penjualanId: trx1.id,
           sertifikatUrutan: 1,
-          fileFaktur: "/uploads/demo/faktur-ppn-trx-001.pdf",
+          fileFaktur: "/uploads/seed/docs/faktur-ppn-trx-001.pdf",
           uploadedBy: users.finance.id,
         },
         update: {},
@@ -1345,7 +1628,7 @@ async function main(): Promise<void> {
           customerId: customers.cust2.id,
           penjualanId: trx2.id,
           sertifikatUrutan: 1,
-          fileFaktur: "/uploads/demo/faktur-ppn-trx-002.pdf",
+          fileFaktur: "/uploads/seed/docs/faktur-ppn-trx-002.pdf",
           uploadedBy: users.finance.id,
         },
         update: {},
@@ -1358,8 +1641,8 @@ async function main(): Promise<void> {
           jenis: NotarisPembayaranJenis.BIAYA_NOTARIS,
           nominal: 5000000,
           status: NotarisPembayaranStatus.SUDAH_DIBAYAR,
-          buktiPembayaran: "/uploads/demo/notaris-ajb-trx-001.pdf",
-          tanggalPembayaran: new Date("2026-08-18"),
+          buktiPembayaran: "/uploads/seed/docs/notaris-ajb-trx-001.pdf",
+          tanggalPembayaran: monthsAgoDay(2, 18),
           dibayarOlehId: users.finance.id,
         },
         update: {},
@@ -1383,8 +1666,8 @@ async function main(): Promise<void> {
           jenis: BankKprPembayaranJenis.BIAYA_APPRAISAL,
           nominal: 1500000,
           status: BankKprPembayaranStatus.SUDAH_DIBAYAR,
-          buktiPembayaran: "/uploads/demo/appraisal-trx-001.pdf",
-          tanggalPembayaran: new Date("2026-07-25"),
+          buktiPembayaran: "/uploads/seed/docs/appraisal-trx-001.pdf",
+          tanggalPembayaran: monthsAgoDay(3, 25),
           dibayarOlehId: users.finance.id,
         },
         update: {},
@@ -1397,8 +1680,8 @@ async function main(): Promise<void> {
           jenis: BankKprPembayaranJenis.BIAYA_KPR,
           nominal: 12000000,
           status: BankKprPembayaranStatus.SUDAH_DIBAYAR,
-          buktiPembayaran: "/uploads/demo/biaya-kpr-trx-001.pdf",
-          tanggalPembayaran: new Date("2026-08-19"),
+          buktiPembayaran: "/uploads/seed/docs/biaya-kpr-trx-001.pdf",
+          tanggalPembayaran: monthsAgoDay(2, 19),
           dibayarOlehId: users.finance.id,
         },
         update: {},
@@ -1415,18 +1698,21 @@ async function main(): Promise<void> {
         update: {},
       });
 
-      // 13. Fee Agent & Agent Pencairan
+      // 13. Fee Agent & Agent Pencairan (seluruh 7 penjualan ber-agent termasuk PT Loka Properti Agency & Batal)
       const fee1 = await tx.feeAgent.upsert({
         where: { penjualanId: trx1.id },
         create: {
           penjualanId: trx1.id,
           agentId: agent1.id,
           bookingNominal: 1000000,
-          bookingTanggal: new Date("2026-06-22"),
+          bookingTanggal: monthsAgoDay(4, 18),
+          bookingBukti: "/uploads/seed/finance/bukti-fee-booking-trx-001.jpg",
           closingNominal: 2500000,
-          closingTanggal: new Date("2026-07-15"),
+          closingTanggal: monthsAgoDay(3, 15),
+          closingBukti: "/uploads/seed/finance/bukti-fee-closing-trx-001.jpg",
           marketingNominal: 12000000,
-          marketingTanggal: new Date("2026-08-25"),
+          marketingTanggal: monthsAgoDay(2, 25),
+          marketingBukti: "/uploads/seed/finance/bukti-fee-marketing-trx-001.jpg",
         },
         update: {},
       });
@@ -1443,8 +1729,10 @@ async function main(): Promise<void> {
           potonganPph: 212500,
           totalNominal: 8287500,
           status: AgentPencairanStatus.SUDAH_DIBAYAR,
-          buktiPembayaran: "/uploads/demo/pencairan-ppjb-trx-001.pdf",
-          tanggalPembayaran: new Date("2026-07-18"),
+          fileInvoice: "/uploads/seed/docs/invoice-agent-trx-001-ppjb.pdf",
+          fileInvoiceList: ["/uploads/seed/docs/invoice-agent-trx-001-ppjb.pdf"],
+          buktiPembayaran: "/uploads/seed/docs/pencairan-ppjb-trx-001.pdf",
+          tanggalPembayaran: monthsAgoDay(3, 18),
           diajukanOlehId: users.marketing.id,
           dibayarOlehId: users.finance.id,
         },
@@ -1463,8 +1751,50 @@ async function main(): Promise<void> {
           potonganPph: 150000,
           totalNominal: 5850000,
           status: AgentPencairanStatus.SUDAH_DIBAYAR,
-          buktiPembayaran: "/uploads/demo/pencairan-ajb-trx-001.pdf",
-          tanggalPembayaran: new Date("2026-08-25"),
+          fileInvoice: "/uploads/seed/docs/invoice-agent-trx-001-ajb.pdf",
+          fileInvoiceList: ["/uploads/seed/docs/invoice-agent-trx-001-ajb.pdf"],
+          buktiPembayaran: "/uploads/seed/docs/pencairan-ajb-trx-001.pdf",
+          tanggalPembayaran: monthsAgoDay(2, 25),
+          diajukanOlehId: users.marketing.id,
+          dibayarOlehId: users.finance.id,
+        },
+        update: {},
+      });
+
+      const fee2 = await tx.feeAgent.upsert({
+        where: { penjualanId: trx2.id },
+        create: {
+          penjualanId: trx2.id,
+          agentId: agent2.id,
+          bookingNominal: 1000000,
+          bookingTanggal: monthsAgoDay(3, 10),
+          bookingBukti: "/uploads/seed/finance/bukti-fee-booking-trx-002.jpg",
+          closingNominal: 2500000,
+          closingTanggal: monthsAgoDay(2, 22),
+          closingBukti: "/uploads/seed/finance/bukti-fee-closing-trx-002.jpg",
+          marketingNominal: 15000000,
+          marketingTanggal: monthsAgoDay(2, 26),
+          marketingBukti: "/uploads/seed/finance/bukti-fee-marketing-trx-002.jpg",
+        },
+        update: {},
+      });
+
+      await tx.agentPencairan.upsert({
+        where: { penjualanId_tahap: { penjualanId: trx2.id, tahap: AgentPencairanTahap.PPJB } },
+        create: {
+          feeAgentId: fee2.id,
+          penjualanId: trx2.id,
+          agentId: agent2.id,
+          tahap: AgentPencairanTahap.PPJB,
+          closingNominal: 2500000,
+          marketingNominal: 15000000,
+          potonganPph: 350000,
+          totalNominal: 17150000,
+          status: AgentPencairanStatus.SUDAH_DIBAYAR,
+          fileInvoice: "/uploads/seed/docs/invoice-agent-trx-002.pdf",
+          fileInvoiceList: ["/uploads/seed/docs/invoice-agent-trx-002.pdf"],
+          buktiPembayaran: "/uploads/seed/docs/pencairan-trx-002.pdf",
+          tanggalPembayaran: monthsAgoDay(2, 26),
           diajukanOlehId: users.marketing.id,
           dibayarOlehId: users.finance.id,
         },
@@ -1477,7 +1807,8 @@ async function main(): Promise<void> {
           penjualanId: trx3.id,
           agentId: agent1.id,
           bookingNominal: 1000000,
-          bookingTanggal: new Date("2026-08-15"),
+          bookingTanggal: monthsAgoDay(2, 15),
+          bookingBukti: "/uploads/seed/finance/bukti-fee-booking-trx-003.jpg",
           closingNominal: 2500000,
           marketingNominal: 15875000,
         },
@@ -1496,7 +1827,61 @@ async function main(): Promise<void> {
           potonganPph: 260938,
           totalNominal: 10176562,
           status: AgentPencairanStatus.MENUNGGU_PEMBAYARAN,
+          fileInvoice: "/uploads/seed/docs/invoice-agent-trx-003-ppjb.pdf",
+          fileInvoiceList: ["/uploads/seed/docs/invoice-agent-trx-003-ppjb.pdf"],
           diajukanOlehId: users.marketing.id,
+        },
+        update: {},
+      });
+
+      await tx.feeAgent.upsert({
+        where: { penjualanId: trx4.id },
+        create: {
+          penjualanId: trx4.id,
+          agentId: agent3.id,
+          bookingNominal: 1000000,
+          bookingTanggal: monthsAgoDay(1, 8),
+          closingNominal: 1500000,
+          marketingNominal: 11100000,
+        },
+        update: {},
+      });
+
+      await tx.feeAgent.upsert({
+        where: { penjualanId: trx5.id },
+        create: {
+          penjualanId: trx5.id,
+          agentId: agent2.id,
+          bookingNominal: 1000000,
+          closingNominal: 2500000,
+          marketingNominal: 19000000,
+        },
+        update: {},
+      });
+
+      await tx.feeAgent.upsert({
+        where: { penjualanId: trx6.id },
+        create: {
+          penjualanId: trx6.id,
+          agentId: agent1.id,
+          bookingNominal: 1000000,
+          bookingTanggal: monthsAgoDay(2, 6),
+          bookingBukti: "/uploads/seed/finance/bukti-fee-booking-trx-001.jpg",
+          closingNominal: 0,
+          marketingNominal: 0,
+        },
+        update: {},
+      });
+
+      await tx.feeAgent.upsert({
+        where: { penjualanId: trx7.id },
+        create: {
+          penjualanId: trx7.id,
+          agentId: agent2.id,
+          bookingNominal: 1000000,
+          bookingTanggal: currentMonthDay(3),
+          closingNominal: 2500000,
+          marketingNominal: 17000000,
         },
         update: {},
       });
@@ -1508,7 +1893,7 @@ async function main(): Promise<void> {
           noSpk: "SPK-RMH-2026-001",
           jenis: SpkJenis.RUMAH,
           terminScheme: SpkTerminScheme.RUMAH_DEFAULT,
-          tanggalSpk: new Date("2026-06-20"),
+          tanggalSpk: monthsAgoDay(4, 15),
           judulPekerjaan: "Pembangunan Unit Blok A-01 (Tipe Ansara 36/60)",
           nilaiKontrak: 145000000,
           bankRekeningPtId: rekBsi.id,
@@ -1516,10 +1901,12 @@ async function main(): Promise<void> {
           sisaNilaiKontrak: 7250000,
           mandorId: users.mandor1.id,
           statusApproval: ApprovalStatus.APPROVED,
+          fileSpk: "/uploads/seed/docs/spk-rmh-001.pdf",
+          fileRab: "/uploads/seed/docs/rab-rmh-001.pdf",
           diajukanOlehId: users.pengawas.id,
           disetujuiOlehId: users.admin.id,
-          tanggalDisetujui: new Date("2026-06-21"),
-          jatuhTempo: new Date("2026-09-20"),
+          tanggalDisetujui: monthsAgoDay(4, 16),
+          jatuhTempo: monthsAgoDay(1, 20),
         },
         update: {},
       });
@@ -1536,18 +1923,20 @@ async function main(): Promise<void> {
           noSpk: "SPK-RMH-2026-002",
           jenis: SpkJenis.RUMAH,
           terminScheme: SpkTerminScheme.RUMAH_25_4,
-          tanggalSpk: new Date("2026-08-18"),
+          tanggalSpk: monthsAgoDay(2, 12),
           judulPekerjaan: "Pembangunan Unit Blok A-03 (Tipe Asvara 48/72)",
           nilaiKontrak: 192000000,
           bankRekeningPtId: rekBsi.id,
-          nilaiSudahDibayarkan: 63000000,
-          sisaNilaiKontrak: 129000000,
+          nilaiSudahDibayarkan: 86000000,
+          sisaNilaiKontrak: 106000000,
           mandorId: users.mandor1.id,
           statusApproval: ApprovalStatus.APPROVED,
+          fileSpk: "/uploads/seed/docs/spk-rmh-002.pdf",
+          fileRab: "/uploads/seed/docs/rab-rmh-002.pdf",
           diajukanOlehId: users.pengawas.id,
           disetujuiOlehId: users.admin.id,
-          tanggalDisetujui: new Date("2026-08-19"),
-          jatuhTempo: new Date("2026-12-30"),
+          tanggalDisetujui: monthsAgoDay(2, 13),
+          jatuhTempo: monthsFromNowDay(1, 20),
         },
         update: {},
       });
@@ -1564,7 +1953,7 @@ async function main(): Promise<void> {
           noSpk: "SPK-INF-2026-001",
           jenis: SpkJenis.INFRASTRUKTUR,
           terminScheme: SpkTerminScheme.INFRA_20_6,
-          tanggalSpk: new Date("2026-07-01"),
+          tanggalSpk: monthsAgoDay(3, 1),
           judulPekerjaan: "Pekerjaan Saluran & Jalan Cor Beton Zona 1",
           nilaiKontrak: 420000000,
           bankRekeningPtId: rekBca.id,
@@ -1573,11 +1962,102 @@ async function main(): Promise<void> {
           sisaNilaiKontrak: 336000000,
           mandorId: users.mandor2.id,
           statusApproval: ApprovalStatus.APPROVED,
+          fileSpk: "/uploads/seed/docs/spk-inf-001.pdf",
+          fileRab: "/uploads/seed/docs/rab-inf-001.pdf",
           diajukanOlehId: users.pengawas.id,
           disetujuiOlehId: users.admin.id,
-          tanggalDisetujui: new Date("2026-07-02"),
-          jatuhTempo: new Date("2026-12-31"),
+          tanggalDisetujui: monthsAgoDay(3, 2),
+          jatuhTempo: monthsFromNowDay(2, 15),
         },
+        update: {},
+      });
+
+      const spk3Pending = await tx.spk.upsert({
+        where: { noSpk: "SPK-RMH-2026-003" },
+        create: {
+          noSpk: "SPK-RMH-2026-003",
+          jenis: SpkJenis.RUMAH,
+          terminScheme: SpkTerminScheme.RUMAH_25_4,
+          tanggalSpk: daysAgo(2),
+          judulPekerjaan: "Pembangunan Unit Blok B-01 (Tipe Adara 52/84)",
+          nilaiKontrak: 210000000,
+          bankRekeningPtId: rekBca.id,
+          nilaiSudahDibayarkan: 0,
+          sisaNilaiKontrak: 210000000,
+          mandorId: users.mandor1.id,
+          statusApproval: ApprovalStatus.PENDING,
+          fileSpk: "/uploads/seed/docs/spk-rmh-003-pending.pdf",
+          fileRab: "/uploads/seed/docs/rab-rmh-003-pending.pdf",
+          diajukanOlehId: users.pengawas.id,
+          jatuhTempo: monthsFromNowDay(4, 1),
+        },
+        update: {},
+      });
+
+      await tx.spkPenjualan.upsert({
+        where: { kavlingId: kavlings[`${perumahan1.id}-B-01`].id },
+        create: { spkId: spk3Pending.id, kavlingId: kavlings[`${perumahan1.id}-B-01`].id },
+        update: {},
+      });
+
+      const spk4Rejected = await tx.spk.upsert({
+        where: { noSpk: "SPK-RMH-2026-004" },
+        create: {
+          noSpk: "SPK-RMH-2026-004",
+          jenis: SpkJenis.RUMAH,
+          terminScheme: SpkTerminScheme.RUMAH_25_4,
+          tanggalSpk: daysAgo(5),
+          judulPekerjaan: "Pembangunan Unit Blok B-02 (Tipe Adara 52/84)",
+          nilaiKontrak: 245000000,
+          bankRekeningPtId: rekBsi.id,
+          nilaiSudahDibayarkan: 0,
+          sisaNilaiKontrak: 245000000,
+          mandorId: users.mandor2.id,
+          statusApproval: ApprovalStatus.REJECTED,
+          catatanPenolakan: "Nilai RAB melebihi pagu standar tipe Adara 52/84, harap ajukan revisi.",
+          fileSpk: "/uploads/seed/docs/spk-rmh-004-rejected.pdf",
+          fileRab: "/uploads/seed/docs/rab-rmh-004-rejected.pdf",
+          diajukanOlehId: users.pengawas.id,
+          disetujuiOlehId: users.admin.id,
+          tanggalDisetujui: daysAgo(4),
+          jatuhTempo: monthsFromNowDay(4, 15),
+        },
+        update: {},
+      });
+
+      await tx.spkPenjualan.upsert({
+        where: { kavlingId: kavlings[`${perumahan1.id}-B-02`].id },
+        create: { spkId: spk4Rejected.id, kavlingId: kavlings[`${perumahan1.id}-B-02`].id },
+        update: {},
+      });
+
+      const spkGdn = await tx.spk.upsert({
+        where: { noSpk: "SPK-GDN-2026-001" },
+        create: {
+          noSpk: "SPK-GDN-2026-001",
+          jenis: SpkJenis.RUMAH,
+          terminScheme: SpkTerminScheme.RUMAH_25_4,
+          tanggalSpk: currentMonthDay(3),
+          judulPekerjaan: "Pembangunan Unit Gardenia C-01 (Tipe 45/72)",
+          nilaiKontrak: 175000000,
+          bankRekeningPtId: rekMandiri.id,
+          nilaiSudahDibayarkan: 43750000,
+          sisaNilaiKontrak: 131250000,
+          mandorId: users.mandor2.id,
+          statusApproval: ApprovalStatus.APPROVED,
+          fileSpk: "/uploads/seed/docs/spk-gdn-001.pdf",
+          fileRab: "/uploads/seed/docs/rab-gdn-001.pdf",
+          diajukanOlehId: users.pengawas.id,
+          disetujuiOlehId: users.admin.id,
+          tanggalDisetujui: currentMonthDay(4),
+          jatuhTempo: monthsFromNowDay(3, 15),
+        },
+        update: {},
+      });
+
+      await tx.spkPenjualan.upsert({
+        where: { kavlingId: kavlings[`${perumahan2.id}-C-01`].id },
+        create: { spkId: spkGdn.id, kavlingId: kavlings[`${perumahan2.id}-C-01`].id },
         update: {},
       });
 
@@ -1599,7 +2079,7 @@ async function main(): Promise<void> {
         }
       }
 
-      // SPK Pembayaran: Termin + Kasbon + Upah Tukang
+      // SPK Pembayaran: Termin + Kasbon (SUDAH_DIBAYAR, MENUNGGU_PERSETUJUAN, MENUNGGU_APPROVAL_ADMIN) + Upah Tukang (SUDAH_DIBAYAR bulan ini + MENUNGGU_PEMBAYARAN)
       const existingSpk1Pay = await tx.spkPembayaran.count({ where: { spkId: spk1.id } });
       if (existingSpk1Pay === 0) {
         await tx.spkPembayaran.createMany({
@@ -1610,11 +2090,11 @@ async function main(): Promise<void> {
               nominal: 79750000,
               keterangan: "Termin 1 (55%) - Struktur & Atap Selesai",
               status: SpkPembayaranStatus.SUDAH_DIBAYAR,
-              tanggalPembayaran: new Date("2026-07-28"),
-              buktiPembayaran: "/uploads/demo/spk1-termin55.pdf",
+              tanggalPembayaran: monthsAgoDay(3, 15),
+              buktiPembayaran: "/uploads/seed/finance/bukti-spk1-termin55.pdf",
               diajukanOlehId: users.pengawas.id,
               disetujuiOlehId: users.admin.id,
-              tanggalDisetujui: new Date("2026-07-27"),
+              tanggalDisetujui: monthsAgoDay(3, 14),
               dibayarOlehId: users.finance.id,
               mandorRekeningId: mandor1Rek.id,
             },
@@ -1624,11 +2104,11 @@ async function main(): Promise<void> {
               nominal: 58000000,
               keterangan: "Termin 2 (40%) - Finishing & BAST Unit A-01",
               status: SpkPembayaranStatus.SUDAH_DIBAYAR,
-              tanggalPembayaran: new Date("2026-08-22"),
-              buktiPembayaran: "/uploads/demo/spk1-termin100.pdf",
+              tanggalPembayaran: monthsAgoDay(2, 22),
+              buktiPembayaran: "/uploads/seed/finance/bukti-spk1-termin100.pdf",
               diajukanOlehId: users.pengawas.id,
               disetujuiOlehId: users.admin.id,
-              tanggalDisetujui: new Date("2026-08-21"),
+              tanggalDisetujui: monthsAgoDay(2, 21),
               dibayarOlehId: users.finance.id,
               mandorRekeningId: mandor1Rek.id,
             },
@@ -1645,31 +2125,31 @@ async function main(): Promise<void> {
             nominal: 48000000,
             keterangan: "Termin 1 (25%) - Pondasi & Sloof Blok A-03",
             status: SpkPembayaranStatus.SUDAH_DIBAYAR,
-            tanggalPembayaran: new Date("2026-09-12"),
-            buktiPembayaran: "/uploads/demo/spk2-termin1.pdf",
+            tanggalPembayaran: monthsAgoDay(1, 12),
+            buktiPembayaran: "/uploads/seed/finance/bukti-spk2-termin1.pdf",
             diajukanOlehId: users.pengawas.id,
             disetujuiOlehId: users.admin.id,
-            tanggalDisetujui: new Date("2026-09-11"),
+            tanggalDisetujui: monthsAgoDay(1, 11),
             dibayarOlehId: users.finance.id,
             mandorRekeningId: mandor1Rek.id,
           },
         });
 
-        // Kasbon Material (dengan detail baris supplier)
+        // Kasbon 1: SUDAH_DIBAYAR
         await tx.spkPembayaran.create({
           data: {
             spkId: spk2.id,
             jenis: SpkPembayaranJenis.KASBON,
             nominal: 15000000,
             keterangan: "Kasbon Material Besi & Semen Blok A-03",
-            tanggalPo: new Date("2026-10-03"),
+            tanggalPo: monthsAgoDay(1, 3),
             mengurangiTermin: SpkKasbonTargetTermin.TERMIN_RUMAH_25_2,
             status: SpkPembayaranStatus.SUDAH_DIBAYAR,
-            tanggalPembayaran: new Date("2026-10-04"),
-            buktiPembayaran: "/uploads/demo/spk2-kasbon.pdf",
+            tanggalPembayaran: monthsAgoDay(1, 4),
+            buktiPembayaran: "/uploads/seed/finance/bukti-spk2-kasbon.pdf",
             diajukanOlehId: users.mandor1.id,
             disetujuiOlehId: users.admin.id,
-            tanggalDisetujui: new Date("2026-10-04"),
+            tanggalDisetujui: monthsAgoDay(1, 4),
             dibayarOlehId: users.finance.id,
             mandorRekeningId: mandor1Rek.id,
             kasbonBaris: {
@@ -1677,55 +2157,151 @@ async function main(): Promise<void> {
                 {
                   namaSupplier: "TB Jaya Makmur",
                   keterangan: "Besi Beton 10mm & 12mm SNI (80 batang)",
-                  tanggalPo: new Date("2026-10-02"),
+                  tanggalPo: monthsAgoDay(1, 2),
                   nominal: 9500000,
+                  fotoBon: "/uploads/seed/finance/nota-kasbon-1.jpg",
                 },
                 {
                   namaSupplier: "UD Sumber Bangunan",
                   keterangan: "Semen Tiga Roda 50kg (75 sak)",
-                  tanggalPo: new Date("2026-10-03"),
+                  tanggalPo: monthsAgoDay(1, 3),
                   nominal: 5500000,
+                  fotoBon: "/uploads/seed/finance/nota-kasbon-2.jpg",
                 },
               ],
             },
           },
         });
 
-        // Upah Tukang (dengan detail baris per tukang)
+        // Kasbon 2: MENUNGGU_PERSETUJUAN (Pengawas -> /proyek/approve-kasbon)
+        await tx.spkPembayaran.create({
+          data: {
+            spkId: spk2.id,
+            jenis: SpkPembayaranJenis.KASBON,
+            nominal: 4200000,
+            keterangan: "Kasbon Pasir & Batu Split Blok A-03",
+            tanggalPo: daysAgo(1),
+            mengurangiTermin: SpkKasbonTargetTermin.TERMIN_RUMAH_25_2,
+            status: SpkPembayaranStatus.MENUNGGU_PERSETUJUAN,
+            diajukanOlehId: users.mandor1.id,
+            mandorRekeningId: mandor1Rek.id,
+            kasbonBaris: {
+              create: [
+                {
+                  namaSupplier: "CV Karya Material",
+                  keterangan: "Pasir Cor 1 Truk & Batu Split 1/2",
+                  tanggalPo: daysAgo(1),
+                  nominal: 4200000,
+                  fotoBon: "/uploads/seed/finance/nota-kasbon-3.jpg",
+                },
+              ],
+            },
+          },
+        });
+
+        // Kasbon 3: MENUNGGU_APPROVAL_ADMIN (Admin -> /proyek/approve-kasbon-admin)
+        await tx.spkPembayaran.create({
+          data: {
+            spkId: spkGdn.id,
+            jenis: SpkPembayaranJenis.KASBON,
+            nominal: 6800000,
+            keterangan: "Kasbon Keramik & Sanitair Gardenia C-01",
+            tanggalPo: daysAgo(2),
+            mengurangiTermin: SpkKasbonTargetTermin.TERMIN_RUMAH_25_2,
+            status: SpkPembayaranStatus.MENUNGGU_APPROVAL_ADMIN,
+            diajukanOlehId: users.mandor2.id,
+            disetujuiOlehId: users.pengawas.id,
+            tanggalDisetujui: daysAgo(1),
+            mandorRekeningId: mandor2Rek.id,
+            kasbonBaris: {
+              create: [
+                {
+                  namaSupplier: "Mitra Bangunan Serpong",
+                  keterangan: "Keramik 60x60 & Closet Duduk",
+                  tanggalPo: daysAgo(2),
+                  nominal: 6800000,
+                  fotoBon: "/uploads/seed/finance/nota-kasbon-4.jpg",
+                },
+              ],
+            },
+          },
+        });
+
+        // Upah Tukang 1: SUDAH_DIBAYAR bulan berjalan
+        await tx.spkPembayaran.create({
+          data: {
+            spkId: spk2.id,
+            jenis: SpkPembayaranJenis.UPAH,
+            nominal: 12500000,
+            keterangan: "Upah Tukang Periode 1 Bulan Berjalan Blok A-03",
+            tanggalDari: currentMonthDay(1),
+            tanggalSampai: currentMonthDay(5),
+            mengurangiTermin: SpkKasbonTargetTermin.TERMIN_RUMAH_25_2,
+            status: SpkPembayaranStatus.SUDAH_DIBAYAR,
+            tanggalPembayaran: currentMonthDay(6),
+            buktiPembayaran: "/uploads/seed/finance/bukti-spk2-upah-1.pdf",
+            diajukanOlehId: users.mandor1.id,
+            disetujuiOlehId: users.admin.id,
+            tanggalDisetujui: currentMonthDay(5),
+            dibayarOlehId: users.finance.id,
+            mandorRekeningId: mandor1Rek.id,
+            upahBaris: {
+              create: [
+                { tukangId: tukangList[0].id, nik: tukangList[0].nik, nama: tukangList[0].nama, nominal: 5000000 },
+                { tukangId: tukangList[1].id, nik: tukangList[1].nik, nama: tukangList[1].nama, nominal: 4000000 },
+                { tukangId: tukangList[2].id, nik: tukangList[2].nik, nama: tukangList[2].nama, nominal: 3500000 },
+              ],
+            },
+          },
+        });
+
+        // Upah Tukang 2: SUDAH_DIBAYAR bulan berjalan
+        await tx.spkPembayaran.create({
+          data: {
+            spkId: spk2.id,
+            jenis: SpkPembayaranJenis.UPAH,
+            nominal: 10500000,
+            keterangan: "Upah Tukang Periode 2 Bulan Berjalan Blok A-03",
+            tanggalDari: currentMonthDay(7),
+            tanggalSampai: currentMonthDay(11),
+            mengurangiTermin: SpkKasbonTargetTermin.TERMIN_RUMAH_25_2,
+            status: SpkPembayaranStatus.SUDAH_DIBAYAR,
+            tanggalPembayaran: currentMonthDay(12),
+            buktiPembayaran: "/uploads/seed/finance/bukti-spk2-upah-2.pdf",
+            diajukanOlehId: users.mandor1.id,
+            disetujuiOlehId: users.admin.id,
+            tanggalDisetujui: currentMonthDay(11),
+            dibayarOlehId: users.finance.id,
+            mandorRekeningId: mandor1Rek.id,
+            upahBaris: {
+              create: [
+                { tukangId: tukangList[0].id, nik: tukangList[0].nik, nama: tukangList[0].nama, nominal: 5500000 },
+                { tukangId: tukangList[1].id, nik: tukangList[1].nik, nama: tukangList[1].nama, nominal: 5000000 },
+              ],
+            },
+          },
+        });
+
+        // Upah Tukang 3: MENUNGGU_PEMBAYARAN (untuk /finance/bayar-spk)
         await tx.spkPembayaran.create({
           data: {
             spkId: spk2.id,
             jenis: SpkPembayaranJenis.UPAH,
             nominal: 15000000,
-            keterangan: "Upah Tukang Periode 1-14 Nov 2026 Blok A-03",
-            tanggalDari: new Date("2026-11-01"),
-            tanggalSampai: new Date("2026-11-14"),
+            keterangan: "Upah Tukang Periode Terbaru Blok A-03",
+            tanggalDari: daysAgo(4),
+            tanggalSampai: daysAgo(0),
             mengurangiTermin: SpkKasbonTargetTermin.TERMIN_RUMAH_25_2,
             status: SpkPembayaranStatus.MENUNGGU_PEMBAYARAN,
             diajukanOlehId: users.mandor1.id,
             disetujuiOlehId: users.admin.id,
-            tanggalDisetujui: new Date("2026-11-15"),
+            tanggalDisetujui: daysAgo(0),
             mandorRekeningId: mandor1Rek.id,
             upahBaris: {
               create: [
-                {
-                  tukangId: tukangList[0].id,
-                  nik: tukangList[0].nik,
-                  nama: tukangList[0].nama,
-                  nominal: 6000000,
-                },
-                {
-                  tukangId: tukangList[1].id,
-                  nik: tukangList[1].nik,
-                  nama: tukangList[1].nama,
-                  nominal: 5000000,
-                },
-                {
-                  tukangId: tukangList[2].id,
-                  nik: tukangList[2].nik,
-                  nama: tukangList[2].nama,
-                  nominal: 4000000,
-                },
+                { tukangId: tukangList[0].id, nik: tukangList[0].nik, nama: tukangList[0].nama, nominal: 6000000 },
+                { tukangId: tukangList[1].id, nik: tukangList[1].nik, nama: tukangList[1].nama, nominal: 5000000 },
+                { tukangId: tukangList[2].id, nik: tukangList[2].nik, nama: tukangList[2].nama, nominal: 4000000 },
               ],
             },
           },
@@ -1741,18 +2317,38 @@ async function main(): Promise<void> {
             nominal: 84000000,
             keterangan: "Termin 1 (20%) - Galian Saluran & Kupas Tanah Zona 1",
             status: SpkPembayaranStatus.SUDAH_DIBAYAR,
-            tanggalPembayaran: new Date("2026-08-15"),
-            buktiPembayaran: "/uploads/demo/spk-infra-termin1.pdf",
+            tanggalPembayaran: monthsAgoDay(2, 15),
+            buktiPembayaran: "/uploads/seed/finance/bukti-spk-infra-termin1.pdf",
             diajukanOlehId: users.pengawas.id,
             disetujuiOlehId: users.admin.id,
-            tanggalDisetujui: new Date("2026-08-14"),
+            tanggalDisetujui: monthsAgoDay(2, 14),
             dibayarOlehId: users.finance.id,
             mandorRekeningId: mandor2Rek.id,
           },
         });
       }
 
-      // Progress Proyek & Tahapan Proyek
+      const existingSpkGdnPay = await tx.spkPembayaran.count({ where: { spkId: spkGdn.id } });
+      if (existingSpkGdnPay === 0) {
+        await tx.spkPembayaran.create({
+          data: {
+            spkId: spkGdn.id,
+            jenis: SpkPembayaranJenis.TERMIN_RUMAH_25_1,
+            nominal: 43750000,
+            keterangan: "Termin 1 (25%) - Pondasi & Sloof Gardenia C-01",
+            status: SpkPembayaranStatus.SUDAH_DIBAYAR,
+            tanggalPembayaran: currentMonthDay(7),
+            buktiPembayaran: "/uploads/seed/finance/bukti-spk2-termin1.pdf",
+            diajukanOlehId: users.pengawas.id,
+            disetujuiOlehId: users.admin.id,
+            tanggalDisetujui: currentMonthDay(6),
+            dibayarOlehId: users.finance.id,
+            mandorRekeningId: mandor2Rek.id,
+          },
+        });
+      }
+
+      // Progress Proyek & Tahapan Proyek (dengan foto nyata)
       const prog1 = await tx.progressProyek.upsert({
         where: { spkId: spk1.id },
         create: {
@@ -1773,7 +2369,8 @@ async function main(): Promise<void> {
               namaTahapan: "Pondasi & Sloof",
               persentase: 25,
               deskripsi: "Galian pondasi batu kali dan pengecoran sloof selesai.",
-              tanggal: new Date("2026-07-05"),
+              tanggal: monthsAgoDay(3, 25),
+              foto: ["/uploads/seed/proyek/progress-pondasi-1.jpg"],
               reportedById: users.mandor1.id,
             },
             {
@@ -1781,7 +2378,8 @@ async function main(): Promise<void> {
               namaTahapan: "Dinding & Rangka Atap",
               persentase: 60,
               deskripsi: "Pasangan hebel, plester aci, dan baja ringan selesai.",
-              tanggal: new Date("2026-07-26"),
+              tanggal: monthsAgoDay(3, 10),
+              foto: ["/uploads/seed/proyek/progress-dinding-1.jpg"],
               reportedById: users.mandor1.id,
             },
             {
@@ -1789,7 +2387,8 @@ async function main(): Promise<void> {
               namaTahapan: "Finishing & Serah Terima",
               persentase: 100,
               deskripsi: "Pengecatan, pemasangan keramik, sanitair, dan instalasi listrik selesai 100%.",
-              tanggal: new Date("2026-08-19"),
+              tanggal: monthsAgoDay(2, 19),
+              foto: ["/uploads/seed/proyek/progress-finishing-1.jpg"],
               reportedById: users.mandor1.id,
             },
           ],
@@ -1816,7 +2415,8 @@ async function main(): Promise<void> {
               namaTahapan: "Pondasi & Sloof",
               persentase: 25,
               deskripsi: "Pondasi batu kali dan cakar ayam selesai.",
-              tanggal: new Date("2026-09-10"),
+              tanggal: monthsAgoDay(1, 10),
+              foto: ["/uploads/seed/proyek/progress-pondasi-2.jpg"],
               reportedById: users.mandor1.id,
             },
             {
@@ -1824,7 +2424,8 @@ async function main(): Promise<void> {
               namaTahapan: "Dinding & Dak Beton",
               persentase: 55,
               deskripsi: "Pasangan dinding bata ringan dan ring balok dalam tahap finishing.",
-              tanggal: new Date("2026-11-12"),
+              tanggal: currentMonthDay(4),
+              foto: ["/uploads/seed/proyek/progress-dinding-2.jpg"],
               reportedById: users.mandor1.id,
             },
           ],
@@ -1848,13 +2449,40 @@ async function main(): Promise<void> {
             namaTahapan: "Saluran & Sub-base Jalan",
             persentase: 40,
             deskripsi: "Pemasangan buis beton saluran utama dan pemadatan makadam selesai 40%.",
-            tanggal: new Date("2026-10-18"),
+            tanggal: monthsAgoDay(1, 18),
+            foto: ["/uploads/seed/proyek/progress-infra-1.jpg"],
             reportedById: users.mandor2.id,
           },
         });
       }
 
-      // 15. Notifications & Audit Logs
+      const progGdn = await tx.progressProyek.upsert({
+        where: { spkId: spkGdn.id },
+        create: {
+          mandorId: users.mandor2.id,
+          persentase: 35,
+          penjualanId: trx7.id,
+          kavlingId: kavlings[`${perumahan2.id}-C-01`].id,
+          spkId: spkGdn.id,
+        },
+        update: {},
+      });
+
+      if ((await tx.tahapanProyek.count({ where: { progressProyekId: progGdn.id } })) === 0) {
+        await tx.tahapanProyek.create({
+          data: {
+            progressProyekId: progGdn.id,
+            namaTahapan: "Pondasi & Pekerjaan Struktur",
+            persentase: 35,
+            deskripsi: "Pondasi dan pasangan dinding awal Blok C-01 Gardenia selesai 35%.",
+            tanggal: currentMonthDay(9),
+            foto: ["/uploads/seed/proyek/progress-gdn-1.jpg"],
+            reportedById: users.mandor2.id,
+          },
+        });
+      }
+
+      // 15. Notifications (route React valid lintas role) & Audit Logs ({ before, after })
       if ((await tx.notification.count()) === 0) {
         await tx.notification.createMany({
           data: [
@@ -1863,15 +2491,15 @@ async function main(): Promise<void> {
               type: NotificationType.UPLOAD_BUKTI,
               title: "Bukti Pembayaran DP Diunggah",
               message: "Andi Wijaya mengunggah bukti pembayaran DP Tahap 2 (INV-2026-003-DP2).",
-              linkPath: "/tagihan",
+              linkPath: "/finance/approve-pembayaran",
               isRead: false,
             },
             {
               userId: users.finance.id,
               type: NotificationType.SPK_DISETUJUI,
               title: "Pengajuan Upah Tukang Siap Dibayar",
-              message: "Upah Tukang Periode 1-14 Nov 2026 untuk SPK-RMH-2026-002 telah disetujui.",
-              linkPath: "/spk",
+              message: "Upah Tukang periode terbaru untuk SPK-RMH-2026-002 telah disetujui.",
+              linkPath: "/proyek/pembayaran/upah-tukang",
               isRead: false,
             },
             {
@@ -1879,7 +2507,39 @@ async function main(): Promise<void> {
               type: NotificationType.AGENT_PENCAIRAN,
               title: "Pengajuan Pencairan Fee Agent",
               message: "Pencairan tahap PPJB untuk TRX-2026-003 (Rizky Pratama) menunggu pembayaran.",
-              linkPath: "/fee-agent",
+              linkPath: "/marketing/fee-agent",
+              isRead: false,
+            },
+            {
+              userId: users.admin.id,
+              type: NotificationType.SPK_MENUNGGU_APPROVAL,
+              title: "Pengajuan SPK Baru Menunggu Persetujuan",
+              message: "SPK-RMH-2026-003 (Blok B-01) diajukan oleh Pengawas dan menunggu approval Admin.",
+              linkPath: "/proyek/approve-spk",
+              isRead: false,
+            },
+            {
+              userId: users.pengawas.id,
+              type: NotificationType.SPK_PENGAJUAN_BARU,
+              title: "Kasbon Material Menunggu Verifikasi Pengawas",
+              message: "Mandor H. Surya mengajukan kasbon material Pasir & Batu Split (Rp 4.200.000).",
+              linkPath: "/proyek/approve-kasbon",
+              isRead: false,
+            },
+            {
+              userId: users.marketing.id,
+              type: NotificationType.GANTI_KAVLING,
+              title: "Pengajuan Pembatalan Unit B-02",
+              message: "Pengajuan pembatalan TRX-2026-005 (Hendra Gunawan) sedang menunggu review Admin.",
+              linkPath: "/management/batal-transaksi",
+              isRead: false,
+            },
+            {
+              userId: users.mandor1.id,
+              type: NotificationType.SPK_DISETUJUI,
+              title: "Upah Tukang Periode 2 Telah Dibayar",
+              message: "Pembayaran upah tukang sebesar Rp 10.500.000 telah ditransfer oleh Finance.",
+              linkPath: "/proyek/spk",
               isRead: false,
             },
           ],
@@ -1891,16 +2551,72 @@ async function main(): Promise<void> {
           data: [
             {
               entityName: "Penjualan",
-              entityId: String(trx1.id),
+              entityId: trx1.noTransaksi,
               action: ActionType.CREATE,
-              changes: { noTransaksi: trx1.noTransaksi, status: PenjualanStatus.LUNAS },
+              changes: { after: { noTransaksi: trx1.noTransaksi, caraPembayaran: "KPR", hargaJual: 480000000, status: "BOOKED" } },
               userId: users.marketing.id,
             },
             {
-              entityName: "Spk",
-              entityId: String(spk1.id),
+              entityName: "Penjualan",
+              entityId: trx1.noTransaksi,
               action: ActionType.UPDATE,
-              changes: { noSpk: spk1.noSpk, statusApproval: ApprovalStatus.APPROVED },
+              changes: { before: { status: "PROSES", dpDibayar: 0 }, after: { status: "LUNAS", dpDibayar: 48000000 } },
+              userId: users.finance.id,
+            },
+            {
+              entityName: "Tagihan",
+              entityId: "INV-2026-004-T1",
+              action: ActionType.UPDATE,
+              changes: { before: { status: "MENUNGGU_KONFIRMASI" }, after: { status: "LUNAS", nominal: 98333333 } },
+              userId: users.finance.id,
+            },
+            {
+              entityName: "Spk",
+              entityId: spk1.noSpk,
+              action: ActionType.UPDATE,
+              changes: { before: { statusApproval: "PENDING" }, after: { statusApproval: "APPROVED", nilaiKontrak: 145000000 } },
+              userId: users.admin.id,
+            },
+            {
+              entityName: "Spk",
+              entityId: spk4Rejected.noSpk,
+              action: ActionType.UPDATE,
+              changes: { before: { statusApproval: "PENDING" }, after: { statusApproval: "REJECTED", catatanPenolakan: "Nilai RAB melebihi pagu standar tipe Adara 52/84, harap ajukan revisi." } },
+              userId: users.admin.id,
+            },
+            {
+              entityName: "SpkPembayaran",
+              entityId: "SPK-RMH-2026-002#UPAH-1",
+              action: ActionType.UPDATE,
+              changes: { before: { status: "MENUNGGU_PEMBAYARAN" }, after: { status: "SUDAH_DIBAYAR", nominal: 12500000 } },
+              userId: users.finance.id,
+            },
+            {
+              entityName: "Kavling",
+              entityId: "Residence/B-01",
+              action: ActionType.UPDATE,
+              changes: { before: { status: "AVAILABLE" }, after: { status: "BOOKING", hargaDasar: 745000000 } },
+              userId: users.marketing.id,
+            },
+            {
+              entityName: "RiwayatGantiKavling",
+              entityId: trx4.noTransaksi,
+              action: ActionType.UPDATE,
+              changes: { before: { kavling: "Residence/A-04", status: "PENDING" }, after: { kavling: "Residence/B-01", status: "APPROVED" } },
+              userId: users.admin.id,
+            },
+            {
+              entityName: "User",
+              entityId: users.agent.email,
+              action: ActionType.CREATE,
+              changes: { after: { username: users.agent.username, email: users.agent.email, role: "AGENT" } },
+              userId: users.superadmin.id,
+            },
+            {
+              entityName: "Tagihan",
+              entityId: "INV-2026-006-CANCELLED-DRAFT",
+              action: ActionType.DELETE,
+              changes: { before: { noTagihan: "INV-2026-006-CANCELLED-DRAFT", nominal: 75000000, status: "BELUM_BAYAR" } },
               userId: users.admin.id,
             },
           ],
@@ -1912,9 +2628,9 @@ async function main(): Promise<void> {
         perumahanCount: 2,
         kavlingCount: kavlingSpecs.length,
         customerCount: customerSpecs.length,
-        penjualanCount: 6,
+        penjualanCount: 7,
         tagihanCount: tagihanSpecs.length,
-        spkCount: 3,
+        spkCount: 6,
       };
     },
     { maxWait: 10000, timeout: 60000 },

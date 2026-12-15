@@ -1,0 +1,8 @@
+{
+  "name": "lokakavling-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "demo:reset": "node -e \"const { execSync } = require('child_process'); try { const out = execSync('docker ps --filter name=lokakavling_backend --format {{.Names}}', { encoding: 'utf8' }).trim(); if (out.includes('lokakavling_backend')) { execSync('docker compose exec -T backend npm run demo:reset', { stdio: 'inherit' }); } else { execSync('npm --prefix backend run demo:reset', { stdio: 'inherit' }); } } catch { execSync('npm --prefix backend run demo:reset', { stdio: 'inherit' }); }\""
+  }
+}

@@ -19,8 +19,9 @@ ENV TZ=Asia/Jakarta
 COPY package*.json ./
 RUN npm ci --omit=dev && npm install --no-save prisma@6.19.2 tsx
 COPY prisma ./prisma/
+COPY scripts ./scripts/
 COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/src/constants ./src/constants
+COPY --from=builder /app/src ./src
 COPY --from=builder /app/assets ./assets
 RUN mkdir -p /app/uploads/seed/public /app/uploads/seed/docs /app/uploads/user
 RUN npx prisma generate
