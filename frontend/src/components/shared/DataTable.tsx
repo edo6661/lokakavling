@@ -1,6 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, Edit2, Trash2, Search, FileX2, ChevronRight, ChevronDown, ChevronLeft, Eye } from 'lucide-react';
+import {
+  Plus,
+  Edit2,
+  Trash2,
+  Search,
+  ChevronRight,
+  ChevronDown,
+  ChevronLeft,
+  Eye,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import EmptyState from './EmptyState';
+import { TableSkeleton } from './Skeleton';
 
 interface Column {
   header: string;
@@ -14,6 +29,10 @@ interface Column {
   className?: string;
   /** Default true — set false to allow multi-line column headers. */
   headerNowrap?: boolean;
+  /** Enable client-side column sorting when true. */
+  sortable?: boolean;
+  /** Optional custom value extractor for sorting. */
+  sortValue?: (row: any) => string | number | Date | null | undefined;
 }
 
 interface DataTableProps {
@@ -21,6 +40,7 @@ interface DataTableProps {
   columns: Column[];
   data: any[];
   onAdd?: () => void;
+  addLabel?: string;
   onDetail?: (item: any) => void;
   onEdit?: (item: any) => void;
   onDelete?: (item: any) => void;
@@ -45,21 +65,52 @@ interface DataTableProps {
   alwaysShowActions?: boolean;
   /** Extra classes per data row (e.g. selected paste-upload row). */
   getRowClassName?: (row: any) => string;
+  /** Show skeleton rows while loading. */
+  isLoading?: boolean;
+  /** Custom empty state title/description. */
+  emptyTitle?: string;
+  emptyDescription?: string;
 }
 
-const DataTable = ({
-  title, columns, data, onAdd, onDetail, onEdit, onDelete, expandedRowRender, onRowClick,
-  serverSide = false, searchTerm = '', onSearchChange, page = 1, totalPages = 1, onPageChange,
-  toolbarPrefix, pageSize = 10, pageSizeOptions = [10, 25, 50, 100], onPageSizeChange,
-  filterRow, searchPlaceholder = 'Cari...', dense = false, alwaysShowActions = false,
-  getRowClassName,
-}: DataTableProps) => {
+type SortDirection = 'asc' | 'desc';
 
-  const cellPad = dense ? 'px-3 py-2.5' : 'px-6 py-4';
-  const headPad = dense ? 'px-3 py-3' : 'px-6 py-3.5';
+const DataTable = ({
+  title,
+  columns,
+  data,
+  onAdd,
+  addLabel,
+  onDetail,
+  onEdit,
+  onDelete,
+  expandedRowRender,
+  onRowClick,
+  serverSide = false,
+  searchTerm = '',
+  onSearchChange,
+  page = 1,
+  totalPages = 1,
+  onPageChange,
+  toolbarPrefix,
+  pageSize = 10,
+  pageSizeOptions = [10, 25, 50, 100],
+  onPageSizeChange,
+  filterRow,
+  searchPlaceholder,
+  dense = false,
+  alwaysShowActions = false,
+  getRowClassName,
+  isLoading = false,
+  emptyTitle,
+  emptyDescription,
+}: DataTableProps) => {
+  const { t } = useTranslation('common');
+  const cellPad = dense ? 'px-3 py-2.5' : 'px-5 py-3.5';
+  const headPad = dense ? 'px-3 py-3' : 'px-5 py-3.5';
 
   const [localSearchTerm, setLocalSearchTerm] = useState(searchTerm);
   const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+  const [sortState, setSortState] = useState<{ key: string; direction: SortDirection } | null>(null);
 
   useEffect(() => {
     setLocalSearchTerm(searchTerm);
@@ -80,6 +131,18 @@ const DataTable = ({
     setExpandedRows((prev) => ({ ...prev, [rowId]: !prev[rowId] }));
   };
 
+  const handleSort = (accessor: string) => {
+    setSortState((prev) => {
+      if (!prev || prev.key !== accessor) {
+        return { key: accessor, direction: 'asc' };
+      }
+      if (prev.direction === 'asc') {
+        return { key: accessor, direction: 'desc' };
+      }
+      return null;
+    });
+  };
+
   const filteredData = useMemo(() => {
     if (serverSide) return data;
     const term = localSearchTerm.trim();
@@ -97,6 +160,31 @@ const DataTable = ({
     });
   }, [data, localSearchTerm, columns, serverSide, filterRow]);
 
+  const sortedData = useMemo(() => {
+    if (!sortState) return filteredData;
+    const targetCol = columns.find((col) => col.accessor === sortState.key);
+    const dir = sortState.direction === 'asc' ? 1 : -1;
+
+    return [...filteredData].sort((a, b) => {
+      const valA = targetCol?.sortValue ? targetCol.sortValue(a) : a[sortState.key];
+      const valB = targetCol?.sortValue ? targetCol.sortValue(b) : b[sortState.key];
+
+      if (valA == null && valB == null) return 0;
+      if (valA == null) return 1;
+      if (valB == null) return -1;
+
+      if (valA instanceof Date && valB instanceof Date) {
+        return (valA.getTime() - valB.getTime()) * dir;
+      }
+
+      if (typeof valA === 'number' && typeof valB === 'number') {
+        return (valA - valB) * dir;
+      }
+
+      return String(valA).localeCompare(String(valB), undefined, { numeric: true, sensitivity: 'base' }) * dir;
+    });
+  }, [filteredData, sortState, columns]);
+
   const hasActions = !!(onDetail || onEdit || onDelete);
   const totalCols = columns.length + (expandedRowRender ? 1 : 0) + (hasActions ? 1 : 0);
 
@@ -106,220 +194,305 @@ const DataTable = ({
     for (let i = Math.max(2, page - delta); i <= Math.min(totalPages - 1, page + delta); i++) {
       range.push(i);
     }
-    if (page - delta > 2) range.unshift("...");
-    if (page + delta < totalPages - 1) range.push("...");
+    if (page - delta > 2) range.unshift('...');
+    if (page + delta < totalPages - 1) range.push('...');
     range.unshift(1);
     if (totalPages > 1) range.push(totalPages);
     return range;
   };
 
+  const resolvedAddLabel = addLabel || t('table.addLabel', { title });
+
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col transition-all duration-300">
-      <div className="p-5 border-b border-slate-100 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sticky top-0 z-30 bg-white">
-        <div>
-          <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-lg font-bold text-slate-900">{title}</h2>
-            {/* {!serverSide && (
-              <span className="px-2.5 py-1 bg-slate-100 text-slate-600 text-[10px] font-bold uppercase tracking-wider rounded-md">
-                {filteredData.length} Data
-              </span>
-            )} */}
-          </div>
+    <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden flex flex-col transition-all duration-300">
+      <div className="p-5 border-b border-[#EFECE5] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 sticky top-0 z-30 bg-white">
+        <div className="flex items-center gap-3">
+          <h2 className="text-lg font-bold text-[#16221F]">{title}</h2>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div className="no-print flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
           {toolbarPrefix}
           <div className="relative w-full sm:w-72 group">
-            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-slate-900 transition-colors" />
+            <Search
+              size={16}
+              aria-hidden="true"
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E7B77] group-focus-within:text-[#14332D] transition-colors"
+            />
             <input
               type="text"
-              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder || t('actions.search')}
+              placeholder={searchPlaceholder || `${t('actions.search')}...`}
               value={localSearchTerm}
               onChange={(e) => setLocalSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#E2DDD3] rounded-[10px] text-sm focus:outline-none focus:ring-4 focus:ring-[#14332D]/10 focus:border-[#14332D] transition-all text-[#16221F] placeholder:text-[#6E7B77]"
             />
           </div>
 
           {onAdd && (
             <button
+              type="button"
               onClick={onAdd}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-slate-900 text-white px-5 py-2.5 rounded-xl hover:bg-slate-800 transition-all font-semibold text-sm cursor-pointer shadow-sm active:scale-95"
+              aria-label={resolvedAddLabel}
+              title={resolvedAddLabel}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#14332D] text-white px-4 py-2.5 rounded-[10px] hover:bg-[#1D473F] transition-all font-semibold text-sm cursor-pointer active:scale-95 shrink-0"
             >
-              <Plus size={16} strokeWidth={2.5} />
-              
+              <Plus size={16} strokeWidth={2.5} aria-hidden="true" />
+              {addLabel && <span>{addLabel}</span>}
             </button>
           )}
         </div>
       </div>
 
       <div className="overflow-auto custom-scrollbar max-h-[65vh]">
-        <table className="w-full text-sm text-left border-collapse table-auto">
-          <thead className="sticky top-0 z-20 shadow-sm ring-1 ring-slate-200">
-            <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase font-bold tracking-wider">
-              {expandedRowRender && <th className="px-4 py-3.5 w-10 text-center bg-slate-50"></th>}
-              {columns.map((col, index) => (
-                <th
-                  key={index}
-                  className={`${headPad} bg-slate-50 align-bottom ${col.minWidth ?? ''} ${col.className ?? ''} ${col.headerNowrap === false ? 'whitespace-normal leading-snug' : 'whitespace-nowrap'}`}
-                >
-                  {col.header}
-                </th>
-              ))}
-              {hasActions && (
-                <th className={`${headPad} text-center whitespace-nowrap w-20 bg-slate-50`}>Aksi</th>
-              )}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {filteredData.length > 0 ? (
-              filteredData.map((row, rowIndex) => {
-                const rowId = String(row.id ?? rowIndex);
-                const isExpanded = !!expandedRows[rowId];
-                const extraRowClass = getRowClassName?.(row) ?? '';
+        {isLoading ? (
+          <TableSkeleton rows={5} cols={Math.min(Math.max(columns.length, 3), 7)} />
+        ) : (
+          <table className="w-full text-sm text-left border-collapse table-auto">
+            <thead className="sticky top-0 z-20 border-b border-[#E2DDD3]">
+              <tr className="bg-[#F6F4EF] text-[#52605C] text-[11px] uppercase font-bold tracking-wider">
+                {expandedRowRender && (
+                  <th className="px-4 py-3.5 w-10 text-center bg-[#F6F4EF]">
+                    <span className="sr-only">{t('table.expandRow')}</span>
+                  </th>
+                )}
+                {columns.map((col, index) => {
+                  const isSorted = sortState?.key === col.accessor;
+                  const ariaSort = col.sortable
+                    ? isSorted
+                      ? sortState.direction === 'asc'
+                        ? 'ascending'
+                        : 'descending'
+                      : 'none'
+                    : undefined;
 
-                return (
-                  <React.Fragment key={rowIndex}>
-                    <tr
-                      onClick={() => {
-                        if (expandedRowRender) toggleRow(rowId);
-                        else onRowClick?.(row);
-                      }}
-                      className={`transition-all duration-200 group ${expandedRowRender || onRowClick ? 'cursor-pointer hover:bg-slate-50/80' : 'hover:bg-slate-50'} ${isExpanded ? 'bg-blue-50/30' : 'bg-white'} ${extraRowClass}`}
+                  return (
+                    <th
+                      key={index}
+                      aria-sort={ariaSort}
+                      className={`${headPad} bg-[#F6F4EF] align-bottom ${col.minWidth ?? ''} ${col.className ?? ''} ${col.headerNowrap === false ? 'whitespace-normal leading-snug' : 'whitespace-nowrap'}`}
                     >
-                      {expandedRowRender && (
-                        <td className="px-4 py-4 text-center text-slate-400 group-hover:text-slate-600 transition-colors">
-                          {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
-                        </td>
-                      )}
-                      {columns.map((col, colIndex) => (
-                        <td
-                          key={colIndex}
-                          className={`${cellPad} text-slate-700 font-medium align-top ${col.minWidth ?? ''} ${col.className ?? ''} ${col.nowrap === false ? 'whitespace-normal' : 'whitespace-nowrap'}`}
+                      {col.sortable ? (
+                        <button
+                          type="button"
+                          onClick={() => handleSort(col.accessor)}
+                          aria-label={
+                            isSorted && sortState.direction === 'asc'
+                              ? `${col.header} (${t('table.sortDesc')})`
+                              : `${col.header} (${t('table.sortAsc')})`
+                          }
+                          className="inline-flex items-center gap-1.5 uppercase font-bold tracking-wider hover:text-[#14332D] transition-colors cursor-pointer"
                         >
-                          {col.render ? col.render(row[col.accessor], row) : row[col.accessor]}
-                        </td>
-                      ))}
-                      {hasActions && (
-                        <td className={cellPad} onClick={(e) => e.stopPropagation()}>
-                          <div className={`flex justify-center gap-2 ${alwaysShowActions ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 transition-opacity duration-200'}`}>
-                            {onDetail && (
-                              <button
-                                onClick={() => onDetail(row)}
-                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer"
-                                title="Detail"
-                              >
-                                <Eye size={16} />
-                              </button>
-                            )}
-                            {onEdit && (
-                              <button
-                                onClick={() => onEdit(row)}
-                                className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer"
-                                title="Edit"
-                              >
-                                <Edit2 size={16} />
-                              </button>
-                            )}
-                            {onDelete && (
-                              <button
-                                onClick={() => onDelete(row)}
-                                className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer"
-                                title="Hapus"
-                              >
-                                <Trash2 size={16} />
-                              </button>
-                            )}
-                          </div>
-                        </td>
+                          <span>{col.header}</span>
+                          {isSorted ? (
+                            sortState.direction === 'asc' ? (
+                              <ArrowUp size={13} className="text-[#14332D]" aria-hidden="true" />
+                            ) : (
+                              <ArrowDown size={13} className="text-[#14332D]" aria-hidden="true" />
+                            )
+                          ) : (
+                            <ArrowUpDown size={13} className="text-[#6E7B77]" aria-hidden="true" />
+                          )}
+                        </button>
+                      ) : (
+                        col.header
                       )}
-                    </tr>
-                    {isExpanded && expandedRowRender && (
-                      <tr className="bg-slate-50/30 border-t-0">
-                        <td colSpan={totalCols} className="px-6 py-5 border-b border-slate-100">
-                          <div className="animate-in fade-in slide-in-from-top-2 duration-300">
-                            {expandedRowRender(row)}
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </React.Fragment>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan={totalCols} className="px-6 py-16 text-center">
-                  <div className="flex flex-col items-center max-w-xs mx-auto">
-                    <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 ring-4 ring-slate-50/50">
-                      <FileX2 size={24} className="text-slate-300" />
-                    </div>
-                    <h3 className="text-slate-900 font-semibold mb-1">Data tidak ditemukan</h3>
-                    <p className="text-slate-500 text-sm">
-                      Kami tidak dapat menemukan data yang Anda cari.
-                    </p>
-                  </div>
-                </td>
+                    </th>
+                  );
+                })}
+                {hasActions && (
+                  <th className={`${headPad} no-print text-center whitespace-nowrap w-24 bg-[#F6F4EF]`}>
+                    {t('table.actions')}
+                  </th>
+                )}
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[#EFECE5]">
+              {sortedData.length > 0 ? (
+                sortedData.map((row, rowIndex) => {
+                  const rowId = String(row.id ?? rowIndex);
+                  const isExpanded = !!expandedRows[rowId];
+                  const extraRowClass = getRowClassName?.(row) ?? '';
+
+                  return (
+                    <React.Fragment key={rowIndex}>
+                      <tr
+                        onClick={() => {
+                          if (expandedRowRender) toggleRow(rowId);
+                          else onRowClick?.(row);
+                        }}
+                        className={`transition-colors duration-150 group ${
+                          expandedRowRender || onRowClick
+                            ? 'cursor-pointer hover:bg-[#F6F4EF]/80'
+                            : 'hover:bg-[#F6F4EF]/50'
+                        } ${isExpanded ? 'bg-[#E6EFEA]/40' : 'bg-white'} ${extraRowClass}`}
+                      >
+                        {expandedRowRender && (
+                          <td className="px-4 py-3.5 text-center text-[#6E7B77] group-hover:text-[#14332D] transition-colors">
+                            <button
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-label={t('table.expandRow')}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggleRow(rowId);
+                              }}
+                              className="p-1 rounded-md hover:bg-[#EFECE5] cursor-pointer"
+                            >
+                              {isExpanded ? (
+                                <ChevronDown size={18} aria-hidden="true" />
+                              ) : (
+                                <ChevronRight size={18} aria-hidden="true" />
+                              )}
+                            </button>
+                          </td>
+                        )}
+                        {columns.map((col, colIndex) => (
+                          <td
+                            key={colIndex}
+                            className={`${cellPad} text-[#16221F] font-medium align-top tabular-nums ${col.minWidth ?? ''} ${col.className ?? ''} ${col.nowrap === false ? 'whitespace-normal' : 'whitespace-nowrap'}`}
+                          >
+                            {col.render ? col.render(row[col.accessor], row) : row[col.accessor]}
+                          </td>
+                        ))}
+                        {hasActions && (
+                          <td className={`${cellPad} no-print`} onClick={(e) => e.stopPropagation()}>
+                            <div
+                              className={`flex justify-center gap-1.5 ${
+                                alwaysShowActions
+                                  ? 'opacity-100'
+                                  : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 transition-opacity duration-200'
+                              }`}
+                            >
+                              {onDetail && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDetail(row)}
+                                  aria-label={t('actions.viewDetail')}
+                                  className="p-1.5 text-[#52605C] hover:text-[#14332D] hover:bg-[#E6EFEA] rounded-lg transition-colors cursor-pointer"
+                                  title={t('actions.viewDetail')}
+                                >
+                                  <Eye size={16} aria-hidden="true" />
+                                </button>
+                              )}
+                              {onEdit && (
+                                <button
+                                  type="button"
+                                  onClick={() => onEdit(row)}
+                                  aria-label={t('actions.edit')}
+                                  className="p-1.5 text-[#52605C] hover:text-[#14332D] hover:bg-[#E6EFEA] rounded-lg transition-colors cursor-pointer"
+                                  title={t('actions.edit')}
+                                >
+                                  <Edit2 size={16} aria-hidden="true" />
+                                </button>
+                              )}
+                              {onDelete && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDelete(row)}
+                                  aria-label={t('actions.delete')}
+                                  className="p-1.5 text-[#52605C] hover:text-[#B43C32] hover:bg-[#FCECEB] rounded-lg transition-colors cursor-pointer"
+                                  title={t('actions.delete')}
+                                >
+                                  <Trash2 size={16} aria-hidden="true" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        )}
+                      </tr>
+                      {isExpanded && expandedRowRender && (
+                        <tr className="bg-[#F6F4EF]/40 border-t-0">
+                          <td colSpan={totalCols} className="px-6 py-5 border-b border-[#EFECE5]">
+                            <div>{expandedRowRender(row)}</div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={totalCols} className="px-6 py-6">
+                    <EmptyState
+                      compact
+                      title={emptyTitle || t('table.noResultsTitle')}
+                      description={emptyDescription || t('table.noResultsDescription')}
+                    />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        )}
       </div>
 
       {serverSide && (totalPages > 1 || onPageSizeChange) && (
-        <div className="p-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-0 bg-white z-20">
+        <div className="no-print p-4 border-t border-[#EFECE5] flex flex-col sm:flex-row items-center justify-between gap-4 sticky bottom-0 bg-white z-20">
           <div className="flex flex-wrap items-center gap-4">
-            <span className="text-xs font-semibold text-slate-500">
-              Halaman {page} dari {totalPages}
+            <span className="text-xs font-semibold text-[#52605C] tabular-nums">
+              {t('table.pageOf', { page, totalPages })}
             </span>
             {onPageSizeChange && (
-              <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <label className="flex items-center gap-2 text-xs font-medium text-[#52605C]">
                 <select
                   value={pageSize}
                   onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                  className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-sm"
-                  aria-label="Jumlah data per halaman"
+                  className="px-2.5 py-1.5 bg-white border border-[#E2DDD3] rounded-lg text-xs font-semibold text-[#16221F] focus:outline-none focus:ring-2 focus:ring-[#14332D]/20 focus:border-[#14332D] cursor-pointer"
+                  aria-label={t('table.rowsPerPage')}
                 >
                   {pageSizeOptions.map((size) => (
-                    <option key={size} value={size}>{size}</option>
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
                   ))}
                 </select>
               </label>
             )}
           </div>
           {totalPages > 1 && (
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => onPageChange?.(page - 1)}
-              disabled={page === 1}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronLeft size={16} />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onPageChange?.(page - 1)}
+                disabled={page === 1}
+                aria-label={t('actions.previous')}
+                className="p-1.5 rounded-lg border border-[#E2DDD3] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
 
-            {getPageNumbers().map((num, idx) => (
-              num === "..." ? (
-                <span key={idx} className="px-2 text-slate-400 font-bold">...</span>
-              ) : (
-                <button
-                  key={idx}
-                  onClick={() => onPageChange?.(num as number)}
-                  className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer ${page === num
-                    ? 'bg-slate-900 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100'
+              {getPageNumbers().map((num, idx) =>
+                num === '...' ? (
+                  <span key={idx} className="px-2 text-[#6E7B77] font-bold">
+                    ...
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    key={idx}
+                    onClick={() => onPageChange?.(num as number)}
+                    aria-current={page === num ? 'page' : undefined}
+                    className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-all cursor-pointer ${
+                      page === num
+                        ? 'bg-[#14332D] text-white'
+                        : 'text-[#52605C] hover:bg-[#EFECE5]'
                     }`}
-                >
-                  {num}
-                </button>
-              )
-            ))}
+                  >
+                    {num}
+                  </button>
+                )
+              )}
 
-            <button
-              onClick={() => onPageChange?.(page + 1)}
-              disabled={page === totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => onPageChange?.(page + 1)}
+                disabled={page === totalPages}
+                aria-label={t('actions.next')}
+                className="p-1.5 rounded-lg border border-[#E2DDD3] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
           )}
         </div>
       )}

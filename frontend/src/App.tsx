@@ -8,6 +8,9 @@ import { QueryProvider } from './providers/QueryProvider';
 import PermissionGuard from './components/layouts/PermissionGuard';
 import AdministrasiProgressGuard from './components/layouts/AdministrasiProgressGuard';
 import RouteTitleSync from './components/shared/RouteTitleSync';
+import ErrorBoundary from './components/shared/ErrorBoundary';
+import { ToastProvider } from './components/shared/ToastProvider';
+import { ConfirmProvider } from './components/shared/ConfirmDialog';
 
 const NotFound = lazy(() => import('./pages/Public/NotFound'));
 const LandingPage = lazy(() => import('./pages/Public/LandingPage'));
@@ -102,11 +105,14 @@ const AgentPortalRedirect = () => {
 
 const App = () => {
   return (
-    <QueryProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <RouteTitleSync />
-          <Suspense fallback={<PageLoader />}>
+    <ErrorBoundary>
+      <QueryProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <ConfirmProvider>
+              <BrowserRouter>
+                <RouteTitleSync />
+                <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<Login />} />
@@ -181,10 +187,13 @@ const App = () => {
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </AuthProvider>
-    </QueryProvider>
+                </Suspense>
+              </BrowserRouter>
+            </ConfirmProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </QueryProvider>
+    </ErrorBoundary>
   );
 };
 

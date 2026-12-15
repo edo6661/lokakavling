@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56" fill="none">
+  <rect x="2" y="2" width="52" height="52" rx="13" fill="#14332D" />
+  <rect x="6.5" y="6.5" width="43" height="43" rx="9" stroke="#C87D32" stroke-opacity="0.35" stroke-width="1.2" />
+  <path d="M13 40H43" stroke="#C87D32" stroke-width="2.2" stroke-linecap="round" />
+  <path d="M15 35V19L28 12L41 19" stroke="#F6F4EF" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15 35H26" stroke="#F6F4EF" stroke-width="2.9" stroke-linecap="round" />
+  <path d="M29 21V35" stroke="#C87D32" stroke-width="2.9" stroke-linecap="round" />
+  <path d="M39 22L30.5 28L39 34" stroke="#C87D32" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="66" y="33" fill="#14332D" font-family="'Bricolage Grotesque', 'Manrope', system-ui, sans-serif" font-size="22" font-weight="700" letter-spacing="-0.6">Loka<tspan fill="#C87D32">Kavling</tspan></text>
+  <text x="67" y="46" fill="#52605C" font-family="'Manrope', system-ui, sans-serif" font-size="9.5" font-weight="600" letter-spacing="1.6">PROPERTY ERP</text>
+</svg>

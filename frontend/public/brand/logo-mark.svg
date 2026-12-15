@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#14332D" />
+  <rect x="8.5" y="8.5" width="47" height="47" rx="10" stroke="#C87D32" stroke-opacity="0.35" stroke-width="1.25" />
+  <!-- Land plot grid baseline -->
+  <path d="M16 46H48" stroke="#C87D32" stroke-width="2.5" stroke-linecap="round" />
+  <!-- Architectural roofline + L -->
+  <path d="M18 40V22L32 14L46 22" stroke="#F6F4EF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 40H30" stroke="#F6F4EF" stroke-width="3.2" stroke-linecap="round" />
+  <!-- Geometric K -->
+  <path d="M33 24V40" stroke="#C87D32" stroke-width="3.2" stroke-linecap="round" />
+  <path d="M44 25L34.5 32L44 39" stroke="#C87D32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

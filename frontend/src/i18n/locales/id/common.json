@@ -45,7 +45,13 @@
     "rowsPerPage": "Baris per halaman",
     "actions": "Aksi",
     "total_one": "{{count}} data",
-    "total_other": "{{count}} data"
+    "total_other": "{{count}} data",
+    "sortAsc": "Urutkan naik",
+    "sortDesc": "Urutkan turun",
+    "noResultsTitle": "Data tidak ditemukan",
+    "noResultsDescription": "Belum ada data yang sesuai dengan kriteria saat ini.",
+    "addLabel": "Tambah {{title}}",
+    "expandRow": "Tampilkan detail baris"
   },
   "confirm": {
     "defaultTitle": "Konfirmasi Tindakan",
@@ -88,5 +94,38 @@
     "success": "Berhasil",
     "failed": "Gagal",
     "empty": "-"
+  },
+  "emptyState": {
+    "defaultTitle": "Belum ada data",
+    "defaultDescription": "Data akan muncul di sini setelah ditambahkan."
+  },
+  "errorState": {
+    "title": "Gagal memuat data",
+    "description": "Terjadi kendala saat mengambil data dari server. Silakan coba lagi.",
+    "retry": "Coba Lagi"
+  },
+  "errorBoundary": {
+    "title": "Terjadi kesalahan tampilan",
+    "description": "Halaman mengalami kendala tak terduga. Muat ulang halaman untuk melanjutkan.",
+    "reload": "Muat Ulang Halaman",
+    "backHome": "Kembali ke Beranda"
+  },
+  "toast": {
+    "close": "Tutup notifikasi"
+  },
+  "select": {
+    "placeholder": "Pilih {{label}}...",
+    "defaultOption": "Opsi"
+  },
+  "fileInput": {
+    "chooseFile": "Pilih File",
+    "dropHint": "Klik, seret file, atau tempel (Ctrl+V)",
+    "change": "Ganti",
+    "clear": "Hapus pilihan",
+    "svgNotAllowed": "File SVG tidak diperbolehkan. Gunakan JPG, PNG, WebP, atau PDF.",
+    "unsupportedFormat": "Format file tidak didukung. Gunakan gambar (JPG, PNG, WebP) atau PDF.",
+    "imageOnly": "Hanya file gambar yang diperbolehkan untuk kolom ini.",
+    "pdfOnly": "Hanya file PDF yang diperbolehkan untuk kolom ini.",
+    "maxSize": "Ukuran file terlalu besar. Maksimal {{size}} MB."
   }
 }

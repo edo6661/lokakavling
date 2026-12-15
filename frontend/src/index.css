@@ -1,10 +1,28 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Montserrat", system-ui, sans-serif;
-  --font-heading: "", var(--font-sans);
+  --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
+  --font-heading: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
   --radius-btn: 10px;
-  --radius-card: 16px;
+  --radius-card: 14px;
+
+  --color-lk-bg: var(--lk-bg);
+  --color-lk-surface: var(--lk-surface);
+  --color-lk-surface-muted: var(--lk-surface-muted);
+  --color-lk-border: var(--lk-border);
+  --color-lk-border-strong: var(--lk-border-strong);
+  --color-lk-ink: var(--lk-ink);
+  --color-lk-ink-muted: var(--lk-ink-muted);
+  --color-lk-ink-subtle: var(--lk-ink-subtle);
+  --color-lk-primary: var(--lk-primary);
+  --color-lk-primary-hover: var(--lk-primary-hover);
+  --color-lk-primary-soft: var(--lk-primary-soft);
+  --color-lk-accent: var(--lk-accent);
+  --color-lk-accent-hover: var(--lk-accent-hover);
+  --color-lk-accent-soft: var(--lk-accent-soft);
+
   --color-sidebar-bg: var(--sidebar-bg);
   --color-sidebar-text: var(--sidebar-text);
   --color-sidebar-border: var(--sidebar-border);
@@ -15,35 +33,41 @@
 }
 
 :root {
-  --section-padding-y: 6rem;
-  --transition-base: all 0.25s ease-in-out;
+  color-scheme: light;
+  --section-padding-y: 5.5rem;
+  --transition-base: 220ms cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Page background - very light gray for card contrast */
-  --theme-background: #f6f8fa;
-  --theme-foreground: #0f172a;
+  /* Architectural Warm Editorial — Light-Only */
+  --lk-bg: #f6f4ef;
+  --lk-surface: #ffffff;
+  --lk-surface-muted: #efece5;
+  --lk-border: #e2ddd3;
+  --lk-border-strong: #c9c2b4;
 
-  /* Sidebar - dark theme */
-  --sidebar-bg: #0f1117;
-  --sidebar-text: #cbd5e1;
-  --sidebar-border: rgba(255,255,255,0.06);
-  --sidebar-hover-bg: rgba(255,255,255,0.06);
-  --sidebar-active-bg: rgba(59,130,246,0.15);
-  --sidebar-active-text: #93c5fd;
-  --sidebar-submenu-bg: rgba(255,255,255,0.03);
-}
+  --lk-ink: #16221f;
+  --lk-ink-muted: #52605c;
+  --lk-ink-subtle: #6e7b77;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --theme-background: #0a0c10;
-    --theme-foreground: #f1f5f9;
-    --sidebar-bg: #07090e;
-    --sidebar-text: #94a3b8;
-    --sidebar-border: rgba(255,255,255,0.05);
-    --sidebar-hover-bg: rgba(255,255,255,0.05);
-    --sidebar-active-bg: rgba(59,130,246,0.2);
-    --sidebar-active-text: #93c5fd;
-    --sidebar-submenu-bg: rgba(255,255,255,0.02);
-  }
+  --lk-primary: #14332d;
+  --lk-primary-hover: #1d473f;
+  --lk-primary-soft: #e6efea;
+
+  --lk-accent: #c87d32;
+  --lk-accent-hover: #ae6a26;
+  --lk-accent-soft: #fbf0e4;
+
+  /* Legacy aliases kept for gradual page migration */
+  --theme-background: var(--lk-bg);
+  --theme-foreground: var(--lk-ink);
+
+  /* Sidebar — Deep Architectural Forest Anchor */
+  --sidebar-bg: #0f2420;
+  --sidebar-text: #cbd7d3;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.06);
+  --sidebar-active-bg: rgba(200, 125, 50, 0.18);
+  --sidebar-active-text: #f6c38a;
+  --sidebar-submenu-bg: rgba(255, 255, 255, 0.03);
 }
 
 html {
@@ -52,23 +76,38 @@ html {
 }
 
 body {
-  background-color: var(--theme-background);
-  color: var(--theme-foreground);
+  background-color: var(--lk-bg);
+  color: var(--lk-ink);
   font-family: var(--font-sans);
+  caret-color: var(--lk-primary);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
-  letter-spacing: -0.02em;
+::selection {
+  background-color: var(--lk-primary-soft);
+  color: var(--lk-primary);
 }
 
-/* Premium custom scrollbar */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  letter-spacing: -0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--lk-primary);
+  outline-offset: 2px;
+}
+
+/* Custom warm-stone scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -76,21 +115,21 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--lk-border-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--lk-ink-subtle);
 }
 
 /* Dark sidebar scrollbar */
 .dark-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .dark-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255,255,255,0.2);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -104,10 +143,64 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Card hover elevation */
 .card-hover {
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
 }
 
 .card-hover:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  box-shadow: 0 10px 26px -8px rgba(20, 51, 45, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Global Print Stylesheet */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 11pt;
+  }
+
+  .no-print,
+  aside[data-app-sidebar],
+  header[data-app-navbar],
+  nav[data-app-nav] {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .overflow-auto,
+  .overflow-x-auto,
+  .max-h-\[65vh\] {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
 }

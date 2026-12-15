@@ -45,7 +45,13 @@
     "rowsPerPage": "Rows per page",
     "actions": "Actions",
     "total_one": "{{count}} item",
-    "total_other": "{{count}} items"
+    "total_other": "{{count}} items",
+    "sortAsc": "Sort ascending",
+    "sortDesc": "Sort descending",
+    "noResultsTitle": "No data found",
+    "noResultsDescription": "No records match the current criteria.",
+    "addLabel": "Add {{title}}",
+    "expandRow": "Toggle row details"
   },
   "confirm": {
     "defaultTitle": "Confirm Action",
@@ -88,5 +94,38 @@
     "success": "Success",
     "failed": "Failed",
     "empty": "-"
+  },
+  "emptyState": {
+    "defaultTitle": "No data yet",
+    "defaultDescription": "Items will appear here once added."
+  },
+  "errorState": {
+    "title": "Failed to load data",
+    "description": "Something went wrong while fetching data from the server. Please try again.",
+    "retry": "Try Again"
+  },
+  "errorBoundary": {
+    "title": "Something went wrong",
+    "description": "The page encountered an unexpected error. Reload the page to continue.",
+    "reload": "Reload Page",
+    "backHome": "Back to Home"
+  },
+  "toast": {
+    "close": "Dismiss notification"
+  },
+  "select": {
+    "placeholder": "Select {{label}}...",
+    "defaultOption": "Option"
+  },
+  "fileInput": {
+    "chooseFile": "Choose File",
+    "dropHint": "Click, drag a file, or paste (Ctrl+V)",
+    "change": "Change",
+    "clear": "Clear selection",
+    "svgNotAllowed": "SVG files are not allowed. Use JPG, PNG, WebP, or PDF.",
+    "unsupportedFormat": "Unsupported file format. Use an image (JPG, PNG, WebP) or PDF.",
+    "imageOnly": "Only image files are allowed for this field.",
+    "pdfOnly": "Only PDF files are allowed for this field.",
+    "maxSize": "File is too large. Maximum {{size}} MB."
   }
 }
