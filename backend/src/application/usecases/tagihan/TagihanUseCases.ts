@@ -280,7 +280,6 @@ export class DeleteTagihanUseCase {
       tagihan.fileBukti,
       tagihan.fileBuktiRefund,
     ].filter(Boolean) as string[];
-    const uniqueFilesToDelete = [...new Set(filesToDelete)];
 
     if (tagihan.ttdData) {
       const ttdObj = tagihan.ttdData as unknown as ITtdData;
@@ -288,6 +287,8 @@ export class DeleteTagihanUseCase {
         if (ttd?.url) filesToDelete.push(ttd.url);
       });
     }
+
+    const uniqueFilesToDelete = [...new Set(filesToDelete)];
 
     for (const url of uniqueFilesToDelete) {
       await this.cloudinaryService

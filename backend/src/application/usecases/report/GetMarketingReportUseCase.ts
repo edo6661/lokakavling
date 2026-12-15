@@ -7,6 +7,11 @@ import type {
   MarketingReportPerusahaanRowDTO,
   MarketingReportFeeItemDTO,
 } from "../../../domain/dtos/MarketingReportDTO.js";
+import {
+  formatWibDate,
+  parseWibDateEnd,
+  parseWibDateStart,
+} from "../../../utils/wibDate.js";
 
 const STATUS_LABEL: Record<string, string> = {
   BOOKED: "Booked",
@@ -36,21 +41,17 @@ function toNumber(value: Prisma.Decimal | number | null | undefined): number {
 }
 
 function toIsoDate(value: Date): string {
-  return value.toISOString().substring(0, 10);
+  return formatWibDate(value);
 }
 
 function parseDateStart(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return parseWibDateStart(value);
 }
 
 function parseDateEnd(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(23, 59, 59, 999);
-  return d;
+  return parseWibDateEnd(value);
 }
 
 function monthLabel(date: Date): string {

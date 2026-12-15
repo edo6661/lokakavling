@@ -5,6 +5,11 @@ import type {
   PenjualanReportFilterDTO,
   PenjualanAgingBucketDTO,
 } from "../../../domain/dtos/PenjualanReportDTO.js";
+import {
+  formatWibDate,
+  parseWibDateEnd,
+  parseWibDateStart,
+} from "../../../utils/wibDate.js";
 
 const TUJUAN_LABEL: Record<string, string> = {
   BOOKING_FEE: "Booking Fee",
@@ -29,28 +34,22 @@ const AGING_BUCKETS = [
 ] as const;
 
 function toIsoDate(value: Date): string {
-  return value.toISOString().substring(0, 10);
+  return formatWibDate(value);
 }
 
 function parseDateStart(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return parseWibDateStart(value);
 }
 
 function parseDateEnd(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(23, 59, 59, 999);
-  return d;
+  return parseWibDateEnd(value);
 }
 
 function daysOverdue(jatuhTempo: Date, today: Date): number {
-  const due = new Date(jatuhTempo);
-  due.setHours(0, 0, 0, 0);
-  const t = new Date(today);
-  t.setHours(0, 0, 0, 0);
+  const due = parseWibDateStart(formatWibDate(jatuhTempo));
+  const t = parseWibDateStart(formatWibDate(today));
   return Math.floor((t.getTime() - due.getTime()) / (1000 * 60 * 60 * 24));
 }
 

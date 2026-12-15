@@ -7,6 +7,7 @@ import type {
   TodayUnitItemDTO,
 } from "../../../domain/dtos/DashboardDTO.js";
 import { buildPenjualanByCaraTahunIni } from "../../../domain/dashboard/dashboardPenjualanBulan.js";
+import { formatWibDate, getTodayWibRange } from "../../../utils/wibDate.js";
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
   CASH_KERAS: "Cash Keras",
@@ -64,14 +65,6 @@ const FULL_MONTH_LABELS = [
   "Desember",
 ];
 
-function dayStart(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
-function dayEnd(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-}
-
 function monthRange(year: number, monthIndex: number): { start: Date; end: Date } {
   const start = new Date(year, monthIndex, 1);
   const end = new Date(year, monthIndex + 1, 0, 23, 59, 59, 999);
@@ -125,8 +118,7 @@ export class GetExecutiveDashboardUseCase {
     const year = now.getFullYear();
     const yearStart = new Date(year, 0, 1);
     const yearEnd = new Date(year, 11, 31, 23, 59, 59, 999);
-    const todayStart = dayStart(now);
-    const todayEnd = dayEnd(now);
+    const { start: todayStart, end: todayEnd } = getTodayWibRange(now);
     const monthStartDate = new Date(year, now.getMonth(), 1);
     const monthEndDate = new Date(year, now.getMonth() + 1, 0, 23, 59, 59, 999);
 
@@ -309,7 +301,7 @@ export class GetExecutiveDashboardUseCase {
       },
     );
 
-    const todayDate = todayStart.toISOString().substring(0, 10);
+    const todayDate = formatWibDate(now);
 
     return {
       year,

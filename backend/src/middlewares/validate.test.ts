@@ -60,4 +60,25 @@ describe("Validate Middleware", () => {
     expect(nextFunction).toHaveBeenCalledTimes(1);
     expect(mockRequest.query).toEqual({ limit: 10 });
   });
+
+  it("harus mempertahankan query hasil parse saat req.query berupa getter Express 5", () => {
+    const schema = {
+      query: z.object({
+        perumahanId: z.coerce.number().int().positive(),
+      }),
+    };
+    const sourceQuery = { perumahanId: "1" };
+    const request = { body: {}, params: {} } as Partial<Request>;
+    Object.defineProperty(request, "query", {
+      get: () => ({ ...sourceQuery }),
+      configurable: true,
+      enumerable: true,
+    });
+
+    const middleware = validate(schema);
+    middleware(request as Request, {} as Response, nextFunction);
+
+    expect(nextFunction).toHaveBeenCalledWith();
+    expect(request.query).toEqual({ perumahanId: 1 });
+  });
 });

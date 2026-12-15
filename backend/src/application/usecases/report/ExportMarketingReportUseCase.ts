@@ -14,19 +14,40 @@ const styleHeaderRow = (worksheet: ExcelJS.Worksheet) => {
   headerRow.height = 22;
 };
 
-const formatCurrencyColumns = (
+const formatNumericColumns = (
   worksheet: ExcelJS.Worksheet,
   columns: number[],
+  numFmt: string,
+  rowRange?: { fromRow: number; toRow: number },
 ) => {
   worksheet.eachRow((row, rowNumber) => {
     if (rowNumber === 1) return;
+    if (rowRange && (rowNumber < rowRange.fromRow || rowNumber > rowRange.toRow)) {
+      return;
+    }
     for (const col of columns) {
       const cell = row.getCell(col);
       if (typeof cell.value === "number") {
-        cell.numFmt = '"Rp"#,##0';
+        cell.numFmt = numFmt;
       }
     }
   });
+};
+
+const formatCurrencyColumns = (
+  worksheet: ExcelJS.Worksheet,
+  columns: number[],
+  rowRange?: { fromRow: number; toRow: number },
+) => {
+  formatNumericColumns(worksheet, columns, '"Rp"#,##0', rowRange);
+};
+
+const formatIntegerColumns = (
+  worksheet: ExcelJS.Worksheet,
+  columns: number[],
+  rowRange?: { fromRow: number; toRow: number },
+) => {
+  formatNumericColumns(worksheet, columns, "#,##0", rowRange);
 };
 
 export class ExportMarketingReportUseCase {
@@ -59,7 +80,8 @@ export class ExportMarketingReportUseCase {
       { metrik: "Fee Sudah Dibayar (Marketing)", nilai: s.feeMarketingSudahDibayar },
       { metrik: "Fee Belum Dibayar", nilai: s.feeBelumDibayar },
     ]);
-    formatCurrencyColumns(summarySheet, [2]);
+    formatIntegerColumns(summarySheet, [2], { fromRow: 2, toRow: 6 });
+    formatCurrencyColumns(summarySheet, [2], { fromRow: 7, toRow: 13 });
 
     const agentSheet = workbook.addWorksheet("Per Agent");
     agentSheet.columns = [
@@ -93,6 +115,7 @@ export class ExportMarketingReportUseCase {
         feeBelum: a.feeBelumDibayar,
       });
     });
+    formatIntegerColumns(agentSheet, [3, 4, 5, 6]);
     formatCurrencyColumns(agentSheet, [8, 9, 10, 11, 12]);
 
     const perusahaanSheet = workbook.addWorksheet("Per Perusahaan");
@@ -113,6 +136,7 @@ export class ExportMarketingReportUseCase {
         feeSudah: p.feeSudahDibayar,
       });
     });
+    formatIntegerColumns(perusahaanSheet, [2, 3]);
     formatCurrencyColumns(perusahaanSheet, [4, 5]);
 
     const feeSheet = workbook.addWorksheet("Detail Fee");

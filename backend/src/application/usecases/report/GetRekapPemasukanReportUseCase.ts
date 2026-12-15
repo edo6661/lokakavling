@@ -17,19 +17,16 @@ import {
 } from "../../../domain/tagihan/tagihanTujuan.js";
 import { parseDpSequenceFromPembayaran } from "../../../domain/tagihan/noTagihan.js";
 import { normalizeTagihanFileBuktiList } from "../../../utils/tagihanBukti.js";
+import { parseWibDateEnd, parseWibDateStart } from "../../../utils/wibDate.js";
 
 function parseDateStart(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return parseWibDateStart(value);
 }
 
 function parseDateEnd(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(23, 59, 59, 999);
-  return d;
+  return parseWibDateEnd(value);
 }
 
 function toOptionalInt(value: unknown): number | undefined {

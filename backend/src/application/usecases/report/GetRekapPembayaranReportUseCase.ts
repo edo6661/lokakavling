@@ -15,6 +15,7 @@ import {
   sumBiayaPph,
   sumNilaiAjb,
 } from "../../../domain/progressPenjualan/progressPenjualanSertifikatUtils.js";
+import { parseWibDateEnd, parseWibDateStart } from "../../../utils/wibDate.js";
 
 const MATERIAL_JENIS: SpkPembayaranJenis[] = [
   "TERMIN_55",
@@ -29,16 +30,12 @@ const MATERIAL_JENIS: SpkPembayaranJenis[] = [
 
 function parseDateStart(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return parseWibDateStart(value);
 }
 
 function parseDateEnd(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(23, 59, 59, 999);
-  return d;
+  return parseWibDateEnd(value);
 }
 
 function toOptionalInt(value: unknown): number | undefined {

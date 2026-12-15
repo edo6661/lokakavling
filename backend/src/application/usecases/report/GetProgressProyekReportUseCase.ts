@@ -13,23 +13,25 @@ import {
   getEffectiveInfraTotalProgress,
 } from "../../../utils/progressProyekCalc.js";
 import { SpkJenis } from "@prisma/client";
+import {
+  formatWibDate,
+  getTodayWibRange,
+  parseWibDateEnd,
+  parseWibDateStart,
+} from "../../../utils/wibDate.js";
 
 function toIsoDate(value: Date): string {
-  return value.toISOString().substring(0, 10);
+  return formatWibDate(value);
 }
 
 function parseDateStart(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(0, 0, 0, 0);
-  return d;
+  return parseWibDateStart(value);
 }
 
 function parseDateEnd(value?: string): Date | undefined {
   if (!value) return undefined;
-  const d = new Date(value);
-  d.setHours(23, 59, 59, 999);
-  return d;
+  return parseWibDateEnd(value);
 }
 
 function tahapanInDateRange(tanggal: Date, start?: Date, end?: Date): boolean {
@@ -389,8 +391,7 @@ export class GetProgressProyekReportUseCase {
       orderBy: { noSpk: "asc" },
     });
 
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const { start: today } = getTodayWibRange();
 
     const infraItems: ProgressProyekInfraItemDTO[] = [];
     let infraProgressSum = 0;

@@ -23,9 +23,15 @@ export const validate = (schemas: ValidationSchemas) => {
       if (schemas.query) {
         const validatedQuery = schemas.query.parse(req.query);
 
-        Object.keys(req.query).forEach((key) => delete req.query[key]);
-
-        Object.assign(req.query, validatedQuery);
+        // Express 5: `req.query` adalah getter yang menghitung ulang setiap akses,
+        // sehingga mutasi tidak bertahan. Timpa dengan properti own agar hasil
+        // parse (angka/enum/default) benar-benar dipakai controller.
+        Object.defineProperty(req, "query", {
+          value: validatedQuery,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
       }
 
       next();
