@@ -1,5 +1,8 @@
 {
   "kavlingStatus": {
+    "AVAILABLE": "Tersedia",
+    "BOOKING": "Booking",
+    "HOLD": "Ditahan",
     "TERSEDIA": "Tersedia",
     "BOOKED": "Booked",
     "TERJUAL": "Terjual",

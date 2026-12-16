@@ -2,14 +2,339 @@
   "title": "Management & Operations",
   "kavling": {
     "title": "Plot Management",
-    "subtitle": "Manage plot inventory, types, pricing, and availability status"
+    "subtitle": "Manage plot inventory, types, pricing, and availability status",
+    "tableTitle": "Plot Inventory",
+    "viewTable": "Table View",
+    "viewSitePlan": "Visual Site Plan",
+    "summaryTitle": "Plot Inventory Summary",
+    "filterTitle": "Filter & Sort",
+    "totalUnit": "Total Units",
+    "filterJenis": "Plot Category",
+    "allJenis": "All Categories",
+    "jenisPerumahan": "Residential",
+    "jenisRuko": "Shophouse",
+    "filterStatus": "Status Filter",
+    "allStatus": "All Statuses",
+    "sortBy": "Sort By",
+    "sortNewest": "Newest (Default)",
+    "sortPriceAsc": "Price: Low to High",
+    "sortPriceDesc": "Price: High to Low",
+    "sortLbDesc": "Building Area: Largest",
+    "sortBlokAsc": "Block: A - Z",
+    "exportExpense": "Export Expenses",
+    "exportExcel": "Export Excel",
+    "exporting": "Exporting...",
+    "searchPlaceholder": "Search block, unit, type, or NOPD...",
+    "cols": {
+      "blok": "Block",
+      "no": "Unit",
+      "jenis": "Category",
+      "tipe": "Type",
+      "lbLt": "BA/LA",
+      "hargaDasar": "Base Price",
+      "dokumen": "Documents",
+      "status": "Status"
+    },
+    "docs": {
+      "pbg": "PBG Document",
+      "pbgFull": "Building Approval (PBG)",
+      "sertifikat": "Land Certificate",
+      "sertifikatFull": "Land Certificate (SHM / HGB)",
+      "nop": "NOP PBB",
+      "nopFull": "Property Tax ID (NOP PBB)",
+      "certIndex": "Land Certificate #{{index}}",
+      "certCount": "{{count}} land certificates",
+      "replaceFile": "Replace File",
+      "uploadFile": "Upload File",
+      "openNewTab": "Open in New Tab",
+      "emptyDoc": "No document uploaded yet",
+      "modalTitle": "Manage Plot Physical Documents",
+      "closeBtn": "Close Documents",
+      "uploadSuccess": "Document uploaded successfully",
+      "invalidFileType": "Only image and PDF formats are allowed"
+    },
+    "expanded": {
+      "buyerInfo": "Buyer Information",
+      "bookerInfo": "Booker Information",
+      "unknown": "Unknown",
+      "phone": "Phone: {{phone}}",
+      "noSaleTitle": "No active buyer yet",
+      "noSaleDesc": "This plot does not have an active booking or sales transaction."
+    },
+    "form": {
+      "addTitle": "Add New Plot",
+      "editTitle": "Edit Plot Data",
+      "sectionInfo": "Plot Information",
+      "perumahan": "Cluster",
+      "selectPerumahan": "Select Cluster",
+      "status": "Plot Status",
+      "jenis": "Plot Category",
+      "certCount": "Land Certificates Count",
+      "cert1": "1 Certificate (Default)",
+      "cert2": "2 Certificates (Multi-Land)",
+      "blok": "Block",
+      "blokPlaceholder": "e.g. A",
+      "nomorUnit": "Unit Number",
+      "nomorUnitPlaceholder": "e.g. 01",
+      "tipe": "Type",
+      "selectTipe": "Select Type",
+      "luasBangunan": "Building Area (m²)",
+      "luasBangunanPlaceholder": "e.g. 48",
+      "luasTanah": "Land Area (m²)",
+      "luasTanahPlaceholder": "e.g. 72",
+      "hargaDasar": "Base Price (Rp)",
+      "rekeningTujuan": "Transfer to Account",
+      "selectRekening": "Select Payment Account (Optional)",
+      "saveBtn": "Save Plot",
+      "savingBtn": "Saving..."
+    },
+    "validation": {
+      "perumahanRequired": "Cluster is required",
+      "blokRequired": "Block is required",
+      "nomorUnitRequired": "Unit number is required",
+      "tipeRequired": "Type is required",
+      "lbInvalid": "Invalid building area",
+      "ltInvalid": "Invalid land area",
+      "hargaInvalid": "Invalid base price"
+    },
+    "messages": {
+      "createSuccess": "Plot created successfully",
+      "updateSuccess": "Plot updated successfully",
+      "deleteConfirm": "Delete plot Block {{blok}} - {{unit}}?",
+      "deleteSuccess": "Plot deleted successfully"
+    },
+    "sitePlan": {
+      "title": "Visual Plot Site Plan",
+      "subtitle": "Plot map grouped by block and availability status · Click any plot for details",
+      "blockPrefix": "Block {{blok}}",
+      "unitCount": "{{count}} units",
+      "availableCount": "{{count}} available",
+      "emptyTitle": "No plots found",
+      "emptyDesc": "Adjust your status filter or add plot data first.",
+      "detailTitle": "Plot Details {{code}}",
+      "editUnit": "Edit Plot"
+    }
   },
   "penjualan": {
     "title": "Sales Management",
     "subtitle": "Manage sales transactions and related documents"
   },
   "auditLog": {
-    "title": "Audit Log",
-    "subtitle": "System data change history"
+    "title": "System Audit Log",
+    "subtitle": "Complete history of data changes, approvals, and deletions across all modules",
+    "cols": {
+      "time": "Timestamp",
+      "user": "Actor (User)",
+      "module": "Module",
+      "entityId": "Document / Entity ID",
+      "action": "Action"
+    },
+    "filters": {
+      "moduleLabel": "Filter Module",
+      "allModules": "All Modules",
+      "actionLabel": "Filter Action",
+      "allActions": "All Actions",
+      "searchPlaceholder": "Search username, module, or ID...",
+      "reset": "Reset Filters"
+    },
+    "diff": {
+      "title": "Data Change Details",
+      "createBadge": "Created Data",
+      "updateBadge": "Field Changes",
+      "deleteBadge": "Deleted Data",
+      "showAllFields": "Show all fields",
+      "showChangedOnly": "Changed fields only",
+      "colField": "Field",
+      "colBefore": "Old Value",
+      "colAfter": "New Value",
+      "colValue": "Value",
+      "noDiffChanges": "No field value differences recorded.",
+      "noDataRecorded": "No change data recorded.",
+      "yes": "Yes",
+      "no": "No",
+      "empty": "-"
+    },
+    "emptyTitle": "No audit logs found",
+    "emptyDesc": "System activity records matching your filters will appear here."
+  },
+  "notaris": {
+    "title": "Notary Management",
+    "subtitle": "Manage notary/PPAT partners, PICs, bank details, and deed (AJB) history",
+    "cols": {
+      "name": "Notary Name",
+      "phone": "Phone / Mobile"
+    },
+    "form": {
+      "addTitle": "Add Notary",
+      "editTitle": "Edit Notary",
+      "mainSection": "Primary Notary Information",
+      "name": "Notary / PPAT Name",
+      "namePlaceholder": "e.g. Notary Budi Hartono, S.H.",
+      "ktp": "ID Number (KTP)",
+      "ktpPlaceholder": "Enter notary ID number",
+      "izin": "Notary License Number",
+      "izinPlaceholder": "Enter license / decree number",
+      "phone": "Phone / Mobile",
+      "phonePlaceholder": "08xxxxxxxxxx",
+      "address": "Full Address (Optional)",
+      "addressPlaceholder": "Enter notary office address",
+      "bankSection": "Bank Account Information (Optional)",
+      "bankName": "Bank Name",
+      "bankNamePlaceholder": "e.g. BCA, Mandiri, BSI",
+      "accountNumber": "Account Number",
+      "accountNumberPlaceholder": "Enter bank account number",
+      "accountHolder": "Account Holder",
+      "accountHolderPlaceholder": "Account owner name",
+      "picSection": "Notary PIC List (Optional)",
+      "picSubtitle": "Add additional contact staff / PIC",
+      "addPic": "Add PIC",
+      "picLabel": "Additional PIC #{{index}}",
+      "picName": "PIC Name",
+      "picNamePlaceholder": "Enter PIC name",
+      "picPhone": "PIC Phone / Mobile",
+      "picAddress": "PIC Address (Optional)",
+      "picAddressPlaceholder": "Enter PIC address",
+      "saveBtn": "Save Data",
+      "savingBtn": "Saving..."
+    },
+    "validation": {
+      "nameRequired": "Notary name is required",
+      "phoneRequired": "Phone number is required"
+    },
+    "messages": {
+      "createSuccess": "Notary added successfully",
+      "updateSuccess": "Notary updated successfully",
+      "deleteConfirm": "Are you sure you want to delete Notary {{name}}?",
+      "deleteSuccess": "Notary deleted successfully"
+    },
+    "detail": {
+      "title": "Notary Details",
+      "sectionInfo": "Notary / PPAT Information",
+      "name": "Notary Name",
+      "ktp": "ID Number (KTP)",
+      "izin": "License / Decree Number",
+      "phone": "Primary Contact / Phone",
+      "address": "Office Address",
+      "bankSection": "Bank Account Information",
+      "picSection": "Additional PIC / Staff List",
+      "ajbSection": "Handled Deeds (AJB) / Plots",
+      "ajbColId": "Sales ID",
+      "ajbColCustomer": "Customer",
+      "ajbColKavling": "Plot",
+      "ajbColFee": "Deed Fee",
+      "ajbEmpty": "No plots handled by this notary yet.",
+      "ajbModalTitle": "Deed (AJB) Transaction Details",
+      "ajbModalTrx": "Sales Transaction No.",
+      "ajbModalCustomer": "Customer / Buyer",
+      "ajbModalKavling": "Purchased Plot / Unit"
+    }
+  },
+  "bank": {
+    "title": "Bank Accounts",
+    "subtitle": "Manage payment destination bank accounts per housing cluster",
+    "cols": {
+      "perumahan": "Cluster",
+      "bankName": "Bank Name",
+      "accountNumber": "Account Number",
+      "accountHolder": "Account Holder"
+    },
+    "form": {
+      "addTitle": "Add Bank Account",
+      "editTitle": "Edit Bank Account",
+      "perumahan": "Assigned Cluster",
+      "bankName": "Bank Name",
+      "bankNamePlaceholder": "e.g. Bank BSI",
+      "accountNumber": "Account Number",
+      "accountNumberPlaceholder": "Enter bank account number",
+      "accountHolder": "Account Holder",
+      "accountHolderPlaceholder": "e.g. PT Loka Properti Nusantara",
+      "saveBtn": "Save Data",
+      "savingBtn": "Saving..."
+    },
+    "validation": {
+      "perumahanRequired": "Cluster is required",
+      "bankNameRequired": "Bank name is required",
+      "accountNumberRequired": "Account number is required",
+      "accountHolderRequired": "Account holder is required"
+    },
+    "messages": {
+      "createSuccess": "Bank account added successfully",
+      "updateSuccess": "Bank account updated successfully",
+      "deleteConfirm": "Are you sure you want to delete {{bank}} - {{account}}?",
+      "deleteSuccess": "Bank account deleted successfully"
+    }
+  },
+  "users": {
+    "title": "User Management",
+    "subtitle": "Manage internal user accounts, access roles, and foreman bank details",
+    "cols": {
+      "username": "Username",
+      "email": "Email",
+      "role": "Role",
+      "createdAt": "Created At"
+    },
+    "form": {
+      "addTitle": "Add New User",
+      "editTitle": "Edit User",
+      "username": "Username",
+      "usernamePlaceholder": "Enter username",
+      "email": "Email",
+      "emailPlaceholder": "email@example.com",
+      "password": "Password",
+      "passwordNew": "New Password (Optional)",
+      "passwordPlaceholder": "Enter password",
+      "passwordEditPlaceholder": "Leave blank to keep current password",
+      "role": "Access Role",
+      "selectRole": "Select Role",
+      "mandorBank": "Bank Name (Foreman)",
+      "mandorBankPlaceholder": "e.g. BCA",
+      "mandorAccount": "Account Number (Foreman)",
+      "mandorAccountPlaceholder": "Enter bank account number",
+      "mandorHolder": "Account Holder (Foreman)",
+      "mandorHolderPlaceholder": "Account owner name",
+      "saveBtn": "Save Data",
+      "savingBtn": "Saving..."
+    },
+    "validation": {
+      "usernameRequired": "Username is required",
+      "emailRequired": "Email is required",
+      "passwordRequired": "Password is required for new users",
+      "roleRequired": "Role is required",
+      "mandorBankRequired": "Bank name is required for foreman",
+      "mandorAccountRequired": "Account number is required for foreman",
+      "mandorHolderRequired": "Account holder is required for foreman"
+    },
+    "messages": {
+      "createSuccess": "User created successfully",
+      "updateSuccess": "User updated successfully",
+      "deleteConfirm": "Are you sure you want to delete user {{username}}?",
+      "deleteSuccess": "User deleted successfully"
+    }
+  },
+  "rolePermission": {
+    "title": "Role-Based Access Control (RBAC)",
+    "subtitle": "Configure module access permissions per role (Super Admin only)",
+    "tableTitle": "System Roles",
+    "exportDbBtn": "Export Database Excel",
+    "exportingDbBtn": "Preparing Excel...",
+    "exportDbConfirm": "Export all database tables into 1 Excel file (1 sheet per table)? This may take a few seconds.",
+    "exportDbSuccess": "Database export downloaded successfully",
+    "cols": {
+      "role": "System Role",
+      "action": "Configuration"
+    },
+    "configureBtn": "Configure Module Access",
+    "modalTitle": "Access Permissions — {{role}}",
+    "matrix": {
+      "module": "Module / Resource",
+      "read": "Read",
+      "create": "Create",
+      "update": "Update",
+      "delete": "Delete",
+      "grantAll": "Grant All"
+    },
+    "saveBtn": "Save Configuration",
+    "savingBtn": "Saving...",
+    "saveSuccess": "Permissions for role {{role}} updated successfully"
   }
 }

@@ -1,77 +1,79 @@
-import type { BlokHeatmapItem } from '../../services/dashboard.service';
-import { STATUS_COLORS } from './dashboardTheme';
 import { MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import type { BlokHeatmapItem } from '../../services/dashboard.service';
+import EmptyState from '../shared/EmptyState';
 
 interface BlokHeatmapProps {
   data: BlokHeatmapItem[];
   onBlokClick?: (blok: string) => void;
 }
 
-function getHeatColor(soldPercent: number): { bg: string; text: string; subtext: string } {
-  if (soldPercent >= 80) return { bg: '#1e293b', text: 'text-white', subtext: 'text-white/70' };
-  if (soldPercent >= 60) return { bg: '#2563eb', text: 'text-white', subtext: 'text-white/70' };
-  if (soldPercent >= 40) return { bg: '#60a5fa', text: 'text-white', subtext: 'text-white/80' };
-  if (soldPercent >= 20) return { bg: '#bfdbfe', text: 'text-blue-900', subtext: 'text-blue-700' };
-  return { bg: '#eff6ff', text: 'text-blue-800', subtext: 'text-blue-600' };
+function getHeatColor(soldPercent: number): { bg: string; text: string; subtext: string; border: string } {
+  if (soldPercent >= 80) return { bg: '#14332D', text: 'text-white', subtext: 'text-white/80', border: '#0F2420' };
+  if (soldPercent >= 60) return { bg: '#1B6B4F', text: 'text-white', subtext: 'text-white/80', border: '#14523C' };
+  if (soldPercent >= 40) return { bg: '#C87D32', text: 'text-white', subtext: 'text-white/85', border: '#AE6A26' };
+  if (soldPercent >= 20) return { bg: '#FEF4E6', text: 'text-[#9E5810]', subtext: 'text-[#9E5810]', border: '#F3D4A8' };
+  return { bg: '#E8F5EE', text: 'text-[#1B6B4F]', subtext: 'text-[#1B6B4F]', border: '#B8DFCA' };
 }
 
 const LEGEND_STEPS = [0, 20, 40, 60, 80];
 
 export default function BlokHeatmap({ data, onBlokClick }: BlokHeatmapProps) {
+  const { t } = useTranslation('dashboard');
+
   if (data.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-100/80 p-8 flex flex-col items-center justify-center min-h-[200px]">
-        <MapPin size={28} className="text-slate-200 mb-3" />
-        <p className="text-slate-400 text-[13px] font-medium">Belum ada data kavling per blok</p>
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] p-6">
+        <EmptyState
+          icon={MapPin}
+          title={t('charts.blokHeatmapEmpty')}
+        />
       </div>
     );
   }
 
-  const maxTotal = Math.max(...data.map((d) => d.total));
-
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-100/80 overflow-hidden">
-      {/* Header */}
-      <div className="px-6 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100">
-        <h3 className="font-bold text-slate-900 text-[14px] tracking-tight">
-          Heatmap Kepadatan Blok
+    <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
+      <div className="px-5 py-4 bg-[#F6F4EF]/60 border-b border-[#E2DDD3]">
+        <h3 className="font-bold text-[#16221F] text-sm tracking-tight">
+          {t('charts.blokHeatmapTitle')}
         </h3>
-        <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
-          Intensitas warna = % terjual per blok · Klik untuk detail
+        <p className="text-xs text-[#52605C] mt-0.5 font-medium">
+          {t('charts.blokHeatmapSubtitle')}
         </p>
-        <p className="text-[11px] text-blue-600 font-bold mt-1.5 flex items-center gap-1.5">
-          <span className="w-1 h-1 rounded-full bg-blue-500 shrink-0" />
-          Blok dengan stok tersedia tinggi? Prioritaskan promosi di blok tersebut
+        <p className="text-xs text-[#1B6B4F] font-semibold mt-1.5">
+          {t('charts.blokHeatmapHint')}
         </p>
       </div>
 
-      {/* Grid */}
       <div className="p-5">
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5">
           {data.map((blok) => {
             const heat = getHeatColor(blok.soldPercent);
-            const sizeScale = 0.75 + (blok.total / maxTotal) * 0.25;
-
             return (
               <button
                 key={blok.blok}
+                type="button"
                 onClick={() => onBlokClick?.(blok.blok)}
-                className="group relative rounded-xl p-3 text-left transition-all duration-200 hover:scale-105 hover:shadow-lg cursor-pointer border border-white/20"
+                className="group rounded-[12px] p-3 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md cursor-pointer border"
                 style={{
                   backgroundColor: heat.bg,
-                  opacity: sizeScale,
+                  borderColor: heat.border,
                 }}
-                title={`Blok ${blok.blok}: ${blok.terjual}/${blok.total} terjual (${blok.soldPercent}%)`}
+                title={t('charts.blokTooltip', {
+                  blok: blok.blok,
+                  terjual: blok.terjual,
+                  total: blok.total,
+                  pct: blok.soldPercent,
+                })}
               >
-                {/* Shine on hover */}
-                <div className="absolute inset-0 rounded-xl bg-white/0 group-hover:bg-white/10 transition-colors duration-200" />
-                <p className={`text-[13px] font-black leading-none ${heat.text}`}>
+                <p className={`text-sm font-extrabold leading-none ${heat.text}`}>
                   {blok.blok}
                 </p>
-                <p className={`text-[11px] font-bold mt-1 ${heat.subtext}`}>
+                <p className={`text-xs font-bold tabular-nums mt-1.5 ${heat.subtext}`}>
                   {blok.terjual}/{blok.total}
                 </p>
-                <p className={`text-[9px] font-semibold mt-0.5 ${heat.subtext}`}>
+                <p className={`text-[11px] font-semibold tabular-nums mt-0.5 ${heat.subtext}`}>
                   {blok.soldPercent}%
                 </p>
               </button>
@@ -80,44 +82,25 @@ export default function BlokHeatmap({ data, onBlokClick }: BlokHeatmapProps) {
         </div>
       </div>
 
-      {/* Legend footer */}
-      <div className="px-5 py-3 border-t border-slate-100 flex flex-wrap items-center gap-5 bg-slate-50/50">
-        {/* Heat scale */}
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] text-slate-400 font-black uppercase tracking-wider">
-            % Terjual
+      <div className="px-5 py-3 border-t border-[#E2DDD3] flex flex-wrap items-center gap-4 bg-[#F6F4EF]/40">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] text-[#52605C] font-bold uppercase tracking-wider">
+            {t('charts.soldPctLabel')}
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {LEGEND_STEPS.map((pct) => {
               const heat = getHeatColor(pct + 10);
               return (
                 <div key={pct} className="flex items-center gap-1">
                   <div
-                    className="w-5 h-5 rounded-md border border-white shadow-sm"
-                    style={{ backgroundColor: heat.bg }}
+                    className="w-4 h-4 rounded border"
+                    style={{ backgroundColor: heat.bg, borderColor: heat.border }}
                   />
-                  <span className="text-[9px] text-slate-400 font-semibold">{pct}%</span>
+                  <span className="text-[11px] text-[#52605C] font-semibold tabular-nums">{pct}%</span>
                 </div>
               );
             })}
           </div>
-        </div>
-
-        {/* Status legend */}
-        <div className="flex items-center gap-3 ml-auto">
-          {Object.entries({
-            Tersedia: STATUS_COLORS.AVAILABLE,
-            Booking: STATUS_COLORS.BOOKING,
-            Hold: STATUS_COLORS.HOLD,
-          }).map(([label, color]) => (
-            <span key={label} className="flex items-center gap-1.5 text-[10px] text-slate-500 font-semibold">
-              <span
-                className="w-2.5 h-2.5 rounded-full border border-white shadow-sm"
-                style={{ backgroundColor: color }}
-              />
-              {label}
-            </span>
-          ))}
         </div>
       </div>
     </div>

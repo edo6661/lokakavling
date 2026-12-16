@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface KpiComparison {
   changePercent: number | null;
@@ -19,28 +20,16 @@ interface KpiCardProps {
 
 const severityConfig = {
   normal: {
-    iconGradient: 'from-blue-500 to-blue-600',
-    iconShadow: 'shadow-blue-400/25',
-    accentBar: 'bg-gradient-to-b from-blue-500 to-blue-600',
-    actionBg: 'bg-slate-50 text-slate-600 hover:bg-slate-100',
-    actionDot: 'bg-slate-400',
-    ring: 'ring-blue-100',
+    iconWell: 'bg-[#E6EFEA] text-[#14332D]',
+    borderHover: 'hover:border-[#C9C2B4]',
   },
   warning: {
-    iconGradient: 'from-amber-400 to-orange-500',
-    iconShadow: 'shadow-amber-400/25',
-    accentBar: 'bg-gradient-to-b from-amber-400 to-orange-500',
-    actionBg: 'bg-amber-50 text-amber-700 hover:bg-amber-100',
-    actionDot: 'bg-amber-400',
-    ring: 'ring-amber-100',
+    iconWell: 'bg-[#FEF4E6] text-[#9E5810]',
+    borderHover: 'hover:border-[#F3D4A8]',
   },
   critical: {
-    iconGradient: 'from-red-500 to-rose-600',
-    iconShadow: 'shadow-red-400/25',
-    accentBar: 'bg-gradient-to-b from-red-500 to-rose-600',
-    actionBg: 'bg-red-50 text-red-700 hover:bg-red-100',
-    actionDot: 'bg-red-400',
-    ring: 'ring-red-100',
+    iconWell: 'bg-[#FCECEB] text-[#B43C32]',
+    borderHover: 'hover:border-[#F2C0BC]',
   },
 };
 
@@ -49,11 +38,12 @@ export default function KpiCard({
   value,
   subtitle,
   comparison,
-  comparisonLabel = 'vs bulan lalu',
+  comparisonLabel,
   severity = 'normal',
   icon: Icon,
   onClick,
 }: KpiCardProps) {
+  const { t } = useTranslation('dashboard');
   const config = severityConfig[severity];
 
   const TrendIcon =
@@ -65,75 +55,51 @@ export default function KpiCard({
 
   const trendStyle =
     comparison?.trend === 'up'
-      ? 'text-emerald-700 bg-emerald-50 ring-1 ring-emerald-200'
+      ? 'text-[#1B6B4F] bg-[#E8F5EE] border border-[#B8DFCA]'
       : comparison?.trend === 'down'
-        ? 'text-red-700 bg-red-50 ring-1 ring-red-200'
-        : 'text-slate-500 bg-slate-100';
+        ? 'text-[#B43C32] bg-[#FCECEB] border border-[#F2C0BC]'
+        : 'text-[#52605C] bg-[#EFECE5] border border-[#E2DDD3]';
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`
-        group relative w-full text-left bg-white rounded-2xl border border-slate-100
-        hover:border-slate-200 hover:shadow-lg hover:shadow-slate-200/60
-        hover:-translate-y-0.5 transition-all duration-200 cursor-pointer
-        overflow-hidden flex flex-col shadow-sm shadow-slate-100/80
-        ring-1 ${config.ring}
-      `}
+      className={`group relative w-full text-left bg-white rounded-[14px] border border-[#E2DDD3] ${config.borderHover} hover:shadow-[0_12px_28px_-14px_rgba(20,51,45,0.18)] transition-all duration-200 cursor-pointer flex flex-col justify-between p-5`}
     >
-      {/* Left accent bar */}
-      <div className={`absolute top-0 left-0 bottom-0 w-1 ${config.accentBar} rounded-l-2xl`} />
-
-      {/* Top hover shimmer */}
-      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-      <div className="flex-1 px-5 pt-5 pb-3">
-        {/* Icon + trend badge row */}
-        <div className="flex items-start justify-between mb-4">
-          <div
-            className={`
-              w-11 h-11 rounded-xl bg-gradient-to-br ${config.iconGradient}
-              flex items-center justify-center shadow-lg ${config.iconShadow}
-              group-hover:scale-110 transition-transform duration-200
-            `}
-          >
-            <Icon size={19} className="text-white" strokeWidth={2} />
-          </div>
-
-          {comparison && comparison.changePercent !== null && (
-            <span
-              className={`flex items-center gap-0.5 text-[11px] font-black px-2 py-1 rounded-full ${trendStyle}`}
-            >
-              <TrendIcon size={11} strokeWidth={2.5} />
-              {comparison.changePercent > 0 ? '+' : ''}
-              {comparison.changePercent}%
-            </span>
-          )}
+      <div className="flex items-start justify-between gap-3 mb-4">
+        <div
+          className={`w-10 h-10 rounded-[10px] ${config.iconWell} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
+        >
+          <Icon size={18} strokeWidth={2} aria-hidden="true" />
         </div>
 
-        {/* Label */}
-        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.15em] mb-1.5">
-          {title}
-        </p>
-
-        {/* Value */}
-        <p className="text-[22px] font-black text-slate-900 leading-none tracking-tight">
-          {value}
-        </p>
-
-        {/* Subtitle */}
-        {subtitle && (
-          <p className="text-[11px] text-slate-400 mt-2 font-semibold">{subtitle}</p>
-        )}
-
-        {/* Comparison label */}
-        {comparison && (
-          <p className="text-[10px] text-slate-300 mt-1 font-medium">{comparisonLabel}</p>
+        {comparison && comparison.changePercent !== null && (
+          <span
+            className={`inline-flex items-center gap-0.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${trendStyle}`}
+          >
+            <TrendIcon size={12} strokeWidth={2.5} aria-hidden="true" />
+            {comparison.changePercent > 0 ? '+' : ''}
+            {comparison.changePercent}%
+          </span>
         )}
       </div>
 
-
+      <div>
+        <p className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1">
+          {title}
+        </p>
+        <p className="text-2xl font-extrabold text-[#16221F] tabular-nums tracking-tight leading-tight">
+          {value}
+        </p>
+        {subtitle && (
+          <p className="text-xs text-[#6E7B77] mt-1 font-medium">{subtitle}</p>
+        )}
+        {comparison && comparison.changePercent !== null && (
+          <p className="text-[11px] text-[#6E7B77] mt-1.5">
+            {comparisonLabel ?? t('cards.vsLastMonth')}
+          </p>
+        )}
+      </div>
     </button>
   );
 }

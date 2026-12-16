@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from '../shared/Modal';
-import PageLoader from '../../pages/PageLoader';
+import { TableSkeleton } from '../shared/Skeleton';
 import type {
   DashboardDrilldownMode,
   DrilldownItem,
@@ -42,6 +43,7 @@ export default function DashboardDrilldownModal({
   penjualanBulanCara,
   onPenjualanBulanCaraChange,
 }: DashboardDrilldownModalProps) {
+  const { t } = useTranslation('dashboard');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const isPendapatan = mode === 'pendapatan';
 
@@ -135,18 +137,18 @@ export default function DashboardDrilldownModal({
             {isPenjualanTable && penjualanBulanCara ? (
               <div className="mb-4">{penjualanTableShell(null)}</div>
             ) : null}
-            <PageLoader />
+            <TableSkeleton rows={4} cols={4} />
           </div>
         ) : items.length > 0 ? (
           <div>
             <div className="flex items-center justify-between mb-4">
-              <span className="text-[11px] text-slate-400 font-semibold">
-                {items.length} {entityLabel} ditemukan
-                {items.length >= 50 ? ' · menampilkan 50 teratas' : ''}
+              <span className="text-[11px] text-[#52605C] font-semibold">
+                {t('drilldown.foundCount', { count: items.length, entity: entityLabel })}
+                {items.length >= 50 ? t('drilldown.top50') : ''}
               </span>
               {!isPendapatan && onItemClick && (
-                <span className="text-[10px] text-blue-600 font-bold px-2.5 py-1 bg-blue-50 rounded-full">
-                  Klik baris untuk buka halaman
+                <span className="text-[11px] text-[#14332D] font-bold px-2.5 py-1 bg-[#E6EFEA] rounded-full">
+                  {t('drilldown.clickRowHint')}
                 </span>
               )}
             </div>

@@ -1,5 +1,8 @@
 {
   "kavlingStatus": {
+    "AVAILABLE": "Available",
+    "BOOKING": "Booking",
+    "HOLD": "On Hold",
     "TERSEDIA": "Available",
     "BOOKED": "Booked",
     "TERJUAL": "Sold",

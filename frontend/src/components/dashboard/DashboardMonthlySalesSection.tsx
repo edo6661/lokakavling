@@ -1,4 +1,5 @@
 import { Banknote, Building2, CalendarDays, Landmark, LayoutGrid } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { PenjualanBulanCaraPembayaran, PenjualanPeriodeSummary } from '../../services/dashboard.service';
 import { formatPenjualanPeriodeLabel } from '../../utils/penjualanPeriode';
 import KpiCard from './KpiCard';
@@ -29,35 +30,34 @@ export default function DashboardMonthlySalesSection({
   isLoadingCounts,
   onCaraClick,
 }: DashboardMonthlySalesSectionProps) {
+  const { t } = useTranslation('dashboard');
   const counts = summary ?? EMPTY_SUMMARY;
   const periodLabel = formatPenjualanPeriodeLabel(dateFrom, dateTo);
-  const periodTitle = `Penjualan ${periodLabel}`;
+  const periodTitle = t('monthlySales.periodTitle', { period: periodLabel });
+  const unitSuffix = t('unitSuffix');
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-100/80 overflow-hidden">
-      <div className="h-1 w-full bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-500" />
-
-      <div className="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
+      <div className="px-5 py-4 border-b border-[#E2DDD3] bg-[#F6F4EF]/60 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-          <h3 className="font-bold text-slate-900 text-[14px] tracking-tight">
-            Penjualan Bulanan
+          <h3 className="font-bold text-[#16221F] text-sm tracking-tight">
+            {t('monthlySales.title')}
           </h3>
-          <p className="text-[11px] text-slate-400 mt-1 font-medium">
-            Unit terjual per cara pembayaran berdasarkan tanggal transaksi dibuat. Klik
-            kartu untuk lihat daftar customer.
+          <p className="text-xs text-[#52605C] mt-1 font-medium">
+            {t('monthlySales.subtitle')}
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-end gap-3 shrink-0">
-          <div className="flex items-center gap-2 text-slate-400 pb-2 sm:pb-0">
-            <CalendarDays size={14} />
+          <div className="hidden sm:flex items-center gap-2 text-[#6E7B77] pb-2">
+            <CalendarDays size={15} aria-hidden="true" />
           </div>
           <div>
             <label
               htmlFor="dashboard-sales-date-from"
-              className="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1"
+              className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1"
             >
-              Dari tanggal
+              {t('monthlySales.dateFrom')}
             </label>
             <input
               id="dashboard-sales-date-from"
@@ -65,15 +65,15 @@ export default function DashboardMonthlySalesSection({
               value={dateFrom}
               max={dateTo || undefined}
               onChange={(event) => onDateFromChange(event.target.value)}
-              className="w-full sm:w-auto px-3 py-2 text-[12px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+              className="w-full sm:w-auto px-3 py-2 text-xs font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#14332D]/15 focus:border-[#14332D]"
             />
           </div>
           <div>
             <label
               htmlFor="dashboard-sales-date-to"
-              className="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1"
+              className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1"
             >
-              Sampai tanggal
+              {t('monthlySales.dateTo')}
             </label>
             <input
               id="dashboard-sales-date-to"
@@ -81,47 +81,47 @@ export default function DashboardMonthlySalesSection({
               value={dateTo}
               min={dateFrom || undefined}
               onChange={(event) => onDateToChange(event.target.value)}
-              className="w-full sm:w-auto px-3 py-2 text-[12px] font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+              className="w-full sm:w-auto px-3 py-2 text-xs font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] focus:outline-none focus:ring-2 focus:ring-[#14332D]/15 focus:border-[#14332D]"
             />
           </div>
         </div>
       </div>
 
       <div className="px-5 py-4">
-        <p className="text-[11px] text-slate-500 mb-4 font-semibold">
+        <p className="text-xs text-[#52605C] mb-4 font-semibold">
           {periodLabel}:{' '}
-          <span className="text-slate-800">
-            {isLoadingCounts ? '…' : counts.semua} unit
+          <span className="text-[#16221F] tabular-nums font-bold">
+            {isLoadingCounts ? '…' : counts.semua} {t('unitLower')}
           </span>{' '}
-          terjual
+          {t('monthlySales.soldCount')}
         </p>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <KpiCard
-            title="Semua"
-            value={isLoadingCounts ? '…' : `${counts.semua} Unit`}
-            subtitle={`Seluruh penjualan — ${periodLabel}`}
+            title={t('monthlySales.all')}
+            value={isLoadingCounts ? '…' : `${counts.semua} ${unitSuffix}`}
+            subtitle={t('monthlySales.allSubtitle', { period: periodLabel })}
             icon={LayoutGrid}
             onClick={() => onCaraClick('SEMUA', periodTitle)}
           />
           <KpiCard
-            title="KPR"
-            value={isLoadingCounts ? '…' : `${counts.kpr} Unit`}
-            subtitle={`Penjualan KPR — ${periodLabel}`}
+            title={t('monthlySales.kpr')}
+            value={isLoadingCounts ? '…' : `${counts.kpr} ${unitSuffix}`}
+            subtitle={t('monthlySales.kprSubtitle', { period: periodLabel })}
             icon={Landmark}
             onClick={() => onCaraClick('KPR', periodTitle)}
           />
           <KpiCard
-            title="Cash Bertahap"
-            value={isLoadingCounts ? '…' : `${counts.cashBertahap} Unit`}
-            subtitle={`Penjualan cash bertahap — ${periodLabel}`}
+            title={t('monthlySales.cashBertahap')}
+            value={isLoadingCounts ? '…' : `${counts.cashBertahap} ${unitSuffix}`}
+            subtitle={t('monthlySales.cashBertahapSubtitle', { period: periodLabel })}
             icon={Building2}
             onClick={() => onCaraClick('CASH_BERTAHAP', periodTitle)}
           />
           <KpiCard
-            title="Cash Keras"
-            value={isLoadingCounts ? '…' : `${counts.cashKeras} Unit`}
-            subtitle={`Penjualan cash keras — ${periodLabel}`}
+            title={t('monthlySales.cashKeras')}
+            value={isLoadingCounts ? '…' : `${counts.cashKeras} ${unitSuffix}`}
+            subtitle={t('monthlySales.cashKerasSubtitle', { period: periodLabel })}
             icon={Banknote}
             onClick={() => onCaraClick('CASH_KERAS', periodTitle)}
           />

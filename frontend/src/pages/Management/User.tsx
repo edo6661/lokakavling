@@ -1,35 +1,51 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import React, { useState } from "react";
-import { useAuth } from "../../context/AuthContext";
-import DataTable from "../../components/shared/DataTable";
-import Modal from "../../components/shared/Modal";
-import Input from "../../components/shared/Input";
-import Select from "../../components/shared/Select";
-import PageLoader from "../PageLoader";
-import { formatDate } from "../../utils/formatters";
+import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
+import DataTable from '../../components/shared/DataTable';
+import Modal from '../../components/shared/Modal';
+import Input from '../../components/shared/Input';
+import Select from '../../components/shared/Select';
+import QueryErrorState from '../../components/shared/QueryErrorState';
 import {
   useGetUsers,
   useCreateUser,
   useUpdateUser,
   useDeleteUser,
-} from "../../hooks/queries/useUser";
-import type { UserData, CreateUserDTO } from "../../services/user.service";
-import { handleApiError } from "../../utils/errorHandler";
+} from '../../hooks/queries/useUser';
+import type { UserData, CreateUserDTO } from '../../services/user.service';
+import { handleApiError } from '../../utils/errorHandler';
+import { formatDateLocale } from '../../utils/i18nFormatters';
 
-const initialFormState: CreateUserDTO & { id: number | "" } = {
-  id: "",
-  username: "",
-  email: "",
-  password: "",
-  role: "",
+const initialFormState: CreateUserDTO & { id: number | '' } = {
+  id: '',
+  username: '',
+  email: '',
+  password: '',
+  role: '',
   mandor: undefined,
 };
 
+const ROLE_BADGE_CLASS: Record<string, string> = {
+  SUPERADMIN: 'bg-[#14332D] text-white border-[#14332D]',
+  ADMIN: 'bg-[#EAF2F8] text-[#23537D] border-[#BDD6EA]',
+  FINANCE: 'bg-[#E8F5EE] text-[#1B6B4F] border-[#B8DFCA]',
+  MARKETING: 'bg-[#FEF4E6] text-[#9E5810] border-[#F3D4A8]',
+  BANK: 'bg-[#E6EFEA] text-[#14332D] border-[#B8DFCA]',
+  MANDOR: 'bg-[#FBF0E4] text-[#9E5810] border-[#F3D4A8]',
+  PENGAWAS: 'bg-[#EAF2F8] text-[#23537D] border-[#BDD6EA]',
+};
+
 const UserManagement = () => {
+  const { t, i18n } = useTranslation(['management', 'enums', 'common']);
+  const lang = i18n.language?.startsWith('en') ? 'en' : 'id';
+  const toast = useToast();
+  const confirm = useConfirm();
   const { user } = useAuth();
 
-  // 1. SEMUA HOOKS HARUS DIPANGGIL DI ATAS (TIDAK BOLEH ADA RETURN SEBELUM INI)
-  const { data: usersData, isLoading } = useGetUsers({ limit: 100 });
+  const { data: usersData, isLoading, isError, refetch } = useGetUsers({ limit: 100 });
   const usersList = usersData?.items || [];
 
   const createMutation = useCreateUser();
@@ -41,38 +57,42 @@ const UserManagement = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isEditing, setIsEditing] = useState(false);
 
-  // 2. RBAC Check menggunakan useEffect
-  // useEffect(() => {
-  //   if (user && user.role !== "SUPERADMIN") {
-  //     navigate("/", { replace: true });
-  //   }
-  // }, [user, navigate]);
-
-  // 3. Early return MENCEGAH render UI jika bukan SUPERADMIN
-  if (user?.role !== "SUPERADMIN") {
+  if (user?.role !== 'SUPERADMIN') {
     return null;
   }
 
   const columns = [
-    { header: "Username", accessor: "username", render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
-    { header: "Email", accessor: "email" },
     {
-      header: "Role",
-      accessor: "role",
+      header: t('management:users.cols.username'),
+      accessor: 'username',
+      sortable: true,
+      render: (val: string) => <span className="font-bold text-[#16221F]">{val}</span>,
+    },
+    { header: t('management:users.cols.email'), accessor: 'email', sortable: true },
+    {
+      header: t('management:users.cols.role'),
+      accessor: 'role',
+      sortable: true,
       render: (val: string) => {
-        let bgClass = "bg-slate-100 text-slate-700 border-slate-200";
-        if (val === "SUPERADMIN") bgClass = "bg-purple-100 text-purple-800 border-purple-200";
-        if (val === "ADMIN") bgClass = "bg-blue-100 text-blue-800 border-blue-200";
-        if (val === "FINANCE") bgClass = "bg-emerald-100 text-emerald-800 border-emerald-200";
-        if (val === "MARKETING") bgClass = "bg-amber-100 text-amber-800 border-amber-200";
-        if (val === "BANK") bgClass = "bg-teal-100 text-teal-800 border-teal-200";
-        if (val === "MANDOR") bgClass = "bg-orange-100 text-orange-800 border-orange-200";
-        if (val === "PENGAWAS") bgClass = "bg-sky-100 text-sky-800 border-sky-200";
-
-        return <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider font-bold border ${bgClass}`}>{val}</span>;
+        const badgeClass =
+          ROLE_BADGE_CLASS[val] ?? 'bg-[#EFECE5] text-[#4E5753] border-[#D7D2C7]';
+        return (
+          <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}`}>
+            {t(`enums:role.${val}`, { defaultValue: val })}
+          </span>
+        );
       },
     },
-    { header: "Tanggal Dibuat", accessor: "createdAt", render: (val: string) => formatDate(val) },
+    {
+      header: t('management:users.cols.createdAt'),
+      accessor: 'createdAt',
+      sortable: true,
+      render: (val: string) => (
+        <span className="tabular-nums text-xs text-[#52605C]">
+          {formatDateLocale(val, undefined, lang)}
+        </span>
+      ),
+    },
   ];
 
   const openModal = (item?: UserData) => {
@@ -81,7 +101,7 @@ const UserManagement = () => {
         id: item.id,
         username: item.username,
         email: item.email,
-        password: "",
+        password: '',
         role: item.role,
         mandor: item.mandor
           ? {
@@ -123,9 +143,9 @@ const UserManagement = () => {
     setFormData((prev) => ({
       ...prev,
       mandor: {
-        namaBank: prev.mandor?.namaBank ?? "",
-        noRekening: prev.mandor?.noRekening ?? "",
-        atasNamaRekening: prev.mandor?.atasNamaRekening ?? "",
+        namaBank: prev.mandor?.namaBank ?? '',
+        noRekening: prev.mandor?.noRekening ?? '',
+        atasNamaRekening: prev.mandor?.atasNamaRekening ?? '',
         [name]: value,
       },
     }));
@@ -141,14 +161,22 @@ const UserManagement = () => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.username.trim()) newErrors.username = "Username wajib diisi";
-    if (!formData.email.trim()) newErrors.email = "Email wajib diisi";
-    if (!isEditing && !formData.password?.trim()) newErrors.password = "Password wajib diisi untuk user baru";
-    if (!formData.role.trim()) newErrors.role = "Role wajib dipilih";
-    if (formData.role === "MANDOR") {
-      if (!formData.mandor?.namaBank?.trim()) newErrors.namaBank = "Nama bank wajib diisi untuk mandor";
-      if (!formData.mandor?.noRekening?.trim()) newErrors.noRekening = "Nomor rekening wajib diisi untuk mandor";
-      if (!formData.mandor?.atasNamaRekening?.trim()) newErrors.atasNamaRekening = "Atas nama rekening wajib diisi untuk mandor";
+    if (!formData.username.trim()) newErrors.username = t('management:users.validation.usernameRequired');
+    if (!formData.email.trim()) newErrors.email = t('management:users.validation.emailRequired');
+    if (!isEditing && !formData.password?.trim()) {
+      newErrors.password = t('management:users.validation.passwordRequired');
+    }
+    if (!formData.role.trim()) newErrors.role = t('management:users.validation.roleRequired');
+    if (formData.role === 'MANDOR') {
+      if (!formData.mandor?.namaBank?.trim()) {
+        newErrors.namaBank = t('management:users.validation.mandorBankRequired');
+      }
+      if (!formData.mandor?.noRekening?.trim()) {
+        newErrors.noRekening = t('management:users.validation.mandorAccountRequired');
+      }
+      if (!formData.mandor?.atasNamaRekening?.trim()) {
+        newErrors.atasNamaRekening = t('management:users.validation.mandorHolderRequired');
+      }
     }
 
     setErrors(newErrors);
@@ -167,63 +195,84 @@ const UserManagement = () => {
     if (formData.password) {
       payload.password = formData.password;
     }
-    if (formData.role === "MANDOR") {
+    if (formData.role === 'MANDOR') {
       payload.mandor = {
-        namaBank: formData.mandor?.namaBank?.trim() ?? "",
-        noRekening: formData.mandor?.noRekening?.trim() ?? "",
-        atasNamaRekening: formData.mandor?.atasNamaRekening?.trim() ?? "",
+        namaBank: formData.mandor?.namaBank?.trim() ?? '',
+        noRekening: formData.mandor?.noRekening?.trim() ?? '',
+        atasNamaRekening: formData.mandor?.atasNamaRekening?.trim() ?? '',
       };
     }
 
     try {
-      if (isEditing && formData.id !== "") {
+      if (isEditing && formData.id !== '') {
         await updateMutation.mutateAsync({ id: formData.id as number, data: payload });
+        toast.success(t('management:users.messages.updateSuccess'));
       } else {
         await createMutation.mutateAsync(payload as CreateUserDTO);
+        toast.success(t('management:users.messages.createSuccess'));
       }
       closeModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       const { message, errors: backendErrors } = handleApiError(error);
-
       if (backendErrors && Array.isArray(backendErrors)) {
         const fieldErrors: Record<string, string> = {};
         backendErrors.forEach((err: { field: string; message: string }) => {
           const mappedField =
-            err.field === "mandor.namaBank"
-              ? "namaBank"
-              : err.field === "mandor.noRekening"
-                ? "noRekening"
-                : err.field === "mandor.atasNamaRekening"
-                  ? "atasNamaRekening"
+            err.field === 'mandor.namaBank'
+              ? 'namaBank'
+              : err.field === 'mandor.noRekening'
+                ? 'noRekening'
+                : err.field === 'mandor.atasNamaRekening'
+                  ? 'atasNamaRekening'
                   : err.field;
           fieldErrors[mappedField] = err.message;
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('common:errors.unexpected'));
       }
     }
   };
 
   const handleDelete = async (item: UserData) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus user ${item.username}?`)) {
-      try {
-        await deleteMutation.mutateAsync(item.id);
-      } catch (error: any) {
-        const { message } = handleApiError(error);
-        alert(message);
-      }
+    const ok = await confirm({
+      variant: 'danger',
+      message: t('management:users.messages.deleteConfirm', { username: item.username }),
+    });
+    if (!ok) return;
+
+    try {
+      await deleteMutation.mutateAsync(item.id);
+      toast.success(t('management:users.messages.deleteSuccess'));
+    } catch (error: unknown) {
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     }
   };
 
-  if (isLoading) return <PageLoader />;
+  if (isError) {
+    return (
+      <div className="max-w-[1600px] mx-auto py-8">
+        <QueryErrorState onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1600px] mx-auto space-y-6">
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] px-5 py-4">
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#16221F] tracking-tight">
+          {t('management:users.title')}
+        </h1>
+        <p className="text-xs sm:text-sm text-[#52605C] mt-0.5 font-medium">
+          {t('management:users.subtitle')}
+        </p>
+      </div>
+
       <DataTable
-        title="Manajemen Pengguna (User)"
+        title={t('management:users.title')}
         columns={columns}
         data={usersList}
+        isLoading={isLoading}
         onAdd={() => openModal()}
         onEdit={(item) => openModal(item as UserData)}
         onDelete={(item) => handleDelete(item as UserData)}
@@ -232,111 +281,121 @@ const UserManagement = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={isEditing ? "Edit Data Pengguna" : "Tambah Pengguna Baru"}
+        title={isEditing ? t('management:users.form.editTitle') : t('management:users.form.addTitle')}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="bg-[#F6F4EF]/60 p-4 rounded-[12px] border border-[#E2DDD3]">
             <div className="grid grid-cols-1 gap-4">
               <Input
-                label="Username"
+                label={t('management:users.form.username')}
                 name="username"
                 value={formData.username}
                 onChange={handleChange}
                 error={errors.username}
-                placeholder="Masukkan username"
+                placeholder={t('management:users.form.usernamePlaceholder')}
               />
               <Input
-                label="Email"
+                label={t('management:users.form.email')}
                 name="email"
                 type="email"
                 value={formData.email}
                 onChange={handleChange}
                 error={errors.email}
-                placeholder="email@example.com"
+                placeholder={t('management:users.form.emailPlaceholder')}
               />
               <Input
-                label={isEditing ? "Password Baru (Opsional)" : "Password"}
+                label={
+                  isEditing
+                    ? t('management:users.form.passwordNew')
+                    : t('management:users.form.password')
+                }
                 name="password"
                 type="password"
                 value={formData.password}
                 onChange={handleChange}
                 error={errors.password}
-                placeholder={isEditing ? "Kosongkan jika tidak ingin mengubah password" : "Masukkan password"}
+                placeholder={
+                  isEditing
+                    ? t('management:users.form.passwordEditPlaceholder')
+                    : t('management:users.form.passwordPlaceholder')
+                }
               />
               <Select
-                label="Role Akses"
+                label={t('management:users.form.role')}
                 name="role"
                 value={formData.role}
                 onChange={(e) => {
                   handleChange(e);
-                  if (e.target.value !== "MANDOR") {
+                  if (e.target.value !== 'MANDOR') {
                     setFormData((prev) => ({ ...prev, mandor: undefined }));
                   } else if (!formData.mandor) {
                     setFormData((prev) => ({
                       ...prev,
-                      mandor: { namaBank: "", noRekening: "", atasNamaRekening: "" },
+                      mandor: { namaBank: '', noRekening: '', atasNamaRekening: '' },
                     }));
                   }
                 }}
                 error={errors.role}
                 options={[
-                  { value: "", label: "-- Pilih Role --" },
-                  { value: "SUPERADMIN", label: "Super Admin" },
-                  { value: "ADMIN", label: "Admin" },
-                  { value: "FINANCE", label: "Finance" },
-                  { value: "MARKETING", label: "Marketing" },
-                  { value: "CUSTOMER", label: "Customer" },
-                  { value: "BANK", label: "Bank" },
-                  { value: "MANDOR", label: "Mandor" },
-                  { value: "PENGAWAS", label: "Pengawas" },
+                  { value: '', label: t('management:users.form.selectRole') },
+                  { value: 'SUPERADMIN', label: t('enums:role.SUPERADMIN') },
+                  { value: 'ADMIN', label: t('enums:role.ADMIN') },
+                  { value: 'FINANCE', label: t('enums:role.FINANCE') },
+                  { value: 'MARKETING', label: t('enums:role.MARKETING') },
+                  { value: 'CUSTOMER', label: t('enums:role.CUSTOMER') },
+                  { value: 'BANK', label: t('enums:role.BANK') },
+                  { value: 'MANDOR', label: t('enums:role.MANDOR') },
+                  { value: 'PENGAWAS', label: t('enums:role.PENGAWAS') },
                 ]}
               />
-              {formData.role === "MANDOR" && (
+              {formData.role === 'MANDOR' && (
                 <>
                   <Input
-                    label="Nama Bank (Mandor)"
+                    label={t('management:users.form.mandorBank')}
                     name="namaBank"
-                    value={formData.mandor?.namaBank ?? ""}
+                    value={formData.mandor?.namaBank ?? ''}
                     onChange={handleMandorChange}
                     error={errors.namaBank}
-                    placeholder="Contoh: BCA"
+                    placeholder={t('management:users.form.mandorBankPlaceholder')}
                   />
                   <Input
-                    label="Nomor Rekening (Mandor)"
+                    label={t('management:users.form.mandorAccount')}
                     name="noRekening"
-                    value={formData.mandor?.noRekening ?? ""}
+                    value={formData.mandor?.noRekening ?? ''}
                     onChange={handleMandorChange}
                     error={errors.noRekening}
-                    placeholder="Masukkan nomor rekening"
+                    placeholder={t('management:users.form.mandorAccountPlaceholder')}
                   />
                   <Input
-                    label="Atas Nama Rekening (Mandor)"
+                    label={t('management:users.form.mandorHolder')}
                     name="atasNamaRekening"
-                    value={formData.mandor?.atasNamaRekening ?? ""}
+                    value={formData.mandor?.atasNamaRekening ?? ''}
                     onChange={handleMandorChange}
                     error={errors.atasNamaRekening}
-                    placeholder="Nama pemilik rekening"
+                    placeholder={t('management:users.form.mandorHolderPlaceholder')}
                   />
                 </>
               )}
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E2DDD3] mt-6">
             <button
               type="button"
               onClick={closeModal}
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-4 py-2 text-sm font-bold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition-colors disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] hover:bg-[#F6F4EF] transition-colors disabled:opacity-50 cursor-pointer"
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-6 py-2 text-sm font-bold text-white bg-black rounded-xl hover:bg-slate-800 transition-colors shadow-md disabled:opacity-50 cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#14332D] rounded-[10px] hover:bg-[#1D473F] transition-colors disabled:opacity-50 cursor-pointer"
             >
-              {createMutation.isPending || updateMutation.isPending ? "Menyimpan..." : "Simpan Data"}
+              {createMutation.isPending || updateMutation.isPending
+                ? t('management:users.form.savingBtn')
+                : t('management:users.form.saveBtn')}
             </button>
           </div>
         </form>

@@ -1,17 +1,23 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from 'react';
-import DataTable from "../../components/shared/DataTable";
-import Modal from "../../components/shared/Modal";
-import Input from "../../components/shared/Input";
-import PageLoader from "../PageLoader";
-import { formatRupiah } from "../../utils/formatters";
+import { Phone, MapPin, FileText } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import DataTable from '../../components/shared/DataTable';
+import Modal from '../../components/shared/Modal';
+import Input from '../../components/shared/Input';
+import EmptyState from '../../components/shared/EmptyState';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   useGetNotaris,
   useCreateNotaris,
   useUpdateNotaris,
-  useDeleteNotaris
-} from "../../hooks/queries/useNotaris";
-import type { NotarisData, CreateNotarisDTO, PicNotarisData } from "../../services/notaris.service";
+  useDeleteNotaris,
+} from '../../hooks/queries/useNotaris';
+import type { NotarisData, CreateNotarisDTO, PicNotarisData } from '../../services/notaris.service';
 import { handleApiError } from '../../utils/errorHandler';
+import { formatCurrencyIdr } from '../../utils/i18nFormatters';
 
 interface AjbDitanganiData {
   id: string;
@@ -49,11 +55,15 @@ const initialFormState: NotarisFormState = {
   namaBank: '',
   noRekening: '',
   atasNamaRekening: '',
-  pics: []
+  pics: [],
 };
 
 const Notaris = () => {
-  const { data: notarisData = [], isLoading } = useGetNotaris();
+  const { t } = useTranslation(['management', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
+
+  const { data: notarisData = [], isLoading, isError, refetch } = useGetNotaris();
   const createMutation = useCreateNotaris();
   const updateMutation = useUpdateNotaris();
   const deleteMutation = useDeleteNotaris();
@@ -63,27 +73,31 @@ const Notaris = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isEditing, setIsEditing] = useState(false);
 
-
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const [selectedNotarisDetail, setSelectedNotarisDetail] = useState<ExtendedNotarisData | null>(null);
-
-
   const [selectedAjb, setSelectedAjb] = useState<AjbDitanganiData | null>(null);
 
   const columns = [
-    { header: 'Nama Notaris', accessor: 'nama' },
     {
-      header: 'No. Telepon / HP',
+      header: t('management:notaris.cols.name'),
+      accessor: 'nama',
+      sortable: true,
+      render: (val: string) => <span className="font-bold text-[#16221F]">{val}</span>,
+    },
+    {
+      header: t('management:notaris.cols.phone'),
       accessor: 'noHp',
-      render: (_: any, row: ExtendedNotarisData) => row.noHp || '-',
-    }
-
+      render: (_: any, row: ExtendedNotarisData) => (
+        <span className="tabular-nums text-[#52605C]">{row.noHp || '-'}</span>
+      ),
+    },
   ];
 
   const openDetailModal = (item: ExtendedNotarisData) => {
     setSelectedNotarisDetail(item);
     setIsDetailModalOpen(true);
   };
+
   const openModal = (item?: ExtendedNotarisData) => {
     if (item) {
       setFormData({
@@ -97,7 +111,7 @@ const Notaris = () => {
         namaBank: item.namaBank || '',
         noRekening: item.noRekening || '',
         atasNamaRekening: item.atasNamaRekening || '',
-        pics: item.pics || []
+        pics: item.pics || [],
       });
       setIsEditing(true);
     } else {
@@ -145,30 +159,32 @@ const Notaris = () => {
   const handleAddPIC = () => {
     setFormData((prev) => ({
       ...prev,
-      pics: [...prev.pics, { nama: '', noHp: '', alamat: '' }]
+      pics: [...prev.pics, { nama: '', noHp: '', alamat: '' }],
     }));
   };
 
   const handleRemovePIC = (index: number) => {
     setFormData((prev) => ({
       ...prev,
-      pics: prev.pics.filter((_, i) => i !== index)
+      pics: prev.pics.filter((_, i) => i !== index),
     }));
   };
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.nama.trim()) newErrors.nama = 'Nama Notaris wajib diisi';
-    if (!formData.noHp.trim()) newErrors.noHp = 'No HP wajib diisi';
+    if (!formData.nama.trim()) newErrors.nama = t('management:notaris.validation.nameRequired');
+    if (!formData.noHp.trim()) newErrors.noHp = t('management:notaris.validation.phoneRequired');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
 
-    const validPics = formData.pics.filter(pic => pic.nama.trim() !== '' && pic.noHp.trim() !== '');
-
+    const validPics = formData.pics.filter(
+      (pic) => pic.nama.trim() !== '' && pic.noHp.trim() !== '',
+    );
 
     const payload: CreateNotarisDTO = {
       nama: formData.nama,
@@ -182,16 +198,18 @@ const Notaris = () => {
       biayaAjb: 0,
       pics: validPics,
     };
+
     try {
       if (isEditing && formData.id !== '') {
         await updateMutation.mutateAsync({ id: formData.id as number, data: payload });
+        toast.success(t('management:notaris.messages.updateSuccess'));
       } else {
         await createMutation.mutateAsync(payload);
+        toast.success(t('management:notaris.messages.createSuccess'));
       }
       closeModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       const { message, errors: backendErrors } = handleApiError(error);
-
       if (backendErrors && Array.isArray(backendErrors)) {
         const fieldErrors: Record<string, string> = {};
         backendErrors.forEach((err: { field: string; message: string }) => {
@@ -199,166 +217,200 @@ const Notaris = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('common:errors.unexpected'));
       }
     }
   };
 
   const handleDelete = async (item: ExtendedNotarisData) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus data Notaris ${item.nama}?`)) {
-      try {
-        await deleteMutation.mutateAsync(item.id);
-      } catch (error: any) {
-        const { message } = handleApiError(error);
-        alert(message);
-      }
+    const ok = await confirm({
+      variant: 'danger',
+      message: t('management:notaris.messages.deleteConfirm', { name: item.nama }),
+    });
+    if (!ok) return;
+
+    try {
+      await deleteMutation.mutateAsync(item.id);
+      toast.success(t('management:notaris.messages.deleteSuccess'));
+    } catch (error: unknown) {
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     }
   };
 
-  if (isLoading) return <PageLoader />;
+  if (isError) {
+    return (
+      <div className="max-w-[1600px] mx-auto py-8">
+        <QueryErrorState onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
   return (
-    <div>
+    <div className="max-w-[1600px] mx-auto space-y-6">
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] px-5 py-4">
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#16221F] tracking-tight">
+          {t('management:notaris.title')}
+        </h1>
+        <p className="text-xs sm:text-sm text-[#52605C] mt-0.5 font-medium">
+          {t('management:notaris.subtitle')}
+        </p>
+      </div>
+
       <DataTable
-        title="Data Notaris"
+        title={t('management:notaris.title')}
         columns={columns}
         data={notarisData as ExtendedNotarisData[]}
+        isLoading={isLoading}
         onAdd={() => openModal()}
         onDetail={(item) => openDetailModal(item as ExtendedNotarisData)}
         onEdit={(item) => openModal(item as ExtendedNotarisData)}
         onDelete={(item) => handleDelete(item as ExtendedNotarisData)}
       />
 
-      {/* MODAL FORM TAMBAH/EDIT */}
+      {/* Form Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={isEditing ? "Edit Data Notaris" : "Tambah Data Notaris"}
+        title={
+          isEditing ? t('management:notaris.form.editTitle') : t('management:notaris.form.addTitle')
+        }
       >
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">Informasi Utama Notaris</h4>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div className="bg-[#F6F4EF]/60 p-4 rounded-[12px] border border-[#E2DDD3]">
+            <h4 className="text-sm font-bold text-[#16221F] mb-4 border-b border-[#E2DDD3] pb-2">
+              {t('management:notaris.form.mainSection')}
+            </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
-                label="Nama Notaris / PPAT"
+                label={t('management:notaris.form.name')}
                 name="nama"
                 value={formData.nama}
                 onChange={handleChange}
                 error={errors.nama}
-                placeholder="Contoh: Notaris Budi Hartono, S.H."
+                placeholder={t('management:notaris.form.namePlaceholder')}
               />
               <Input
-                label="Nomor KTP"
+                label={t('management:notaris.form.ktp')}
                 name="nomorKtp"
                 value={formData.nomorKtp}
                 onChange={handleChange}
-                placeholder="Masukkan NIK KTP Notaris"
+                placeholder={t('management:notaris.form.ktpPlaceholder')}
               />
               <Input
-                label="Nomor Izin Notaris"
+                label={t('management:notaris.form.izin')}
                 name="nomorIjin"
                 value={formData.nomorIjin}
                 onChange={handleChange}
-                placeholder="Masukkan No. Izin / SK"
+                placeholder={t('management:notaris.form.izinPlaceholder')}
               />
               <Input
-                label="No. Telepon / HP"
+                label={t('management:notaris.form.phone')}
                 name="noHp"
                 value={formData.noHp}
                 onChange={handleChange}
                 error={errors.noHp}
-                placeholder="08xxxxxxxxxx"
+                placeholder={t('management:notaris.form.phonePlaceholder')}
               />
               <div className="md:col-span-2">
                 <Input
-                  label="Alamat Lengkap (Opsional)"
+                  label={t('management:notaris.form.address')}
                   name="alamat"
                   value={formData.alamat}
                   onChange={handleChange}
                   error={errors.alamat}
-                  placeholder="Masukkan alamat lengkap kantor notaris"
+                  placeholder={t('management:notaris.form.addressPlaceholder')}
                 />
               </div>
             </div>
           </div>
-          <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">Informasi Rekening (Opsional)</h4>
+
+          <div className="bg-[#F6F4EF]/60 p-4 rounded-[12px] border border-[#E2DDD3]">
+            <h4 className="text-sm font-bold text-[#16221F] mb-4 border-b border-[#E2DDD3] pb-2">
+              {t('management:notaris.form.bankSection')}
+            </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Input
-                label="Nama Bank"
+                label={t('management:notaris.form.bankName')}
                 name="namaBank"
                 value={formData.namaBank}
                 onChange={handleChange}
-                placeholder="Contoh: BCA, Mandiri, BSI"
+                placeholder={t('management:notaris.form.bankNamePlaceholder')}
               />
               <Input
-                label="Nomor Rekening"
+                label={t('management:notaris.form.accountNumber')}
                 name="noRekening"
                 value={formData.noRekening}
                 onChange={handleChange}
-                placeholder="Masukkan nomor rekening"
+                placeholder={t('management:notaris.form.accountNumberPlaceholder')}
               />
               <div className="md:col-span-2">
                 <Input
-                  label="Atas Nama Rekening"
+                  label={t('management:notaris.form.accountHolder')}
                   name="atasNamaRekening"
                   value={formData.atasNamaRekening}
                   onChange={handleChange}
-                  placeholder="Nama pemilik rekening"
+                  placeholder={t('management:notaris.form.accountHolderPlaceholder')}
                 />
               </div>
             </div>
           </div>
-          <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
-            <div className="flex justify-between items-center mb-4">
+
+          <div className="bg-[#F6F4EF]/60 p-4 rounded-[12px] border border-[#E2DDD3]">
+            <div className="flex justify-between items-center gap-3 mb-4">
               <div>
-                <h4 className="text-sm font-semibold text-gray-800">Daftar PIC Notaris (Opsional)</h4>
-                <p className="text-xs text-gray-500">Tambahkan staf tambahan/PIC yang bisa dihubungi</p>
+                <h4 className="text-sm font-bold text-[#16221F]">
+                  {t('management:notaris.form.picSection')}
+                </h4>
+                <p className="text-xs text-[#52605C]">
+                  {t('management:notaris.form.picSubtitle')}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={handleAddPIC}
-                className="px-3 py-1.5 text-xs font-bold text-white bg-slate-800 hover:bg-black rounded-lg transition-colors cursor-pointer shadow-sm"
+                className="px-3 py-1.5 text-xs font-semibold text-white bg-[#14332D] hover:bg-[#1D473F] rounded-[10px] transition-colors cursor-pointer shrink-0"
               >
-                + Tambah PIC
+                + {t('management:notaris.form.addPic')}
               </button>
             </div>
-            <div className="space-y-4">
+            <div className="space-y-3">
               {formData.pics.map((pic, index) => (
-                <div key={index} className="p-4 bg-white border border-gray-200 rounded-lg relative">
+                <div key={index} className="p-4 bg-white border border-[#E2DDD3] rounded-[10px] relative">
                   <button
                     type="button"
                     onClick={() => handleRemovePIC(index)}
-                    className="absolute top-3 right-3 text-red-500 hover:text-red-700 text-xs font-bold cursor-pointer"
+                    className="absolute top-3 right-3 text-[#B43C32] hover:underline text-xs font-semibold cursor-pointer"
                   >
-                    Hapus
+                    {t('common:actions.delete')}
                   </button>
-                  <p className="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">PIC Tambahan #{index + 1}</p>
+                  <p className="text-[11px] font-bold text-[#52605C] mb-3 uppercase tracking-wider">
+                    {t('management:notaris.form.picLabel', { index: index + 1 })}
+                  </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input
-                      label="Nama PIC"
+                      label={t('management:notaris.form.picName')}
                       name="nama"
                       value={pic.nama}
                       onChange={(e) => handlePICChange(index, e)}
                       error={errors[`pics.${index}.nama`]}
-                      placeholder="Masukkan nama PIC"
+                      placeholder={t('management:notaris.form.picNamePlaceholder')}
                     />
                     <Input
-                      label="No. Telepon / HP PIC"
+                      label={t('management:notaris.form.picPhone')}
                       name="noHp"
                       value={pic.noHp}
                       onChange={(e) => handlePICChange(index, e)}
                       error={errors[`pics.${index}.noHp`]}
-                      placeholder="08xxxxxxxxxx"
+                      placeholder={t('management:notaris.form.phonePlaceholder')}
                     />
                     <div className="md:col-span-2">
                       <Input
-                        label="Alamat PIC (Opsional)"
+                        label={t('management:notaris.form.picAddress')}
                         name="alamat"
                         value={pic.alamat || ''}
                         onChange={(e) => handlePICChange(index, e)}
                         error={errors[`pics.${index}.alamat`]}
-                        placeholder="Masukkan alamat lengkap PIC"
+                        placeholder={t('management:notaris.form.picAddressPlaceholder')}
                       />
                     </div>
                   </div>
@@ -366,118 +418,170 @@ const Notaris = () => {
               ))}
             </div>
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 mt-6">
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E2DDD3]">
             <button
               type="button"
               onClick={closeModal}
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-radius-btn hover:bg-gray-50 cursor-pointer transition-colors disabled:opacity-50"
+              className="px-4 py-2 text-sm font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] hover:bg-[#F6F4EF] cursor-pointer transition-colors disabled:opacity-50"
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-4 py-2 text-sm font-medium text-white bg-black rounded-radius-btn hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#14332D] rounded-[10px] hover:bg-[#1D473F] transition-colors cursor-pointer disabled:opacity-50"
             >
-              {createMutation.isPending || updateMutation.isPending ? 'Menyimpan...' : 'Simpan Data'}
+              {createMutation.isPending || updateMutation.isPending
+                ? t('management:notaris.form.savingBtn')
+                : t('management:notaris.form.saveBtn')}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* MODAL DETAIL NOTARIS */}
-      <Modal isOpen={isDetailModalOpen} onClose={() => setIsDetailModalOpen(false)} title="Informasi Detail Notaris">
+      {/* Detail Modal */}
+      <Modal
+        isOpen={isDetailModalOpen}
+        onClose={() => setIsDetailModalOpen(false)}
+        title={t('management:notaris.detail.title')}
+        size="lg"
+      >
         {selectedNotarisDetail && (
-          <div className="space-y-6">
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
-              <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Informasi Notaris / PPAT</h4>
+          <div className="space-y-5">
+            <div className="bg-white p-5 rounded-[12px] border border-[#E2DDD3]">
+              <h4 className="text-xs font-bold text-[#52605C] uppercase tracking-wider mb-4 border-b border-[#EFECE5] pb-2">
+                {t('management:notaris.detail.sectionInfo')}
+              </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
                 <div className="md:col-span-2">
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nama Notaris</p>
-                  <p className="text-base font-black text-slate-900">{selectedNotarisDetail.nama}</p>
+                  <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                    {t('management:notaris.detail.name')}
+                  </p>
+                  <p className="text-base font-bold text-[#16221F]">{selectedNotarisDetail.nama}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nomor KTP</p>
-                  <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedNotarisDetail.nomorKtp || '-'}</p>
+                  <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                    {t('management:notaris.detail.ktp')}
+                  </p>
+                  <p className="text-sm font-medium text-[#16221F] tabular-nums">
+                    {selectedNotarisDetail.nomorKtp || '-'}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nomor Izin / SK</p>
-                  <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedNotarisDetail.nomorIjin || '-'}</p>
+                  <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                    {t('management:notaris.detail.izin')}
+                  </p>
+                  <p className="text-sm font-medium text-[#16221F] tabular-nums">
+                    {selectedNotarisDetail.nomorIjin || '-'}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Kontak Utama / No. HP</p>
-                  <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedNotarisDetail.noHp || '-'}</p>
+                  <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                    {t('management:notaris.detail.phone')}
+                  </p>
+                  <p className="text-sm font-medium text-[#16221F] tabular-nums">
+                    {selectedNotarisDetail.noHp || '-'}
+                  </p>
                 </div>
-                <div className="md:col-span-2 mt-2">
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Alamat Kantor</p>
-                  <p className="text-sm font-medium text-slate-800 leading-relaxed">{selectedNotarisDetail.alamat || selectedNotarisDetail.pics?.[0]?.alamat || '-'}</p>
+                <div className="md:col-span-2">
+                  <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                    {t('management:notaris.detail.address')}
+                  </p>
+                  <p className="text-sm font-medium text-[#16221F] leading-relaxed">
+                    {selectedNotarisDetail.alamat || selectedNotarisDetail.pics?.[0]?.alamat || '-'}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {(selectedNotarisDetail.namaBank || selectedNotarisDetail.noRekening || selectedNotarisDetail.atasNamaRekening) && (
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Informasi Rekening</h4>
+            {(selectedNotarisDetail.namaBank ||
+              selectedNotarisDetail.noRekening ||
+              selectedNotarisDetail.atasNamaRekening) && (
+              <div className="bg-white p-5 rounded-[12px] border border-[#E2DDD3]">
+                <h4 className="text-xs font-bold text-[#52605C] uppercase tracking-wider mb-4 border-b border-[#EFECE5] pb-2">
+                  {t('management:notaris.detail.bankSection')}
+                </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nama Bank</p>
-                    <p className="text-sm font-medium text-slate-800">{selectedNotarisDetail.namaBank || '-'}</p>
+                    <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                      {t('management:notaris.form.bankName')}
+                    </p>
+                    <p className="text-sm font-medium text-[#16221F]">
+                      {selectedNotarisDetail.namaBank || '-'}
+                    </p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nomor Rekening</p>
-                    <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedNotarisDetail.noRekening || '-'}</p>
+                    <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                      {t('management:notaris.form.accountNumber')}
+                    </p>
+                    <p className="text-sm font-medium text-[#16221F] tabular-nums">
+                      {selectedNotarisDetail.noRekening || '-'}
+                    </p>
                   </div>
                   <div className="md:col-span-2">
-                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Atas Nama Rekening</p>
-                    <p className="text-sm font-medium text-slate-800">{selectedNotarisDetail.atasNamaRekening || '-'}</p>
+                    <p className="text-[11px] text-[#52605C] uppercase font-bold mb-0.5">
+                      {t('management:notaris.form.accountHolder')}
+                    </p>
+                    <p className="text-sm font-medium text-[#16221F]">
+                      {selectedNotarisDetail.atasNamaRekening || '-'}
+                    </p>
                   </div>
                 </div>
               </div>
             )}
 
             {selectedNotarisDetail.pics && selectedNotarisDetail.pics.length > 1 && (
-              <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Daftar PIC / Staf Tambahan</h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-[#F6F4EF] p-5 rounded-[12px] border border-[#E2DDD3]">
+                <h4 className="text-xs font-bold text-[#52605C] uppercase tracking-wider mb-3">
+                  {t('management:notaris.detail.picSection')}
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {selectedNotarisDetail.pics.slice(1).map((pic, idx) => (
-                    <div key={pic.id || idx} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm hover:border-blue-100 transition-colors">
-                      <p className="text-sm font-bold text-slate-800 mb-1">{pic.nama}</p>
-                      <p className="text-xs text-slate-500 tabular-nums mb-1">📞 {pic.noHp}</p>
-                      <p className="text-xs text-slate-400 truncate">📍 {pic.alamat || '-'}</p>
+                    <div key={pic.id || idx} className="bg-white p-3.5 rounded-[10px] border border-[#E2DDD3]">
+                      <p className="text-sm font-bold text-[#16221F] mb-1">{pic.nama}</p>
+                      <p className="text-xs text-[#52605C] tabular-nums flex items-center gap-1.5 mb-1">
+                        <Phone size={12} aria-hidden="true" /> {pic.noHp}
+                      </p>
+                      <p className="text-xs text-[#6E7B77] truncate flex items-center gap-1.5">
+                        <MapPin size={12} aria-hidden="true" /> {pic.alamat || '-'}
+                      </p>
                     </div>
                   ))}
                 </div>
               </div>
             )}
 
-            <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-              <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">
-                Daftar AJB / Kavling yang Ditangani
+            <div className="bg-white p-5 rounded-[12px] border border-[#E2DDD3]">
+              <h4 className="text-sm font-bold text-[#16221F] mb-4 border-b border-[#EFECE5] pb-2">
+                {t('management:notaris.detail.ajbSection')}
               </h4>
               {selectedNotarisDetail.ajbDitangani && selectedNotarisDetail.ajbDitangani.length > 0 ? (
-                <div className="overflow-x-auto custom-scrollbar">
+                <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm border-collapse">
-                    <thead className="text-[10px] text-slate-500 uppercase tracking-widest bg-slate-50">
+                    <thead className="text-[11px] text-[#52605C] uppercase tracking-wider bg-[#F6F4EF]">
                       <tr>
-                        <th className="px-4 py-3 rounded-l-lg font-bold">ID Penjualan</th>
-                        <th className="px-4 py-3 font-bold">Customer</th>
-                        <th className="px-4 py-3 font-bold">Kavling</th>
-                        <th className="px-4 py-3 rounded-r-lg font-bold text-right">Biaya AJB Transaksi</th>
+                        <th className="px-4 py-2.5 font-bold">{t('management:notaris.detail.ajbColId')}</th>
+                        <th className="px-4 py-2.5 font-bold">{t('management:notaris.detail.ajbColCustomer')}</th>
+                        <th className="px-4 py-2.5 font-bold">{t('management:notaris.detail.ajbColKavling')}</th>
+                        <th className="px-4 py-2.5 font-bold text-right">{t('management:notaris.detail.ajbColFee')}</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50">
+                    <tbody className="divide-y divide-[#EFECE5]">
                       {selectedNotarisDetail.ajbDitangani.map((ajb, idx) => (
                         <tr
                           key={idx}
                           onClick={() => setSelectedAjb(ajb)}
-                          className="hover:bg-slate-50/80 transition-colors cursor-pointer group"
+                          className="hover:bg-[#F6F4EF] transition-colors cursor-pointer group"
                         >
-                          <td className="px-4 py-3 font-medium text-slate-900 group-hover:text-blue-600 transition-colors">{ajb.id}</td>
-                          <td className="px-4 py-3 text-slate-600 group-hover:text-slate-900">{ajb.customer}</td>
-                          <td className="px-4 py-3 font-medium text-slate-600">{ajb.kavling}</td>
-                          <td className="px-4 py-3 font-bold text-slate-900 text-right tabular-nums">
-                            {ajb.biayaAjbTransaksi ? formatRupiah(ajb.biayaAjbTransaksi) : '-'}
+                          <td className="px-4 py-3 font-mono text-xs font-bold text-[#14332D] group-hover:underline">
+                            {ajb.id}
+                          </td>
+                          <td className="px-4 py-3 text-[#16221F]">{ajb.customer}</td>
+                          <td className="px-4 py-3 font-medium text-[#52605C]">{ajb.kavling}</td>
+                          <td className="px-4 py-3 font-bold text-[#16221F] text-right tabular-nums">
+                            {ajb.biayaAjbTransaksi ? formatCurrencyIdr(ajb.biayaAjbTransaksi) : '-'}
                           </td>
                         </tr>
                       ))}
@@ -485,55 +589,71 @@ const Notaris = () => {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-slate-500 italic py-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                  Belum ada berkas kavling yang ditangani notaris ini.
-                </p>
+                <EmptyState
+                  compact
+                  icon={FileText}
+                  title={t('management:notaris.detail.ajbEmpty')}
+                />
               )}
             </div>
 
             <div className="flex justify-end pt-2">
               <button
+                type="button"
                 onClick={() => setIsDetailModalOpen(false)}
-                className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors cursor-pointer shadow-md"
+                className="px-5 py-2 bg-[#14332D] text-white rounded-[10px] font-semibold text-sm hover:bg-[#1D473F] transition-colors cursor-pointer"
               >
-                Tutup Detail
+                {t('common:actions.close')}
               </button>
             </div>
           </div>
         )}
       </Modal>
 
-      {/* MODAL DETAIL AJB (KETIKA ROW AJB DIKLIK) */}
-      <Modal isOpen={!!selectedAjb} onClose={() => setSelectedAjb(null)} title="Detail Transaksi AJB">
+      {/* AJB Detail Modal */}
+      <Modal
+        isOpen={!!selectedAjb}
+        onClose={() => setSelectedAjb(null)}
+        title={t('management:notaris.detail.ajbModalTitle')}
+      >
         {selectedAjb && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-100">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">No. Transaksi Penjualan</p>
-                <p className="text-sm font-black text-slate-900">{selectedAjb.id}</p>
+              <div className="p-4 bg-[#F6F4EF] rounded-[12px] border border-[#E2DDD3]">
+                <p className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1">
+                  {t('management:notaris.detail.ajbModalTrx')}
+                </p>
+                <p className="font-mono text-sm font-bold text-[#16221F]">{selectedAjb.id}</p>
               </div>
-              <div className="p-4 bg-blue-50 rounded-xl border border-blue-100 shadow-sm">
-                <p className="text-[10px] font-bold text-blue-500 uppercase tracking-widest mb-1">Biaya AJB Transaksi</p>
-                <p className="text-xl font-black text-blue-700 tabular-nums">
-                  {selectedAjb.biayaAjbTransaksi ? formatRupiah(selectedAjb.biayaAjbTransaksi) : 'Rp 0'}
+              <div className="p-4 bg-[#E6EFEA] rounded-[12px] border border-[#B8DFCA]">
+                <p className="text-[11px] font-bold text-[#14332D] uppercase tracking-wider mb-1">
+                  {t('management:notaris.detail.ajbColFee')}
+                </p>
+                <p className="text-lg font-extrabold text-[#14332D] tabular-nums">
+                  {selectedAjb.biayaAjbTransaksi ? formatCurrencyIdr(selectedAjb.biayaAjbTransaksi) : 'Rp 0'}
                 </p>
               </div>
             </div>
-            <div className="p-5 bg-white rounded-xl border border-slate-200 shadow-sm">
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Customer / Pembeli</p>
-              <p className="text-base font-bold text-slate-800">{selectedAjb.customer}</p>
 
-              <div className="h-px w-full bg-slate-100 my-4"></div>
-
-              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Kavling / Unit Dibeli</p>
-              <p className="text-sm font-bold text-slate-700">{selectedAjb.kavling}</p>
+            <div className="p-4 bg-white rounded-[12px] border border-[#E2DDD3]">
+              <p className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1">
+                {t('management:notaris.detail.ajbModalCustomer')}
+              </p>
+              <p className="text-base font-bold text-[#16221F]">{selectedAjb.customer}</p>
+              <div className="h-px w-full bg-[#EFECE5] my-3" />
+              <p className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1">
+                {t('management:notaris.detail.ajbModalKavling')}
+              </p>
+              <p className="text-sm font-semibold text-[#16221F]">{selectedAjb.kavling}</p>
             </div>
-            <div className="flex justify-end pt-4 border-t border-slate-100 mt-4">
+
+            <div className="flex justify-end pt-3 border-t border-[#E2DDD3]">
               <button
+                type="button"
                 onClick={() => setSelectedAjb(null)}
-                className="px-6 py-2.5 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-xl cursor-pointer hover:bg-slate-800 transition-colors shadow-md"
+                className="px-5 py-2 bg-[#14332D] text-white text-xs font-semibold rounded-[10px] cursor-pointer hover:bg-[#1D473F] transition-colors"
               >
-                Tutup Detail
+                {t('common:actions.close')}
               </button>
             </div>
           </div>

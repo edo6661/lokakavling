@@ -13,7 +13,9 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
+import { useTranslation } from 'react-i18next';
 import { formatRupiah } from '../../utils/formatters';
+import { formatCurrencyIdr } from '../../utils/i18nFormatters';
 import {
   CHART_AXIS_STYLE,
   CHART_TOOLTIP_STYLE,
@@ -56,15 +58,15 @@ function ChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-100/80 overflow-hidden flex flex-col hover:shadow-md hover:shadow-slate-200/50 transition-shadow duration-200">
+    <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden flex flex-col">
       {/* Card header */}
-      <div className="px-5 py-4 bg-gradient-to-r from-slate-50 to-white border-b border-slate-100">
+      <div className="px-5 py-4 bg-[#F6F4EF]/60 border-b border-[#E2DDD3]">
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0">
-            <h3 className="font-bold text-slate-900 text-[14px] tracking-tight truncate">
+            <h3 className="font-bold text-[#16221F] text-sm tracking-tight truncate">
               {title}
             </h3>
-            <p className="text-[11px] text-slate-400 mt-0.5 font-medium">{subtitle}</p>
+            <p className="text-xs text-[#52605C] mt-0.5 font-medium">{subtitle}</p>
           </div>
           {badge}
         </div>
@@ -82,12 +84,13 @@ export function RevenueTrendChart({
   data: TrendPoint[];
   trendMonths?: number;
 }) {
+  const { t } = useTranslation('dashboard');
   return (
     <ChartCard
-      title="Tren Pendapatan"
-      subtitle={`Tagihan lunas per bulan (${trendMonths} bulan terakhir)`}
+      title={t('charts.revenueTrendTitle')}
+      subtitle={t('charts.revenueTrendSubtitle', { months: trendMonths })}
     >
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer width="100%" height={220} minWidth={200}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
@@ -95,18 +98,18 @@ export function RevenueTrendChart({
               <stop offset="95%" stopColor={DASHBOARD_COLORS.success} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#EFECE5" vertical={false} />
           <XAxis dataKey="label" tick={CHART_AXIS_STYLE} axisLine={false} tickLine={false} />
           <YAxis
             tick={CHART_AXIS_STYLE}
             axisLine={false}
             tickLine={false}
-            tickFormatter={(v) => `${(v / 1_000_000).toFixed(0)}jt`}
+            tickFormatter={(v) => `${(v / 1_000_000).toFixed(0)}M`}
             width={42}
           />
           <Tooltip
             contentStyle={CHART_TOOLTIP_STYLE}
-            formatter={(value) => [formatRupiah(Number(value)), 'Pendapatan']}
+            formatter={(value) => [formatCurrencyIdr(Number(value)), t('charts.revenueLabel')]}
           />
           <Line
             type="monotone"
@@ -129,14 +132,15 @@ export function SalesTrendChart({
   data: TrendPoint[];
   trendMonths?: number;
 }) {
+  const { t } = useTranslation('dashboard');
   return (
     <ChartCard
-      title="Tren Penjualan"
-      subtitle={`Unit terjual per bulan (${trendMonths} bulan terakhir)`}
+      title={t('charts.salesTrendTitle')}
+      subtitle={t('charts.salesTrendSubtitle', { months: trendMonths })}
     >
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer width="100%" height={220} minWidth={200}>
         <LineChart data={data} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#EFECE5" vertical={false} />
           <XAxis dataKey="label" tick={CHART_AXIS_STYLE} axisLine={false} tickLine={false} />
           <YAxis
             tick={CHART_AXIS_STYLE}
@@ -147,7 +151,7 @@ export function SalesTrendChart({
           />
           <Tooltip
             contentStyle={CHART_TOOLTIP_STYLE}
-            formatter={(value) => [`${value} unit`, 'Penjualan']}
+            formatter={(value) => [`${value} ${t('unitLower')}`, t('charts.salesLabel')]}
           />
           <Line
             type="monotone"

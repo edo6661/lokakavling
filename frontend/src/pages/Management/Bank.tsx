@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
-import DataTable from "../../components/shared/DataTable";
-import Modal from "../../components/shared/Modal";
-import Input from "../../components/shared/Input";
-import { useAuth } from "../../context/AuthContext";
+import { useTranslation } from 'react-i18next';
+import DataTable from '../../components/shared/DataTable';
+import Modal from '../../components/shared/Modal';
+import Input from '../../components/shared/Input';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   useGetBankRekening,
   useCreateBankRekening,
   useUpdateBankRekening,
-  useDeleteBankRekening
-} from "../../hooks/queries/useBankRekening";
-import type { BankRekeningPt } from "../../services/bankRekening.service";
+  useDeleteBankRekening,
+} from '../../hooks/queries/useBankRekening';
+import type { BankRekeningPt } from '../../services/bankRekening.service';
 import { handleApiError } from '../../utils/errorHandler';
 
 interface BankFormState {
@@ -31,14 +35,18 @@ const initialFormState: BankFormState = {
 };
 
 const Bank = () => {
+  const { t } = useTranslation(['management', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { selectedPerumahan } = useAuth();
-  const { data: bankData = [], isLoading } = useGetBankRekening();
+
+  const { data: bankData = [], isLoading, isError, refetch } = useGetBankRekening();
   const createMutation = useCreateBankRekening();
   const updateMutation = useUpdateBankRekening();
   const deleteMutation = useDeleteBankRekening();
 
   const filteredData = bankData.filter(
-    bank => bank.perumahan === (selectedPerumahan?.nama || '')
+    (bank) => bank.perumahan === (selectedPerumahan?.nama || ''),
   );
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,13 +56,18 @@ const Bank = () => {
 
   const columns = [
     {
-      header: 'Perumahan',
+      header: t('management:bank.cols.perumahan'),
       accessor: 'perumahan',
-      render: (val: string) => <span className="font-semibold text-blue-700">{val}</span>
+      sortable: true,
+      render: (val: string) => <span className="font-bold text-[#14332D]">{val}</span>,
     },
-    { header: 'Nama Bank', accessor: 'namaBank' },
-    { header: 'No Rekening', accessor: 'noRekening' },
-    { header: 'Atas Nama (a/n)', accessor: 'atasNama' },
+    { header: t('management:bank.cols.bankName'), accessor: 'namaBank', sortable: true },
+    {
+      header: t('management:bank.cols.accountNumber'),
+      accessor: 'noRekening',
+      render: (val: string) => <span className="font-mono font-semibold text-[#16221F]">{val}</span>,
+    },
+    { header: t('management:bank.cols.accountHolder'), accessor: 'atasNama', sortable: true },
   ];
 
   const openModal = (item?: BankRekeningPt) => {
@@ -72,7 +85,7 @@ const Bank = () => {
       setFormData({
         ...initialFormState,
         perumahanId: selectedPerumahan ? Number(selectedPerumahan.id) : '',
-        perumahan: selectedPerumahan?.nama || ''
+        perumahan: selectedPerumahan?.nama || '',
       });
       setIsEditing(false);
     }
@@ -100,10 +113,10 @@ const Bank = () => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.perumahanId) newErrors.perumahan = 'Perumahan wajib ada';
-    if (!formData.namaBank.trim()) newErrors.namaBank = 'Nama Bank wajib diisi';
-    if (!formData.noRekening.trim()) newErrors.noRekening = 'No Rekening wajib diisi';
-    if (!formData.atasNama.trim()) newErrors.atasNama = 'Atas Nama wajib diisi';
+    if (!formData.perumahanId) newErrors.perumahan = t('management:bank.validation.perumahanRequired');
+    if (!formData.namaBank.trim()) newErrors.namaBank = t('management:bank.validation.bankNameRequired');
+    if (!formData.noRekening.trim()) newErrors.noRekening = t('management:bank.validation.accountNumberRequired');
+    if (!formData.atasNama.trim()) newErrors.atasNama = t('management:bank.validation.accountHolderRequired');
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -123,13 +136,14 @@ const Bank = () => {
     try {
       if (isEditing && formData.id) {
         await updateMutation.mutateAsync({ id: formData.id as number, data: payload });
+        toast.success(t('management:bank.messages.updateSuccess'));
       } else {
         await createMutation.mutateAsync(payload);
+        toast.success(t('management:bank.messages.createSuccess'));
       }
       closeModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       const { message, errors: backendErrors } = handleApiError(error);
-
       if (backendErrors && Array.isArray(backendErrors)) {
         const fieldErrors: Record<string, string> = {};
         backendErrors.forEach((err: { field: string; message: string }) => {
@@ -137,32 +151,53 @@ const Bank = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('common:errors.unexpected'));
       }
     }
   };
 
   const handleDelete = async (item: BankRekeningPt) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus data ${item.namaBank} - ${item.noRekening}?`)) {
-      try {
-        await deleteMutation.mutateAsync(item.id);
-      } catch (error: any) {
-        const { message } = handleApiError(error);
-        alert(message);
-      }
+    const ok = await confirm({
+      variant: 'danger',
+      message: t('management:bank.messages.deleteConfirm', {
+        bank: item.namaBank,
+        account: item.noRekening,
+      }),
+    });
+    if (!ok) return;
+
+    try {
+      await deleteMutation.mutateAsync(item.id);
+      toast.success(t('management:bank.messages.deleteSuccess'));
+    } catch (error: unknown) {
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     }
   };
 
-  if (isLoading) {
-    return <div className="p-4 text-slate-500">Memuat data bank...</div>;
+  if (isError) {
+    return (
+      <div className="max-w-[1600px] mx-auto py-8">
+        <QueryErrorState onRetry={() => refetch()} />
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-[1600px] mx-auto space-y-6">
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] px-5 py-4">
+        <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#16221F] tracking-tight">
+          {t('management:bank.title')}
+        </h1>
+        <p className="text-xs sm:text-sm text-[#52605C] mt-0.5 font-medium">
+          {t('management:bank.subtitle')}
+        </p>
+      </div>
+
       <DataTable
-        title={`Data Bank`}
+        title={t('management:bank.title')}
         columns={columns}
         data={filteredData}
+        isLoading={isLoading}
         onAdd={() => openModal()}
         onEdit={(item) => openModal(item as BankRekeningPt)}
         onDelete={(item) => handleDelete(item as BankRekeningPt)}
@@ -171,61 +206,64 @@ const Bank = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={isEditing ? "Edit Data Bank" : "Tambah Data Bank"}
+        title={isEditing ? t('management:bank.form.editTitle') : t('management:bank.form.addTitle')}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-4">
-            <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 mb-2">
+            <div className="bg-[#E6EFEA]/60 p-4 rounded-[12px] border border-[#B8DFCA]">
               <Input
-                label="Peruntukan Perumahan"
+                label={t('management:bank.form.perumahan')}
                 name="perumahan"
                 value={formData.perumahan}
                 readOnly
-                className="bg-gray-100 cursor-not-allowed w-full px-4 py-2.5 text-sm rounded-xl border border-slate-200 text-slate-500"
+                error={errors.perumahan}
+                className="bg-[#EFECE5] cursor-not-allowed text-[#52605C]"
               />
             </div>
 
             <Input
-              label="Nama Bank"
+              label={t('management:bank.form.bankName')}
               name="namaBank"
               value={formData.namaBank}
               onChange={handleChange}
               error={errors.namaBank}
-              placeholder="Contoh: Bank BSI"
+              placeholder={t('management:bank.form.bankNamePlaceholder')}
             />
             <Input
-              label="No Rekening"
+              label={t('management:bank.form.accountNumber')}
               name="noRekening"
               value={formData.noRekening}
               onChange={handleChange}
               error={errors.noRekening}
-              placeholder="Masukkan nomor rekening"
+              placeholder={t('management:bank.form.accountNumberPlaceholder')}
             />
             <Input
-              label="Atas Nama"
+              label={t('management:bank.form.accountHolder')}
               name="atasNama"
               value={formData.atasNama}
               onChange={handleChange}
               error={errors.atasNama}
-              placeholder="Contoh: PT Loka Properti Nusantara"
+              placeholder={t('management:bank.form.accountHolderPlaceholder')}
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E2DDD3] mt-6">
             <button
               type="button"
               onClick={closeModal}
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-radius-btn hover:bg-gray-50 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 text-sm font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] hover:bg-[#F6F4EF] cursor-pointer disabled:opacity-50"
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-4 py-2 text-sm font-medium text-white bg-black rounded-radius-btn hover:bg-gray-800 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 text-sm font-semibold text-white bg-[#14332D] rounded-[10px] hover:bg-[#1D473F] transition-colors cursor-pointer disabled:opacity-50"
             >
-              {createMutation.isPending || updateMutation.isPending ? 'Menyimpan...' : 'Simpan Data'}
+              {createMutation.isPending || updateMutation.isPending
+                ? t('management:bank.form.savingBtn')
+                : t('management:bank.form.saveBtn')}
             </button>
           </div>
         </form>

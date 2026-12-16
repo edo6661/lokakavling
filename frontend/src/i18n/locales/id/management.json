@@ -2,14 +2,339 @@
   "title": "Manajemen & Operasional",
   "kavling": {
     "title": "Data Kavling",
-    "subtitle": "Kelola daftar kavling, tipe, harga, dan status ketersediaan"
+    "subtitle": "Kelola daftar kavling, tipe, harga, dan status ketersediaan",
+    "tableTitle": "Manajemen Kavling",
+    "viewTable": "Tampilan Tabel",
+    "viewSitePlan": "Site Plan Visual",
+    "summaryTitle": "Ringkasan Unit Kavling",
+    "filterTitle": "Filter & Urutkan",
+    "totalUnit": "Total Unit",
+    "filterJenis": "Filter Jenis Kavling",
+    "allJenis": "Semua Jenis",
+    "jenisPerumahan": "Perumahan",
+    "jenisRuko": "Ruko",
+    "filterStatus": "Filter Status",
+    "allStatus": "Semua Status",
+    "sortBy": "Urutkan Berdasarkan",
+    "sortNewest": "Terbaru (Default)",
+    "sortPriceAsc": "Harga: Rendah ke Tinggi",
+    "sortPriceDesc": "Harga: Tinggi ke Rendah",
+    "sortLbDesc": "Luas Bangunan: Terbesar",
+    "sortBlokAsc": "Blok: A - Z",
+    "exportExpense": "Ekspor Pengeluaran",
+    "exportExcel": "Ekspor Excel",
+    "exporting": "Mengekspor...",
+    "searchPlaceholder": "Cari blok, unit, tipe, atau NOPD...",
+    "cols": {
+      "blok": "Blok",
+      "no": "No",
+      "jenis": "Jenis Kavling",
+      "tipe": "Tipe",
+      "lbLt": "LB/LT",
+      "hargaDasar": "Harga Dasar",
+      "dokumen": "Dokumen",
+      "status": "Status"
+    },
+    "docs": {
+      "pbg": "Dokumen PBG",
+      "pbgFull": "Persetujuan Bangunan Gedung (PBG)",
+      "sertifikat": "Sertifikat Tanah",
+      "sertifikatFull": "Sertifikat Tanah / SHM / HGB",
+      "nop": "NOP PBB",
+      "nopFull": "Nomor Objek Pajak (NOP PBB)",
+      "certIndex": "Sertifikat Tanah ke-{{index}}",
+      "certCount": "{{count}} sertifikat tanah",
+      "replaceFile": "Ganti File",
+      "uploadFile": "Unggah File",
+      "openNewTab": "Buka di Tab Baru",
+      "emptyDoc": "Belum ada dokumen yang diunggah",
+      "modalTitle": "Kelola Dokumen Fisik Kavling",
+      "closeBtn": "Tutup Dokumen",
+      "uploadSuccess": "Dokumen berhasil diunggah",
+      "invalidFileType": "Hanya format gambar dan PDF yang diperbolehkan"
+    },
+    "expanded": {
+      "buyerInfo": "Informasi Pembeli",
+      "bookerInfo": "Informasi Pemesan",
+      "unknown": "Tidak diketahui",
+      "phone": "No. HP: {{phone}}",
+      "noSaleTitle": "Belum ada pemesan aktif",
+      "noSaleDesc": "Unit ini belum memiliki transaksi pemesanan atau pembelian aktif."
+    },
+    "form": {
+      "addTitle": "Tambah Data Kavling",
+      "editTitle": "Ubah Data Kavling",
+      "sectionInfo": "Informasi Kavling",
+      "perumahan": "Perumahan",
+      "selectPerumahan": "Pilih Perumahan",
+      "status": "Status Kavling",
+      "jenis": "Jenis Kavling",
+      "certCount": "Jumlah Sertifikat Tanah",
+      "cert1": "1 Sertifikat (Default)",
+      "cert2": "2 Sertifikat (Multi Tanah)",
+      "blok": "Blok",
+      "blokPlaceholder": "Contoh: A",
+      "nomorUnit": "Nomor Unit",
+      "nomorUnitPlaceholder": "Contoh: 01",
+      "tipe": "Tipe",
+      "selectTipe": "Pilih Tipe",
+      "luasBangunan": "Luas Bangunan (m²)",
+      "luasBangunanPlaceholder": "Contoh: 48",
+      "luasTanah": "Luas Tanah (m²)",
+      "luasTanahPlaceholder": "Contoh: 72",
+      "hargaDasar": "Harga Dasar (Rp)",
+      "rekeningTujuan": "Transfer ke Rekening",
+      "selectRekening": "Pilih Rekening Pembayaran (Opsional)",
+      "saveBtn": "Simpan Kavling",
+      "savingBtn": "Menyimpan..."
+    },
+    "validation": {
+      "perumahanRequired": "Perumahan wajib dipilih",
+      "blokRequired": "Blok wajib diisi",
+      "nomorUnitRequired": "Nomor unit wajib diisi",
+      "tipeRequired": "Tipe wajib diisi",
+      "lbInvalid": "Luas bangunan tidak valid",
+      "ltInvalid": "Luas tanah tidak valid",
+      "hargaInvalid": "Harga dasar tidak valid"
+    },
+    "messages": {
+      "createSuccess": "Data kavling berhasil ditambahkan",
+      "updateSuccess": "Data kavling berhasil diperbarui",
+      "deleteConfirm": "Hapus data kavling Blok {{blok}} - {{unit}}?",
+      "deleteSuccess": "Data kavling berhasil dihapus"
+    },
+    "sitePlan": {
+      "title": "Site Plan Visual Kavling",
+      "subtitle": "Peta petak kavling per blok sesuai status ketersediaan · Klik petak untuk detail lengkap",
+      "blockPrefix": "Blok {{blok}}",
+      "unitCount": "{{count}} unit",
+      "availableCount": "{{count}} tersedia",
+      "emptyTitle": "Belum ada unit kavling",
+      "emptyDesc": "Ubah filter status atau tambahkan data kavling terlebih dahulu.",
+      "detailTitle": "Detail Kavling {{code}}",
+      "editUnit": "Ubah Data Unit"
+    }
   },
   "penjualan": {
     "title": "Data Penjualan",
     "subtitle": "Kelola transaksi penjualan dan dokumen terkait"
   },
   "auditLog": {
-    "title": "Log Audit",
-    "subtitle": "Riwayat perubahan data sistem"
+    "title": "Audit Log Sistem",
+    "subtitle": "Riwayat lengkap perubahan data, persetujuan, dan penghapusan di seluruh modul",
+    "cols": {
+      "time": "Waktu",
+      "user": "Pelaku (User)",
+      "module": "Modul",
+      "entityId": "ID Dokumen / Entitas",
+      "action": "Aksi"
+    },
+    "filters": {
+      "moduleLabel": "Filter Modul",
+      "allModules": "Semua Modul",
+      "actionLabel": "Filter Aksi",
+      "allActions": "Semua Aksi",
+      "searchPlaceholder": "Cari username, modul, atau ID...",
+      "reset": "Reset Filter"
+    },
+    "diff": {
+      "title": "Detail Perubahan Data",
+      "createBadge": "Data Baru Dibuat",
+      "updateBadge": "Perubahan Field",
+      "deleteBadge": "Data Dihapus",
+      "showAllFields": "Tampilkan semua field",
+      "showChangedOnly": "Hanya field berubah",
+      "colField": "Field",
+      "colBefore": "Nilai Lama",
+      "colAfter": "Nilai Baru",
+      "colValue": "Nilai",
+      "noDiffChanges": "Tidak ada perbedaan nilai field yang tercatat.",
+      "noDataRecorded": "Tidak ada data perubahan yang dicatat.",
+      "yes": "Ya",
+      "no": "Tidak",
+      "empty": "-"
+    },
+    "emptyTitle": "Belum ada catatan audit log",
+    "emptyDesc": "Catatan aktivitas sistem akan muncul di sini sesuai filter yang dipilih."
+  },
+  "notaris": {
+    "title": "Data Notaris",
+    "subtitle": "Kelola rekanan notaris/PPAT, PIC, informasi rekening, dan riwayat AJB",
+    "cols": {
+      "name": "Nama Notaris",
+      "phone": "No. Telepon / HP"
+    },
+    "form": {
+      "addTitle": "Tambah Data Notaris",
+      "editTitle": "Ubah Data Notaris",
+      "mainSection": "Informasi Utama Notaris",
+      "name": "Nama Notaris / PPAT",
+      "namePlaceholder": "Contoh: Notaris Budi Hartono, S.H.",
+      "ktp": "Nomor KTP",
+      "ktpPlaceholder": "Masukkan NIK KTP Notaris",
+      "izin": "Nomor Izin Notaris",
+      "izinPlaceholder": "Masukkan No. Izin / SK",
+      "phone": "No. Telepon / HP",
+      "phonePlaceholder": "08xxxxxxxxxx",
+      "address": "Alamat Lengkap (Opsional)",
+      "addressPlaceholder": "Masukkan alamat lengkap kantor notaris",
+      "bankSection": "Informasi Rekening (Opsional)",
+      "bankName": "Nama Bank",
+      "bankNamePlaceholder": "Contoh: BCA, Mandiri, BSI",
+      "accountNumber": "Nomor Rekening",
+      "accountNumberPlaceholder": "Masukkan nomor rekening",
+      "accountHolder": "Atas Nama Rekening",
+      "accountHolderPlaceholder": "Nama pemilik rekening",
+      "picSection": "Daftar PIC Notaris (Opsional)",
+      "picSubtitle": "Tambahkan staf tambahan/PIC yang bisa dihubungi",
+      "addPic": "Tambah PIC",
+      "picLabel": "PIC Tambahan #{{index}}",
+      "picName": "Nama PIC",
+      "picNamePlaceholder": "Masukkan nama PIC",
+      "picPhone": "No. Telepon / HP PIC",
+      "picAddress": "Alamat PIC (Opsional)",
+      "picAddressPlaceholder": "Masukkan alamat lengkap PIC",
+      "saveBtn": "Simpan Data",
+      "savingBtn": "Menyimpan..."
+    },
+    "validation": {
+      "nameRequired": "Nama Notaris wajib diisi",
+      "phoneRequired": "No. HP wajib diisi"
+    },
+    "messages": {
+      "createSuccess": "Data notaris berhasil ditambahkan",
+      "updateSuccess": "Data notaris berhasil diperbarui",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus data Notaris {{name}}?",
+      "deleteSuccess": "Data notaris berhasil dihapus"
+    },
+    "detail": {
+      "title": "Informasi Detail Notaris",
+      "sectionInfo": "Informasi Notaris / PPAT",
+      "name": "Nama Notaris",
+      "ktp": "Nomor KTP",
+      "izin": "Nomor Izin / SK",
+      "phone": "Kontak Utama / No. HP",
+      "address": "Alamat Kantor",
+      "bankSection": "Informasi Rekening",
+      "picSection": "Daftar PIC / Staf Tambahan",
+      "ajbSection": "Daftar AJB / Kavling yang Ditangani",
+      "ajbColId": "ID Penjualan",
+      "ajbColCustomer": "Customer",
+      "ajbColKavling": "Kavling",
+      "ajbColFee": "Biaya AJB Transaksi",
+      "ajbEmpty": "Belum ada berkas kavling yang ditangani notaris ini.",
+      "ajbModalTitle": "Detail Transaksi AJB",
+      "ajbModalTrx": "No. Transaksi Penjualan",
+      "ajbModalCustomer": "Customer / Pembeli",
+      "ajbModalKavling": "Kavling / Unit Dibeli"
+    }
+  },
+  "bank": {
+    "title": "Data Bank & Rekening",
+    "subtitle": "Kelola rekening bank tujuan pembayaran per cluster perumahan",
+    "cols": {
+      "perumahan": "Perumahan",
+      "bankName": "Nama Bank",
+      "accountNumber": "No. Rekening",
+      "accountHolder": "Atas Nama (a/n)"
+    },
+    "form": {
+      "addTitle": "Tambah Data Bank",
+      "editTitle": "Ubah Data Bank",
+      "perumahan": "Peruntukan Perumahan",
+      "bankName": "Nama Bank",
+      "bankNamePlaceholder": "Contoh: Bank BSI",
+      "accountNumber": "No. Rekening",
+      "accountNumberPlaceholder": "Masukkan nomor rekening",
+      "accountHolder": "Atas Nama",
+      "accountHolderPlaceholder": "Contoh: PT Loka Properti Nusantara",
+      "saveBtn": "Simpan Data",
+      "savingBtn": "Menyimpan..."
+    },
+    "validation": {
+      "perumahanRequired": "Perumahan wajib ada",
+      "bankNameRequired": "Nama bank wajib diisi",
+      "accountNumberRequired": "No. rekening wajib diisi",
+      "accountHolderRequired": "Atas nama wajib diisi"
+    },
+    "messages": {
+      "createSuccess": "Data rekening bank berhasil ditambahkan",
+      "updateSuccess": "Data rekening bank berhasil diperbarui",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus data {{bank}} - {{account}}?",
+      "deleteSuccess": "Data rekening bank berhasil dihapus"
+    }
+  },
+  "users": {
+    "title": "Manajemen Pengguna",
+    "subtitle": "Kelola akun pengguna internal, peran akses, dan data rekening mandor",
+    "cols": {
+      "username": "Username",
+      "email": "Email",
+      "role": "Role",
+      "createdAt": "Tanggal Dibuat"
+    },
+    "form": {
+      "addTitle": "Tambah Pengguna Baru",
+      "editTitle": "Ubah Data Pengguna",
+      "username": "Username",
+      "usernamePlaceholder": "Masukkan username",
+      "email": "Email",
+      "emailPlaceholder": "email@example.com",
+      "password": "Password",
+      "passwordNew": "Password Baru (Opsional)",
+      "passwordPlaceholder": "Masukkan password",
+      "passwordEditPlaceholder": "Kosongkan jika tidak ingin mengubah password",
+      "role": "Role Akses",
+      "selectRole": "Pilih Role",
+      "mandorBank": "Nama Bank (Mandor)",
+      "mandorBankPlaceholder": "Contoh: BCA",
+      "mandorAccount": "Nomor Rekening (Mandor)",
+      "mandorAccountPlaceholder": "Masukkan nomor rekening",
+      "mandorHolder": "Atas Nama Rekening (Mandor)",
+      "mandorHolderPlaceholder": "Nama pemilik rekening",
+      "saveBtn": "Simpan Data",
+      "savingBtn": "Menyimpan..."
+    },
+    "validation": {
+      "usernameRequired": "Username wajib diisi",
+      "emailRequired": "Email wajib diisi",
+      "passwordRequired": "Password wajib diisi untuk user baru",
+      "roleRequired": "Role wajib dipilih",
+      "mandorBankRequired": "Nama bank wajib diisi untuk mandor",
+      "mandorAccountRequired": "Nomor rekening wajib diisi untuk mandor",
+      "mandorHolderRequired": "Atas nama rekening wajib diisi untuk mandor"
+    },
+    "messages": {
+      "createSuccess": "Pengguna baru berhasil ditambahkan",
+      "updateSuccess": "Data pengguna berhasil diperbarui",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus user {{username}}?",
+      "deleteSuccess": "Pengguna berhasil dihapus"
+    }
+  },
+  "rolePermission": {
+    "title": "Role-Based Access Control (RBAC)",
+    "subtitle": "Konfigurasi hak akses modul per peran (khusus Super Admin)",
+    "tableTitle": "Daftar Role Sistem",
+    "exportDbBtn": "Ekspor Database Excel",
+    "exportingDbBtn": "Menyiapkan Excel...",
+    "exportDbConfirm": "Ekspor seluruh tabel database ke 1 file Excel (tiap tabel = 1 sheet)? Proses dapat memakan waktu beberapa detik.",
+    "exportDbSuccess": "File ekspor database berhasil diunduh",
+    "cols": {
+      "role": "Role Sistem",
+      "action": "Aksi Konfigurasi"
+    },
+    "configureBtn": "Atur Akses Modul",
+    "modalTitle": "Konfigurasi Hak Akses — {{role}}",
+    "matrix": {
+      "module": "Modul / Resource",
+      "read": "Read (Lihat)",
+      "create": "Create (Tambah)",
+      "update": "Update (Ubah)",
+      "delete": "Delete (Hapus)",
+      "grantAll": "Beri Semua"
+    },
+    "saveBtn": "Simpan Konfigurasi",
+    "savingBtn": "Menyimpan...",
+    "saveSuccess": "Hak akses untuk role {{role}} berhasil diperbarui"
   }
 }

@@ -1,29 +1,35 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   UserCircle, ChevronDown, ChevronUp, Filter, ArrowUpDown,
   PieChart, CheckCircle2, Clock, Ban, Building2, FileText,
-  Map, ScrollText, UploadCloud, FileSpreadsheet,
-} from "lucide-react";
-import DataTable from "../../components/shared/DataTable";
-import Modal from "../../components/shared/Modal";
-import Input from "../../components/shared/Input";
-import Select from "../../components/shared/Select";
-import { formatRupiah } from "../../utils/formatters";
-import { useAuth } from "../../context/AuthContext";
+  Map, ScrollText, UploadCloud, FileSpreadsheet, Table2, MapPin, Edit2, Plus,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import DataTable from '../../components/shared/DataTable';
+import Modal from '../../components/shared/Modal';
+import Input from '../../components/shared/Input';
+import Select from '../../components/shared/Select';
+import EmptyState from '../../components/shared/EmptyState';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import KavlingSitePlan from '../../components/management/KavlingSitePlan';
+import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   useGetKavlings, useCreateKavling, useUpdateKavling,
   useDeleteKavling, useUploadKavlingDocument,
   useUploadKavlingSertifikatTambahanDocument,
-} from "../../hooks/queries/useKavling";
-import { useGetPerumahan } from "../../hooks/queries/usePerumahan";
-import { useGetBankRekening } from "../../hooks/queries/useBankRekening";
+} from '../../hooks/queries/useKavling';
+import { useGetPerumahan } from '../../hooks/queries/usePerumahan';
+import { useGetBankRekening } from '../../hooks/queries/useBankRekening';
 import type { KavlingData, CreateKavlingDTO, JenisKavling } from '../../services/kavling.service';
-import { JENIS_KAVLING_LABELS, kavlingService } from '../../services/kavling.service';
+import { kavlingService } from '../../services/kavling.service';
 import CurrencyInput from '../../components/shared/CurrencyInput';
 import { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
 import { InlineFilePreview } from '../../components/shared/FilePreviewModal';
 import { handleApiError } from '../../utils/errorHandler';
+import { formatCurrencyIdr } from '../../utils/i18nFormatters';
 
 interface KavlingFormState {
   id: number | '';
@@ -41,72 +47,80 @@ interface KavlingFormState {
 }
 
 const initialFormState: KavlingFormState = {
-  id: '', perumahanId: '', blok: '', nomorUnit: '', namaTipe: '',
-  luasBangunan: '', luasTanah: '', hargaDasar: '', status: 'AVAILABLE', jenisKavling: 'PERUMAHAN', rekeningTujuanId: '',
+  id: '',
+  perumahanId: '',
+  blok: '',
+  nomorUnit: '',
+  namaTipe: '',
+  luasBangunan: '',
+  luasTanah: '',
+  hargaDasar: '',
+  status: 'AVAILABLE',
+  jenisKavling: 'PERUMAHAN',
+  rekeningTujuanId: '',
   jumlahSertifikatTanah: 1,
 };
 
-const KAVLING_TIPE_OPTIONS = [
-  'Asvara',
-  'Adara',
-  'Aruna',
-  'Ansara',
-  'Edena Terrace',
+const GENERIC_KAVLING_TIPE_OPTIONS = [
+  'Tipe 36/72',
+  'Tipe 45/84',
+  'Tipe 60/105',
+  'Tipe 72/120',
+  'Ruko 2 Lantai',
+  'Kavling Siap Bangun',
 ];
 
-const KAVLING_STATUS_CONFIG: Record<string, { label: string; badgeClass: string }> = {
-  AVAILABLE: { label: 'Tersedia', badgeClass: 'bg-green-100 text-green-800 border-green-200' },
-  BOOKING: { label: 'Booking', badgeClass: 'bg-blue-100 text-blue-800 border-blue-200' },
-  TERJUAL: { label: 'Terjual', badgeClass: 'bg-rose-100 text-rose-800 border-rose-200' },
-  HOLD: { label: 'Ditahan', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200' },
-};
-
-const getKavlingStatusDisplay = (status: string) =>
-  KAVLING_STATUS_CONFIG[status?.toUpperCase()] ?? {
-    label: status,
-    badgeClass: 'bg-gray-100 text-gray-800 border-gray-200',
-  };
-
-const renderKavlingStatusBadge = (status: string) => {
-  const { label, badgeClass } = getKavlingStatusDisplay(status);
-  return (
-    <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider font-bold border ${badgeClass}`}>
-      {label}
-    </span>
-  );
+const KAVLING_STATUS_BADGE_CLASS: Record<string, string> = {
+  AVAILABLE: 'bg-[#E8F5EE] text-[#1B6B4F] border-[#B8DFCA]',
+  BOOKING: 'bg-[#FEF4E6] text-[#9E5810] border-[#F3D4A8]',
+  TERJUAL: 'bg-[#EAF2F8] text-[#23537D] border-[#BDD6EA]',
+  HOLD: 'bg-[#EFECE5] text-[#4E5753] border-[#D7D2C7]',
 };
 
 const Kavling = () => {
+  const { t } = useTranslation(['management', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { selectedPerumahan } = useAuth();
   const blobPdfMapRef = useRef<Record<string, boolean>>({});
+
   useEffect(() => {
     const map = blobPdfMapRef.current;
     return () => {
       Object.keys(map).forEach((blobUrl) => URL.revokeObjectURL(blobUrl));
     };
   }, []);
+
   const [isSummaryExpanded, setIsSummaryExpanded] = useState(false);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
   const [searchParams, setSearchParams] = useSearchParams();
+  const viewMode = searchParams.get('view') === 'siteplan' ? 'siteplan' : 'table';
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
   const statusFilter = searchParams.get('status') || '';
   const jenisKavlingFilter = searchParams.get('jenisKavling') || '';
   const orderBy = searchParams.get('orderBy') || '';
-  const limit = 10;
+  const limit = viewMode === 'siteplan' ? 200 : 10;
 
   const { data: perumahanList = [] } = useGetPerumahan();
   const { data: bankList = [] } = useGetBankRekening();
-  const { data: kavlingResponse, isLoading } = useGetKavlings({
-    page, limit, search,
+  const {
+    data: kavlingResponse,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetKavlings({
+    page: viewMode === 'siteplan' ? 1 : page,
+    limit,
+    search,
     perumahanId: selectedPerumahan ? Number(selectedPerumahan.id) : undefined,
     status: statusFilter !== '' ? statusFilter : undefined,
-    jenisKavling: jenisKavlingFilter !== '' ? jenisKavlingFilter as JenisKavling : undefined,
-    orderBy: orderBy !== '' ? orderBy : undefined
+    jenisKavling: jenisKavlingFilter !== '' ? (jenisKavlingFilter as JenisKavling) : undefined,
+    orderBy: orderBy !== '' ? orderBy : undefined,
   });
 
-  const kavlingData = kavlingResponse?.items || [];
+  const kavlingData = useMemo(() => kavlingResponse?.items || [], [kavlingResponse?.items]);
   const meta = kavlingResponse?.meta;
   const summary = meta?.summary || {};
 
@@ -123,8 +137,36 @@ const Kavling = () => {
 
   const [selectedDocKavling, setSelectedDocKavling] = useState<KavlingData | null>(null);
   const [docModalStep, setDocModalStep] = useState<string | null>(null);
+  const [sitePlanDetail, setSitePlanDetail] = useState<KavlingData | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isExportingPengeluaran, setIsExportingPengeluaran] = useState(false);
+
+  const tipeOptions = useMemo(() => {
+    const existingTypes = kavlingData.map((k) => k.namaTipe).filter(Boolean);
+    return Array.from(
+      new Set([...GENERIC_KAVLING_TIPE_OPTIONS, ...existingTypes, formData.namaTipe].filter(Boolean)),
+    );
+  }, [kavlingData, formData.namaTipe]);
+
+  const setViewMode = (mode: 'table' | 'siteplan') => {
+    setSearchParams((prev) => {
+      if (mode === 'siteplan') prev.set('view', 'siteplan');
+      else prev.delete('view');
+      prev.set('page', '1');
+      return prev;
+    });
+  };
+
+  const renderKavlingStatusBadge = (status: string) => {
+    const key = status?.toUpperCase() ?? '';
+    const badgeClass = KAVLING_STATUS_BADGE_CLASS[key] ?? 'bg-[#EFECE5] text-[#4E5753] border-[#D7D2C7]';
+    const label = t(`enums:kavlingStatus.${key}`, { defaultValue: status });
+    return (
+      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}`}>
+        {label}
+      </span>
+    );
+  };
 
   const handleExportExcel = async () => {
     setIsExporting(true);
@@ -133,12 +175,11 @@ const Kavling = () => {
         search: search || undefined,
         perumahanId: selectedPerumahan ? Number(selectedPerumahan.id) : undefined,
         status: statusFilter !== '' ? statusFilter : undefined,
-        jenisKavling: jenisKavlingFilter !== '' ? jenisKavlingFilter as JenisKavling : undefined,
+        jenisKavling: jenisKavlingFilter !== '' ? (jenisKavlingFilter as JenisKavling) : undefined,
         orderBy: orderBy !== '' ? orderBy : undefined,
       });
     } catch (error: unknown) {
-      const { message } = handleApiError(error);
-      alert(message);
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     } finally {
       setIsExporting(false);
     }
@@ -151,20 +192,23 @@ const Kavling = () => {
         search: search || undefined,
         perumahanId: selectedPerumahan ? Number(selectedPerumahan.id) : undefined,
         status: statusFilter !== '' ? statusFilter : undefined,
-        jenisKavling: jenisKavlingFilter !== '' ? jenisKavlingFilter as JenisKavling : undefined,
+        jenisKavling: jenisKavlingFilter !== '' ? (jenisKavlingFilter as JenisKavling) : undefined,
         orderBy: orderBy !== '' ? orderBy : undefined,
       });
     } catch (error: unknown) {
-      const { message } = handleApiError(error);
-      alert(message);
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     } finally {
       setIsExportingPengeluaran(false);
     }
   };
 
   const handlePageChange = (newPage: number) => {
-    setSearchParams(prev => { prev.set('page', String(newPage)); return prev; });
+    setSearchParams((prev) => {
+      prev.set('page', String(newPage));
+      return prev;
+    });
   };
+
   const handleCurrencyChange = (name: string, value: number) => {
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
@@ -177,30 +221,38 @@ const Kavling = () => {
   };
 
   const handleSearchChange = (newSearch: string) => {
-    setSearchParams(prev => {
-      if (newSearch) prev.set('search', newSearch); else prev.delete('search');
-      prev.set('page', '1'); return prev;
+    setSearchParams((prev) => {
+      if (newSearch) prev.set('search', newSearch);
+      else prev.delete('search');
+      prev.set('page', '1');
+      return prev;
     });
   };
 
   const handleStatusFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSearchParams(prev => {
-      if (e.target.value) prev.set('status', e.target.value); else prev.delete('status');
-      prev.set('page', '1'); return prev;
+    setSearchParams((prev) => {
+      if (e.target.value) prev.set('status', e.target.value);
+      else prev.delete('status');
+      prev.set('page', '1');
+      return prev;
     });
   };
 
   const handleJenisKavlingFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSearchParams(prev => {
-      if (e.target.value) prev.set('jenisKavling', e.target.value); else prev.delete('jenisKavling');
-      prev.set('page', '1'); return prev;
+    setSearchParams((prev) => {
+      if (e.target.value) prev.set('jenisKavling', e.target.value);
+      else prev.delete('jenisKavling');
+      prev.set('page', '1');
+      return prev;
     });
   };
 
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setSearchParams(prev => {
-      if (e.target.value) prev.set('orderBy', e.target.value); else prev.delete('orderBy');
-      prev.set('page', '1'); return prev;
+    setSearchParams((prev) => {
+      if (e.target.value) prev.set('orderBy', e.target.value);
+      else prev.delete('orderBy');
+      prev.set('page', '1');
+      return prev;
     });
   };
 
@@ -213,7 +265,6 @@ const Kavling = () => {
   };
 
   const DokumenIcons = ({ row }: { row: KavlingData }) => {
-
     const IconNode = ({
       active,
       icon: IconComp,
@@ -228,17 +279,19 @@ const Kavling = () => {
       <button
         type="button"
         title={title}
+        aria-label={title}
         onClick={(e) => {
           e.stopPropagation();
           setSelectedDocKavling(row);
           setDocModalStep(step);
         }}
-        className={`p-1.5 rounded-lg border shadow-sm transition-all duration-300 flex items-center justify-center cursor-pointer hover:scale-110 ${active
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100'
-          : 'bg-slate-50 border-slate-200 text-slate-400 grayscale hover:grayscale-0 hover:bg-slate-100'
-          }`}
+        className={`p-1.5 rounded-lg border transition-all duration-200 flex items-center justify-center cursor-pointer ${
+          active
+            ? 'bg-[#E8F5EE] border-[#B8DFCA] text-[#1B6B4F] hover:bg-[#d7eee2]'
+            : 'bg-[#F6F4EF] border-[#E2DDD3] text-[#6E7B77] hover:bg-[#EFECE5]'
+        }`}
       >
-        <IconComp size={14} strokeWidth={active ? 2.5 : 1.5} />
+        <IconComp size={14} strokeWidth={active ? 2.4 : 1.7} />
       </button>
     );
 
@@ -248,39 +301,76 @@ const Kavling = () => {
 
     return (
       <div className="flex items-center gap-1">
-        <IconNode active={pbgOk} icon={FileText} title="Dokumen PBG" step="PBG" />
-        <div className={`w-2 h-0.5 rounded-full ${pbgOk && tanahOk ? 'bg-emerald-300' : 'bg-slate-200'}`}></div>
-        <IconNode active={tanahOk} icon={ScrollText} title="Sertifikat Tanah" step="SERTIFIKAT" />
-        <div className={`w-2 h-0.5 rounded-full ${tanahOk && pbbOk ? 'bg-emerald-300' : 'bg-slate-200'}`}></div>
-        <IconNode active={pbbOk} icon={Map} title="NOP PBB" step="NOP" />
+        <IconNode active={pbgOk} icon={FileText} title={t('management:kavling.docs.pbg')} step="PBG" />
+        <div className={`w-2 h-0.5 rounded-full ${pbgOk && tanahOk ? 'bg-[#B8DFCA]' : 'bg-[#E2DDD3]'}`} />
+        <IconNode active={tanahOk} icon={ScrollText} title={t('management:kavling.docs.sertifikat')} step="SERTIFIKAT" />
+        <div className={`w-2 h-0.5 rounded-full ${tanahOk && pbbOk ? 'bg-[#B8DFCA]' : 'bg-[#E2DDD3]'}`} />
+        <IconNode active={pbbOk} icon={Map} title={t('management:kavling.docs.nop')} step="NOP" />
       </div>
     );
   };
 
   const columns = [
-    { header: 'Blok', accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
-    { header: 'No', accessor: 'nomorUnit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
     {
-      header: 'Jenis Kavling',
+      header: t('management:kavling.cols.blok'),
+      accessor: 'blok',
+      sortable: true,
+      render: (val: string) => <span className="font-mono font-bold text-[#16221F]">{val}</span>,
+    },
+    {
+      header: t('management:kavling.cols.no'),
+      accessor: 'nomorUnit',
+      sortable: true,
+      render: (val: string) => <span className="font-mono font-semibold text-[#16221F]">{val}</span>,
+    },
+    {
+      header: t('management:kavling.cols.jenis'),
       accessor: 'jenisKavling',
       render: (val: JenisKavling) => {
-        const label = JENIS_KAVLING_LABELS[val] ?? val;
         const isRuko = val === 'RUKO';
+        const label = isRuko
+          ? t('management:kavling.jenisRuko')
+          : t('management:kavling.jenisPerumahan');
         return (
-          <span className={`px-2.5 py-1 rounded-md text-[10px] uppercase tracking-wider font-bold border ${isRuko ? 'bg-purple-100 text-purple-800 border-purple-200' : 'bg-blue-100 text-blue-800 border-blue-200'}`}>
+          <span
+            className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+              isRuko
+                ? 'bg-[#FBF0E4] text-[#9E5810] border-[#F3D4A8]'
+                : 'bg-[#E6EFEA] text-[#14332D] border-[#B8DFCA]'
+            }`}
+          >
             {label}
           </span>
         );
-      }
+      },
     },
-    { header: 'Tipe', accessor: 'namaTipe' },
-    { header: 'LB/LT', accessor: 'luasBangunan', render: (_: unknown, row: KavlingData) => `${row.luasBangunan} / ${row.luasTanah} m²` },
-    { header: 'Harga Dasar', accessor: 'hargaDasar', render: (val: number) => formatRupiah(val) }, {
-      header: 'Dokumen', accessor: 'id', render: (_: unknown, row: KavlingData) => <DokumenIcons row={row} />
+    { header: t('management:kavling.cols.tipe'), accessor: 'namaTipe', sortable: true },
+    {
+      header: t('management:kavling.cols.lbLt'),
+      accessor: 'luasBangunan',
+      render: (_: unknown, row: KavlingData) => (
+        <span className="tabular-nums text-[#52605C] font-medium">
+          {row.luasBangunan} / {row.luasTanah} m²
+        </span>
+      ),
     },
     {
-      header: 'Status',
+      header: t('management:kavling.cols.hargaDasar'),
+      accessor: 'hargaDasar',
+      sortable: true,
+      render: (val: number) => (
+        <span className="tabular-nums font-bold text-[#16221F]">{formatCurrencyIdr(val)}</span>
+      ),
+    },
+    {
+      header: t('management:kavling.cols.dokumen'),
+      accessor: 'id',
+      render: (_: unknown, row: KavlingData) => <DokumenIcons row={row} />,
+    },
+    {
+      header: t('management:kavling.cols.status'),
       accessor: 'status',
+      sortable: true,
       render: (val: string) => renderKavlingStatusBadge(val),
     },
   ];
@@ -291,32 +381,42 @@ const Kavling = () => {
     const isBookedOrSold = ['BOOKING', 'TERJUAL'].includes(statusKey);
     const isTerjual = statusKey === 'TERJUAL';
     const panelClass = isTerjual
-      ? 'bg-rose-50/50 border border-rose-100'
-      : 'bg-blue-50/50 border border-blue-100';
+      ? 'bg-[#EAF2F8] border border-[#BDD6EA]'
+      : 'bg-[#FEF4E6] border border-[#F3D4A8]';
     const iconClass = isTerjual
-      ? 'bg-rose-100 text-rose-600'
-      : 'bg-blue-100 text-blue-600';
-    const labelClass = isTerjual ? 'text-rose-500' : 'text-blue-500';
-    const nameClass = isTerjual ? 'text-rose-900' : 'text-blue-900';
-    const phoneClass = isTerjual ? 'text-rose-700' : 'text-blue-700';
+      ? 'bg-white text-[#23537D]'
+      : 'bg-white text-[#9E5810]';
+    const labelClass = isTerjual ? 'text-[#23537D]' : 'text-[#9E5810]';
+
     return (
-      <div className="p-4 bg-slate-50/50 border-t border-slate-100 shadow-inner">
+      <div className="p-4 bg-[#F6F4EF]/60 border-t border-[#E2DDD3]">
         {isBookedOrSold && activeSale ? (
-          <div className={`flex items-center gap-4 p-4 rounded-xl max-w-lg ${panelClass}`}>
-            <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 ${iconClass}`}>
-              <UserCircle size={24} />
+          <div className={`flex items-center gap-4 p-4 rounded-[12px] max-w-lg ${panelClass}`}>
+            <div className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${iconClass}`}>
+              <UserCircle size={22} aria-hidden="true" />
             </div>
             <div>
-              <p className={`text-[10px] font-bold uppercase tracking-widest mb-0.5 ${labelClass}`}>
-                {isTerjual ? 'Informasi Pembeli' : 'Informasi Pemesan'}
+              <p className={`text-[11px] font-bold uppercase tracking-wider mb-0.5 ${labelClass}`}>
+                {isTerjual
+                  ? t('management:kavling.expanded.buyerInfo')
+                  : t('management:kavling.expanded.bookerInfo')}
               </p>
-              <p className={`text-base font-black ${nameClass}`}>{activeSale.customer?.nama || 'Tidak diketahui'}</p>
-              <p className={`text-sm font-medium mt-0.5 ${phoneClass}`}>No. HP: {activeSale.customer?.noHp || '-'}</p>
+              <p className="text-sm font-bold text-[#16221F]">
+                {activeSale.customer?.nama || t('management:kavling.expanded.unknown')}
+              </p>
+              <p className="text-xs font-medium text-[#52605C] mt-0.5 tabular-nums">
+                {t('management:kavling.expanded.phone', { phone: activeSale.customer?.noHp || '-' })}
+              </p>
             </div>
           </div>
         ) : (
-          <div className="text-center p-4 bg-white border border-slate-200 rounded-xl max-w-lg">
-            <p className="text-sm text-slate-500 italic">Belum ada data pemesan aktif untuk kavling ini.</p>
+          <div className="max-w-lg bg-white border border-[#E2DDD3] rounded-[12px] p-3">
+            <EmptyState
+              compact
+              icon={UserCircle}
+              title={t('management:kavling.expanded.noSaleTitle')}
+              description={t('management:kavling.expanded.noSaleDesc')}
+            />
           </div>
         )}
       </div>
@@ -326,15 +426,25 @@ const Kavling = () => {
   const openModal = (item?: KavlingData) => {
     if (item) {
       setFormData({
-        id: item.id, perumahanId: item.perumahanId, blok: item.blok, nomorUnit: item.nomorUnit,
-        namaTipe: item.namaTipe, luasBangunan: item.luasBangunan, luasTanah: item.luasTanah,
-        hargaDasar: item.hargaDasar, status: item.status, jenisKavling: item.jenisKavling,
+        id: item.id,
+        perumahanId: item.perumahanId,
+        blok: item.blok,
+        nomorUnit: item.nomorUnit,
+        namaTipe: item.namaTipe,
+        luasBangunan: item.luasBangunan,
+        luasTanah: item.luasTanah,
+        hargaDasar: item.hargaDasar,
+        status: item.status,
+        jenisKavling: item.jenisKavling,
         rekeningTujuanId: item.rekeningTujuanId || '',
         jumlahSertifikatTanah: item.jumlahSertifikatTanah ?? 1,
       });
       setIsEditing(true);
     } else {
-      setFormData({ ...initialFormState, perumahanId: selectedPerumahan ? Number(selectedPerumahan.id) : '' });
+      setFormData({
+        ...initialFormState,
+        perumahanId: selectedPerumahan ? Number(selectedPerumahan.id) : '',
+      });
       setIsEditing(false);
     }
     setErrors({});
@@ -364,13 +474,19 @@ const Kavling = () => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.perumahanId) newErrors.perumahanId = 'Perumahan wajib dipilih';
-    if (!formData.blok.trim()) newErrors.blok = 'Blok wajib diisi';
-    if (!formData.nomorUnit.trim()) newErrors.nomorUnit = 'Nomor Unit wajib diisi';
-    if (!formData.namaTipe.trim()) newErrors.namaTipe = 'Tipe wajib diisi';
-    if (formData.luasBangunan === '' || formData.luasBangunan < 0) newErrors.luasBangunan = 'Luas Bangunan tidak valid';
-    if (formData.luasTanah === '' || formData.luasTanah <= 0) newErrors.luasTanah = 'Luas Tanah tidak valid';
-    if (formData.hargaDasar === '' || formData.hargaDasar <= 0) newErrors.hargaDasar = 'Harga Dasar tidak valid';
+    if (!formData.perumahanId) newErrors.perumahanId = t('management:kavling.validation.perumahanRequired');
+    if (!formData.blok.trim()) newErrors.blok = t('management:kavling.validation.blokRequired');
+    if (!formData.nomorUnit.trim()) newErrors.nomorUnit = t('management:kavling.validation.nomorUnitRequired');
+    if (!formData.namaTipe.trim()) newErrors.namaTipe = t('management:kavling.validation.tipeRequired');
+    if (formData.luasBangunan === '' || formData.luasBangunan < 0) {
+      newErrors.luasBangunan = t('management:kavling.validation.lbInvalid');
+    }
+    if (formData.luasTanah === '' || formData.luasTanah <= 0) {
+      newErrors.luasTanah = t('management:kavling.validation.ltInvalid');
+    }
+    if (formData.hargaDasar === '' || formData.hargaDasar <= 0) {
+      newErrors.hargaDasar = t('management:kavling.validation.hargaInvalid');
+    }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -379,9 +495,14 @@ const Kavling = () => {
     e.preventDefault();
     if (!validateForm()) return;
     const payload: CreateKavlingDTO = {
-      perumahanId: Number(formData.perumahanId), blok: formData.blok, nomorUnit: formData.nomorUnit,
-      namaTipe: formData.namaTipe, luasBangunan: Number(formData.luasBangunan), luasTanah: Number(formData.luasTanah),
-      hargaDasar: Number(formData.hargaDasar), status: formData.status,
+      perumahanId: Number(formData.perumahanId),
+      blok: formData.blok,
+      nomorUnit: formData.nomorUnit,
+      namaTipe: formData.namaTipe,
+      luasBangunan: Number(formData.luasBangunan),
+      luasTanah: Number(formData.luasTanah),
+      hargaDasar: Number(formData.hargaDasar),
+      status: formData.status,
       jenisKavling: formData.jenisKavling,
       rekeningTujuanId: formData.rekeningTujuanId !== '' ? Number(formData.rekeningTujuanId) : undefined,
       jumlahSertifikatTanah: formData.jumlahSertifikatTanah,
@@ -389,8 +510,10 @@ const Kavling = () => {
     try {
       if (isEditing && formData.id !== '') {
         await updateMutation.mutateAsync({ id: formData.id as number, data: payload });
+        toast.success(t('management:kavling.messages.updateSuccess'));
       } else {
         await createMutation.mutateAsync(payload);
+        toast.success(t('management:kavling.messages.createSuccess'));
       }
       closeModal();
     } catch (error: unknown) {
@@ -402,19 +525,26 @@ const Kavling = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('common:errors.unexpected'));
       }
     }
   };
 
   const handleDelete = async (item: KavlingData) => {
-    if (window.confirm(`Hapus data kavling Blok ${item.blok} - ${item.nomorUnit}?`)) {
-      try {
-        await deleteMutation.mutateAsync(item.id);
-      } catch (error: any) {
-        const { message } = handleApiError(error);
-        alert(message);
-      }
+    const ok = await confirm({
+      variant: 'danger',
+      message: t('management:kavling.messages.deleteConfirm', {
+        blok: item.blok,
+        unit: item.nomorUnit,
+      }),
+    });
+    if (!ok) return;
+
+    try {
+      await deleteMutation.mutateAsync(item.id);
+      toast.success(t('management:kavling.messages.deleteSuccess'));
+    } catch (error: unknown) {
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     }
   };
 
@@ -436,7 +566,7 @@ const Kavling = () => {
     if (!selectedDocKavling) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya format gambar dan PDF yang diperbolehkan!");
+      toast.error(t('management:kavling.docs.invalidFileType'));
       return;
     }
 
@@ -475,9 +605,9 @@ const Kavling = () => {
           return { ...prev, sertifikatTanahTambahan: existing };
         });
       }
-      alert(`Dokumen berhasil diunggah!`);
+      toast.success(t('management:kavling.docs.uploadSuccess'));
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message || t('common:errors.unexpected'));
     }
   };
 
@@ -496,16 +626,25 @@ const Kavling = () => {
       uploadDocMutation.isPending || uploadTambahanDocMutation.isPending;
 
     return (
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col gap-3 transition-all hover:border-blue-200">
-        <div className="flex justify-between items-center">
+      <div className="bg-white p-4 rounded-[12px] border border-[#E2DDD3] flex flex-col gap-3">
+        <div className="flex justify-between items-center gap-2">
           <div className="flex flex-col">
-            <h5 className="text-[12px] font-bold text-slate-700 uppercase tracking-wide">{title}</h5>
+            <h5 className="text-xs font-bold text-[#16221F] uppercase tracking-wider">{title}</h5>
             {urutan > 1 && (
-              <span className="text-[9px] font-bold text-blue-600">Sertifikat Tanah ke-{urutan}</span>
+              <span className="text-[11px] font-semibold text-[#14332D]">
+                {t('management:kavling.docs.certIndex', { index: urutan })}
+              </span>
             )}
           </div>
-          <label className={`flex items-center justify-center gap-2 px-3 py-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold rounded-lg border border-slate-200 transition-all ${isUploading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 cursor-pointer'}`}>
-            <UploadCloud size={14} /> {url ? 'Ganti File' : 'Upload File'}
+          <label
+            className={`flex items-center justify-center gap-2 px-3 py-1.5 bg-[#F6F4EF] text-[#16221F] text-xs font-semibold rounded-[10px] border border-[#E2DDD3] transition-colors ${
+              isUploading
+                ? 'opacity-50 cursor-not-allowed'
+                : 'hover:bg-[#E6EFEA] hover:border-[#14332D]/30 cursor-pointer'
+            }`}
+          >
+            <UploadCloud size={14} aria-hidden="true" />
+            {url ? t('management:kavling.docs.replaceFile') : t('management:kavling.docs.uploadFile')}
             <input
               type="file"
               accept="image/*,.pdf"
@@ -521,18 +660,22 @@ const Kavling = () => {
         </div>
 
         {url ? (
-          <div className="w-full h-64 bg-slate-100 rounded-lg border border-slate-200 overflow-hidden relative group">
+          <div className="w-full h-64 bg-[#F6F4EF] rounded-[10px] border border-[#E2DDD3] overflow-hidden relative group">
             <InlineFilePreview url={url} title={title} isPdf={isPdf} />
-            {/* Tombol hover untuk buka full screen di tab baru */}
-            <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-              <a href={url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
-                Buka di Tab Baru
+            <div className="absolute inset-0 bg-[#14332D]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="pointer-events-auto px-4 py-2 bg-white text-[#16221F] text-xs font-bold rounded-[10px] shadow-md hover:bg-[#F6F4EF] transition-colors"
+              >
+                {t('management:kavling.docs.openNewTab')}
               </a>
             </div>
           </div>
         ) : (
-          <div className="w-full h-24 bg-slate-50 rounded-lg border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-slate-400 gap-2">
-            <span className="text-[10px] font-medium italic">Belum ada dokumen yang diunggah</span>
+          <div className="w-full h-24 bg-[#F6F4EF]/60 rounded-[10px] border border-dashed border-[#C9C2B4] flex flex-col items-center justify-center text-[#6E7B77] gap-1">
+            <span className="text-xs font-medium">{t('management:kavling.docs.emptyDoc')}</span>
           </div>
         )}
       </div>
@@ -547,12 +690,12 @@ const Kavling = () => {
     const jumlah = Math.max(1, selectedDocKavling.jumlahSertifikatTanah ?? 1);
 
     return (
-      <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
+      <div className="space-y-5">
         {Array.from({ length: jumlah }, (_, idx) => idx + 1).map((urutan) => (
           <div key={`${docType}-${urutan}`}>
             {jumlah > 1 && (
-              <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wide mb-3">
-                Sertifikat Tanah ke-{urutan}
+              <p className="text-xs font-bold text-[#14332D] uppercase tracking-wider mb-2.5">
+                {t('management:kavling.docs.certIndex', { index: urutan })}
               </p>
             )}
             {renderFileBox(title, docType, getDocUrl(selectedDocKavling, docType, urutan), urutan)}
@@ -562,143 +705,480 @@ const Kavling = () => {
     );
   };
 
-  const filteredBanks = bankList.filter(b => formData.perumahanId ? b.perumahanId === Number(formData.perumahanId) : true);
+  const filteredBanks = bankList.filter((b) =>
+    formData.perumahanId ? b.perumahanId === Number(formData.perumahanId) : true,
+  );
 
-  if (isLoading && !kavlingData.length) return <div className="p-4 text-slate-500 font-medium flex justify-center items-center h-40">Memuat data kavling...</div>;
+  if (isError) {
+    return (
+      <div className="max-w-[1600px] mx-auto py-8">
+        <QueryErrorState onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden transition-all duration-300">
-        <div className="p-4 border-b border-slate-100 flex justify-between items-center cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors" onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}>
-          <div className="flex items-center gap-2"><PieChart size={18} className="text-slate-600" /><h3 className="font-bold text-slate-800 tracking-tight">Ringkasan Unit Kavling</h3></div>
-          {isSummaryExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
+    <div className="max-w-[1600px] mx-auto space-y-6">
+      {/* Page Header & View Mode Switcher */}
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-xl sm:text-2xl font-bold text-[#16221F] tracking-tight">
+            {t('management:kavling.title')}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#52605C] mt-0.5 font-medium">
+            {t('management:kavling.subtitle')}
+          </p>
         </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="tablist"
+            aria-label={t('management:kavling.title')}
+            className="inline-flex p-1 rounded-full bg-[#EFECE5] border border-[#E2DDD3]"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'table'}
+              onClick={() => setViewMode('table')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                viewMode === 'table'
+                  ? 'bg-[#14332D] text-white shadow-sm'
+                  : 'text-[#52605C] hover:text-[#16221F]'
+              }`}
+            >
+              <Table2 size={14} aria-hidden="true" />
+              {t('management:kavling.viewTable')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'siteplan'}
+              onClick={() => setViewMode('siteplan')}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                viewMode === 'siteplan'
+                  ? 'bg-[#14332D] text-white shadow-sm'
+                  : 'text-[#52605C] hover:text-[#16221F]'
+              }`}
+            >
+              <MapPin size={14} aria-hidden="true" />
+              {t('management:kavling.viewSitePlan')}
+            </button>
+          </div>
+
+          {viewMode === 'siteplan' && (
+            <button
+              type="button"
+              onClick={() => openModal()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#14332D] hover:bg-[#1D473F] text-white text-xs font-semibold transition-colors cursor-pointer"
+            >
+              <Plus size={15} aria-hidden="true" />
+              {t('common:actions.add')}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Summary Accordion */}
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
+        <button
+          type="button"
+          className="w-full p-4 border-b border-[#E2DDD3] flex justify-between items-center cursor-pointer bg-[#F6F4EF]/60 hover:bg-[#F6F4EF] transition-colors"
+          onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
+        >
+          <div className="flex items-center gap-2.5">
+            <PieChart size={18} className="text-[#14332D]" aria-hidden="true" />
+            <h2 className="font-bold text-[#16221F] text-sm tracking-tight">
+              {t('management:kavling.summaryTitle')}
+            </h2>
+          </div>
+          {isSummaryExpanded ? (
+            <ChevronUp size={18} className="text-[#52605C]" aria-hidden="true" />
+          ) : (
+            <ChevronDown size={18} className="text-[#52605C]" aria-hidden="true" />
+          )}
+        </button>
         {isSummaryExpanded && (
-          <div className="p-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 animate-in fade-in slide-in-from-top-2">
-            <div className="bg-white border border-slate-200 p-4 rounded-xl shadow-sm"><div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><Building2 size={16} className="text-slate-600" /></div><p className="text-xs font-bold text-slate-500 uppercase">Total Unit</p></div><p className="text-2xl font-black text-slate-900">{meta?.totalItems || 0}</p></div>
-            <div className="bg-green-50 border border-green-100 p-4 rounded-xl shadow-sm"><div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center"><CheckCircle2 size={16} className="text-green-600" /></div><p className="text-xs font-bold text-green-700 uppercase">Tersedia</p></div><p className="text-2xl font-black text-green-800">{summary['AVAILABLE'] || 0}</p></div>
-            <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl shadow-sm"><div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center"><Clock size={16} className="text-blue-600" /></div><p className="text-xs font-bold text-blue-700 uppercase">Booking</p></div><p className="text-2xl font-black text-blue-800">{summary['BOOKING'] || 0}</p></div>
-            <div className="bg-rose-50 border border-rose-100 p-4 rounded-xl shadow-sm"><div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center"><CheckCircle2 size={16} className="text-rose-600" /></div><p className="text-xs font-bold text-rose-700 uppercase">Terjual</p></div><p className="text-2xl font-black text-rose-800">{summary['TERJUAL'] || 0}</p></div>
-            <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl shadow-sm"><div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center"><Ban size={16} className="text-amber-600" /></div><p className="text-xs font-bold text-amber-700 uppercase">Ditahan</p></div><p className="text-2xl font-black text-amber-800">{summary['HOLD'] || 0}</p></div>
+          <div className="p-5 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="bg-white border border-[#E2DDD3] p-4 rounded-[12px]">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-[10px] bg-[#E6EFEA] flex items-center justify-center">
+                  <Building2 size={16} className="text-[#14332D]" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-bold text-[#52605C] uppercase">{t('management:kavling.totalUnit')}</p>
+              </div>
+              <p className="text-2xl font-extrabold text-[#16221F] tabular-nums">{meta?.totalItems || 0}</p>
+            </div>
+            <div className="bg-[#E8F5EE] border border-[#B8DFCA] p-4 rounded-[12px]">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-[10px] bg-white flex items-center justify-center">
+                  <CheckCircle2 size={16} className="text-[#1B6B4F]" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-bold text-[#1B6B4F] uppercase">{t('enums:kavlingStatus.AVAILABLE')}</p>
+              </div>
+              <p className="text-2xl font-extrabold text-[#1B6B4F] tabular-nums">{summary['AVAILABLE'] || 0}</p>
+            </div>
+            <div className="bg-[#FEF4E6] border border-[#F3D4A8] p-4 rounded-[12px]">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-[10px] bg-white flex items-center justify-center">
+                  <Clock size={16} className="text-[#9E5810]" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-bold text-[#9E5810] uppercase">{t('enums:kavlingStatus.BOOKING')}</p>
+              </div>
+              <p className="text-2xl font-extrabold text-[#9E5810] tabular-nums">{summary['BOOKING'] || 0}</p>
+            </div>
+            <div className="bg-[#EAF2F8] border border-[#BDD6EA] p-4 rounded-[12px]">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-[10px] bg-white flex items-center justify-center">
+                  <CheckCircle2 size={16} className="text-[#23537D]" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-bold text-[#23537D] uppercase">{t('enums:kavlingStatus.TERJUAL')}</p>
+              </div>
+              <p className="text-2xl font-extrabold text-[#23537D] tabular-nums">{summary['TERJUAL'] || 0}</p>
+            </div>
+            <div className="bg-[#EFECE5] border border-[#D7D2C7] p-4 rounded-[12px]">
+              <div className="flex items-center gap-2 mb-2">
+                <div className="w-8 h-8 rounded-[10px] bg-white flex items-center justify-center">
+                  <Ban size={16} className="text-[#4E5753]" aria-hidden="true" />
+                </div>
+                <p className="text-xs font-bold text-[#4E5753] uppercase">{t('enums:kavlingStatus.HOLD')}</p>
+              </div>
+              <p className="text-2xl font-extrabold text-[#4E5753] tabular-nums">{summary['HOLD'] || 0}</p>
+            </div>
           </div>
         )}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200/60 shadow-sm overflow-hidden transition-all duration-300">
-        <div className="p-4 border-b border-slate-100 flex justify-between items-center cursor-pointer bg-slate-50/50 hover:bg-slate-50 transition-colors" onClick={() => setIsFilterExpanded(!isFilterExpanded)}>
-          <div className="flex items-center gap-2"><Filter size={18} className="text-slate-600" /><h3 className="font-bold text-slate-800 tracking-tight">Filter & Urutkan</h3></div>
-          {isFilterExpanded ? <ChevronUp size={20} className="text-slate-400" /> : <ChevronDown size={20} className="text-slate-400" />}
-        </div>
+      {/* Filter & Export */}
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
+        <button
+          type="button"
+          className="w-full p-4 border-b border-[#E2DDD3] flex justify-between items-center cursor-pointer bg-[#F6F4EF]/60 hover:bg-[#F6F4EF] transition-colors"
+          onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+        >
+          <div className="flex items-center gap-2.5">
+            <Filter size={18} className="text-[#14332D]" aria-hidden="true" />
+            <h2 className="font-bold text-[#16221F] text-sm tracking-tight">
+              {t('management:kavling.filterTitle')}
+            </h2>
+          </div>
+          {isFilterExpanded ? (
+            <ChevronUp size={18} className="text-[#52605C]" aria-hidden="true" />
+          ) : (
+            <ChevronDown size={18} className="text-[#52605C]" aria-hidden="true" />
+          )}
+        </button>
         {isFilterExpanded && (
-          <div className="p-5 space-y-4 bg-white animate-in fade-in slide-in-from-top-2">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="relative">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Filter Jenis Kavling</label>
-              <select className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-black/5 focus:border-black appearance-none" value={jenisKavlingFilter} onChange={handleJenisKavlingFilterChange}>
-                <option value="">Semua Jenis</option>
-                <option value="PERUMAHAN">Perumahan</option>
-                <option value="RUKO">Ruko</option>
-              </select>
-              <div className="absolute right-3 top-8 pointer-events-none text-slate-400"><ChevronDown size={16} /></div>
+          <div className="p-5 space-y-4 bg-white">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="relative">
+                <label
+                  htmlFor="kavling-filter-jenis"
+                  className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5 block"
+                >
+                  {t('management:kavling.filterJenis')}
+                </label>
+                <select
+                  id="kavling-filter-jenis"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#E2DDD3] rounded-[10px] text-sm font-medium text-[#16221F] focus:outline-none focus:ring-2 focus:ring-[#14332D]/15 focus:border-[#14332D] appearance-none"
+                  value={jenisKavlingFilter}
+                  onChange={handleJenisKavlingFilterChange}
+                >
+                  <option value="">{t('management:kavling.allJenis')}</option>
+                  <option value="PERUMAHAN">{t('management:kavling.jenisPerumahan')}</option>
+                  <option value="RUKO">{t('management:kavling.jenisRuko')}</option>
+                </select>
+                <ChevronDown size={16} className="absolute right-3 top-9 pointer-events-none text-[#6E7B77]" aria-hidden="true" />
+              </div>
+
+              <div className="relative">
+                <label
+                  htmlFor="kavling-filter-status"
+                  className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5 block"
+                >
+                  {t('management:kavling.filterStatus')}
+                </label>
+                <select
+                  id="kavling-filter-status"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#E2DDD3] rounded-[10px] text-sm font-medium text-[#16221F] focus:outline-none focus:ring-2 focus:ring-[#14332D]/15 focus:border-[#14332D] appearance-none"
+                  value={statusFilter}
+                  onChange={handleStatusFilterChange}
+                >
+                  <option value="">{t('management:kavling.allStatus')}</option>
+                  <option value="AVAILABLE">{t('enums:kavlingStatus.AVAILABLE')}</option>
+                  <option value="BOOKING">{t('enums:kavlingStatus.BOOKING')}</option>
+                  <option value="TERJUAL">{t('enums:kavlingStatus.TERJUAL')}</option>
+                  <option value="HOLD">{t('enums:kavlingStatus.HOLD')}</option>
+                </select>
+                <ChevronDown size={16} className="absolute right-3 top-9 pointer-events-none text-[#6E7B77]" aria-hidden="true" />
+              </div>
+
+              <div className="relative">
+                <label
+                  htmlFor="kavling-sort-by"
+                  className="text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5 block"
+                >
+                  {t('management:kavling.sortBy')}
+                </label>
+                <select
+                  id="kavling-sort-by"
+                  className="w-full pl-9 pr-8 py-2.5 bg-white border border-[#E2DDD3] rounded-[10px] text-sm font-medium text-[#16221F] focus:outline-none focus:ring-2 focus:ring-[#14332D]/15 focus:border-[#14332D] appearance-none"
+                  value={orderBy}
+                  onChange={handleSortChange}
+                >
+                  <option value="">{t('management:kavling.sortNewest')}</option>
+                  <option value="hargaDasar:asc">{t('management:kavling.sortPriceAsc')}</option>
+                  <option value="hargaDasar:desc">{t('management:kavling.sortPriceDesc')}</option>
+                  <option value="luasBangunan:desc">{t('management:kavling.sortLbDesc')}</option>
+                  <option value="blok:asc">{t('management:kavling.sortBlokAsc')}</option>
+                </select>
+                <ArrowUpDown size={15} className="absolute left-3 top-9 pointer-events-none text-[#6E7B77]" aria-hidden="true" />
+                <ChevronDown size={16} className="absolute right-3 top-9 pointer-events-none text-[#6E7B77]" aria-hidden="true" />
+              </div>
             </div>
-            <div className="relative">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Filter Status</label>
-              <select className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-black/5 focus:border-black appearance-none" value={statusFilter} onChange={handleStatusFilterChange}>
-                <option value="">Semua Status</option><option value="AVAILABLE">Tersedia</option><option value="BOOKING">Booking</option><option value="TERJUAL">Terjual</option><option value="HOLD">Ditahan</option>
-              </select>
-              <div className="absolute right-3 top-8 pointer-events-none text-slate-400"><ChevronDown size={16} /></div>
+
+            <div className="flex flex-wrap justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={handleExportPengeluaranExcel}
+                disabled={isExportingPengeluaran}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#C87D32] hover:bg-[#AE6A26] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-[10px] transition-colors cursor-pointer"
+              >
+                <FileSpreadsheet size={16} aria-hidden="true" />
+                {isExportingPengeluaran ? t('management:kavling.exporting') : t('management:kavling.exportExpense')}
+              </button>
+              <button
+                type="button"
+                onClick={handleExportExcel}
+                disabled={isExporting}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#1B6B4F] hover:bg-[#14523C] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-[10px] transition-colors cursor-pointer"
+              >
+                <FileSpreadsheet size={16} aria-hidden="true" />
+                {isExporting ? t('management:kavling.exporting') : t('management:kavling.exportExcel')}
+              </button>
             </div>
-            <div className="relative">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5 block">Urutkan Berdasarkan</label>
-              <select className="w-full px-4 pl-10 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-black/5 focus:border-black appearance-none" value={orderBy} onChange={handleSortChange}>
-                <option value="">Terbaru (Default)</option><option value="hargaDasar:asc">Harga: Rendah ke Tinggi</option><option value="hargaDasar:desc">Harga: Tinggi ke Rendah</option><option value="luasBangunan:desc">Luas Bangunan: Terbesar</option><option value="blok:asc">Blok: A - Z</option>
-              </select>
-              <ArrowUpDown size={16} className="absolute left-3.5 top-8 pointer-events-none text-slate-400" />
-              <div className="absolute right-3 top-8 pointer-events-none text-slate-400"><ChevronDown size={16} /></div>
-            </div>
-          </div>
-          <div className="flex justify-end gap-3">
-            <button
-              type="button"
-              onClick={handleExportPengeluaranExcel}
-              disabled={isExportingPengeluaran}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors"
-            >
-              <FileSpreadsheet size={18} />
-              {isExportingPengeluaran ? 'Mengekspor...' : 'Export Pengeluaran'}
-            </button>
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              disabled={isExporting}
-              className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors"
-            >
-              <FileSpreadsheet size={18} />
-              {isExporting ? 'Mengekspor...' : 'Export Excel'}
-            </button>
-          </div>
           </div>
         )}
       </div>
 
-      <DataTable title={`Manajemen Kavling`} columns={columns} data={kavlingData} onAdd={() => openModal()} onEdit={(item) => openModal(item as KavlingData)} onDelete={(item) => handleDelete(item as KavlingData)} expandedRowRender={expandedRowRender} serverSide={true} searchTerm={search} onSearchChange={handleSearchChange} searchPlaceholder="Cari blok, unit, tipe, atau NOPD..." page={page} totalPages={meta?.totalPages || 1} onPageChange={handlePageChange} />
+      {/* Main Content: Site Plan Visual or DataTable */}
+      {viewMode === 'siteplan' ? (
+        <KavlingSitePlan
+          kavlings={kavlingData}
+          isLoading={isLoading}
+          onSelectKavling={(kavling) => setSitePlanDetail(kavling)}
+        />
+      ) : (
+        <DataTable
+          title={t('management:kavling.tableTitle')}
+          columns={columns}
+          data={kavlingData}
+          isLoading={isLoading}
+          onAdd={() => openModal()}
+          onEdit={(item) => openModal(item as KavlingData)}
+          onDelete={(item) => handleDelete(item as KavlingData)}
+          expandedRowRender={expandedRowRender}
+          serverSide={true}
+          searchTerm={search}
+          onSearchChange={handleSearchChange}
+          searchPlaceholder={t('management:kavling.searchPlaceholder')}
+          page={page}
+          totalPages={meta?.totalPages || 1}
+          onPageChange={handlePageChange}
+        />
+      )}
 
-      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? "Edit Data Kavling" : "Tambah Data Kavling"}>
+      {/* Site Plan Detail Modal */}
+      <Modal
+        isOpen={Boolean(sitePlanDetail)}
+        onClose={() => setSitePlanDetail(null)}
+        title={
+          sitePlanDetail
+            ? t('management:kavling.sitePlan.detailTitle', {
+                code: `${sitePlanDetail.blok}-${sitePlanDetail.nomorUnit}`,
+              })
+            : ''
+        }
+      >
+        {sitePlanDetail && (
+          <div className="space-y-5">
+            <div className="p-4 rounded-[12px] bg-[#14332D] text-white flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[11px] text-[#CBD7D3] uppercase tracking-wider font-semibold">
+                  {sitePlanDetail.namaTipe}
+                </p>
+                <p className="font-mono text-2xl font-extrabold mt-0.5">
+                  {sitePlanDetail.blok}-{sitePlanDetail.nomorUnit}
+                </p>
+              </div>
+              <div className="text-right space-y-1">
+                {renderKavlingStatusBadge(sitePlanDetail.status)}
+                <p className="text-sm font-bold tabular-nums">
+                  {formatCurrencyIdr(sitePlanDetail.hargaDasar)}
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="p-3 rounded-[10px] bg-[#F6F4EF] border border-[#E2DDD3]">
+                <p className="text-[11px] font-bold text-[#52605C] uppercase">
+                  {t('management:kavling.cols.lbLt')}
+                </p>
+                <p className="font-bold text-[#16221F] tabular-nums mt-0.5">
+                  {sitePlanDetail.luasBangunan} / {sitePlanDetail.luasTanah} m²
+                </p>
+              </div>
+              <div className="p-3 rounded-[10px] bg-[#F6F4EF] border border-[#E2DDD3]">
+                <p className="text-[11px] font-bold text-[#52605C] uppercase">
+                  {t('management:kavling.cols.jenis')}
+                </p>
+                <p className="font-bold text-[#16221F] mt-0.5">
+                  {sitePlanDetail.jenisKavling === 'RUKO'
+                    ? t('management:kavling.jenisRuko')
+                    : t('management:kavling.jenisPerumahan')}
+                </p>
+              </div>
+            </div>
+
+            {expandedRowRender(sitePlanDetail)}
+
+            <div>
+              <p className="text-xs font-bold text-[#52605C] uppercase tracking-wider mb-2">
+                {t('management:kavling.cols.dokumen')}
+              </p>
+              <DokumenIcons row={sitePlanDetail} />
+            </div>
+
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#E2DDD3]">
+              <button
+                type="button"
+                onClick={() => setSitePlanDetail(null)}
+                className="px-4 py-2 text-xs font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] hover:bg-[#F6F4EF] cursor-pointer"
+              >
+                {t('common:actions.close')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const target = sitePlanDetail;
+                  setSitePlanDetail(null);
+                  openModal(target);
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#14332D] hover:bg-[#1D473F] rounded-[10px] cursor-pointer"
+              >
+                <Edit2 size={14} aria-hidden="true" />
+                {t('management:kavling.sitePlan.editUnit')}
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
+
+      {/* Add / Edit Kavling Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={closeModal}
+        title={isEditing ? t('management:kavling.form.editTitle') : t('management:kavling.form.addTitle')}
+      >
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="bg-gray-50 p-4 rounded-md border border-gray-100">
-            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">Informasi Kavling</h4>
+          <div className="bg-[#F6F4EF]/70 p-4 rounded-[12px] border border-[#E2DDD3]">
+            <h4 className="text-sm font-bold text-[#16221F] mb-4 border-b border-[#E2DDD3] pb-2">
+              {t('management:kavling.form.sectionInfo')}
+            </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Select label="Perumahan" name="perumahanId" value={formData.perumahanId} onChange={handleChange} options={[{ value: '', label: '-- Pilih Perumahan --' }, ...perumahanList.map(p => ({ value: p.id, label: p.nama }))]} error={errors.perumahanId} disabled={isEditing} />
-              <Select label="Status Kavling" name="status" value={formData.status} onChange={handleChange} options={[{ value: 'AVAILABLE', label: 'Tersedia' }, { value: 'BOOKING', label: 'Booking' }, { value: 'TERJUAL', label: 'Terjual' }, { value: 'HOLD', label: 'Ditahan' }]} />
-              <Select label="Jenis Kavling" name="jenisKavling" value={formData.jenisKavling} onChange={handleChange} options={[{ value: 'PERUMAHAN', label: 'Perumahan' }, { value: 'RUKO', label: 'Ruko' }]} />
               <Select
-                label="Jumlah Sertifikat Tanah"
+                label={t('management:kavling.form.perumahan')}
+                name="perumahanId"
+                value={formData.perumahanId}
+                onChange={handleChange}
+                options={[
+                  { value: '', label: t('management:kavling.form.selectPerumahan') },
+                  ...perumahanList.map((p) => ({ value: p.id, label: p.nama })),
+                ]}
+                error={errors.perumahanId}
+                disabled={isEditing}
+              />
+              <Select
+                label={t('management:kavling.form.status')}
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                options={[
+                  { value: 'AVAILABLE', label: t('enums:kavlingStatus.AVAILABLE') },
+                  { value: 'BOOKING', label: t('enums:kavlingStatus.BOOKING') },
+                  { value: 'TERJUAL', label: t('enums:kavlingStatus.TERJUAL') },
+                  { value: 'HOLD', label: t('enums:kavlingStatus.HOLD') },
+                ]}
+              />
+              <Select
+                label={t('management:kavling.form.jenis')}
+                name="jenisKavling"
+                value={formData.jenisKavling}
+                onChange={handleChange}
+                options={[
+                  { value: 'PERUMAHAN', label: t('management:kavling.jenisPerumahan') },
+                  { value: 'RUKO', label: t('management:kavling.jenisRuko') },
+                ]}
+              />
+              <Select
+                label={t('management:kavling.form.certCount')}
                 name="jumlahSertifikatTanah"
                 value={formData.jumlahSertifikatTanah}
                 onChange={handleChange}
                 options={[
-                  { value: 1, label: '1 Sertifikat (Default)' },
-                  { value: 2, label: '2 Sertifikat (Multi Tanah)' },
+                  { value: 1, label: t('management:kavling.form.cert1') },
+                  { value: 2, label: t('management:kavling.form.cert2') },
                 ]}
               />
-              <Input label="Blok" name="blok" value={formData.blok} onChange={handleChange} error={errors.blok} placeholder="Contoh: A" />
-              <Input label="Nomor Unit" name="nomorUnit" value={formData.nomorUnit} onChange={handleChange} error={errors.nomorUnit} placeholder="Contoh: 01" />
+              <Input
+                label={t('management:kavling.form.blok')}
+                name="blok"
+                value={formData.blok}
+                onChange={handleChange}
+                error={errors.blok}
+                placeholder={t('management:kavling.form.blokPlaceholder')}
+              />
+              <Input
+                label={t('management:kavling.form.nomorUnit')}
+                name="nomorUnit"
+                value={formData.nomorUnit}
+                onChange={handleChange}
+                error={errors.nomorUnit}
+                placeholder={t('management:kavling.form.nomorUnitPlaceholder')}
+              />
               <div className="md:col-span-2">
                 <Select
-                  label="Tipe"
+                  label={t('management:kavling.form.tipe')}
                   name="namaTipe"
                   value={formData.namaTipe}
                   onChange={handleChange}
                   options={[
-                    { value: '', label: '-- Pilih Tipe --' },
-                    ...Array.from(new Set([...KAVLING_TIPE_OPTIONS, formData.namaTipe].filter(Boolean))).map((t) => ({
-                      value: t,
-                      label: t,
-                    })),
+                    { value: '', label: t('management:kavling.form.selectTipe') },
+                    ...tipeOptions.map((item) => ({ value: item, label: item })),
                   ]}
                   error={errors.namaTipe}
                 />
               </div>
               <Input
-                label="Luas Bangunan (m²)"
+                label={t('management:kavling.form.luasBangunan')}
                 type="number"
                 name="luasBangunan"
                 value={formData.luasBangunan}
                 onChange={handleChange}
                 error={errors.luasBangunan}
-                placeholder="Contoh: 48"
+                placeholder={t('management:kavling.form.luasBangunanPlaceholder')}
               />
               <Input
-                label="Luas Tanah (m²)"
+                label={t('management:kavling.form.luasTanah')}
                 type="number"
                 name="luasTanah"
                 value={formData.luasTanah}
                 onChange={handleChange}
                 error={errors.luasTanah}
-                placeholder="Contoh: 72"
+                placeholder={t('management:kavling.form.luasTanahPlaceholder')}
               />
               <CurrencyInput
-                label="Harga Dasar (Rp)"
+                label={t('management:kavling.form.hargaDasar')}
                 name="hargaDasar"
                 value={Number(formData.hargaDasar) || 0}
                 onValueChange={handleCurrencyChange}
@@ -706,43 +1186,98 @@ const Kavling = () => {
                 placeholder="0"
               />
               <div className="md:col-span-2">
-                <Select label="Transfer ke Rekening" name="rekeningTujuanId" value={formData.rekeningTujuanId} onChange={handleChange} options={[{ value: '', label: 'Pilih Rekening Pembayaran (Opsional)...' }, ...filteredBanks.map(b => ({ value: b.id, label: `${b.namaBank} - ${b.noRekening} a/n ${b.atasNama}` }))]} error={errors.rekeningTujuanId} />
+                <Select
+                  label={t('management:kavling.form.rekeningTujuan')}
+                  name="rekeningTujuanId"
+                  value={formData.rekeningTujuanId}
+                  onChange={handleChange}
+                  options={[
+                    { value: '', label: t('management:kavling.form.selectRekening') },
+                    ...filteredBanks.map((b) => ({
+                      value: b.id,
+                      label: `${b.namaBank} - ${b.noRekening} (${b.atasNama})`,
+                    })),
+                  ]}
+                  error={errors.rekeningTujuanId}
+                />
               </div>
             </div>
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 mt-6">
-            <button type="button" onClick={closeModal} disabled={createMutation.isPending || updateMutation.isPending} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-radius-btn hover:bg-gray-50 transition-colors cursor-pointer disabled:opacity-50">Batal</button>
-            <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="px-4 py-2 text-sm font-medium text-white bg-black rounded-radius-btn hover:bg-gray-800 transition-colors cursor-pointer disabled:opacity-50">{createMutation.isPending || updateMutation.isPending ? 'Menyimpan...' : 'Simpan Kavling'}</button>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E2DDD3] mt-6">
+            <button
+              type="button"
+              onClick={closeModal}
+              disabled={createMutation.isPending || updateMutation.isPending}
+              className="px-4 py-2 text-sm font-semibold text-[#16221F] bg-white border border-[#E2DDD3] rounded-[10px] hover:bg-[#F6F4EF] transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {t('common:actions.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={createMutation.isPending || updateMutation.isPending}
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#14332D] rounded-[10px] hover:bg-[#1D473F] transition-colors cursor-pointer disabled:opacity-50"
+            >
+              {createMutation.isPending || updateMutation.isPending
+                ? t('management:kavling.form.savingBtn')
+                : t('management:kavling.form.saveBtn')}
+            </button>
           </div>
         </form>
       </Modal>
 
-      <Modal isOpen={!!docModalStep} onClose={() => { setDocModalStep(null); setSelectedDocKavling(null); }} title="Kelola Dokumen Fisik Kavling">
+      {/* Document Management Modal */}
+      <Modal
+        isOpen={!!docModalStep}
+        onClose={() => {
+          setDocModalStep(null);
+          setSelectedDocKavling(null);
+        }}
+        title={t('management:kavling.docs.modalTitle')}
+      >
         {selectedDocKavling && (
           <div className="space-y-6">
-            <div className="p-4 bg-slate-900 rounded-xl text-white shadow-md flex justify-between items-center mb-6">
+            <div className="p-4 bg-[#14332D] rounded-[12px] text-white flex justify-between items-center">
               <div>
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Blok - Unit</p>
-                <p className="text-xl font-black">{selectedDocKavling.blok}-{selectedDocKavling.nomorUnit}</p>
+                <p className="text-[11px] text-[#CBD7D3] font-bold uppercase tracking-wider mb-1">
+                  {t('management:kavling.cols.blok')} - {t('management:kavling.cols.no')}
+                </p>
+                <p className="font-mono text-xl font-extrabold">
+                  {selectedDocKavling.blok}-{selectedDocKavling.nomorUnit}
+                </p>
               </div>
               <div className="text-right">
-                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Tipe</p>
+                <p className="text-[11px] text-[#CBD7D3] font-bold uppercase tracking-wider mb-1">
+                  {t('management:kavling.cols.tipe')}
+                </p>
                 <p className="text-sm font-bold text-white">{selectedDocKavling.namaTipe}</p>
                 {(selectedDocKavling.jumlahSertifikatTanah ?? 1) > 1 && (
-                  <p className="text-[10px] text-blue-300 font-bold mt-1">
-                    {selectedDocKavling.jumlahSertifikatTanah} sertifikat tanah
+                  <p className="text-xs text-[#F6C38A] font-semibold mt-1">
+                    {t('management:kavling.docs.certCount', {
+                      count: selectedDocKavling.jumlahSertifikatTanah,
+                    })}
                   </p>
                 )}
               </div>
             </div>
 
-            {docModalStep === 'PBG' && renderDocStepPanels('filePbg', 'Persetujuan Bangunan Gedung (PBG)')}
-            {docModalStep === 'SERTIFIKAT' && renderDocStepPanels('fileSertifikatTanah', 'Sertifikat Tanah / SHM / HGB')}
-            {docModalStep === 'NOP' && renderDocStepPanels('fileNopPbb', 'Nomor Objek Pajak (NOP PBB)')}
+            {docModalStep === 'PBG' &&
+              renderDocStepPanels('filePbg', t('management:kavling.docs.pbgFull'))}
+            {docModalStep === 'SERTIFIKAT' &&
+              renderDocStepPanels('fileSertifikatTanah', t('management:kavling.docs.sertifikatFull'))}
+            {docModalStep === 'NOP' &&
+              renderDocStepPanels('fileNopPbb', t('management:kavling.docs.nopFull'))}
 
-            <div className="flex justify-end pt-4 sticky bottom-0 bg-white border-t border-slate-100 mt-6 -mx-4 -mb-4 px-4 py-4 z-20">
-              <button onClick={() => { setDocModalStep(null); setSelectedDocKavling(null); }} className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-black transition-colors shadow-md cursor-pointer">
-                Tutup Dokumen
+            <div className="flex justify-end pt-4 sticky bottom-0 bg-white border-t border-[#E2DDD3] mt-6 -mx-4 -mb-4 px-4 py-4 z-20">
+              <button
+                type="button"
+                onClick={() => {
+                  setDocModalStep(null);
+                  setSelectedDocKavling(null);
+                }}
+                className="px-5 py-2 bg-[#14332D] text-white rounded-[10px] font-semibold text-sm hover:bg-[#1D473F] transition-colors cursor-pointer"
+              >
+                {t('management:kavling.docs.closeBtn')}
               </button>
             </div>
           </div>

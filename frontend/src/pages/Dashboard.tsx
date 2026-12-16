@@ -9,7 +9,12 @@ import {
   Layers,
   ShoppingCart,
 } from 'lucide-react';
-import { useGetDashboardSummary, useGetDashboardDrilldown, useGetPenjualanPeriodeSummary } from '../hooks/queries/useDashboard';
+import { useTranslation } from 'react-i18next';
+import {
+  useGetDashboardSummary,
+  useGetDashboardDrilldown,
+  useGetPenjualanPeriodeSummary,
+} from '../hooks/queries/useDashboard';
 import {
   buildPendapatanDrilldownFilter,
   buildAkadDrilldownFilter,
@@ -28,8 +33,11 @@ import {
   getCurrentMonthDateRange,
   monthRangeFromYearMonth,
 } from '../utils/penjualanPeriode';
+import { formatDateLocale } from '../utils/i18nFormatters';
+import { WIB_TIME_ZONE, getTodayWibString } from '../utils/wibDate';
 import { useAuth } from '../context/AuthContext';
-import PageLoader from './PageLoader';
+import { DashboardSkeleton } from '../components/shared/Skeleton';
+import QueryErrorState from '../components/shared/QueryErrorState';
 import KpiCard from '../components/dashboard/KpiCard';
 import DashboardMonthlyReportCard from '../components/dashboard/DashboardMonthlyReportCard';
 import DashboardTodayUnits from '../components/dashboard/DashboardTodayUnits';
@@ -38,6 +46,8 @@ import DashboardKavlingOverview, {
   type KavlingOverviewAction,
 } from '../components/dashboard/DashboardKavlingOverview';
 import DashboardMonthlySalesSection from '../components/dashboard/DashboardMonthlySalesSection';
+import { RevenueTrendChart, SalesTrendChart } from '../components/dashboard/DashboardCharts';
+import BlokHeatmap from '../components/dashboard/BlokHeatmap';
 import { DASHBOARD_COLORS } from '../components/dashboard/dashboardTheme';
 
 function parsePenjualanSalesDrilldownFilter(filter?: string): {
@@ -61,10 +71,10 @@ function parsePenjualanSalesDrilldownFilter(filter?: string): {
 
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   <div className="flex items-center gap-3 mb-4">
-    <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
+    <h2 className="text-xs font-bold text-[#52605C] uppercase tracking-[0.14em] shrink-0">
       {children}
-    </span>
-    <div className="flex-1 h-px bg-gradient-to-r from-slate-200 to-transparent" />
+    </h2>
+    <div className="flex-1 h-px bg-[#E2DDD3]" />
   </div>
 );
 
@@ -77,17 +87,19 @@ type DrilldownState = {
 };
 
 const Dashboard = () => {
+  const { t, i18n } = useTranslation('dashboard');
+  const lang = i18n.language?.startsWith('en') ? 'en' : 'id';
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, selectedPerumahan } = useAuth();
   const [drilldown, setDrilldown] = useState<DrilldownState | null>(null);
   const initialSalesRange = getCurrentMonthDateRange();
   const [salesDateFrom, setSalesDateFrom] = useState(initialSalesRange.from);
   const [salesDateTo, setSalesDateTo] = useState(initialSalesRange.to);
 
-  const { data: dashboardData, isLoading } = useGetDashboardSummary();
+  const { data: dashboardData, isLoading, isError, refetch } = useGetDashboardSummary();
 
   const { data: penjualanPeriodeSummary, isLoading: penjualanPeriodeLoading } =
-    useGetPenjualanPeriodeSummary(salesDateFrom, salesDateTo, !isLoading);
+    useGetPenjualanPeriodeSummary(salesDateFrom, salesDateTo, !isLoading && !isError);
 
   const { data: drilldownItems = [], isLoading: drilldownLoading } =
     useGetDashboardDrilldown(
@@ -123,9 +135,13 @@ const Dashboard = () => {
     );
   };
 
-  const navigateToKavling = (status?: string) => {
+  const navigateToKavling = (status?: string, view?: string) => {
     closeDrilldown();
-    navigate(status ? `/management/kavling?status=${status}` : '/management/kavling');
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (view) params.set('view', view);
+    const qs = params.toString();
+    navigate(qs ? `/management/kavling?${qs}` : '/management/kavling');
   };
 
   const handleKavlingAction = (action: KavlingOverviewAction) => {
@@ -133,12 +149,38 @@ const Dashboard = () => {
       navigate('/management/kavling');
       return;
     }
-    openDrilldown('kavling', action.status, `Kavling ${action.label}`);
+    if (action.type === 'navigate-siteplan') {
+      navigateToKavling(undefined, 'siteplan');
+      return;
+    }
+    openDrilldown('kavling', action.status, t('drilldown.kavlingPrefix', { label: action.label }));
   };
 
-  if (isLoading || !dashboardData?.executive) return <PageLoader />;
+  if (isError) {
+    return (
+      <div className="max-w-[1600px] mx-auto py-8">
+        <QueryErrorState onRetry={() => refetch()} />
+      </div>
+    );
+  }
 
-  const { executive, stats, kavlingByStatus } = dashboardData;
+  if (isLoading || !dashboardData?.executive) {
+    return (
+      <div className="max-w-[1600px] mx-auto py-2">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  const {
+    executive,
+    stats,
+    kavlingByStatus,
+    revenueTrend,
+    salesTrend,
+    blokHeatmap,
+    filters,
+  } = dashboardData;
   const { kpi, year } = executive;
 
   const handleMonthlySalesCaraClick = (
@@ -193,220 +235,240 @@ const Dashboard = () => {
     tersedia: getKavlingCount('AVAILABLE'),
     terProses: getKavlingCount('BOOKING'),
     terjual: getKavlingCount('TERJUAL'),
+    hold: getKavlingCount('HOLD'),
   };
 
   const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'Selamat pagi';
-    if (hour < 17) return 'Selamat siang';
-    return 'Selamat malam';
+    const hour = Number(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: WIB_TIME_ZONE,
+        hour: 'numeric',
+        hour12: false,
+      }).format(new Date()),
+    );
+    if (hour < 12) return t('greeting.morning');
+    if (hour < 17) return t('greeting.afternoon');
+    return t('greeting.evening');
   };
 
+  const activeTodayDate = executive.todayDate ?? getTodayWibString();
+  const formattedTodayDate = formatDateLocale(
+    activeTodayDate,
+    { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' },
+    lang,
+  );
+  const unitSuffix = t('unitSuffix');
+
   return (
-    <div className="min-h-screen bg-[#f7f8fc]">
-      <div className="fixed top-0 left-0 right-0 h-64 bg-gradient-to-b from-blue-50/60 to-transparent pointer-events-none z-0" />
-
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 py-6 space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-        {/* Header */}
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-100/80 overflow-hidden">
-          <div className="h-1 w-full bg-gradient-to-r from-blue-500 via-blue-500 to-violet-500" />
-
-          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 px-6 py-5">
-            <div className="flex items-center gap-4">
-              <div className="w-1 h-14 rounded-full bg-gradient-to-b from-blue-500 to-blue-600 shrink-0" />
-              <div>
-                <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.15em] mb-0.5">
-                  {getGreeting()}
-                </p>
-                <h1 className="text-[26px] font-black text-slate-900 tracking-tight leading-none">
-                  {user?.username ?? 'Pengguna'} 👋
-                </h1>
-                <p className="text-[12px] text-slate-400 mt-1.5 font-medium">
-                  Dashboard operasional — ringkasan unit, akad, dan pendapatan tahun {year}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 rounded-2xl text-sm text-slate-500 border border-slate-100">
-              <Clock size={13} className="text-blue-400" />
-              <span className="font-semibold text-[12px]">
-                {new Date().toLocaleDateString('id-ID', {
-                  weekday: 'long',
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </span>
-            </div>
-          </div>
+    <div className="max-w-[1600px] mx-auto space-y-8">
+      {/* Header */}
+      <header className="bg-white rounded-[14px] border border-[#E2DDD3] px-6 py-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div>
+          <p className="text-xs font-bold text-[#C87D32] uppercase tracking-[0.14em] mb-1">
+            {getGreeting()}
+            {selectedPerumahan?.nama ? ` · ${selectedPerumahan.nama}` : ''}
+          </p>
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#16221F] tracking-tight leading-tight">
+            {user?.username ?? t('defaultUser')}
+          </h1>
+          <p className="text-sm text-[#52605C] mt-1 font-medium">
+            {t('subtitle', { year })}
+          </p>
         </div>
 
-        {/* KPI Cards */}
-        <section>
-          <SectionLabel>Ringkasan Utama</SectionLabel>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            <KpiCard
-              title="Unit Tersedia"
-              value={`${kpi.unitTersedia} Unit`}
-              icon={Home}
-              onClick={() => openDrilldown('kavling', 'AVAILABLE', 'Kavling Tersedia')}
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#F6F4EF] rounded-[10px] text-xs text-[#52605C] border border-[#E2DDD3] shrink-0">
+          <Clock size={14} className="text-[#14332D]" aria-hidden="true" />
+          <span className="font-semibold tabular-nums">{formattedTodayDate}</span>
+        </div>
+      </header>
+
+      {/* KPI Cards */}
+      <section>
+        <SectionLabel>{t('sections.summary')}</SectionLabel>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <KpiCard
+            title={t('cards.availableUnits')}
+            value={`${kpi.unitTersedia} ${unitSuffix}`}
+            icon={Home}
+            onClick={() => openDrilldown('kavling', 'AVAILABLE', t('kavlingOverview.available'))}
+          />
+          <KpiCard
+            title={t('cards.akadThisMonth')}
+            value={`${kpi.akadBulanIni} ${unitSuffix}`}
+            subtitle={t('cards.akadSubtitle')}
+            icon={FileSignature}
+            onClick={() =>
+              openDrilldown('penjualan', 'AKAD_BULAN_INI', t('cards.akadThisMonth'))
+            }
+          />
+          <KpiCard
+            title={t('cards.bookedToday')}
+            value={`${kpi.unitBookingHariIni} ${unitSuffix}`}
+            icon={ShoppingCart}
+            onClick={() =>
+              openDrilldown('penjualan', 'BOOKED_TODAY', t('drilldown.bookedTodayTitle'))
+            }
+          />
+          <KpiCard
+            title={t('cards.prosesToday')}
+            value={`${kpi.unitProsesHariIni} ${unitSuffix}`}
+            subtitle={t('cards.prosesTodaySubtitle')}
+            icon={Layers}
+            onClick={() =>
+              openDrilldown('penjualan', 'PROSES_TODAY', t('drilldown.prosesTodayTitle'))
+            }
+          />
+          <KpiCard
+            title={t('cards.totalKpr')}
+            value={`${kpi.totalUnitKpr} ${unitSuffix}`}
+            icon={Landmark}
+            onClick={() => openDrilldown('penjualan', 'KPR', t('drilldown.kprTitle'))}
+          />
+          <KpiCard
+            title={t('cards.totalCashBertahap')}
+            value={`${kpi.totalUnitCashBertahap} ${unitSuffix}`}
+            icon={Building2}
+            onClick={() =>
+              openDrilldown('penjualan', 'CASH_BERTAHAP', t('drilldown.cashBertahapTitle'))
+            }
+          />
+        </div>
+      </section>
+
+      {/* Penjualan Bulanan */}
+      <section>
+        <SectionLabel>{t('sections.monthlySales')}</SectionLabel>
+        <DashboardMonthlySalesSection
+          dateFrom={salesDateFrom}
+          dateTo={salesDateTo}
+          onDateFromChange={handleSalesDateFromChange}
+          onDateToChange={handleSalesDateToChange}
+          summary={penjualanPeriodeSummary}
+          isLoadingCounts={penjualanPeriodeLoading}
+          onCaraClick={handleMonthlySalesCaraClick}
+        />
+      </section>
+
+      {/* Kavling */}
+      <section>
+        <SectionLabel>{t('sections.kavling')}</SectionLabel>
+        <DashboardKavlingOverview
+          total={kavlingOverview.total}
+          tersedia={kavlingOverview.tersedia}
+          terProses={kavlingOverview.terProses}
+          terjual={kavlingOverview.terjual}
+          hold={kavlingOverview.hold}
+          kavlingByStatus={kavlingByStatus}
+          onAction={handleKavlingAction}
+        />
+      </section>
+
+      {/* Tren & Kepadatan Blok */}
+      <section>
+        <SectionLabel>{t('sections.trendsAndBlocks')}</SectionLabel>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <RevenueTrendChart
+              data={revenueTrend ?? []}
+              trendMonths={filters?.trendMonths ?? 6}
             />
-            <KpiCard
-              title="Akad Bulan Ini"
-              value={`${kpi.akadBulanIni} Unit`}
-              subtitle="Berdasarkan tanggal akad PPJB"
-              icon={FileSignature}
-              onClick={() =>
-                openDrilldown('penjualan', 'AKAD_BULAN_INI', 'Akad Bulan Ini')
-              }
-            />
-            <KpiCard
-              title="Unit Ter-Booking Hari Ini"
-              value={`${kpi.unitBookingHariIni} Unit`}
-              icon={ShoppingCart}
-              onClick={() =>
-                openDrilldown('penjualan', 'BOOKED_TODAY', 'Booking Hari Ini')
-              }
-            />
-            <KpiCard
-              title="Unit Ter-Proses Hari Ini"
-              value={`${kpi.unitProsesHariIni} Unit`}
-              subtitle="Unit masuk proses hari ini"
-              icon={Layers}
-              onClick={() =>
-                openDrilldown('penjualan', 'PROSES_TODAY', 'Proses Hari Ini')
-              }
-            />
-            <KpiCard
-              title="Total Unit KPR"
-              value={`${kpi.totalUnitKpr} Unit`}
-              icon={Landmark}
-              onClick={() => openDrilldown('penjualan', 'KPR', 'Penjualan KPR')}
-            />
-            <KpiCard
-              title="Total Unit Cash Bertahap"
-              value={`${kpi.totalUnitCashBertahap} Unit`}
-              icon={Building2}
-              onClick={() =>
-                openDrilldown('penjualan', 'CASH_BERTAHAP', 'Penjualan Cash Bertahap')
-              }
+            <SalesTrendChart
+              data={salesTrend ?? []}
+              trendMonths={filters?.trendMonths ?? 6}
             />
           </div>
-        </section>
-
-        {/* Penjualan Bulanan */}
-        <section>
-          <SectionLabel>Penjualan Bulanan</SectionLabel>
-          <DashboardMonthlySalesSection
-            dateFrom={salesDateFrom}
-            dateTo={salesDateTo}
-            onDateFromChange={handleSalesDateFromChange}
-            onDateToChange={handleSalesDateToChange}
-            summary={penjualanPeriodeSummary}
-            isLoadingCounts={penjualanPeriodeLoading}
-            onCaraClick={handleMonthlySalesCaraClick}
-          />
-        </section>
-
-        {/* Kavling */}
-        <section>
-          <SectionLabel>Kavling</SectionLabel>
-          <DashboardKavlingOverview
-            total={kavlingOverview.total}
-            tersedia={kavlingOverview.tersedia}
-            terProses={kavlingOverview.terProses}
-            terjual={kavlingOverview.terjual}
-            kavlingByStatus={kavlingByStatus}
-            onAction={handleKavlingAction}
-          />
-        </section>
-
-        {/* Unit Hari Ini */}
-        <section>
-          <SectionLabel>Per Hari Ini</SectionLabel>
-          <DashboardTodayUnits
-            todayDate={executive.todayDate ?? new Date().toISOString().substring(0, 10)}
-            bookingHariIni={executive.bookingHariIni ?? []}
-            prosesHariIni={executive.prosesHariIni ?? []}
-            onItemClick={(item) => navigateToPenjualan(item.id)}
-            onViewAllBooking={() =>
-              openDrilldown('penjualan', 'BOOKED_TODAY', 'Booking Hari Ini')
-            }
-            onViewAllProses={() =>
-              openDrilldown('penjualan', 'PROSES_TODAY', 'Proses Hari Ini')
+          <BlokHeatmap
+            data={blokHeatmap ?? []}
+            onBlokClick={(blok) =>
+              openDrilldown('kavling', undefined, `${t('drilldown.colKavling')} ${blok}`, { blok })
             }
           />
-        </section>
+        </div>
+      </section>
 
-        {/* Pendapatan All Time */}
-        <section>
-          <SectionLabel>Pendapatan</SectionLabel>
-          <DashboardMonthlyReportCard
-            title="Pendapatan All Time"
-            subtitle="Seluruh tagihan customer status Lunas berdasarkan tanggal pembayaran (jatuh tempo). Klik periode untuk detail customer & bukti."
-            totalPeriodLabel="All Time"
-            periodColumnLabel="Periode"
-            rows={executive.pendapatanAllTime ?? []}
-            totalLabel="Total Pendapatan"
-            chartColor={DASHBOARD_COLORS.success}
-            onRowClick={(row) =>
-              openDrilldown(
-                'tagihan',
-                buildPendapatanDrilldownFilter(row.year ?? year, row.month),
-                `Pendapatan ${row.monthLabel}`,
-              )
-            }
-          />
-        </section>
+      {/* Unit Hari Ini */}
+      <section>
+        <SectionLabel>{t('sections.today')}</SectionLabel>
+        <DashboardTodayUnits
+          todayDate={activeTodayDate}
+          bookingHariIni={executive.bookingHariIni ?? []}
+          prosesHariIni={executive.prosesHariIni ?? []}
+          onItemClick={(item) => navigateToPenjualan(item.id)}
+          onViewAllBooking={() =>
+            openDrilldown('penjualan', 'BOOKED_TODAY', t('drilldown.bookedTodayTitle'))
+          }
+          onViewAllProses={() =>
+            openDrilldown('penjualan', 'PROSES_TODAY', t('drilldown.prosesTodayTitle'))
+          }
+        />
+      </section>
 
-        {/* Laporan Tahunan */}
-        <section>
-          <SectionLabel>Laporan Tahun {year}</SectionLabel>
-          <div className="space-y-4">
-            <DashboardMonthlyReportCard
-              title={`Akad Tahun ${year}`}
-              subtitle="Total harga jual unit yang tanggal akad PPJB-nya jatuh di bulan tersebut. Klik bulan untuk detail transaksi."
-              year={year}
-              rows={executive.akadTahunIni}
-              showCount
-              totalLabel="Total Akad"
-              chartColor={DASHBOARD_COLORS.primary}
-              onRowClick={(row) =>
-                openDrilldown(
-                  'penjualan',
-                  buildAkadDrilldownFilter(year, row.month),
-                  `Akad ${row.monthLabel}`,
-                )
-              }
-            />
-          </div>
-        </section>
-      </div>
+      {/* Pendapatan All Time */}
+      <section>
+        <SectionLabel>{t('sections.revenue')}</SectionLabel>
+        <DashboardMonthlyReportCard
+          title={t('reports.allTimeRevenueTitle')}
+          subtitle={t('reports.allTimeRevenueSubtitle')}
+          totalPeriodLabel={t('reports.allTimePeriodLabel')}
+          periodColumnLabel={t('reports.periodColumn')}
+          rows={executive.pendapatanAllTime ?? []}
+          totalLabel={t('reports.totalRevenueLabel')}
+          chartColor={DASHBOARD_COLORS.success}
+          onRowClick={(row) =>
+            openDrilldown(
+              'tagihan',
+              buildPendapatanDrilldownFilter(row.year ?? year, row.month),
+              t('drilldown.revenuePeriodTitle', { period: row.monthLabel }),
+            )
+          }
+        />
+      </section>
+
+      {/* Laporan Tahunan */}
+      <section>
+        <SectionLabel>{t('sections.annualReport', { year })}</SectionLabel>
+        <DashboardMonthlyReportCard
+          title={t('reports.annualAkadTitle', { year })}
+          subtitle={t('reports.annualAkadSubtitle')}
+          year={year}
+          rows={executive.akadTahunIni}
+          showCount
+          totalLabel={t('reports.totalAkadLabel')}
+          chartColor={DASHBOARD_COLORS.primary}
+          onRowClick={(row) =>
+            openDrilldown(
+              'penjualan',
+              buildAkadDrilldownFilter(year, row.month),
+              t('drilldown.akadPeriodTitle', { period: row.monthLabel }),
+            )
+          }
+        />
+      </section>
 
       <DashboardDrilldownModal
         isOpen={drilldown !== null}
         onClose={closeDrilldown}
-        title={drilldown?.title ?? 'Detail'}
+        title={drilldown?.title ?? t('drilldown.defaultTitle')}
         items={drilldownItems}
         isLoading={drilldownLoading}
         mode={isPendapatanDrilldownFilter(drilldown?.filter) ? 'pendapatan' : 'default'}
         entityLabel={
           isPendapatanDrilldownFilter(drilldown?.filter)
-            ? 'pembayaran'
+            ? t('drilldown.entityPayment')
             : drilldown?.navigateByCustomer
-              ? 'customer'
+              ? t('drilldown.entityCustomer')
               : drilldown?.category === 'kavling'
-                ? 'unit'
-                : 'item'
+                ? t('drilldown.entityUnit')
+                : t('drilldown.entityItem')
         }
         emptyMessage={
           isPendapatanDrilldownFilter(drilldown?.filter)
-            ? 'Tidak ada pembayaran untuk periode ini'
+            ? t('drilldown.emptyPayment')
             : isPenjualanPeriodDrilldownFilter(drilldown?.filter)
-              ? 'Tidak ada penjualan untuk periode dan cara pembayaran ini'
-            : drilldown?.category === 'kavling'
-              ? 'Tidak ada kavling untuk filter ini'
-              : 'Tidak ada item untuk filter ini'
+              ? t('drilldown.emptySalesPeriod')
+              : drilldown?.category === 'kavling'
+                ? t('drilldown.emptyKavling')
+                : t('drilldown.emptyDefault')
         }
         onViewAll={
           drilldown?.category === 'kavling'
@@ -422,12 +484,12 @@ const Dashboard = () => {
         }
         viewAllLabel={
           drilldown?.category === 'kavling'
-            ? 'Lihat semua di Kavling'
+            ? t('drilldown.viewAllKavling')
             : drilldown?.navigateByCustomer
-              ? 'Lihat semua di Manajemen Transaksi'
+              ? t('drilldown.viewAllTransaksi')
               : drilldown?.category === 'penjualan'
-                ? 'Lihat semua di Penjualan'
-                : 'Lihat semua'
+                ? t('drilldown.viewAllPenjualan')
+                : t('drilldown.viewAllDefault')
         }
         onItemClick={
           isPendapatanDrilldownFilter(drilldown?.filter)
