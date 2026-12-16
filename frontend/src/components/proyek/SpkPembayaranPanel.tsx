@@ -30,6 +30,8 @@ import type {
 } from '../../services/spkPembayaran.service';
 import { spkPembayaranService } from '../../services/spkPembayaran.service';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { usePermission } from '../../hooks/usePermission';
 import { useGetProfile } from '../../hooks/queries/useProfile';
 import { useGetMandorRekening } from '../../hooks/queries/useProgressProyek';
@@ -693,21 +695,23 @@ const MaterialSuppliersEditor = ({
   setSuppliers: React.Dispatch<React.SetStateAction<MaterialSupplierForm[]>>;
   idPrefix: string;
 }) => {
+  const toast = useToast();
+  const confirm = useConfirm();
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [ocrLoadingKey, setOcrLoadingKey] = useState<string | null>(null);
 
-  const openBonPhotoPicker = (supplierKey: string, bonKey: string, replace: boolean) => {
+  const openBonPhotoPicker = async (supplierKey: string, bonKey: string, replace: boolean) => {
     const supplier = suppliers.find((s) => s.key === supplierKey);
     const bon = supplier?.bons.find((b) => b.key === bonKey);
     if (!bon) return;
-    if (
-      replace &&
-      (bonHasFoto(bon) || materialBonHasFilledItems(bon)) &&
-      !window.confirm(
-        'Foto dan isian bon ini akan diganti. Bon lain pada supplier yang sama tidak berubah.\n\nLanjutkan?',
-      )
-    ) {
-      return;
+    if (replace && (bonHasFoto(bon) || materialBonHasFilledItems(bon))) {
+      const ok = await confirm({
+        title: 'Ganti Foto Bon',
+        message: 'Foto dan isian bon ini akan diganti. Bon lain pada supplier yang sama tidak berubah. Lanjutkan?',
+        confirmLabel: 'Lanjutkan',
+        variant: 'default',
+      });
+      if (!ok) return;
     }
     fileInputRefs.current[bonKey]?.click();
   };
@@ -738,7 +742,7 @@ const MaterialSuppliersEditor = ({
     try {
       const extracted = await ocrService.extractKasbonBon(file);
       if (!extracted.tanggal && extracted.items.length === 0) {
-        alert(
+        toast.warning(
           'Bon tidak terbaca dengan jelas. Pastikan foto fokus, tidak blur, dan semua baris terlihat.',
         );
         attachFotoBon(supplierKey, bonKey, file);
@@ -766,7 +770,7 @@ const MaterialSuppliersEditor = ({
 
       setSuppliers(nextSuppliers);
     } catch (err) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     } finally {
       setOcrLoadingKey(null);
       const input = fileInputRefs.current[bonKey];
@@ -1546,6 +1550,8 @@ const SpkPembayaranPanel = ({
   historiOnly = false,
 }: SpkPembayaranPanelProps) => {
   const { user } = useAuth();
+  const toast = useToast();
+  const confirm = useConfirm();
   const { canUpdate: canUpdateSpk } = usePermission('SPK');
   const isMandor = user?.role === 'MANDOR';
   const isSuperAdmin = user?.role === 'SUPERADMIN';
@@ -1662,7 +1668,7 @@ const SpkPembayaranPanel = ({
 
   const assertMandorRekeningSelected = () => {
     if (mandorRekeningOptions.length > 1 && selectedMandorRekeningId === '') {
-      alert('Pilih rekening tujuan transfer terlebih dahulu.');
+      toast.error('Pilih rekening tujuan transfer terlebih dahulu.');
       return false;
     }
     return true;
@@ -1852,7 +1858,7 @@ const SpkPembayaranPanel = ({
   const handleAjukanTermin = (jenis: SpkTerminPembayaranJenis) => {
     const check = canRequestSpkPembayaran(jenis, spkInput, statusRows, terminScheme);
     if (!check.allowed) {
-      alert(check.reason);
+      toast.error(check.reason ?? 'Tidak dapat mengajukan pembayaran.');
       return;
     }
     if (!assertMandorRekeningSelected()) return;
@@ -1874,33 +1880,33 @@ const SpkPembayaranPanel = ({
     const jenis = terminAjukanModal;
     const check = canRequestSpkPembayaran(jenis, spkInput, statusRows, terminScheme);
     if (!check.allowed) {
-      alert(check.reason);
+      toast.error(check.reason ?? 'Tidak dapat mengajukan pembayaran.');
       return;
     }
     const isRetensi = jenis === 'RETENSI';
     if (!isSuperAdmin) {
       if (!terminInvoiceFile) {
-        alert('Dokumen invoice wajib diunggah.');
+        toast.error('Dokumen invoice wajib diunggah.');
         return;
       }
       if (!isRetensi) {
         if (!terminBaFile) {
-          alert('Dokumen berita acara / BA wajib diunggah.');
+          toast.error('Dokumen berita acara / BA wajib diunggah.');
           return;
         }
         if (!terminProgressFile) {
-          alert('Dokumen progress SPK wajib diunggah.');
+          toast.error('Dokumen progress SPK wajib diunggah.');
           return;
         }
       }
     }
-    if (
-      !window.confirm(
-        `Ajukan pembayaran ${jenisLabels[jenis]} sebesar ${formatRupiah(check.nominal)}?`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Ajukan Pembayaran Termin',
+      message: `Ajukan pembayaran ${jenisLabels[jenis]} sebesar ${formatRupiah(check.nominal)}?`,
+      confirmLabel: 'Ajukan',
+      variant: 'default',
+    });
+    if (!confirmed) return;
     const mandorRekeningId = resolveSubmitMandorRekeningId();
     try {
       const dokumenInvoice = terminInvoiceFile
@@ -1923,9 +1929,9 @@ const SpkPembayaranPanel = ({
       };
       await createMutation.mutateAsync({ spkId: spk.id, body });
       closeTerminAjukanModal();
-      alert('Pengajuan pembayaran berhasil dikirim ke pengawas.');
+      toast.success('Pengajuan pembayaran berhasil dikirim ke pengawas.');
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -1979,19 +1985,17 @@ const SpkPembayaranPanel = ({
       if (isMandorSendiriMode) return false;
       if (!suppliers.some(supplierIsUsed)) {
         if (!silent) {
-          alert('Tidak ada bon/material yang diisi untuk disimpan sebagai draft.');
+          toast.error('Tidak ada bon/material yang diisi untuk disimpan sebagai draft.');
         }
         return false;
       }
-
-      // const usedSuppliers = suppliers.filter(supplierIsUsed);
 
       try {
         const uploadedSuppliers = await uploadMaterialSupplierFotos(suppliers);
         const baris = flattenMaterialSuppliers(uploadedSuppliers);
         if (!baris) {
           if (!silent) {
-            alert(
+            toast.error(
               'Setiap supplier wajib memiliki nama, tanggal, dan minimal satu item dengan keterangan serta nominal.',
             );
           }
@@ -2010,7 +2014,7 @@ const SpkPembayaranPanel = ({
       } catch (err: unknown) {
         setDraftAutoSaveStatus('error');
         if (!silent) {
-          alert(handleApiError(err).message);
+          toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
         }
         return false;
       }
@@ -2021,7 +2025,7 @@ const SpkPembayaranPanel = ({
   useEffect(() => {
     if (!kasbonOnly) return;
     if (!canAjukan) {
-      alert('Anda tidak dapat mengajukan kasbon untuk SPK ini.');
+      toast.error('Anda tidak dapat mengajukan kasbon untuk SPK ini.');
       onKasbonModalClose?.();
       return;
     }
@@ -2061,12 +2065,12 @@ const SpkPembayaranPanel = ({
     );
 
     if (!rows.length) {
-      alert('Isi minimal satu baris dengan keterangan dan nominal.');
+      toast.error('Isi minimal satu baris dengan keterangan dan nominal.');
       return;
     }
 
     if (!pengurangCheck.allowed) {
-      alert(pengurangCheck.reason ?? 'Tidak dapat mengajukan kasbon.');
+      toast.error(pengurangCheck.reason ?? 'Tidak dapat mengajukan kasbon.');
       return;
     }
 
@@ -2084,7 +2088,7 @@ const SpkPembayaranPanel = ({
         spk.progress,
       );
       if (!plafon.allowed) {
-        alert(plafon.reason);
+        toast.error(plafon.reason ?? 'Melebihi plafon termin.');
         return;
       }
     }
@@ -2096,21 +2100,21 @@ const SpkPembayaranPanel = ({
       .map((row) => `• ${row.keterangan.trim()} — ${formatRupiah(Number(row.nominal))}`)
       .join('\n');
 
-    if (
-      !window.confirm(
-        `Ajukan ${rows.length} kasbon (total ${formatRupiah(grandTotal)})?\n\n${rowSummary}\n\nMengurangi: ${targetLabel}`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Ajukan Kasbon',
+      message: `Ajukan ${rows.length} kasbon (total ${formatRupiah(grandTotal)})?\n\n${rowSummary}\n\nMengurangi: ${targetLabel}`,
+      confirmLabel: 'Ajukan',
+      variant: 'default',
+    });
+    if (!confirmed) return;
 
     if (!assertMandorRekeningSelected()) return;
     if (!legacyKasbonInvoiceFile) {
-      alert('Dokumen invoice material (PDF) wajib diunggah.');
+      toast.error('Dokumen invoice material (PDF) wajib diunggah.');
       return;
     }
     if (!legacyKasbonMaterialDocFile) {
-      alert('Dokumen material (PDF) wajib diunggah.');
+      toast.error('Dokumen material (PDF) wajib diunggah.');
       return;
     }
     const mandorRekeningId = resolveSubmitMandorRekeningId();
@@ -2134,13 +2138,13 @@ const SpkPembayaranPanel = ({
       }
       closeKasbonCreateModal();
       resetKasbonForm();
-      alert(
+      toast.success(
         rows.length === 1
           ? 'Pengajuan kasbon berhasil dikirim ke pengawas.'
           : `${rows.length} pengajuan kasbon berhasil dikirim ke pengawas.`,
       );
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -2148,30 +2152,30 @@ const SpkPembayaranPanel = ({
     if (isMandorSendiriMode) {
       const materialSectionUsed = materialSuppliers.some(supplierIsUsed);
       if (!materialSectionUsed) {
-        alert('Isi minimal satu supplier & item material.');
+        toast.error('Isi minimal satu supplier & item material.');
         return;
       }
       const uploadedSuppliers = await uploadMaterialSupplierFotos(materialSuppliers);
       const materialBaris = flattenMaterialSuppliers(uploadedSuppliers);
       if (!materialBaris) {
-        alert(
+        toast.error(
           'Setiap supplier wajib memiliki nama, tanggal, dan minimal satu item dengan keterangan serta nominal.',
         );
         return;
       }
       const materialTotal = materialBaris.reduce((sum, b) => sum + b.nominal, 0);
       if (materialTotal <= 0) {
-        alert('Total nominal nota material harus lebih dari 0.');
+        toast.error('Total nominal nota material harus lebih dari 0.');
         return;
       }
 
-      if (
-        !window.confirm(
-          `Simpan nota material sendiri (mandor swadaya) total ${formatRupiah(materialTotal)}?\nData ini hanya disimpan sebagai catatan rekam jejak dan tidak memotong plafon/termin SPK.`,
-        )
-      ) {
-        return;
-      }
+      const confirmed = await confirm({
+        title: 'Simpan Nota Material Sendiri',
+        message: `Simpan nota material sendiri (mandor swadaya) total ${formatRupiah(materialTotal)}? Data ini hanya disimpan sebagai catatan rekam jejak dan tidak memotong plafon/termin SPK.`,
+        confirmLabel: 'Simpan',
+        variant: 'default',
+      });
+      if (!confirmed) return;
 
       try {
         await createMutation.mutateAsync({
@@ -2184,9 +2188,9 @@ const SpkPembayaranPanel = ({
         });
         closeKasbonCreateModal();
         resetKasbonForm();
-        alert('Nota material sendiri berhasil disimpan.');
+        toast.success('Nota material sendiri berhasil disimpan.');
       } catch (err: unknown) {
-        alert(handleApiError(err).message);
+        toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
       }
       return;
     }
@@ -2208,31 +2212,31 @@ const SpkPembayaranPanel = ({
     const upahTotal = upahTotalPreview;
 
     if (!pengurangCheck.allowed) {
-      alert(pengurangCheck.reason ?? 'Tidak dapat mengajukan kasbon.');
+      toast.error(pengurangCheck.reason ?? 'Tidak dapat mengajukan kasbon.');
       return;
     }
 
     if (!materialSectionUsed && !upahSectionUsed) {
-      alert('Isi minimal bagian material atau upah tukang.');
+      toast.error('Isi minimal bagian material atau upah tukang.');
       return;
     }
     if (materialSectionUsed && !materialBarisPreview) {
-      alert(
+      toast.error(
         'Setiap supplier wajib memiliki nama, tanggal, dan minimal satu item dengan keterangan serta nominal.',
       );
       return;
     }
     if (upahSectionUsed) {
       if (!upahTanggalDari || !upahTanggalSampai) {
-        alert('Periode tanggal upah wajib diisi.');
+        toast.error('Periode tanggal upah wajib diisi.');
         return;
       }
       if (upahTanggalDari > upahTanggalSampai) {
-        alert('Tanggal dari tidak boleh setelah tanggal sampai.');
+        toast.error('Tanggal dari tidak boleh setelah tanggal sampai.');
         return;
       }
       if (!upahBarisBody) {
-        alert(
+        toast.error(
           upahBarisParsed && !upahBarisParsed.ok
             ? upahBarisParsed.message
             : 'Setiap tukang wajib memiliki NIK, nama, dan status pernikahan.',
@@ -2240,16 +2244,16 @@ const SpkPembayaranPanel = ({
         return;
       }
       if (!upahTotal || upahTotal <= 0) {
-        alert('Total upah tukang wajib diisi dan harus lebih dari 0.');
+        toast.error('Total upah tukang wajib diisi dan harus lebih dari 0.');
         return;
       }
     } else if (upahTotal > 0) {
-      alert('Isi daftar tukang jika ada total upah.');
+      toast.error('Isi daftar tukang jika ada total upah.');
       return;
     }
 
     if (!pengurangCheck.allowed) {
-      alert(pengurangCheck.reason);
+      toast.error(pengurangCheck.reason ?? 'Tidak dapat mengajukan kasbon.');
       return;
     }
 
@@ -2261,7 +2265,7 @@ const SpkPembayaranPanel = ({
     const grandTotal = materialTotal + (upahSectionUsed ? upahTotal : 0);
 
     if (grandTotal <= 0) {
-      alert('Total pengajuan harus lebih dari 0.');
+      toast.error('Total pengajuan harus lebih dari 0.');
       return;
     }
 
@@ -2277,7 +2281,7 @@ const SpkPembayaranPanel = ({
         spk.progress,
       );
       if (!plafon.allowed) {
-        alert(plafon.reason);
+        toast.error(plafon.reason ?? 'Melebihi plafon termin.');
         return;
       }
     }
@@ -2294,27 +2298,27 @@ const SpkPembayaranPanel = ({
       );
     }
 
-    if (
-      !window.confirm(
-        `Ajukan kasbon total ${formatRupiah(grandTotal)}?\n${parts.join('\n')}\nMengurangi: ${targetLabel}`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Ajukan Kasbon',
+      message: `Ajukan kasbon total ${formatRupiah(grandTotal)}?\n${parts.join('\n')}\nMengurangi: ${targetLabel}`,
+      confirmLabel: 'Ajukan',
+      variant: 'default',
+    });
+    if (!confirmed) return;
 
     if (!assertMandorRekeningSelected()) return;
     if (materialSectionUsed) {
       if (!materialInvoiceFile) {
-        alert('Dokumen invoice material (PDF) wajib diunggah.');
+        toast.error('Dokumen invoice material (PDF) wajib diunggah.');
         return;
       }
       if (!materialDokumenFile) {
-        alert('Dokumen material (PDF) wajib diunggah.');
+        toast.error('Dokumen material (PDF) wajib diunggah.');
         return;
       }
     }
     if (upahSectionUsed && !upahInvoiceFile) {
-      alert('Dokumen invoice upah mandor (PDF) wajib diunggah.');
+      toast.error('Dokumen invoice upah mandor (PDF) wajib diunggah.');
       return;
     }
     const mandorRekeningId = resolveSubmitMandorRekeningId();
@@ -2336,13 +2340,13 @@ const SpkPembayaranPanel = ({
         const uploadedSuppliers = await uploadMaterialSupplierFotos(materialSuppliers);
         const materialBaris = flattenMaterialSuppliers(uploadedSuppliers);
         if (!materialBaris) {
-          alert(
+          toast.error(
             'Setiap supplier wajib memiliki nama, tanggal, dan minimal satu item dengan keterangan serta nominal.',
           );
           return;
         }
         if (!materialDokumen) {
-          alert('Dokumen invoice dan material wajib diunggah.');
+          toast.error('Dokumen invoice dan material wajib diunggah.');
           return;
         }
         if (kasbonDraft?.status === 'DRAFT') {
@@ -2373,7 +2377,7 @@ const SpkPembayaranPanel = ({
       }
       if (upahSectionUsed && upahBarisBody) {
         if (!upahDokumenInvoice) {
-          alert('Dokumen invoice upah mandor wajib diunggah.');
+          toast.error('Dokumen invoice upah mandor wajib diunggah.');
           return;
         }
         await createMutation.mutateAsync({
@@ -2392,9 +2396,9 @@ const SpkPembayaranPanel = ({
       clearKasbonDraftCache(queryClient, spk.id);
       closeKasbonCreateModal();
       resetKasbonForm();
-      alert('Pengajuan kasbon berhasil dikirim ke pengawas.');
+      toast.success('Pengajuan kasbon berhasil dikirim ke pengawas.');
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -2406,7 +2410,7 @@ const SpkPembayaranPanel = ({
     setDraftAutoSaveStatus('saving');
     const ok = await persistKasbonDraft(materialSuppliers, { silent: false, syncForm: true });
     if (ok) {
-      alert('Draft kasbon berhasil disimpan. Anda bisa lanjut kumpulkan bon lain lalu ajukan.');
+      toast.success('Draft kasbon berhasil disimpan. Anda bisa lanjut kumpulkan bon lain lalu ajukan.');
     } else {
       setDraftAutoSaveStatus((status) => (status === 'saving' ? 'idle' : status));
     }
@@ -2823,18 +2827,18 @@ const SpkPembayaranPanel = ({
     const forceNote = isSuperAdmin
       ? '\nNilai sudah dibayar dan sisa nilai SPK akan dihitung ulang. File bukti/dokumen ikut dihapus.'
       : '\nHanya dapat dihapus jika belum terbayar dan belum ada bukti transfer.';
-    if (
-      !window.confirm(
-        `Hapus pengajuan ${label} ${formatRupiah(row.nominal)}?${forceNote}`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: `Hapus Pengajuan ${label}`,
+      message: `Hapus pengajuan ${label} ${formatRupiah(row.nominal)}?${forceNote}`,
+      confirmLabel: 'Hapus',
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await deleteMutation.mutateAsync({ id: row.id, spkId: spk.id });
-      alert(`Pengajuan ${label} berhasil dihapus.`);
+      toast.success(`Pengajuan ${label} berhasil dihapus.`);
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -2878,21 +2882,21 @@ const SpkPembayaranPanel = ({
     if (!editingUpah) return;
     const barisParsed = parseUpahBarisBody(upahBaris);
     if (!barisParsed.ok) {
-      alert(barisParsed.message);
+      toast.error(barisParsed.message);
       return;
     }
     const baris = barisParsed.data;
     if (!upahTanggalDari || !upahTanggalSampai) {
-      alert('Periode tanggal wajib diisi.');
+      toast.error('Periode tanggal wajib diisi.');
       return;
     }
     if (upahTanggalDari > upahTanggalSampai) {
-      alert('Tanggal dari tidak boleh setelah tanggal sampai.');
+      toast.error('Tanggal dari tidak boleh setelah tanggal sampai.');
       return;
     }
     const total = upahTotalNominal === '' ? 0 : Number(upahTotalNominal);
     if (!total || total <= 0) {
-      alert('Total upah tukang wajib diisi dan harus lebih dari 0.');
+      toast.error('Total upah tukang wajib diisi dan harus lebih dari 0.');
       return;
     }
     if (editingUpah.mengurangiTermin) {
@@ -2907,17 +2911,17 @@ const SpkPembayaranPanel = ({
         spk.progress,
       );
       if (!plafon.allowed) {
-        alert(plafon.reason);
+        toast.error(plafon.reason ?? 'Melebihi plafon termin.');
         return;
       }
     }
-    if (
-      !window.confirm(
-        `Simpan perubahan upah?\nPeriode: ${upahTanggalDari} s/d ${upahTanggalSampai}\nTotal: ${formatRupiah(total)} (${baris.length} tukang)`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Simpan Perubahan Upah',
+      message: `Simpan perubahan upah?\nPeriode: ${upahTanggalDari} s/d ${upahTanggalSampai}\nTotal: ${formatRupiah(total)} (${baris.length} tukang)`,
+      confirmLabel: 'Simpan',
+      variant: 'default',
+    });
+    if (!confirmed) return;
     try {
       await updateUpahMutation.mutateAsync({
         id: editingUpah.id,
@@ -2929,9 +2933,9 @@ const SpkPembayaranPanel = ({
         },
       });
       closeEditUpahModal();
-      alert('Data upah berhasil diperbarui.');
+      toast.success('Data upah berhasil diperbarui.');
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -2941,7 +2945,7 @@ const SpkPembayaranPanel = ({
     if (editingKasbonIsBatch) {
       const barisPreview = flattenMaterialSuppliers(materialSuppliers);
       if (!barisPreview) {
-        alert(
+        toast.error(
           'Setiap supplier wajib memiliki nama, tanggal, dan minimal satu item dengan keterangan serta nominal.',
         );
         return;
@@ -2959,22 +2963,22 @@ const SpkPembayaranPanel = ({
           spk.progress,
         );
         if (!plafon.allowed) {
-          alert(plafon.reason);
+          toast.error(plafon.reason ?? 'Melebihi plafon termin.');
           return;
         }
       }
-      if (
-        !window.confirm(
-          `Simpan perubahan kasbon?\nTotal: ${formatRupiah(total)} (${barisPreview.length} item)`,
-        )
-      ) {
-        return;
-      }
+      const confirmed = await confirm({
+        title: 'Simpan Perubahan Kasbon',
+        message: `Simpan perubahan kasbon?\nTotal: ${formatRupiah(total)} (${barisPreview.length} item)`,
+        confirmLabel: 'Simpan',
+        variant: 'default',
+      });
+      if (!confirmed) return;
       try {
         const uploadedSuppliers = await uploadMaterialSupplierFotos(materialSuppliers);
         const baris = flattenMaterialSuppliers(uploadedSuppliers);
         if (!baris) {
-          alert(
+          toast.error(
             'Setiap supplier wajib memiliki nama, tanggal, dan minimal satu item dengan keterangan serta nominal.',
           );
           return;
@@ -2984,9 +2988,9 @@ const SpkPembayaranPanel = ({
           body: { kasbonBaris: baris },
         });
         closeEditKasbonModal();
-        alert('Data kasbon berhasil diperbarui.');
+        toast.success('Data kasbon berhasil diperbarui.');
       } catch (err: unknown) {
-        alert(handleApiError(err).message);
+        toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
       }
       return;
     }
@@ -2994,15 +2998,15 @@ const SpkPembayaranPanel = ({
     const nominal =
       kasbonLegacyNominal === '' ? 0 : Number(kasbonLegacyNominal);
     if (!kasbonLegacyKeterangan.trim()) {
-      alert('Keterangan kasbon wajib diisi.');
+      toast.error('Keterangan kasbon wajib diisi.');
       return;
     }
     if (!nominal || nominal <= 0) {
-      alert('Nominal kasbon harus lebih dari 0.');
+      toast.error('Nominal kasbon harus lebih dari 0.');
       return;
     }
     if (!kasbonLegacyTanggalPo) {
-      alert('Tanggal PO wajib diisi.');
+      toast.error('Tanggal PO wajib diisi.');
       return;
     }
     if (editingKasbon.mengurangiTermin) {
@@ -3017,17 +3021,17 @@ const SpkPembayaranPanel = ({
         spk.progress,
       );
       if (!plafon.allowed) {
-        alert(plafon.reason);
+        toast.error(plafon.reason ?? 'Melebihi plafon termin.');
         return;
       }
     }
-    if (
-      !window.confirm(
-        `Simpan perubahan kasbon?\nKeterangan: ${kasbonLegacyKeterangan.trim()}\nTanggal PO: ${kasbonLegacyTanggalPo}\nNominal: ${formatRupiah(nominal)}`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: 'Simpan Perubahan Kasbon',
+      message: `Simpan perubahan kasbon?\nKeterangan: ${kasbonLegacyKeterangan.trim()}\nTanggal PO: ${kasbonLegacyTanggalPo}\nNominal: ${formatRupiah(nominal)}`,
+      confirmLabel: 'Simpan',
+      variant: 'default',
+    });
+    if (!confirmed) return;
     try {
       await updateKasbonMutation.mutateAsync({
         id: editingKasbon.id,
@@ -3038,9 +3042,9 @@ const SpkPembayaranPanel = ({
         },
       });
       closeEditKasbonModal();
-      alert('Data kasbon berhasil diperbarui.');
+      toast.success('Data kasbon berhasil diperbarui.');
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 

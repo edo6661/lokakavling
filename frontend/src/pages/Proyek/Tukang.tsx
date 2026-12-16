@@ -1,10 +1,13 @@
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FileSpreadsheet, FileText, HardHat, UploadCloud, ZoomIn } from 'lucide-react';
 import DataTable from '../../components/shared/DataTable';
 import Modal from '../../components/shared/Modal';
 import Input from '../../components/shared/Input';
 import PageLoader from '../PageLoader';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { usePermission } from '../../hooks/usePermission';
 import {
   useDeleteTukang,
@@ -122,6 +125,9 @@ const TukangMaritalFields = ({
 );
 
 const Tukang = () => {
+  const { t } = useTranslation(['proyek', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { user } = useAuth();
   const isMandor = user?.role === 'MANDOR';
   const { canCreate, canUpdate } = usePermission('SPK');
@@ -149,7 +155,7 @@ const Tukang = () => {
     try {
       await tukangService.exportExcel(search || undefined);
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     } finally {
       setIsExporting(false);
     }
@@ -272,7 +278,7 @@ const Tukang = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert('Hanya format gambar dan PDF yang diperbolehkan.');
+      toast.error(t('proyek:common.invalidFileType'));
       e.target.value = '';
       return;
     }
@@ -320,25 +326,27 @@ const Tukang = () => {
       if (ktpFile) {
         await uploadKtpMutation.mutateAsync({ nik, file: ktpFile });
       }
+      toast.success(t('proyek:tukang.saveSuccess'));
       closeModal();
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
   const handleDelete = async (row: TukangData) => {
     if (deleteMutation.isPending) return;
-    if (
-      !window.confirm(
-        `Hapus tukang ${row.nama} (NIK ${row.nik})?\nTukang yang sudah pernah diajukan di upah/SPK tidak bisa dihapus.`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: t('proyek:tukang.confirmDeleteTitle'),
+      message: t('proyek:tukang.confirmDeleteMessage', { nama: row.nama, nik: row.nik }),
+      confirmLabel: t('common:action.delete'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await deleteMutation.mutateAsync(row.id);
+      toast.success(t('proyek:tukang.deleteSuccess'));
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 

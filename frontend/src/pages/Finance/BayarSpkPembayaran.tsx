@@ -1,12 +1,15 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizePaymentQueue } from '../../utils/pageSummaries';
 import PageLoader from '../PageLoader';
-import Modal from '../../components/shared/Modal';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import PasteUploadBanner from '../../components/shared/PasteUploadBanner';
-import BuktiFileThumbnail, { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
+import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import SpkPembayaranDokumenCell from '../../components/proyek/SpkPembayaranDokumenCell';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   getFilesFromClipboard,
   isUploadableFile,
@@ -21,7 +24,6 @@ import {
   ChevronUp,
   ChevronRight,
   UploadCloud,
-  FileText,
   FileDown,
   Landmark,
   Undo2,
@@ -48,11 +50,9 @@ import { handleApiError } from '../../utils/errorHandler';
 import {
   SPK_KASBON_TARGET_LABEL,
   SPK_PEMBAYARAN_JENIS_LABEL,
-  JENIS_UI_COLOR,
   buildSpkKasbonTargetLabel,
   buildSpkPembayaranJenisLabel,
   getJenisUiColor,
-  type SpkPembayaranJenis,
 } from '../../utils/spkPembayaran';
 import {
   formatMandorRekeningLabel,
@@ -181,6 +181,9 @@ const renderTransferRekeningCell = (row: SpkPembayaranData) => {
 };
 
 const BayarSpkPembayaran = () => {
+  const { t } = useTranslation(['finance', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadTarget, setUploadTarget] = useState<SpkPembayaranData | null>(null);
@@ -317,7 +320,7 @@ const BayarSpkPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: true });
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -327,7 +330,7 @@ const BayarSpkPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: false });
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -391,25 +394,25 @@ const BayarSpkPembayaran = () => {
     ): Promise<boolean> => {
       const validFiles = files.filter(isUploadableFile);
       if (!validFiles.length) {
-        alert('Semua file harus berupa gambar atau PDF.');
+        toast.error(t('finance:common.invalidFileType'));
         return false;
       }
 
       try {
         if (mode === 'add-bukti') {
           await addBuktiMutation.mutateAsync({ id: row.id, files: validFiles });
-          alert('Bukti pembayaran berhasil ditambahkan.');
+          toast.success(t('finance:bayarSpk.addProofSuccess'));
         } else {
           await bayarMutation.mutateAsync({ id: row.id, files: validFiles });
-          alert('Pembayaran SPK berhasil diproses.');
+          toast.success(t('finance:bayarSpk.paymentSuccess'));
         }
         return true;
       } catch (error) {
-        alert(handleApiError(error).message);
+        toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
         return false;
       }
     },
-    [addBuktiMutation, bayarMutation],
+    [addBuktiMutation, bayarMutation, t, toast],
   );
 
   const handlePasteEvent = useCallback(
@@ -442,11 +445,11 @@ const BayarSpkPembayaran = () => {
 
   const openUpload = (row: SpkPembayaranData, mode: UploadMode) => {
     if (row.status === 'DRAFT') {
-      alert('Pengajuan masih draft dan belum diajukan oleh mandor.');
+      toast.error(t('finance:bayarSpk.draftCannotPay'));
       return;
     }
     if (mode === 'bayar' && row.status !== 'MENUNGGU_PEMBAYARAN') {
-      alert('Hanya pengajuan yang menunggu pembayaran yang dapat diproses.');
+      toast.error(t('finance:bayarSpk.onlyWaitingCanPay'));
       return;
     }
     selectItemForPaste(row, mode);
@@ -474,17 +477,22 @@ const BayarSpkPembayaran = () => {
           ? [row.buktiPembayaran]
           : [];
     if (buktiList.length <= 1) {
-      alert('Minimal harus tersisa 1 bukti pembayaran.');
+      toast.error(t('finance:bayarSpk.minOneProof'));
       return;
     }
 
-    const confirmed = window.confirm('Hapus bukti pembayaran ini?');
+    const confirmed = await confirm({
+      title: t('finance:bayarSpk.confirmRemoveProofTitle'),
+      message: t('finance:bayarSpk.confirmRemoveProofMessage'),
+      confirmLabel: t('common:action.delete'),
+      variant: 'danger',
+    });
     if (!confirmed) return;
     try {
       await removeBuktiMutation.mutateAsync({ id: row.id, buktiUrl });
-      alert('Bukti pembayaran berhasil dihapus.');
+      toast.success(t('finance:bayarSpk.removeProofSuccess'));
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -684,15 +692,25 @@ const BayarSpkPembayaran = () => {
         onChange={handleFileSelected}
       />
 
-      <div className="flex flex-wrap gap-3 text-[10px] font-bold uppercase">
-        {(Object.keys(JENIS_UI_COLOR) as SpkPembayaranJenis[]).map((jenis) => (
-          <span
-            key={jenis}
-            className={`inline-flex px-2 py-1 rounded border ${JENIS_UI_COLOR[jenis].badge}`}
-          >
-            {jenis === 'KASBON' ? 'Kasbon' : jenis.replace('_', ' ')}
-          </span>
-        ))}
+      <div className="flex flex-wrap gap-2 text-xs font-medium">
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#EAF2F8] text-[#23537D] border border-[#BDD6EA]">
+          {t('finance:bayarSpk.categoryTerminRumah')}
+        </span>
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#EFECE5] text-[#4E5753] border border-[#D7D2C7]">
+          {t('finance:bayarSpk.categoryTerminInfra')}
+        </span>
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#E6EFEA] text-[#14332D] border border-[#B8DFCA]">
+          {t('finance:bayarSpk.categoryTerminCustom')}
+        </span>
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FEF4E6] text-[#9E5810] border border-[#F3D4A8]">
+          {t('finance:bayarSpk.categoryRetensi')}
+        </span>
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#FBF0E4] text-[#AE6A26] border border-[#F3D4A8]">
+          {t('finance:bayarSpk.categoryKasbon')}
+        </span>
+        <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#E8F5EE] text-[#1B6B4F] border border-[#B8DFCA]">
+          {t('finance:bayarSpk.categoryUpah')}
+        </span>
       </div>
 
       <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
@@ -769,18 +787,17 @@ const BayarSpkPembayaran = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase bg-white text-blue-900 rounded-lg hover:bg-blue-50"
             >
               <FileDown size={14} />
-              Convert to BSI Batch Payment
+              {t('finance:bsiBatch.convertButton')}
             </button>
           </div>
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100">
-          <h2 className="text-lg font-black text-slate-900">Pembayaran SPK</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Klik baris SPK untuk detail termin. Klik baris pembayaran (menunggu/terbayar) lalu
-            Ctrl+V untuk paste bukti. Centang baris untuk generate file batch BSI.
+      <div className="bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[14px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--lk-border)]">
+          <h2 className="text-lg font-bold text-[var(--lk-ink)]">{t('finance:bayarSpk.title')}</h2>
+          <p className="text-xs text-[var(--lk-ink-muted)] mt-0.5">
+            {t('finance:bayarSpk.tableHint')}
           </p>
         </div>
 
@@ -996,30 +1013,12 @@ const BayarSpkPembayaran = () => {
         onGenerated={handleMarkBsiCmsDilaporkan}
       />
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!filePreview}
         onClose={() => setFilePreview(null)}
-        title={filePreview?.title ?? 'Preview Dokumen'}
-        size="lg"
-      >
-        {filePreview && (
-          <div className="flex justify-center">
-            {isBuktiPdfUrl(filePreview.url) ? (
-              <a
-                href={filePreview.url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center gap-2 text-red-600 font-bold"
-              >
-                <FileText size={48} />
-                Buka PDF
-              </a>
-            ) : (
-              <img src={filePreview.url} alt={filePreview.title} className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+        url={filePreview?.url}
+        title={filePreview?.title ?? t('finance:common.previewDocument')}
+      />
     </div>
   );
 };

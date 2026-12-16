@@ -18,6 +18,7 @@ import {
   setBsiCmsDilaporkanSchema,
   submitSpkKasbonDraftSchema,
   approveSpkPembayaranSchema,
+  rejectSpkPembayaranSchema,
   updateSpkKasbonSchema,
   updateSpkUpahSchema,
 } from "../../validations/spkPembayaranSchema.js";
@@ -120,6 +121,14 @@ export const createSpkPembayaranRoutes = (
     requirePermission("SPK", "update"),
     validate(approveSpkPembayaranSchema),
     controller.approve as unknown as RequestHandler,
+  );
+
+  router.patch(
+    "/:id/reject",
+    requireRole(["SUPERADMIN", "ADMIN", "PENGAWAS"]),
+    requirePermission("SPK", "update"),
+    validate(rejectSpkPembayaranSchema),
+    controller.reject as unknown as RequestHandler,
   );
 
   router.patch(

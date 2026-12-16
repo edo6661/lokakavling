@@ -1,11 +1,112 @@
 {
   "title": "Proyek & Konstruksi",
+  "common": {
+    "invalidFileType": "Hanya format gambar dan PDF yang diperbolehkan."
+  },
   "spk": {
     "title": "Surat Perintah Kerja (SPK)",
-    "subtitle": "Kelola pembuatan, termin, dan RAB pembangunan unit"
+    "subtitle": "Kelola pembuatan, termin, dan RAB pembangunan unit",
+    "typeHouse": "Rumah",
+    "typeInfra": "Infrastruktur",
+    "confirmTransferTitle": "Pindahkan Kavling ke SPK Ini",
+    "confirmTransferMessage": "Kavling berikut akan dipindahkan dari SPK lain ke SPK ini: {{lines}}. Lanjutkan?",
+    "updateSuccess": "Data SPK berhasil diperbarui.",
+    "createSuccess": "SPK berhasil diajukan dan menunggu persetujuan pengawas.",
+    "confirmDeleteTitle": "Hapus SPK",
+    "confirmDeleteMessage": "Hapus data SPK {{noSpk}}? Mandor pada kavling terkait akan dilepas.",
+    "confirmDeleteInfraMessage": "Hapus SPK infrastruktur {{noSpk}}?",
+    "deleteSuccess": "SPK berhasil dihapus.",
+    "minOneKavling": "SPK harus memiliki minimal satu kavling. Hapus SPK jika tidak diperlukan lagi.",
+    "confirmDetachTitle": "Lepas Kavling dari SPK",
+    "confirmDetachMessage": "Lepas kavling {{label}} dari SPK {{noSpk}}? Mandor pada unit ini akan dilepas dari progress proyek.",
+    "confirmDeleteZonaTitle": "Hapus Zona",
+    "confirmDeleteZonaMessage": "Hapus zona \"{{nama}}\"?",
+    "confirmDeleteWorkTitle": "Hapus Pekerjaan",
+    "confirmDeleteWorkMessage": "Hapus pekerjaan \"{{nama}}\"?"
   },
   "progress": {
     "title": "Progress Proyek",
-    "subtitle": "Pantau persentase pembangunan fisik dan dokumentasi lapangan"
+    "subtitle": "Pantau persentase pembangunan fisik dan dokumentasi lapangan",
+    "overrideSaved": "Override progress berhasil disimpan.",
+    "overrideReset": "Progress dikembalikan ke kalkulasi default.",
+    "percentRequired": "Persentase pembangunan wajib diisi (0–100%).",
+    "photoRequired": "Minimal 1 foto wajib diunggah.",
+    "logAdded": "Log progres {{name}} berhasil ditambahkan."
+  },
+  "approveSpk": {
+    "title": "Approve SPK",
+    "subtitle": "Review SPK baru yang diajukan sebelum mandor dapat mengajukan pembayaran termin, kasbon, atau upah.",
+    "searchLabel": "Cari SPK / Mandor / Judul",
+    "searchPlaceholder": "Cari no. SPK, mandor, atau judul pekerjaan...",
+    "loadError": "Gagal memuat daftar persetujuan SPK.",
+    "emptyTitle": "Antrean Kosong",
+    "emptyDescription": "Tidak ada SPK yang menunggu persetujuan saat ini.",
+    "confirmApproveTitle": "Setujui SPK",
+    "confirmApproveMessage": "Setujui SPK {{noSpk}} — {{judul}}? Setelah disetujui, mandor dapat mengajukan pembayaran.",
+    "approveSuccess": "SPK berhasil disetujui.",
+    "confirmRejectTitle": "Tolak SPK",
+    "confirmRejectMessage": "Tolak SPK {{noSpk}}? Kavling terkait akan dilepas dari SPK ini.",
+    "rejectSuccess": "SPK ditolak.",
+    "approveButton": "Setujui SPK",
+    "rejectModalTitle": "Tolak SPK",
+    "rejectModalHint": "Kavling yang terhubung ke SPK ini akan dilepas. Berikan alasan penolakan (opsional):",
+    "rejectPlaceholder": "Alasan penolakan...",
+    "confirmRejectButton": "Konfirmasi Penolakan",
+    "columns": {
+      "noSpk": "No. SPK",
+      "type": "Jenis",
+      "jobTitle": "Judul Pekerjaan",
+      "mandor": "Mandor",
+      "contractValue": "Nilai Kontrak",
+      "submittedAt": "Diajukan",
+      "submittedBy": "Oleh"
+    }
+  },
+  "approveKasbon": {
+    "pengawas": {
+      "title": "Approve Pembayaran SPK",
+      "subtitle": "Review pengajuan termin, kasbon, dan upah dari mandor. Setelah disetujui pengawas, pengajuan diteruskan ke admin.",
+      "emptyMessage": "Tidak ada pengajuan pembayaran SPK yang menunggu persetujuan pengawas.",
+      "statusBadge": "Menunggu Pengawas",
+      "confirmApproveTitle": "Setujui Pengajuan Pembayaran",
+      "confirmForward": "Pengajuan akan diteruskan ke admin untuk persetujuan.",
+      "successMessage": "Pengajuan berhasil disetujui dan diteruskan ke admin.",
+      "approveButton": "Setujui & Ajukan ke Admin"
+    },
+    "admin": {
+      "title": "Approve Pembayaran SPK (PM)",
+      "subtitle": "Review pengajuan yang sudah disetujui pengawas. Setelah disetujui admin, pengajuan akan muncul di Finance → Bayar SPK.",
+      "emptyMessage": "Tidak ada pengajuan pembayaran SPK yang menunggu persetujuan admin.",
+      "statusBadge": "Menunggu Admin",
+      "confirmApproveTitle": "Setujui Pengajuan Pembayaran",
+      "confirmForward": "Pengajuan akan diteruskan ke finance untuk pembayaran.",
+      "successMessage": "Pengajuan berhasil disetujui dan diteruskan ke finance.",
+      "approveButton": "Setujui & Ajukan ke Finance"
+    },
+    "confirmApproveAmount": "Setujui {{item}} sebesar {{amount}}?",
+    "rejectReasonMin": "Alasan penolakan minimal 3 karakter.",
+    "rejectSuccess": "Pengajuan pembayaran SPK ditolak dan mandor telah diberitahu.",
+    "submissionDoc": "Dok. Pengajuan",
+    "loadError": "Gagal memuat daftar persetujuan pembayaran SPK.",
+    "searchLabel": "Cari SPK / Mandor",
+    "searchPlaceholder": "Cari no. SPK, judul, atau mandor...",
+    "emptyTitle": "Antrean Kosong",
+    "waitingApproveCount": "Menunggu Approve",
+    "rejectModalTitle": "Tolak Pengajuan",
+    "rejectModalHint": "Pengajuan akan dibatalkan dan mandor akan menerima notifikasi penolakan. Masukkan alasan penolakan:",
+    "rejectPlaceholder": "Contoh: Nota bon tidak jelas atau nominal tidak sesuai...",
+    "confirmRejectButton": "Konfirmasi Penolakan"
+  },
+  "upahTukang": {
+    "companyAccount": "Rekening PT",
+    "allCompanyAccounts": "Semua Rekening PT",
+    "month": "Bulan",
+    "year": "Tahun"
+  },
+  "tukang": {
+    "saveSuccess": "Data tukang berhasil disimpan.",
+    "confirmDeleteTitle": "Hapus Data Tukang",
+    "confirmDeleteMessage": "Hapus tukang {{nama}} (NIK {{nik}})? Tukang yang sudah pernah diajukan di upah/SPK tidak bisa dihapus.",
+    "deleteSuccess": "Data tukang berhasil dihapus."
   }
 }

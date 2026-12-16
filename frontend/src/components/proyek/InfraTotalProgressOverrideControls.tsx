@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   useGetProgressInfraDetail,
   useResetTotalProgressBySpk,
   useSetTotalProgressBySpk,
 } from '../../hooks/queries/useProgressProyek';
 import { handleApiError } from '../../utils/errorHandler';
+import { useToast } from '../../context/ToastContext';
 
 const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
 
@@ -23,6 +25,8 @@ const InfraTotalProgressOverrideControls = ({
   canEdit,
   compact = false,
 }: InfraTotalProgressOverrideControlsProps) => {
+  const { t } = useTranslation(['proyek', 'common']);
+  const toast = useToast();
   const { data, isLoading } = useGetProgressInfraDetail(spkId);
   const setTotalMutation = useSetTotalProgressBySpk();
   const resetTotalMutation = useResetTotalProgressBySpk();
@@ -85,13 +89,14 @@ const InfraTotalProgressOverrideControls = ({
               const parsed = input === '' ? current : clampPercent(parseInt(input, 10));
               try {
                 await setTotalMutation.mutateAsync({ spkId, persentase: parsed });
+                toast.success(t('proyek:progress.overrideSaved'));
               } catch (err: unknown) {
-                alert(handleApiError(err).message);
+                toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
               }
             }}
-            className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-slate-900 text-white hover:bg-black disabled:opacity-50"
+            className="px-2.5 py-1 text-[10px] font-bold rounded-[10px] bg-[var(--lk-primary)] text-white hover:bg-[var(--lk-primary-hover)] disabled:opacity-50 cursor-pointer"
           >
-            Simpan
+            {t('common:action.save')}
           </button>
           <button
             type="button"
@@ -99,13 +104,14 @@ const InfraTotalProgressOverrideControls = ({
             onClick={async () => {
               try {
                 await resetTotalMutation.mutateAsync({ spkId });
+                toast.success(t('proyek:progress.overrideReset'));
               } catch (err: unknown) {
-                alert(handleApiError(err).message);
+                toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
               }
             }}
-            className="px-2.5 py-1 text-[10px] font-bold rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+            className="px-2.5 py-1 text-[10px] font-bold rounded-[10px] bg-[var(--lk-surface)] border border-[var(--lk-border)] text-[var(--lk-ink)] hover:bg-[var(--lk-surface-muted)] disabled:opacity-40 cursor-pointer"
           >
-            Default
+            {t('common:action.reset')}
           </button>
         </div>
       )}

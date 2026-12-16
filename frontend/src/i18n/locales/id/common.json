@@ -139,5 +139,31 @@
     "imageOnly": "Hanya file gambar yang diperbolehkan untuk kolom ini.",
     "pdfOnly": "Hanya file PDF yang diperbolehkan untuk kolom ini.",
     "maxSize": "Ukuran file terlalu besar. Maksimal {{size}} MB."
+  },
+  "action": {
+    "approve": "Setujui",
+    "reject": "Tolak",
+    "cancel": "Batal",
+    "delete": "Hapus",
+    "save": "Simpan",
+    "reset": "Reset",
+    "search": "Cari",
+    "detail": "Detail",
+    "continue": "Lanjutkan",
+    "remove": "Lepas",
+    "toggleFilter": "Tampilkan/sembunyikan filter"
+  },
+  "label": {
+    "status": "Status",
+    "actions": "Aksi",
+    "sortBy": "Urutkan",
+    "filter": "Filter",
+    "description": "Keterangan",
+    "amount": "Nominal"
+  },
+  "pagination": {
+    "pageOf": "Halaman {{page}} dari {{total}}",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya"
   }
 }

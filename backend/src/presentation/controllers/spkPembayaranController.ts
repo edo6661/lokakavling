@@ -19,6 +19,7 @@ import type {
   UploadKasbonFotoBonUseCase,
   UploadSpkPengajuanDokumenUseCase,
   ApproveSpkPembayaranUseCase,
+  RejectSpkPembayaranUseCase,
 } from "../../application/usecases/spkPembayaran/SpkPembayaranUseCases.js";
 import type {
   updateSpkKasbonSchema,
@@ -88,6 +89,7 @@ export class SpkPembayaranController {
     private readonly uploadKasbonFotoBonUseCase: UploadKasbonFotoBonUseCase,
     private readonly uploadDokumenPengajuanUseCase: UploadSpkPengajuanDokumenUseCase,
     private readonly approveUseCase: ApproveSpkPembayaranUseCase,
+    private readonly rejectUseCase: RejectSpkPembayaranUseCase,
   ) {}
 
   uploadFotoBon = async (req: Request, res: Response): Promise<void> => {
@@ -271,6 +273,18 @@ export class SpkPembayaranController {
       message,
       result,
     );
+  };
+
+  reject = async (req: Request, res: Response): Promise<void> => {
+    const id = parseInt(routeParam(req.params.id), 10);
+    const { catatanPenolakan } = req.body as { catatanPenolakan: string };
+    await this.rejectUseCase.execute(
+      id,
+      req.user!.userId,
+      req.user!.role,
+      catatanPenolakan,
+    );
+    sendResponse(res, StatusCodes.OK, "Pengajuan pembayaran SPK ditolak", null);
   };
 
   getPaginated = async (req: Request, res: Response): Promise<void> => {

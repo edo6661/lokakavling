@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizePaymentQueue } from '../../utils/pageSummaries';
 import PageLoader from '../PageLoader';
-import Modal from '../../components/shared/Modal';
-import BuktiFileThumbnail, { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
+import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import { formatDate, formatRupiah } from '../../utils/formatters';
 import {
   Clock,
@@ -15,11 +16,9 @@ import {
   ChevronLeft,
   ChevronRight,
   UploadCloud,
-  FileText,
   FileDown,
   Landmark,
   Undo2,
-  RefreshCw,
   Wallet,
 } from 'lucide-react';
 import BsiBatchPaymentPreviewModal from '../../components/finance/BsiBatchPaymentPreviewModal';
@@ -34,9 +33,9 @@ import {
   useBayarBankKprPembayaran,
   useGetBankKprPembayaranList,
   useSetBankKprBsiCmsDilaporkan,
-  useSyncAllBankKprPembayaran,
 } from '../../hooks/queries/useBankKprPembayaran';
 import { handleApiError } from '../../utils/errorHandler';
+import { useToast } from '../../context/ToastContext';
 import {
   BANK_KPR_JENIS_UI_COLOR,
   BANK_KPR_PEMBAYARAN_JENIS_LABEL,
@@ -71,6 +70,8 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;
 
 const BayarBankKprPembayaran = () => {
+  const { t } = useTranslation(['finance', 'enums', 'common']);
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadTarget, setUploadTarget] = useState<BankKprPembayaranData | null>(null);
@@ -119,7 +120,6 @@ const BayarBankKprPembayaran = () => {
 
   const bayarMutation = useBayarBankKprPembayaran();
   const bsiCmsMutation = useSetBankKprBsiCmsDilaporkan();
-  const syncAllMutation = useSyncAllBankKprPembayaran();
 
   const penjualanGroups = useMemo((): PenjualanGroup[] => {
     const map = new Map<number, PenjualanGroup>();
@@ -186,7 +186,7 @@ const BayarBankKprPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: true });
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -196,7 +196,7 @@ const BayarBankKprPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: false });
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -271,22 +271,6 @@ const BayarBankKprPembayaran = () => {
     return range;
   }, [page, totalPages]);
 
-  const handleSyncAll = async () => {
-    if (
-      !window.confirm(
-        'Sync semua pembayaran bank KPR dari data penjualan? Proses ini bisa memakan waktu beberapa menit.',
-      )
-    ) {
-      return;
-    }
-    try {
-      const message = await syncAllMutation.mutateAsync();
-      alert(message);
-    } catch (error) {
-      alert(handleApiError(error).message);
-    }
-  };
-
   const openUpload = (row: BankKprPembayaranData) => {
     setUploadTarget(row);
     fileInputRef.current?.click();
@@ -298,15 +282,15 @@ const BayarBankKprPembayaran = () => {
     if (!file || !uploadTarget) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert('Hanya file gambar dan PDF yang diperbolehkan.');
+      toast.error(t('finance:common.invalidFileType'));
       return;
     }
 
     try {
       await bayarMutation.mutateAsync({ id: uploadTarget.id, file });
-      alert('Pembayaran bank KPR berhasil diproses.');
+      toast.success(t('finance:bayarKpr.paymentSuccess'));
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     } finally {
       setUploadTarget(null);
     }
@@ -519,32 +503,18 @@ const BayarBankKprPembayaran = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase bg-white text-blue-900 rounded-lg hover:bg-blue-50"
             >
               <FileDown size={14} />
-              Convert to BSI Batch Payment
+              {t('finance:bsiBatch.convertButton')}
             </button>
           </div>
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-black text-slate-900">Pembayaran Bank KPR</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Biaya KPR dan biaya appraisal muncul otomatis untuk penjualan KPR setelah nilainya
-              disimpan di halaman Kavling Customer (tab Nilai Rumah). Centang baris pembayaran untuk
-              generate file batch BSI ke rekening bank KPR.
-            </p>
-          </div>
-          {/* TODO: hapus setelah backfill data selesai */}
-          <button
-            type="button"
-            onClick={handleSyncAll}
-            disabled={syncAllMutation.isPending}
-            className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold uppercase whitespace-nowrap border border-amber-300 bg-amber-50 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50 shrink-0"
-          >
-            <RefreshCw size={14} className={syncAllMutation.isPending ? 'animate-spin' : ''} />
-            {syncAllMutation.isPending ? 'Sync...' : 'Sync Data'}
-          </button>
+      <div className="bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[14px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--lk-border)]">
+          <h2 className="text-lg font-bold text-[var(--lk-ink)]">{t('finance:bayarKpr.title')}</h2>
+          <p className="text-xs text-[var(--lk-ink-muted)] mt-0.5">
+            {t('finance:bayarKpr.subtitle')}
+          </p>
         </div>
 
         {penjualanGroups.length === 0 ? (
@@ -753,30 +723,12 @@ const BayarBankKprPembayaran = () => {
         referenceColumnLabel="Transaksi"
       />
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!previewUrl}
         onClose={() => setPreviewUrl(null)}
-        title="Bukti Pembayaran Bank KPR"
-        size="lg"
-      >
-        {previewUrl && (
-          <div className="flex justify-center">
-            {isBuktiPdfUrl(previewUrl) ? (
-              <a
-                href={previewUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center gap-2 text-red-600 font-bold"
-              >
-                <FileText size={48} />
-                Buka PDF
-              </a>
-            ) : (
-              <img src={previewUrl} alt="Bukti" className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+        url={previewUrl}
+        title={t('finance:bayarKpr.proofPreviewTitle')}
+      />
     </div>
   );
 };

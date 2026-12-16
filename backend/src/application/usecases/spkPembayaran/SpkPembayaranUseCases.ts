@@ -35,7 +35,7 @@ import {
   buildSpkMenungguApprovalAdminNotification,
   buildSpkPengajuanBaruNotification,
 } from "../../notifications/spkNotificationHelpers.js";
-import { ActionType, Role, SpkPembayaranStatus } from "@prisma/client";
+import { ActionType, NotificationType, Role, SpkPembayaranStatus } from "@prisma/client";
 import type { SpkEntity } from "../../../domain/entities/Spk.js";
 import type { AuditLogService } from "../../services/AuditLogService.js";
 
@@ -1269,5 +1269,88 @@ export class ApproveSpkPembayaranUseCase {
       }
       throw err;
     }
+  }
+}
+
+export class RejectSpkPembayaranUseCase {
+  constructor(
+    private readonly pembayaranRepo: SpkPembayaranRepository,
+    private readonly spkRepo: ISpkRepository,
+    private readonly cloudinary: CloudinaryService,
+    private readonly notificationService?: NotificationService,
+    private readonly auditLogService?: AuditLogService,
+  ) {}
+
+  async execute(
+    id: number,
+    userId: number,
+    userRole: string,
+    catatanPenolakan: string,
+  ): Promise<void> {
+    const role = userRole as Role;
+    if (
+      role !== Role.PENGAWAS &&
+      role !== Role.ADMIN &&
+      role !== Role.SUPERADMIN
+    ) {
+      throw new AppError(
+        StatusCodes.FORBIDDEN,
+        "Anda tidak memiliki akses untuk menolak pengajuan pembayaran SPK.",
+      );
+    }
+
+    const record = await this.pembayaranRepo.findById(id);
+    if (!record) {
+      throw new NotFoundError("Pengajuan pembayaran SPK tidak ditemukan.");
+    }
+
+    const canRejectAsPengawas =
+      role === Role.PENGAWAS &&
+      record.status === SpkPembayaranStatus.MENUNGGU_PERSETUJUAN;
+    const canRejectAsAdmin =
+      (role === Role.ADMIN || role === Role.SUPERADMIN) &&
+      (record.status === SpkPembayaranStatus.MENUNGGU_PERSETUJUAN ||
+        record.status === SpkPembayaranStatus.MENUNGGU_APPROVAL_ADMIN);
+
+    if (!canRejectAsPengawas && !canRejectAsAdmin) {
+      throw new AppError(
+        StatusCodes.BAD_REQUEST,
+        "Pengajuan tidak dalam status yang dapat ditolak pada tahap ini.",
+      );
+    }
+
+    const fileUrls = collectPembayaranFileUrls(record);
+    await this.pembayaranRepo.forceDeletePembayaran(id);
+
+    await this.auditLogService?.record({
+      entityName: "SpkPembayaran",
+      entityId: spkPembayaranEntityId(record),
+      action: ActionType.DELETE,
+      before: record,
+      after: {
+        rejected: true,
+        catatanPenolakan,
+        rejectedByRole: role,
+      },
+      userId,
+    });
+
+    const spk = await this.spkRepo.findById(record.spkId);
+    if (this.notificationService && record.diajukanOlehId) {
+      try {
+        await this.notificationService.notifyUser(record.diajukanOlehId, {
+          title: `Pengajuan ${record.jenis} SPK Ditolak`,
+          message: `Pengajuan ${record.jenis} pada SPK ${spk?.noSpk ?? `#${record.spkId}`} ditolak: ${catatanPenolakan}`,
+          type: NotificationType.SPK_MENUNGGU_APPROVAL,
+          linkPath: "/proyek/spk",
+        });
+      } catch {
+        // Ignore notification errors so rejection still succeeds.
+      }
+    }
+
+    await Promise.all(
+      fileUrls.map((url) => this.cloudinary.deleteImageByUrl(url)),
+    );
   }
 }

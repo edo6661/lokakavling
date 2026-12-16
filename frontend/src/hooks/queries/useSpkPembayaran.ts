@@ -233,3 +233,23 @@ export const useApproveSpkPembayaran = () => {
     },
   });
 };
+
+export const useRejectSpkPembayaran = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      catatanPenolakan,
+    }: {
+      id: number;
+      spkId: number;
+      catatanPenolakan: string;
+    }) => spkPembayaranService.reject(id, catatanPenolakan),
+    onSuccess: (_, { spkId }) => {
+      invalidateSpkSidebar(queryClient);
+      queryClient.invalidateQueries({ queryKey: SPK_PEMBAYARAN_KEYS.bySpk(spkId) });
+      queryClient.invalidateQueries({ queryKey: SPK_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: SPK_KEYS.detail(spkId) });
+    },
+  });
+};

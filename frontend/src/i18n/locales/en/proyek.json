@@ -1,11 +1,112 @@
 {
   "title": "Projects & Construction",
+  "common": {
+    "invalidFileType": "Only image and PDF formats are allowed."
+  },
   "spk": {
     "title": "Work Orders (SPK)",
-    "subtitle": "Manage unit construction work orders, milestones, and budgets"
+    "subtitle": "Manage unit construction work orders, milestones, and budgets",
+    "typeHouse": "House",
+    "typeInfra": "Infrastructure",
+    "confirmTransferTitle": "Move Plots to This SPK",
+    "confirmTransferMessage": "The following plots will be moved from another SPK to this SPK: {{lines}}. Continue?",
+    "updateSuccess": "SPK updated successfully.",
+    "createSuccess": "SPK submitted and awaiting supervisor approval.",
+    "confirmDeleteTitle": "Delete SPK",
+    "confirmDeleteMessage": "Delete SPK {{noSpk}}? Assigned foreman on related plots will be detached.",
+    "confirmDeleteInfraMessage": "Delete infrastructure SPK {{noSpk}}?",
+    "deleteSuccess": "SPK deleted successfully.",
+    "minOneKavling": "An SPK must have at least one plot. Delete the SPK if no longer needed.",
+    "confirmDetachTitle": "Detach Plot from SPK",
+    "confirmDetachMessage": "Detach plot {{label}} from SPK {{noSpk}}? The foreman on this unit will be detached from project progress.",
+    "confirmDeleteZonaTitle": "Delete Zone",
+    "confirmDeleteZonaMessage": "Delete zone \"{{nama}}\"?",
+    "confirmDeleteWorkTitle": "Delete Work Item",
+    "confirmDeleteWorkMessage": "Delete work item \"{{nama}}\"?"
   },
   "progress": {
     "title": "Project Progress",
-    "subtitle": "Track physical construction percentages and field documentation"
+    "subtitle": "Track physical construction percentages and field documentation",
+    "overrideSaved": "Progress override saved.",
+    "overrideReset": "Progress reset to default calculation.",
+    "percentRequired": "Construction percentage is required (0–100%).",
+    "photoRequired": "At least 1 photo is required.",
+    "logAdded": "Progress log for {{name}} added successfully."
+  },
+  "approveSpk": {
+    "title": "Approve SPK",
+    "subtitle": "Review newly submitted SPKs before the foreman can request milestone, cash advance, or wage payments.",
+    "searchLabel": "Search SPK / Foreman / Title",
+    "searchPlaceholder": "Search SPK number, foreman, or job title...",
+    "loadError": "Failed to load SPK approvals.",
+    "emptyTitle": "Empty Queue",
+    "emptyDescription": "No SPKs are currently awaiting approval.",
+    "confirmApproveTitle": "Approve SPK",
+    "confirmApproveMessage": "Approve SPK {{noSpk}} — {{judul}}? Once approved, the foreman can submit payment requests.",
+    "approveSuccess": "SPK approved successfully.",
+    "confirmRejectTitle": "Reject SPK",
+    "confirmRejectMessage": "Reject SPK {{noSpk}}? Linked plots will be detached from this SPK.",
+    "rejectSuccess": "SPK rejected.",
+    "approveButton": "Approve SPK",
+    "rejectModalTitle": "Reject SPK",
+    "rejectModalHint": "Plots linked to this SPK will be detached. Provide a rejection reason (optional):",
+    "rejectPlaceholder": "Rejection reason...",
+    "confirmRejectButton": "Confirm Rejection",
+    "columns": {
+      "noSpk": "SPK No.",
+      "type": "Type",
+      "jobTitle": "Job Title",
+      "mandor": "Foreman",
+      "contractValue": "Contract Value",
+      "submittedAt": "Submitted",
+      "submittedBy": "By"
+    }
+  },
+  "approveKasbon": {
+    "pengawas": {
+      "title": "Approve SPK Payments",
+      "subtitle": "Review milestone, cash advance, and wage requests from foremen. Once approved by the supervisor, requests are forwarded to admin.",
+      "emptyMessage": "No SPK payment requests awaiting supervisor approval.",
+      "statusBadge": "Awaiting Supervisor",
+      "confirmApproveTitle": "Approve Payment Request",
+      "confirmForward": "The request will be forwarded to admin for approval.",
+      "successMessage": "Request approved and forwarded to admin.",
+      "approveButton": "Approve & Forward to Admin"
+    },
+    "admin": {
+      "title": "Approve SPK Payments (PM)",
+      "subtitle": "Review requests already approved by the supervisor. Once approved by admin, requests appear in Finance → SPK Payments.",
+      "emptyMessage": "No SPK payment requests awaiting admin approval.",
+      "statusBadge": "Awaiting Admin",
+      "confirmApproveTitle": "Approve Payment Request",
+      "confirmForward": "The request will be forwarded to finance for payment.",
+      "successMessage": "Request approved and forwarded to finance.",
+      "approveButton": "Approve & Forward to Finance"
+    },
+    "confirmApproveAmount": "Approve {{item}} for {{amount}}?",
+    "rejectReasonMin": "Rejection reason must be at least 3 characters.",
+    "rejectSuccess": "SPK payment request rejected and the foreman has been notified.",
+    "submissionDoc": "Submission Doc",
+    "loadError": "Failed to load SPK payment approvals.",
+    "searchLabel": "Search SPK / Foreman",
+    "searchPlaceholder": "Search SPK number, title, or foreman...",
+    "emptyTitle": "Empty Queue",
+    "waitingApproveCount": "Awaiting Approval",
+    "rejectModalTitle": "Reject Request",
+    "rejectModalHint": "The request will be cancelled and the foreman will receive a rejection notification. Enter a reason:",
+    "rejectPlaceholder": "e.g., Receipt is unclear or amount does not match...",
+    "confirmRejectButton": "Confirm Rejection"
+  },
+  "upahTukang": {
+    "companyAccount": "Company Account",
+    "allCompanyAccounts": "All Company Accounts",
+    "month": "Month",
+    "year": "Year"
+  },
+  "tukang": {
+    "saveSuccess": "Worker saved successfully.",
+    "confirmDeleteTitle": "Delete Worker",
+    "confirmDeleteMessage": "Delete worker {{nama}} (NIK {{nik}})? Workers already used in wage/SPK submissions cannot be deleted.",
+    "deleteSuccess": "Worker deleted successfully."
   }
 }

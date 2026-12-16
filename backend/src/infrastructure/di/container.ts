@@ -20,6 +20,7 @@ import {
   UploadKasbonFotoBonUseCase,
   UploadSpkPengajuanDokumenUseCase,
   ApproveSpkPembayaranUseCase,
+  RejectSpkPembayaranUseCase,
 } from "../../application/usecases/spkPembayaran/SpkPembayaranUseCases.js";
 import { TukangRepository } from "../../domain/repositories/tukangRepo.js";
 import { TukangController } from "../../presentation/controllers/tukangController.js";
@@ -1146,6 +1147,13 @@ export const createContainer = (dbClient: PrismaClient) => {
     notificationService,
     auditLogService,
   );
+  const rejectSpkPembayaranUseCase = new RejectSpkPembayaranUseCase(
+    spkPembayaranRepo,
+    spkRepo,
+    cloudinaryService,
+    notificationService,
+    auditLogService,
+  );
   const spkPembayaranController = new SpkPembayaranController(
     createSpkPembayaranRequestUseCase,
     getSpkPembayaranBySpkUseCase,
@@ -1163,6 +1171,7 @@ export const createContainer = (dbClient: PrismaClient) => {
     uploadKasbonFotoBonUseCase,
     uploadSpkPengajuanDokumenUseCase,
     approveSpkPembayaranUseCase,
+    rejectSpkPembayaranUseCase,
   );
 
   const tukangRepo = new TukangRepository(dbClient);

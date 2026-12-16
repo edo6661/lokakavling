@@ -1,8 +1,10 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import JSZip from 'jszip';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import PageLoader from '../PageLoader';
+import { getTodayWibString } from '../../utils/wibDate';
 import {
   ChevronDown,
   ChevronRight,
@@ -165,10 +167,15 @@ const MONTH_OPTIONS = [
 ];
 
 const formatKsoShortLabel = (atasNama: string): string => {
-  const n = atasNama.trim().toLowerCase();
-  if (n.includes('mahligai')) return 'BMS';
-  if (n.includes('gajah')) return 'SGMP';
-  return atasNama;
+  const words = atasNama
+    .trim()
+    .split(/\s+/)
+    .filter((w) => !/^(pt|cv|kso|tbk)\.?$/i.test(w));
+  const initials = words
+    .map((w) => w.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase())
+    .join('')
+    .slice(0, 6);
+  return initials || atasNama;
 };
 
 const formatPeriode = (row: SpkPembayaranData) => {
@@ -179,6 +186,7 @@ const formatPeriode = (row: SpkPembayaranData) => {
 };
 
 const UpahTukang = () => {
+  const { t } = useTranslation(['proyek', 'enums', 'common']);
   const [searchParams, setSearchParams] = useSearchParams();
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [expandedMandorIds, setExpandedMandorIds] = useState<Set<number>>(new Set());
@@ -187,12 +195,12 @@ const UpahTukang = () => {
   const [coretaxExportPembayaran, setCoretaxExportPembayaran] =
     useState<SpkPembayaranData | null>(null);
 
-  const now = new Date();
+  const [wibYear, wibMonth] = getTodayWibString().split('-').map(Number);
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
   const ksoFilter = searchParams.get('kso') || '';
-  const bulan = Number(searchParams.get('bulan')) || now.getMonth() + 1;
-  const tahun = Number(searchParams.get('tahun')) || now.getFullYear();
+  const bulan = Number(searchParams.get('bulan')) || wibMonth;
+  const tahun = Number(searchParams.get('tahun')) || wibYear;
   const limit = 500;
 
   const { data: bankList } = useGetBankRekening();
@@ -422,34 +430,38 @@ const UpahTukang = () => {
             onClick={() => setIsFilterExpanded(!isFilterExpanded)}
             className="w-full flex items-center justify-between px-5 py-3 bg-slate-50"
           >
-            <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
-              <Filter size={16} /> Filter
+            <span className="flex items-center gap-2 text-sm font-bold text-[var(--lk-ink)]">
+              <Filter size={16} /> {t('common:label.filter')}
             </span>
             {isFilterExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           {isFilterExpanded && (
             <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase">KSO</label>
+                <label className="text-[10px] font-bold text-[var(--lk-ink-muted)] uppercase">
+                  {t('proyek:upahTukang.companyAccount')}
+                </label>
                 <select
                   value={ksoFilter}
                   onChange={(e) => updateParams({ kso: e.target.value || null })}
-                  className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                  className="mt-1 w-full px-3 py-2 bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[10px] text-sm text-[var(--lk-ink)]"
                 >
-                  <option value="">Semua KSO</option>
+                  <option value="">{t('proyek:upahTukang.allCompanyAccounts')}</option>
                   {(bankList ?? []).map((bank) => (
                     <option key={bank.id} value={String(bank.id)}>
-                      {formatKsoShortLabel(bank.atasNama)} — {bank.atasNama}
+                      {bank.namaBank} — {bank.atasNama}
                     </option>
                   ))}
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase">Bulan</label>
+                <label className="text-[10px] font-bold text-[var(--lk-ink-muted)] uppercase">
+                  {t('proyek:upahTukang.month')}
+                </label>
                 <select
                   value={bulan}
                   onChange={(e) => updateParams({ bulan: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                  className="mt-1 w-full px-3 py-2 bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[10px] text-sm text-[var(--lk-ink)]"
                 >
                   {MONTH_OPTIONS.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -459,14 +471,16 @@ const UpahTukang = () => {
                 </select>
               </div>
               <div>
-                <label className="text-[10px] font-bold text-slate-500 uppercase">Tahun</label>
+                <label className="text-[10px] font-bold text-[var(--lk-ink-muted)] uppercase">
+                  {t('proyek:upahTukang.year')}
+                </label>
                 <input
                   type="number"
                   value={tahun}
                   min={2020}
                   max={2100}
                   onChange={(e) => updateParams({ tahun: e.target.value })}
-                  className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                  className="mt-1 w-full px-3 py-2 bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[10px] text-sm text-[var(--lk-ink)] tabular-nums"
                 />
               </div>
               <div className="sm:col-span-2 lg:col-span-3">

@@ -1,17 +1,24 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import PageLoader from '../PageLoader';
+import { useTranslation } from 'react-i18next';
 import Modal from '../../components/shared/Modal';
+import EmptyState from '../../components/shared/EmptyState';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { TableSkeleton } from '../../components/shared/Skeleton';
 import { formatDate, formatRupiah } from '../../utils/formatters';
 import { handleApiError } from '../../utils/errorHandler';
 import {
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Clock,
   ExternalLink,
   FileText,
   Filter,
+  Search,
+  X,
   XCircle,
 } from 'lucide-react';
 import {
@@ -21,15 +28,18 @@ import {
 } from '../../hooks/queries/useSpk';
 import type { SpkData } from '../../services/spk.service';
 import CollapsibleDetailSection from '../../components/shared/CollapsibleDetailSection';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 
 const thClass =
-  'px-4 py-2.5 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wide bg-slate-50 border-b border-slate-200 whitespace-nowrap';
-const tdClass = 'px-4 py-3 text-sm text-slate-800 align-middle border-b border-slate-100';
-
-const jenisLabel = (jenis: SpkData['jenis']) =>
-  jenis === 'INFRASTRUKTUR' ? 'Infrastruktur' : 'Rumah';
+  'px-4 py-2.5 text-left text-[10px] font-bold text-[var(--lk-ink-muted)] uppercase tracking-wide bg-[var(--lk-surface-muted)] border-b border-[var(--lk-border)] whitespace-nowrap';
+const tdClass =
+  'px-4 py-3 text-sm text-[var(--lk-ink)] align-middle border-b border-[var(--lk-border)]/60';
 
 const ApproveSpk = () => {
+  const { t } = useTranslation(['proyek', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const [searchParams, setSearchParams] = useSearchParams();
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [detailItem, setDetailItem] = useState<SpkData | null>(null);
@@ -38,9 +48,29 @@ const ApproveSpk = () => {
 
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
-  const limit = 50;
+  const [searchInput, setSearchInput] = useState(search);
+  const limit = 20;
 
-  const { data: response, isLoading } = useGetSpkPaginated({
+  useEffect(() => {
+    setSearchInput(search);
+  }, [search]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (searchInput.trim() !== search) {
+        setSearchParams((prev) => {
+          const next = new URLSearchParams(prev);
+          if (searchInput.trim()) next.set('search', searchInput.trim());
+          else next.delete('search');
+          next.set('page', '1');
+          return next;
+        });
+      }
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, search, setSearchParams]);
+
+  const { data: response, isLoading, isError, refetch } = useGetSpkPaginated({
     page,
     limit,
     search: search || undefined,
@@ -57,130 +87,198 @@ const ApproveSpk = () => {
   );
   const meta = response?.meta;
 
+  const jenisLabel = (jenis: SpkData['jenis']) =>
+    jenis === 'INFRASTRUKTUR' ? t('proyek:spk.typeInfra') : t('proyek:spk.typeHouse');
+
   const handleSearchChange = (newSearch: string) => {
+    const trimmed = newSearch.trim();
+    setSearchInput(trimmed);
     setSearchParams((prev) => {
-      if (newSearch) prev.set('search', newSearch);
-      else prev.delete('search');
-      prev.set('page', '1');
-      return prev;
+      const next = new URLSearchParams(prev);
+      if (trimmed) next.set('search', trimmed);
+      else next.delete('search');
+      next.set('page', '1');
+      return next;
+    });
+  };
+
+  const handlePageChange = (newPage: number) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.set('page', String(newPage));
+      return next;
     });
   };
 
   const handleApprove = async (row: SpkData) => {
-    const confirmed = window.confirm(
-      `Setujui SPK ${row.noSpk} — ${row.judulPekerjaan}?\n\nSetelah disetujui, mandor dapat mengajukan pembayaran.`,
-    );
+    const confirmed = await confirm({
+      title: t('proyek:approveSpk.confirmApproveTitle'),
+      message: t('proyek:approveSpk.confirmApproveMessage', {
+        noSpk: row.noSpk,
+        judul: row.judulPekerjaan,
+      }),
+      confirmLabel: t('common:action.approve'),
+      variant: 'default',
+    });
     if (!confirmed) return;
     try {
       await approveMutation.mutateAsync(row.id);
-      alert('SPK berhasil disetujui.');
+      toast.success(t('proyek:approveSpk.approveSuccess'));
       if (detailItem?.id === row.id) setDetailItem(null);
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
   const handleReject = async () => {
     if (!rejectItem) return;
-    const confirmed = window.confirm(
-      `Tolak SPK ${rejectItem.noSpk}? Kavling terkait akan dilepas dari SPK ini.`,
-    );
+    const confirmed = await confirm({
+      title: t('proyek:approveSpk.confirmRejectTitle'),
+      message: t('proyek:approveSpk.confirmRejectMessage', { noSpk: rejectItem.noSpk }),
+      confirmLabel: t('common:action.reject'),
+      variant: 'danger',
+    });
     if (!confirmed) return;
     try {
       await rejectMutation.mutateAsync({
         id: rejectItem.id,
         catatanPenolakan: catatanPenolakan.trim() || undefined,
       });
-      alert('SPK ditolak.');
+      toast.success(t('proyek:approveSpk.rejectSuccess'));
       setRejectItem(null);
       setCatatanPenolakan('');
       if (detailItem?.id === rejectItem.id) setDetailItem(null);
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
-  if (isLoading) return <PageLoader />;
+  if (isError) {
+    return (
+      <QueryErrorState
+        description={t('proyek:approveSpk.loadError')}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-        <div className="px-5 py-4 border-b border-slate-100">
-          <h2 className="text-lg font-black text-slate-900">Approve SPK</h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Review SPK baru yang diajukan sebelum mandor dapat mengajukan pembayaran termin, kasbon,
-            atau upah.
+    <div className="space-y-6">
+      <div className="bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[14px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--lk-border)]">
+          <h2 className="text-lg font-bold text-[var(--lk-ink)]">
+            {t('proyek:approveSpk.title')}
+          </h2>
+          <p className="text-xs text-[var(--lk-ink-muted)] mt-0.5">
+            {t('proyek:approveSpk.subtitle')}
           </p>
         </div>
 
-        <div className="border-b border-slate-100">
+        <div className="border-b border-[var(--lk-border)]">
           <button
             type="button"
             onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-            className="w-full flex items-center justify-between px-5 py-3 bg-slate-50"
+            className="w-full flex items-center justify-between px-5 py-3 bg-[var(--lk-surface-muted)]/60 hover:bg-[var(--lk-surface-muted)] transition-colors cursor-pointer"
           >
-            <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
-              <Filter size={16} /> Filter
+            <span className="flex items-center gap-2 text-sm font-semibold text-[var(--lk-ink)]">
+              <Filter size={16} /> {t('common:label.filter')}
             </span>
             {isFilterExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
           {isFilterExpanded && (
-            <div className="p-4 flex items-center gap-4">
-              <label className="text-[10px] font-bold text-slate-500 uppercase">
-                Cari SPK / Mandor / Judul
-              </label>
-              <input
-                type="text"
-                defaultValue={search}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleSearchChange((e.target as HTMLInputElement).value);
-                }}
-                placeholder="Tekan Enter untuk cari..."
-                className="mt-1 w-full max-w-md px-3 py-2 border border-slate-200 rounded-lg text-sm"
-              />
+            <div className="p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+              <div className="flex-1 max-w-md">
+                <label className="text-[10px] font-bold text-[var(--lk-ink-muted)] uppercase block mb-1">
+                  {t('proyek:approveSpk.searchLabel')}
+                </label>
+                <div className="relative">
+                  <Search
+                    size={15}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--lk-ink-subtle)] pointer-events-none"
+                  />
+                  <input
+                    type="text"
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') handleSearchChange(searchInput);
+                    }}
+                    placeholder={t('proyek:approveSpk.searchPlaceholder')}
+                    className="w-full pl-9 pr-8 py-2 bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[10px] text-sm text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]/20 focus:border-[var(--lk-primary)]"
+                  />
+                  {searchInput && (
+                    <button
+                      type="button"
+                      onClick={() => handleSearchChange('')}
+                      aria-label={t('common:action.reset')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--lk-ink-subtle)] hover:text-[var(--lk-ink)] cursor-pointer"
+                    >
+                      <X size={14} />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleSearchChange(searchInput)}
+                className="px-4 py-2 text-xs font-semibold bg-[var(--lk-primary)] text-white rounded-[10px] hover:bg-[var(--lk-primary-hover)] transition cursor-pointer"
+              >
+                {t('common:action.search')}
+              </button>
             </div>
           )}
         </div>
 
-        {items.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-slate-400">
-            Tidak ada SPK yang menunggu persetujuan.
-          </p>
+        {isLoading ? (
+          <div className="p-5">
+            <TableSkeleton rows={5} cols={7} />
+          </div>
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={FileText}
+            title={t('proyek:approveSpk.emptyTitle')}
+            description={t('proyek:approveSpk.emptyDescription')}
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] border-collapse">
               <thead>
                 <tr>
-                  <th className={thClass}>No. SPK</th>
-                  <th className={thClass}>Jenis</th>
-                  <th className={thClass}>Judul Pekerjaan</th>
-                  <th className={thClass}>Mandor</th>
-                  <th className={thClass}>Nilai Kontrak</th>
-                  <th className={thClass}>Diajukan</th>
-                  <th className={thClass}>Oleh</th>
-                  <th className={thClass}>Aksi</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.noSpk')}</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.type')}</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.jobTitle')}</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.mandor')}</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.contractValue')}</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.submittedAt')}</th>
+                  <th className={thClass}>{t('proyek:approveSpk.columns.submittedBy')}</th>
+                  <th className={thClass}>{t('common:label.actions')}</th>
                 </tr>
               </thead>
               <tbody>
                 {items.map((row) => (
-                  <tr key={row.id} className="hover:bg-slate-50/80">
-                    <td className={`${tdClass} font-bold text-slate-900`}>{row.noSpk}</td>
+                  <tr
+                    key={row.id}
+                    className="hover:bg-[var(--lk-surface-muted)]/40 transition-colors"
+                  >
+                    <td className={`${tdClass} font-mono font-bold text-[var(--lk-ink)]`}>
+                      {row.noSpk}
+                    </td>
                     <td className={tdClass}>
-                      <span className="inline-flex px-2 py-0.5 text-[10px] font-bold uppercase bg-slate-100 text-slate-700 rounded">
+                      <span className="inline-flex px-2.5 py-0.5 text-[10px] font-bold uppercase bg-[var(--lk-surface-muted)] text-[var(--lk-ink-muted)] rounded-full">
                         {jenisLabel(row.jenis)}
                       </span>
                     </td>
-                    <td className={`${tdClass} text-xs text-slate-600 max-w-[220px]`}>
+                    <td className={`${tdClass} text-xs text-[var(--lk-ink-muted)] max-w-[220px]`}>
                       <span className="line-clamp-2">{row.judulPekerjaan}</span>
                     </td>
                     <td className={`${tdClass} font-medium`}>{row.mandor.username}</td>
                     <td className={`${tdClass} font-bold tabular-nums`}>
                       {formatRupiah(row.nilaiKontrak)}
                     </td>
-                    <td className={`${tdClass} text-xs text-slate-500`}>
+                    <td className={`${tdClass} text-xs tabular-nums text-[var(--lk-ink-muted)]`}>
                       {formatDate(row.createdAt)}
                     </td>
-                    <td className={`${tdClass} text-xs text-slate-600`}>
+                    <td className={`${tdClass} text-xs text-[var(--lk-ink-muted)]`}>
                       {row.diajukanOleh?.username ?? '-'}
                     </td>
                     <td className={tdClass}>
@@ -188,18 +286,18 @@ const ApproveSpk = () => {
                         <button
                           type="button"
                           onClick={() => setDetailItem(row)}
-                          className="px-2.5 py-1 text-[9px] font-bold uppercase border border-slate-300 rounded-lg hover:bg-slate-50"
+                          className="px-2.5 py-1 text-[10px] font-bold uppercase border border-[var(--lk-border-strong)] rounded-[10px] hover:bg-[var(--lk-surface-muted)] cursor-pointer"
                         >
-                          Detail
+                          {t('common:action.detail')}
                         </button>
                         <button
                           type="button"
                           onClick={() => void handleApprove(row)}
                           disabled={approveMutation.isPending}
-                          className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase bg-[#1B6B4F] text-white rounded-[10px] hover:bg-[#14533D] disabled:opacity-50 cursor-pointer"
                         >
                           <CheckCircle2 size={11} />
-                          Approve
+                          {t('common:action.approve')}
                         </button>
                         <button
                           type="button"
@@ -208,10 +306,10 @@ const ApproveSpk = () => {
                             setCatatanPenolakan('');
                           }}
                           disabled={rejectMutation.isPending}
-                          className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold uppercase bg-[#B43C32] text-white rounded-[10px] hover:bg-[#962E25] disabled:opacity-50 cursor-pointer"
                         >
                           <XCircle size={11} />
-                          Tolak
+                          {t('common:action.reject')}
                         </button>
                       </div>
                     </td>
@@ -223,10 +321,32 @@ const ApproveSpk = () => {
         )}
 
         {meta && meta.totalPages > 1 && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-slate-100">
-            <span className="text-xs text-slate-500">
-              Halaman {meta.page} / {meta.totalPages}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-t border-[var(--lk-border)]">
+            <span className="text-xs tabular-nums text-[var(--lk-ink-muted)]">
+              {t('common:pagination.pageOf', { page: meta.page, total: meta.totalPages })}
             </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => handlePageChange(page - 1)}
+                disabled={!meta.hasPrevPage}
+                aria-label={t('common:pagination.prev')}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border border-[var(--lk-border)] rounded-[10px] text-[var(--lk-ink)] hover:bg-[var(--lk-surface-muted)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ChevronLeft size={14} />
+                {t('common:pagination.prev')}
+              </button>
+              <button
+                type="button"
+                onClick={() => handlePageChange(page + 1)}
+                disabled={!meta.hasNextPage}
+                aria-label={t('common:pagination.next')}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold border border-[var(--lk-border)] rounded-[10px] text-[var(--lk-ink)] hover:bg-[var(--lk-surface-muted)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {t('common:pagination.next')}
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
         )}
       </div>
@@ -342,10 +462,10 @@ const ApproveSpk = () => {
                 type="button"
                 onClick={() => void handleApprove(detailItem)}
                 disabled={approveMutation.isPending}
-                className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase bg-[#1B6B4F] text-white rounded-[10px] hover:bg-[#14533D] disabled:opacity-50 cursor-pointer"
               >
                 <CheckCircle2 size={18} />
-                Approve SPK
+                {t('proyek:approveSpk.approveButton')}
               </button>
               <button
                 type="button"
@@ -354,10 +474,10 @@ const ApproveSpk = () => {
                   setCatatanPenolakan('');
                 }}
                 disabled={rejectMutation.isPending}
-                className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase bg-red-600 text-white rounded-xl hover:bg-red-700 disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase bg-[#B43C32] text-white rounded-[10px] hover:bg-[#962E25] disabled:opacity-50 cursor-pointer"
               >
                 <XCircle size={18} />
-                Tolak
+                {t('common:action.reject')}
               </button>
             </div>
           </div>
@@ -370,29 +490,33 @@ const ApproveSpk = () => {
           setRejectItem(null);
           setCatatanPenolakan('');
         }}
-        title={rejectItem ? `Tolak SPK — ${rejectItem.noSpk}` : 'Tolak SPK'}
+        title={
+          rejectItem
+            ? `${t('proyek:approveSpk.rejectModalTitle')} — ${rejectItem.noSpk}`
+            : t('proyek:approveSpk.rejectModalTitle')
+        }
         size="md"
       >
         {rejectItem && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600">
-              Kavling yang terhubung ke SPK ini akan dilepas. Berikan alasan penolakan (opsional):
+            <p className="text-sm text-[var(--lk-ink-muted)]">
+              {t('proyek:approveSpk.rejectModalHint')}
             </p>
             <textarea
               value={catatanPenolakan}
               onChange={(e) => setCatatanPenolakan(e.target.value)}
               rows={4}
-              placeholder="Alasan penolakan..."
-              className="text-black w-full px-3 py-2 border border-slate-200 rounded-lg text-sm resize-none"
+              placeholder={t('proyek:approveSpk.rejectPlaceholder')}
+              className="text-[var(--lk-ink)] w-full px-3 py-2 bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[10px] text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]/20"
             />
             <button
               type="button"
               onClick={() => void handleReject()}
               disabled={rejectMutation.isPending}
-              className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase bg-red-600 text-white rounded-xl hover:bg-red-700 disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-2 py-3 text-sm font-bold uppercase bg-[#B43C32] text-white rounded-[10px] hover:bg-[#962E25] disabled:opacity-50 cursor-pointer"
             >
               <XCircle size={18} />
-              Konfirmasi Penolakan
+              {t('proyek:approveSpk.confirmRejectButton')}
             </button>
           </div>
         )}

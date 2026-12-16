@@ -139,5 +139,31 @@
     "imageOnly": "Only image files are allowed for this field.",
     "pdfOnly": "Only PDF files are allowed for this field.",
     "maxSize": "File is too large. Maximum {{size}} MB."
+  },
+  "action": {
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "save": "Save",
+    "reset": "Reset",
+    "search": "Search",
+    "detail": "Detail",
+    "continue": "Continue",
+    "remove": "Remove",
+    "toggleFilter": "Toggle filter"
+  },
+  "label": {
+    "status": "Status",
+    "actions": "Actions",
+    "sortBy": "Sort By",
+    "filter": "Filter",
+    "description": "Description",
+    "amount": "Amount"
+  },
+  "pagination": {
+    "pageOf": "Page {{page}} of {{total}}",
+    "prev": "Previous",
+    "next": "Next"
   }
 }

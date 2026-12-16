@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from '../shared/Modal';
 import { formatRupiah } from '../../utils/formatters';
 import {
@@ -47,6 +48,7 @@ const BsiBatchPaymentPreviewModal = ({
   onGenerated,
   referenceColumnLabel = 'SPK',
 }: BsiBatchPaymentPreviewModalProps) => {
+  const { t } = useTranslation(['finance', 'common']);
   const [rows, setRows] = useState<BsiBatchPaymentRow[]>(initialRows);
   const [header, setHeader] = useState<BsiBatchHeader>(initialHeader);
 
@@ -99,7 +101,7 @@ const BsiBatchPaymentPreviewModal = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Preview Batch Payment BSI"
+      title={t('finance:bsiBatch.modalTitle')}
       size="lg"
     >
       <div className="space-y-4">
@@ -271,17 +273,17 @@ const BsiBatchPaymentPreviewModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="text-black px-4 py-2 text-xs font-bold uppercase border border-slate-200 rounded-lg hover:bg-slate-50"
+            className="text-[var(--lk-ink)] px-4 py-2 text-xs font-bold uppercase border border-[var(--lk-border)] rounded-[10px] hover:bg-[var(--lk-surface-muted)] cursor-pointer"
           >
-            Batal
+            {t('common:action.cancel')}
           </button>
           <button
             type="button"
             onClick={handleGenerate}
             disabled={validationErrors.length > 0}
-            className="px-4 py-2 text-xs font-bold uppercase bg-slate-900 text-white rounded-lg hover:bg-black disabled:opacity-40"
+            className="px-4 py-2 text-xs font-bold uppercase bg-[var(--lk-primary)] text-white rounded-[10px] hover:bg-[var(--lk-primary-hover)] disabled:opacity-40 cursor-pointer"
           >
-            Generate TXT
+            {t('finance:bsiBatch.generateTxt')}
           </button>
         </div>
       </div>

@@ -1,15 +1,117 @@
 {
   "title": "Finance & Payments",
+  "common": {
+    "invalidFileType": "Only image and PDF files are allowed.",
+    "uploading": "Uploading...",
+    "previewDocument": "Document Preview"
+  },
+  "bsiBatch": {
+    "convertButton": "Convert to BSI Batch Payment",
+    "modalTitle": "BSI Batch Payment Preview",
+    "generateTxt": "Generate TXT"
+  },
   "approvePembayaran": {
     "title": "Payment Approvals",
-    "subtitle": "Verify customer installment payment receipts"
+    "subtitle": "Verify customer installment payment receipts",
+    "confirmApproveTitle": "Approve Payment Receipt",
+    "confirmRejectTitle": "Reject Payment Receipt",
+    "confirmApproveMessage": "Are you sure you want to approve this payment receipt? The invoice status will become PAID.",
+    "confirmRejectMessage": "Are you sure you want to reject this payment receipt? The invoice status will revert to UNPAID.",
+    "approveSuccess": "Payment receipt approved. Status is now PAID.",
+    "rejectSuccess": "Payment receipt rejected. Status reverted to UNPAID.",
+    "loadError": "Failed to load payment approvals.",
+    "filterTitle": "Filter & Sort Payments",
+    "paymentStatus": "Payment Status",
+    "allStatus": "All Statuses",
+    "companyAccount": "Company Account",
+    "allCompanyAccounts": "All Company Accounts",
+    "paymentDate": "Payment / Upload Date",
+    "sortByTime": "Sort by Time",
+    "newestFirst": "Newest First",
+    "oldestFirst": "Oldest First",
+    "approveTooltip": "Approve (Paid)",
+    "rejectTooltip": "Reject Receipt",
+    "proofPreviewTitle": "Transfer Receipt",
+    "columns": {
+      "customerKavling": "Customer & Plot",
+      "agentName": "Agent Name",
+      "paymentType": "Payment Type",
+      "amount": "Amount",
+      "dueDate": "Due Date",
+      "proof": "Receipt"
+    }
+  },
+  "bayarKodeBilling": {
+    "title": "PPh Billing Code Payments",
+    "summaryTitle": "PPh Billing Code Summary",
+    "summarySubtitle": "Sales tax billing payment status",
+    "totalBilling": "Total Billings",
+    "waitingPayment": "Awaiting Payment",
+    "paid": "Paid",
+    "otherStatus": "Other Status",
+    "filterTitle": "Filter & Sort PPh Billing Codes",
+    "blockLabel": "Block",
+    "landNth": "Plot #{{n}}",
+    "noKavlingData": "No plot data",
+    "viewBillingPdf": "View Billing PDF",
+    "notYetUploaded": "Not uploaded",
+    "uploadProof": "Upload Receipt",
+    "uploadSuccess": "PPh billing payment receipt uploaded successfully.",
+    "loadError": "Failed to load PPh billing codes.",
+    "sortCodeAsc": "Billing Code (A-Z)",
+    "sortCodeDesc": "Billing Code (Z-A)",
+    "sortStatusAsc": "Status (A-Z)",
+    "previewTitle": "PPh Billing Document Preview",
+    "columns": {
+      "billingCode": "PPh Billing Code",
+      "billingPdf": "Billing PDF",
+      "suketPph": "Tax Certificate",
+      "uploadDate": "Upload Date",
+      "paymentProof": "Payment Receipt"
+    }
   },
   "bayarSpk": {
     "title": "SPK Payments",
-    "subtitle": "Manage contractor milestone and cash advance disbursements"
+    "subtitle": "Manage contractor milestone and cash advance disbursements",
+    "tableHint": "Click an SPK row for milestone details. Click a payment row and press Ctrl+V to paste receipt. Check rows to generate a BSI batch file.",
+    "addProofSuccess": "Payment receipt added successfully.",
+    "paymentSuccess": "SPK payment processed successfully.",
+    "draftCannotPay": "Submission is still a draft and has not been submitted by the foreman.",
+    "onlyWaitingCanPay": "Only submissions awaiting payment can be processed.",
+    "minOneProof": "At least 1 payment receipt must remain.",
+    "confirmRemoveProofTitle": "Remove Payment Receipt",
+    "confirmRemoveProofMessage": "Are you sure you want to remove this payment receipt?",
+    "removeProofSuccess": "Payment receipt removed successfully.",
+    "categoryTerminRumah": "House Milestone",
+    "categoryTerminInfra": "Infrastructure Milestone",
+    "categoryTerminCustom": "Custom Milestone",
+    "categoryRetensi": "Retention",
+    "categoryKasbon": "Cash Advance",
+    "categoryUpah": "Worker Wages"
   },
   "bayarAgent": {
     "title": "Agent Fee Payments",
-    "subtitle": "Process agent sales commission disbursements"
+    "subtitle": "Process agent sales commission disbursements",
+    "paymentSuccess": "Agent payment processed successfully.",
+    "onlySuperadminDelete": "Only Superadmin can delete a disbursement that has already been paid.",
+    "confirmDeletePaidTitle": "Delete Paid Disbursement",
+    "confirmCancelTitle": "Cancel Disbursement Request",
+    "confirmDeletePaidMessage": "Delete paid disbursement for {{agent}} ({{customer}})? Payment receipts will be removed and agent fee data rolled back.",
+    "confirmCancelMessage": "Cancel disbursement request for {{agent}} ({{customer}})? The request will be removed from the finance queue.",
+    "deletePaidSuccess": "Agent disbursement deleted. Marketing can resubmit.",
+    "cancelSuccess": "Agent disbursement request cancelled.",
+    "previewTitle": "Agent Fee Document Preview"
+  },
+  "bayarKpr": {
+    "title": "KPR Bank Payments",
+    "subtitle": "KPR and appraisal fees appear automatically for KPR sales once saved on the Customer Plot page. Check rows to generate a BSI batch file.",
+    "paymentSuccess": "KPR bank payment processed successfully.",
+    "proofPreviewTitle": "KPR Bank Payment Receipt"
+  },
+  "bayarNotaris": {
+    "title": "Notary Payments",
+    "subtitle": "Notary and BPHTB fees appear automatically once filled in sales progress. Check rows to generate a BSI batch file to the notary account.",
+    "paymentSuccess": "Notary payment processed successfully.",
+    "proofPreviewTitle": "Notary Payment Receipt"
   }
 }

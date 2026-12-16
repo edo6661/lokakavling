@@ -18,7 +18,7 @@ const NITKU_STORAGE_KEY = 'coretax-pph21-nitku';
 
 export interface CoretaxKsoConfig {
   tin: string;
-  companyCode: 'BSG' | 'BSM';
+  companyCode: string;
   label: string;
 }
 
@@ -56,24 +56,27 @@ export interface InvalidCoretaxNikEntry {
   digitCount: number;
 }
 
+function deriveCompanyCode(atasNama: string): string {
+  const words = atasNama
+    .trim()
+    .split(/\s+/)
+    .filter((w) => !/^(pt|cv|kso|tbk)\.?$/i.test(w));
+  const initials = words
+    .map((w) => w.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase())
+    .join('')
+    .slice(0, 6);
+  return initials || 'LPN';
+}
+
 export function resolveCoretaxKsoConfig(atasNama: string | null | undefined): CoretaxKsoConfig | null {
-  const n = (atasNama ?? '').trim().toLowerCase();
-  if (!n) return null;
-  if (n.includes('mahligai') || n.includes('bms')) {
-    return {
-      tin: '0000000000000001',
-      companyCode: 'BSM',
-      label: 'BMS',
-    };
-  }
-  if (n.includes('gajah') || n.includes('sgmp')) {
-    return {
-      tin: '0000000000000002',
-      companyCode: 'BSG',
-      label: 'BSG',
-    };
-  }
-  return null;
+  const trimmed = (atasNama ?? '').trim();
+  if (!trimmed) return null;
+  const companyCode = deriveCompanyCode(trimmed);
+  return {
+    tin: '0000000000000001',
+    companyCode,
+    label: trimmed,
+  };
 }
 
 /** Bulan Romawi mengikuti template Coretax (April = IIII). */
@@ -253,7 +256,7 @@ export function buildCoretaxPph21Rows(
 ): { rows: CoretaxPph21Row[]; kso: CoretaxKsoConfig } {
   const kso = resolveCoretaxKsoConfig(pembayaran.spk?.bankRekeningPt?.atasNama);
   if (!kso) {
-    throw new Error('KSO tidak dikenali. Hanya SGMP/Gajah (BSG) atau Mahligai/BMS yang didukung.');
+    throw new Error('Rekening PT / perusahaan pada SPK belum dipilih.');
   }
 
   const baris = pembayaran.upahBaris ?? [];

@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizePaymentQueue } from '../../utils/pageSummaries';
 import PageLoader from '../PageLoader';
-import Modal from '../../components/shared/Modal';
-import BuktiFileThumbnail, { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
+import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import { formatDate, formatRupiah } from '../../utils/formatters';
 import {
   Clock,
@@ -15,11 +16,9 @@ import {
   ChevronLeft,
   ChevronRight,
   UploadCloud,
-  FileText,
   FileDown,
   Landmark,
   Undo2,
-  RefreshCw,
   Wallet,
 } from 'lucide-react';
 import BsiBatchPaymentPreviewModal from '../../components/finance/BsiBatchPaymentPreviewModal';
@@ -34,9 +33,9 @@ import {
   useBayarNotarisPembayaran,
   useGetNotarisPembayaranList,
   useSetNotarisBsiCmsDilaporkan,
-  useSyncAllNotarisPembayaran,
 } from '../../hooks/queries/useNotarisPembayaran';
 import { handleApiError } from '../../utils/errorHandler';
+import { useToast } from '../../context/ToastContext';
 import {
   NOTARIS_JENIS_UI_COLOR,
   NOTARIS_PEMBAYARAN_JENIS_LABEL,
@@ -69,6 +68,8 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;
 
 const BayarNotarisPembayaran = () => {
+  const { t } = useTranslation(['finance', 'enums', 'common']);
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadTarget, setUploadTarget] = useState<NotarisPembayaranData | null>(null);
@@ -117,7 +118,6 @@ const BayarNotarisPembayaran = () => {
 
   const bayarMutation = useBayarNotarisPembayaran();
   const bsiCmsMutation = useSetNotarisBsiCmsDilaporkan();
-  const syncAllMutation = useSyncAllNotarisPembayaran();
 
   const penjualanGroups = useMemo((): PenjualanGroup[] => {
     const map = new Map<number, PenjualanGroup>();
@@ -182,7 +182,7 @@ const BayarNotarisPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: true });
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -192,7 +192,7 @@ const BayarNotarisPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: false });
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -267,22 +267,6 @@ const BayarNotarisPembayaran = () => {
     return range;
   }, [page, totalPages]);
 
-  const handleSyncAll = async () => {
-    if (
-      !window.confirm(
-        'Sync semua pembayaran notaris/BPHTB dari data penjualan? Proses ini bisa memakan waktu beberapa menit.',
-      )
-    ) {
-      return;
-    }
-    try {
-      const message = await syncAllMutation.mutateAsync();
-      alert(message);
-    } catch (error) {
-      alert(handleApiError(error).message);
-    }
-  };
-
   const openUpload = (row: NotarisPembayaranData) => {
     setUploadTarget(row);
     fileInputRef.current?.click();
@@ -294,15 +278,15 @@ const BayarNotarisPembayaran = () => {
     if (!file || !uploadTarget) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert('Hanya file gambar dan PDF yang diperbolehkan.');
+      toast.error(t('finance:common.invalidFileType'));
       return;
     }
 
     try {
       await bayarMutation.mutateAsync({ id: uploadTarget.id, file });
-      alert('Pembayaran notaris berhasil diproses.');
+      toast.success(t('finance:bayarNotaris.paymentSuccess'));
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     } finally {
       setUploadTarget(null);
     }
@@ -515,31 +499,20 @@ const BayarNotarisPembayaran = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase bg-white text-blue-900 rounded-lg hover:bg-blue-50"
             >
               <FileDown size={14} />
-              Convert to BSI Batch Payment
+              {t('finance:bsiBatch.convertButton')}
             </button>
           </div>
         </div>
       )}
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-black text-slate-900">Pembayaran Notaris</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Biaya notaris dan BPHTB muncul otomatis setelah nilainya diisi di progress penjualan.
-              Centang baris pembayaran untuk generate file batch BSI ke rekening notaris.
-            </p>
-          </div>
-          {/* TODO: hapus setelah backfill data selesai */}
-          <button
-            type="button"
-            onClick={handleSyncAll}
-            disabled={syncAllMutation.isPending}
-            className="flex items-center gap-1.5 px-3 py-2 text-[10px] font-bold uppercase whitespace-nowrap border border-amber-300 bg-amber-50 text-amber-900 rounded-lg hover:bg-amber-100 disabled:opacity-50 shrink-0"
-          >
-            <RefreshCw size={14} className={syncAllMutation.isPending ? 'animate-spin' : ''} />
-            {syncAllMutation.isPending ? 'Sync...' : 'Sync Data'}
-          </button>
+      <div className="bg-[var(--lk-surface)] border border-[var(--lk-border)] rounded-[14px] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[var(--lk-border)]">
+          <h2 className="text-lg font-bold text-[var(--lk-ink)]">
+            {t('finance:bayarNotaris.title')}
+          </h2>
+          <p className="text-xs text-[var(--lk-ink-muted)] mt-0.5">
+            {t('finance:bayarNotaris.subtitle')}
+          </p>
         </div>
 
         {penjualanGroups.length === 0 ? (
@@ -742,30 +715,12 @@ const BayarNotarisPembayaran = () => {
         referenceColumnLabel="Transaksi"
       />
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!previewUrl}
         onClose={() => setPreviewUrl(null)}
-        title="Bukti Pembayaran Notaris"
-        size="lg"
-      >
-        {previewUrl && (
-          <div className="flex justify-center">
-            {isBuktiPdfUrl(previewUrl) ? (
-              <a
-                href={previewUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center gap-2 text-red-600 font-bold"
-              >
-                <FileText size={48} />
-                Buka PDF
-              </a>
-            ) : (
-              <img src={previewUrl} alt="Bukti" className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+        url={previewUrl}
+        title={t('finance:bayarNotaris.proofPreviewTitle')}
+      />
     </div>
   );
 };

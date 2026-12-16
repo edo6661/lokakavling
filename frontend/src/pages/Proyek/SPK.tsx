@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   FileText,
   X,
@@ -173,12 +176,17 @@ const compareKavlingBlokUnit = (
 const SPK_KAVLING_COLLAPSED_COUNT = 1;
 
 /** Tampilan 3 digit nomor urut SPK (mis. 016), bukan digit terakhir gabungan dengan tahun. */
-/** Label singkat KSO di tabel (SGMP / BMS). */
+/** Label singkat rekening PT di tabel (inisial perusahaan). */
 const formatKsoShortLabel = (atasNama: string): string => {
-  const n = atasNama.trim().toLowerCase();
-  if (n.includes('mahligai')) return 'BMS';
-  if (n.includes('gajah')) return 'SGMP';
-  return atasNama;
+  const words = atasNama
+    .trim()
+    .split(/\s+/)
+    .filter((w) => !/^(pt|cv|kso|tbk)\.?$/i.test(w));
+  const initials = words
+    .map((w) => w.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase())
+    .join('')
+    .slice(0, 6);
+  return initials || atasNama;
 };
 
 const formatShortNoSpk = (noSpk: string): string => {
@@ -369,6 +377,9 @@ const SpkApprovalBadge = ({ status }: { status: SpkData['statusApproval'] }) => 
 };
 
 const SPK = () => {
+  const { t } = useTranslation(['proyek', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { user, selectedPerumahan } = useAuth();
   const { canRead: canReadSpk } = usePermission('SPK');
   const canManageSpk = user?.role !== 'MANDOR';
@@ -1151,9 +1162,12 @@ const SPK = () => {
     if (editingId) {
       const transferLines = buildKavlingTransferSummary(formData.kavlingIds, editingId);
       if (transferLines.length > 0) {
-        const confirmed = window.confirm(
-          `Kavling berikut akan dipindahkan dari SPK lain ke SPK ini:\n\n${transferLines.join('\n')}\n\nLanjutkan?`,
-        );
+        const confirmed = await confirm({
+          title: t('proyek:spk.confirmTransferTitle'),
+          message: t('proyek:spk.confirmTransferMessage', { lines: transferLines.join(', ') }),
+          confirmLabel: t('common:action.continue'),
+          variant: 'default',
+        });
         if (!confirmed) return;
       }
     }
@@ -1180,22 +1194,30 @@ const SPK = () => {
     try {
       if (editingId) {
         await updateMutation.mutateAsync({ id: editingId, data: payload });
+        toast.success(t('proyek:spk.updateSuccess'));
       } else {
         await createMutation.mutateAsync(payload);
-        alert('SPK berhasil diajukan dan menunggu persetujuan pengawas.');
+        toast.success(t('proyek:spk.createSuccess'));
       }
       closeModal();
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
   const handleDelete = async (item: SpkData) => {
-    if (!window.confirm(`Hapus data SPK ${item.noSpk}? Mandor pada kavling terkait akan dilepas.`)) return;
+    const confirmed = await confirm({
+      title: t('proyek:spk.confirmDeleteTitle'),
+      message: t('proyek:spk.confirmDeleteMessage', { noSpk: item.noSpk }),
+      confirmLabel: t('common:action.delete'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await deleteMutation.mutateAsync(item.id);
+      toast.success(t('proyek:spk.deleteSuccess'));
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -1203,17 +1225,20 @@ const SPK = () => {
     if (!canManageSpk) return;
     const remaining = spk.kavlingItems.filter((k) => k.kavlingId !== kavling.kavlingId);
     if (remaining.length === 0) {
-      alert('SPK harus memiliki minimal satu kavling. Hapus SPK jika tidak diperlukan lagi.');
+      toast.error(t('proyek:spk.minOneKavling'));
       return;
     }
     const label = `${kavling.blok}-${kavling.nomorUnit}`;
-    if (
-      !window.confirm(
-        `Lepas kavling ${label} dari SPK ${formatShortNoSpk(spk.noSpk)}?\nMandor pada unit ini akan dilepas dari progress proyek.`,
-      )
-    ) {
-      return;
-    }
+    const confirmed = await confirm({
+      title: t('proyek:spk.confirmDetachTitle'),
+      message: t('proyek:spk.confirmDetachMessage', {
+        label,
+        noSpk: formatShortNoSpk(spk.noSpk),
+      }),
+      confirmLabel: t('common:action.remove'),
+      variant: 'default',
+    });
+    if (!confirmed) return;
     try {
       await updateMutation.mutateAsync({
         id: spk.id,
@@ -1227,7 +1252,7 @@ const SPK = () => {
         );
       }
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -1264,7 +1289,7 @@ const SPK = () => {
     try {
       await spkService.exportExcel();
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     } finally {
       setIsExporting(false);
     }
@@ -1563,7 +1588,7 @@ const SPK = () => {
                             data: { progressOverride: parsed },
                           });
                         } catch (err: unknown) {
-                          alert(handleApiError(err).message);
+                          toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
                         }
                       }}
                     >

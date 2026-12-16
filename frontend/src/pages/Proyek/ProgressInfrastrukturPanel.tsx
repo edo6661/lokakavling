@@ -1,10 +1,12 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/shared/DataTable';
 import Modal from '../../components/shared/Modal';
 import Input from '../../components/shared/Input';
 import PageLoader from '../PageLoader';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import {
   useAddTahapanLogBySpk,
   useGetProgressInfraDetail,
@@ -52,7 +54,7 @@ const ProgressInfrastrukturPanel = () => {
 
   const { user } = useAuth();
   const isMandorRole = user?.role === 'MANDOR';
-  const canEditTotalProgress = user?.role !== 'MANDOR';
+  const canEditTotalProgress = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
 
   const { data: listResponse, isLoading } = useGetProgressInfraList({
     page,
@@ -494,6 +496,8 @@ const InfraPekerjaanEditModal = ({
   onClose,
 }: InfraPekerjaanEditModalProps) => {
   const { user } = useAuth();
+  const { t } = useTranslation(['proyek', 'common']);
+  const toast = useToast();
   const { data, isLoading } = useGetProgressInfraDetail(spkId);
   const addLogMutation = useAddTahapanLogBySpk();
 
@@ -596,11 +600,11 @@ const InfraPekerjaanEditModal = ({
     e.preventDefault();
     if (!canUpload) return;
     if (persentaseInput === '') {
-      alert('Persentase pembangunan wajib diisi (0–100%).');
+      toast.error(t('proyek:progress.percentRequired'));
       return;
     }
     if (selectedFiles.length === 0) {
-      alert('Minimal 1 foto wajib diunggah');
+      toast.error(t('proyek:progress.photoRequired'));
       return;
     }
     try {
@@ -612,12 +616,12 @@ const InfraPekerjaanEditModal = ({
         tanggal,
         files: selectedFiles,
       });
-      alert(`Log progres ${namaPekerjaan} berhasil ditambahkan!`);
+      toast.success(t('proyek:progress.logAdded', { name: namaPekerjaan }));
       setSelectedFiles([]);
       setDeskripsi('');
       setTanggal(today);
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 

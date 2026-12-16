@@ -1,14 +1,17 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizePaymentQueue } from '../../utils/pageSummaries';
 import PageLoader from '../PageLoader';
-import Modal from '../../components/shared/Modal';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import PasteUploadBanner from '../../components/shared/PasteUploadBanner';
 import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import { formatDate, formatTanpaDesimal } from '../../utils/formatters';
 import { isUploadableFile } from '../../utils/clipboardFilePaste';
 import { useRowPasteUpload } from '../../hooks/useRowPasteUpload';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   Clock,
   CheckCircle2,
@@ -50,6 +53,9 @@ const getKsoFull = (row: AgentPencairanData) =>
   row.penjualan?.kavling?.rekeningTujuan?.atasNama ?? null;
 
 const BayarAgent = () => {
+  const { t } = useTranslation(['finance', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPERADMIN';
   const [searchParams, setSearchParams] = useSearchParams();
@@ -100,20 +106,20 @@ const BayarAgent = () => {
   const processUpload = useCallback(
     async (row: AgentPencairanData, file: File): Promise<boolean> => {
       if (!isUploadableFile(file)) {
-        alert('Hanya file gambar dan PDF yang diperbolehkan.');
+        toast.error(t('finance:common.invalidFileType'));
         return false;
       }
 
       try {
         await bayarMutation.mutateAsync({ id: row.id, file });
-        alert('Pembayaran agent berhasil diproses.');
+        toast.success(t('finance:bayarAgent.paymentSuccess'));
         return true;
       } catch (error) {
-        alert(handleApiError(error).message);
+        toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
         return false;
       }
     },
-    [bayarMutation],
+    [bayarMutation, t, toast],
   );
 
   const onPasteFiles = useCallback(
@@ -207,26 +213,37 @@ const BayarAgent = () => {
     const customerLabel = row.penjualan?.customer?.nama ?? '-';
     const paid = row.status === 'SUDAH_DIBAYAR';
     if (paid && !isSuperAdmin) {
-      alert('Hanya Superadmin yang dapat menghapus pencairan yang sudah dibayar.');
+      toast.error(t('finance:bayarAgent.onlySuperadminDelete'));
       return;
     }
-    const confirmed = window.confirm(
-      paid
-        ? `Hapus pencairan yang SUDAH DIBAYAR untuk ${agentLabel} (${customerLabel})?\n\nBukti pembayaran akan dihapus, data fee agent digulirkan balik, dan tim marketing dapat mengajukan ulang dari menu Agent.`
-        : `Batalkan pengajuan pencairan untuk ${agentLabel} (${customerLabel})?\n\nPengajuan akan dihapus dari antrian finance. Tim marketing dapat mengajukan ulang dari menu Agent.`,
-    );
+    const confirmed = await confirm({
+      title: paid
+        ? t('finance:bayarAgent.confirmDeletePaidTitle')
+        : t('finance:bayarAgent.confirmCancelTitle'),
+      message: paid
+        ? t('finance:bayarAgent.confirmDeletePaidMessage', {
+            agent: agentLabel,
+            customer: customerLabel,
+          })
+        : t('finance:bayarAgent.confirmCancelMessage', {
+            agent: agentLabel,
+            customer: customerLabel,
+          }),
+      confirmLabel: paid ? t('common:action.delete') : t('common:action.cancel'),
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     try {
       await batalMutation.mutateAsync(row.id);
       if (pasteTarget?.id === row.id) clearPasteSelection();
-      alert(
+      toast.success(
         paid
-          ? 'Pencairan agent berhasil dihapus. Marketing dapat mengajukan ulang.'
-          : 'Pengajuan pencairan agent berhasil dibatalkan.',
+          ? t('finance:bayarAgent.deletePaidSuccess')
+          : t('finance:bayarAgent.cancelSuccess'),
       );
     } catch (error) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -578,17 +595,12 @@ const BayarAgent = () => {
         )}
       </div>
 
-      <Modal isOpen={!!previewUrl} onClose={() => setPreviewUrl(null)} title="Pratinjau Dokumen">
-        {previewUrl && (
-          <div className="flex justify-center">
-            {previewUrl.toLowerCase().includes('.pdf') ? (
-              <iframe src={previewUrl} className="w-full h-[60vh] rounded-lg" title="Bukti PDF" />
-            ) : (
-              <img src={previewUrl} alt="Bukti" className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+      <FilePreviewModal
+        isOpen={!!previewUrl}
+        onClose={() => setPreviewUrl(null)}
+        url={previewUrl}
+        title={t('finance:bayarAgent.previewTitle')}
+      />
     </div>
   );
 };

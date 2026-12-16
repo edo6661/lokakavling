@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import {
   Search,
   Eye,
@@ -139,10 +142,15 @@ const formatShortNoSpk = (noSpk: string): string => {
 };
 
 const formatKsoShortLabel = (atasNama: string): string => {
-  const n = atasNama.trim().toLowerCase();
-  if (n.includes('mahligai')) return 'BMS';
-  if (n.includes('gajah')) return 'SGMP';
-  return atasNama;
+  const words = atasNama
+    .trim()
+    .split(/\s+/)
+    .filter((w) => !/^(pt|cv|kso|tbk)\.?$/i.test(w));
+  const initials = words
+    .map((w) => w.replace(/[^a-zA-Z0-9]/g, '').charAt(0).toUpperCase())
+    .join('')
+    .slice(0, 6);
+  return initials || atasNama;
 };
 
 const clampPercent = (value: number) => Math.min(100, Math.max(0, value));
@@ -155,6 +163,9 @@ const initialZonaForm = () => ({
 });
 
 const SpkInfrastrukturPanel = () => {
+  const { t } = useTranslation(['proyek', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { user, selectedPerumahan } = useAuth();
   const { canRead: canReadSpk } = usePermission('SPK');
   const canManageSpk = user?.role !== 'MANDOR';
@@ -459,16 +470,23 @@ const SpkInfrastrukturPanel = () => {
       }
       closeModal();
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
   const handleDelete = async (item: SpkData) => {
-    if (!window.confirm(`Hapus SPK infrastruktur ${item.noSpk}?`)) return;
+    const confirmed = await confirm({
+      title: t('proyek:spk.confirmDeleteTitle'),
+      message: t('proyek:spk.confirmDeleteInfraMessage', { noSpk: item.noSpk }),
+      confirmLabel: t('common:action.delete'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await deleteMutation.mutateAsync(item.id);
+      toast.success(t('proyek:spk.deleteSuccess'));
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -522,19 +540,25 @@ const SpkInfrastrukturPanel = () => {
       setEditingZonaId(null);
       setZonaForm(initialZonaForm());
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
   const handleDeleteZona = async (zona: ZonaData) => {
-    if (!window.confirm(`Hapus zona "${zona.nama}"?`)) return;
+    const confirmed = await confirm({
+      title: t('proyek:spk.confirmDeleteZonaTitle'),
+      message: t('proyek:spk.confirmDeleteZonaMessage', { nama: zona.nama }),
+      confirmLabel: t('common:action.delete'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await deleteZonaMutation.mutateAsync(zona.id);
       if (formData.zonaId === zona.id) {
         setFormData((p) => ({ ...p, zonaId: '' }));
       }
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -554,7 +578,7 @@ const SpkInfrastrukturPanel = () => {
         }));
       }
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -569,12 +593,18 @@ const SpkInfrastrukturPanel = () => {
       });
       setEditingPekerjaan(null);
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
   const handleDeletePekerjaan = async (item: PekerjaanInfraData) => {
-    if (!window.confirm(`Hapus pekerjaan "${item.nama}"?`)) return;
+    const confirmed = await confirm({
+      title: t('proyek:spk.confirmDeleteWorkTitle'),
+      message: t('proyek:spk.confirmDeleteWorkMessage', { nama: item.nama }),
+      confirmLabel: t('common:action.delete'),
+      variant: 'danger',
+    });
+    if (!confirmed) return;
     try {
       await deletePekerjaanMutation.mutateAsync(item.id);
       setFormData((p) => ({
@@ -582,7 +612,7 @@ const SpkInfrastrukturPanel = () => {
         pekerjaanInfraIds: p.pekerjaanInfraIds.filter((id) => id !== item.id),
       }));
     } catch (err: unknown) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -1105,7 +1135,7 @@ const SpkInfrastrukturPanel = () => {
                             data: { progressOverride: parsed },
                           });
                         } catch (err: unknown) {
-                          alert(handleApiError(err).message);
+                          toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
                         }
                       }}
                     >

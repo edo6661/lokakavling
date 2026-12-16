@@ -319,6 +319,15 @@ export const approveSpkPembayaranSchema = {
   }),
 };
 
+export const rejectSpkPembayaranSchema = {
+  params: z.object({
+    id: z.coerce.number().int().positive(),
+  }),
+  body: z.object({
+    catatanPenolakan: z.string().trim().min(3, "Alasan penolakan minimal 3 karakter").max(500),
+  }),
+};
+
 export const updateSpkKasbonSchema = {
   params: z.object({
     id: z.coerce.number().int().positive(),

@@ -1,15 +1,117 @@
 {
   "title": "Keuangan & Pembayaran",
+  "common": {
+    "invalidFileType": "Hanya file gambar dan PDF yang diperbolehkan.",
+    "uploading": "Mengunggah...",
+    "previewDocument": "Pratinjau Dokumen"
+  },
+  "bsiBatch": {
+    "convertButton": "Konversi ke BSI Batch Payment",
+    "modalTitle": "Pratinjau Batch Payment BSI",
+    "generateTxt": "Generate TXT"
+  },
   "approvePembayaran": {
     "title": "Persetujuan Pembayaran",
-    "subtitle": "Verifikasi bukti pembayaran tagihan customer"
+    "subtitle": "Verifikasi bukti pembayaran tagihan customer",
+    "confirmApproveTitle": "Setujui Bukti Pembayaran",
+    "confirmRejectTitle": "Tolak Bukti Pembayaran",
+    "confirmApproveMessage": "Apakah Anda yakin ingin menyetujui bukti pembayaran ini? Status tagihan akan menjadi LUNAS.",
+    "confirmRejectMessage": "Apakah Anda yakin ingin menolak bukti pembayaran ini? Status tagihan akan dikembalikan ke BELUM BAYAR.",
+    "approveSuccess": "Bukti pembayaran disetujui. Status menjadi LUNAS.",
+    "rejectSuccess": "Bukti pembayaran ditolak. Status dikembalikan ke BELUM BAYAR.",
+    "loadError": "Gagal memuat daftar persetujuan pembayaran.",
+    "filterTitle": "Filter & Urutkan Pembayaran",
+    "paymentStatus": "Status Pembayaran",
+    "allStatus": "Semua Status",
+    "companyAccount": "Rekening PT",
+    "allCompanyAccounts": "Semua Rekening PT",
+    "paymentDate": "Tanggal Pembayaran / Upload",
+    "sortByTime": "Urutkan Waktu",
+    "newestFirst": "Terbaru (Paling Atas)",
+    "oldestFirst": "Terlama (Paling Atas)",
+    "approveTooltip": "Setujui (Lunas)",
+    "rejectTooltip": "Tolak Bukti",
+    "proofPreviewTitle": "Bukti Transfer",
+    "columns": {
+      "customerKavling": "Customer & Kavling",
+      "agentName": "Nama Agent",
+      "paymentType": "Jenis Pembayaran",
+      "amount": "Nominal",
+      "dueDate": "Jatuh Tempo",
+      "proof": "Bukti"
+    }
+  },
+  "bayarKodeBilling": {
+    "title": "Pembayaran Kode Billing PPh",
+    "summaryTitle": "Ringkasan Kode Billing PPh",
+    "summarySubtitle": "Status pembayaran PPh progres penjualan",
+    "totalBilling": "Total Billing",
+    "waitingPayment": "Menunggu Bayar",
+    "paid": "Sudah Bayar",
+    "otherStatus": "Status Lain",
+    "filterTitle": "Filter & Urutkan Kode Billing PPh",
+    "blockLabel": "Blok",
+    "landNth": "Tanah ke-{{n}}",
+    "noKavlingData": "Tanpa data kavling",
+    "viewBillingPdf": "Lihat PDF Billing",
+    "notYetUploaded": "Belum ada",
+    "uploadProof": "Upload Bukti",
+    "uploadSuccess": "Bukti pembayaran kode billing PPh berhasil diunggah.",
+    "loadError": "Gagal memuat daftar kode billing PPh.",
+    "sortCodeAsc": "Kode Billing (A-Z)",
+    "sortCodeDesc": "Kode Billing (Z-A)",
+    "sortStatusAsc": "Status (A-Z)",
+    "previewTitle": "Pratinjau Dokumen Billing PPh",
+    "columns": {
+      "billingCode": "Kode Billing PPh",
+      "billingPdf": "PDF Billing",
+      "suketPph": "Suket PPh",
+      "uploadDate": "Tanggal Upload",
+      "paymentProof": "Bukti Bayar"
+    }
   },
   "bayarSpk": {
     "title": "Pembayaran SPK",
-    "subtitle": "Kelola pencairan termin dan kasbon kontraktor"
+    "subtitle": "Kelola pencairan termin dan kasbon kontraktor",
+    "tableHint": "Klik baris SPK untuk detail termin. Klik baris pembayaran lalu Ctrl+V untuk paste bukti. Centang baris untuk generate file batch BSI.",
+    "addProofSuccess": "Bukti pembayaran berhasil ditambahkan.",
+    "paymentSuccess": "Pembayaran SPK berhasil diproses.",
+    "draftCannotPay": "Pengajuan masih draft dan belum diajukan oleh mandor.",
+    "onlyWaitingCanPay": "Hanya pengajuan yang menunggu pembayaran yang dapat diproses.",
+    "minOneProof": "Minimal harus tersisa 1 bukti pembayaran.",
+    "confirmRemoveProofTitle": "Hapus Bukti Pembayaran",
+    "confirmRemoveProofMessage": "Apakah Anda yakin ingin menghapus bukti pembayaran ini?",
+    "removeProofSuccess": "Bukti pembayaran berhasil dihapus.",
+    "categoryTerminRumah": "Termin Rumah",
+    "categoryTerminInfra": "Termin Infrastruktur",
+    "categoryTerminCustom": "Termin Custom",
+    "categoryRetensi": "Retensi",
+    "categoryKasbon": "Kasbon",
+    "categoryUpah": "Upah Tukang"
   },
   "bayarAgent": {
     "title": "Pembayaran Fee Agent",
-    "subtitle": "Proses pencairan komisi penjualan agent"
+    "subtitle": "Proses pencairan komisi penjualan agent",
+    "paymentSuccess": "Pembayaran agent berhasil diproses.",
+    "onlySuperadminDelete": "Hanya Superadmin yang dapat menghapus pencairan yang sudah dibayar.",
+    "confirmDeletePaidTitle": "Hapus Pencairan Sudah Dibayar",
+    "confirmCancelTitle": "Batalkan Pengajuan Pencairan",
+    "confirmDeletePaidMessage": "Hapus pencairan yang sudah dibayar untuk {{agent}} ({{customer}})? Bukti pembayaran akan dihapus dan data fee agent digulirkan balik.",
+    "confirmCancelMessage": "Batalkan pengajuan pencairan untuk {{agent}} ({{customer}})? Pengajuan akan dihapus dari antrian finance.",
+    "deletePaidSuccess": "Pencairan agent berhasil dihapus. Marketing dapat mengajukan ulang.",
+    "cancelSuccess": "Pengajuan pencairan agent berhasil dibatalkan.",
+    "previewTitle": "Pratinjau Dokumen Fee Agent"
+  },
+  "bayarKpr": {
+    "title": "Pembayaran Bank KPR",
+    "subtitle": "Biaya KPR dan biaya appraisal muncul otomatis untuk penjualan KPR setelah nilainya disimpan di halaman Kavling Customer. Centang baris pembayaran untuk generate file batch BSI.",
+    "paymentSuccess": "Pembayaran bank KPR berhasil diproses.",
+    "proofPreviewTitle": "Bukti Pembayaran Bank KPR"
+  },
+  "bayarNotaris": {
+    "title": "Pembayaran Notaris",
+    "subtitle": "Biaya notaris dan BPHTB muncul otomatis setelah nilainya diisi di progress penjualan. Centang baris pembayaran untuk generate file batch BSI ke rekening notaris.",
+    "paymentSuccess": "Pembayaran notaris berhasil diproses.",
+    "proofPreviewTitle": "Bukti Pembayaran Notaris"
   }
 }

@@ -274,4 +274,8 @@ export const spkPembayaranService = {
     const response = await api.patch(`/spk-pembayaran/${id}/approve`);
     return response.data.data as SpkPembayaranData;
   },
+
+  reject: async (id: number, catatanPenolakan: string) => {
+    await api.patch(`/spk-pembayaran/${id}/reject`, { catatanPenolakan });
+  },
 };
