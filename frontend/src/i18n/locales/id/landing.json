@@ -202,6 +202,11 @@
       }
     },
     "rolesLabel": "Peran Aktif dalam Sistem",
+    "roleGroups": {
+      "operations": "Operasional Internal",
+      "field": "Lapangan Proyek",
+      "partners": "Mitra & Pembeli"
+    },
     "roles": {
       "SUPERADMIN": "Akses penuh sistem, RBAC & audit log",
       "ADMIN": "Master data, penjualan, SPK & approval PM",

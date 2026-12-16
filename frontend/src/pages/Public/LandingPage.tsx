@@ -6,7 +6,6 @@ import { LifecycleSection } from '../../components/landing/LifecycleSection';
 import { PortalsAndRolesSection } from '../../components/landing/PortalsAndRolesSection';
 import { ArchitectureSection } from '../../components/landing/ArchitectureSection';
 import { FaqSection } from '../../components/landing/FaqSection';
-import { DemoCtaSection } from '../../components/landing/DemoCtaSection';
 import { LandingFooter } from '../../components/landing/LandingFooter';
 
 const LandingPage = () => {
@@ -21,7 +20,6 @@ const LandingPage = () => {
         <PortalsAndRolesSection />
         <ArchitectureSection />
         <FaqSection />
-        <DemoCtaSection />
       </main>
       <LandingFooter />
     </div>

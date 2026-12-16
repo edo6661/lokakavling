@@ -202,6 +202,11 @@
       }
     },
     "rolesLabel": "Active System Roles",
+    "roleGroups": {
+      "operations": "Internal Operations",
+      "field": "Field & Construction",
+      "partners": "Partners & Buyers"
+    },
     "roles": {
       "SUPERADMIN": "Full system access, RBAC & audit log",
       "ADMIN": "Master data, sales, SPK & PM approvals",

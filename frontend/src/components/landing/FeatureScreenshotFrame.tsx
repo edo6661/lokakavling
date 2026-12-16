@@ -48,7 +48,7 @@ export function FeatureScreenshotFrame({
             alt={alt}
             loading="lazy"
             decoding="async"
-            className="block h-auto max-h-[18rem] w-full object-cover object-top sm:max-h-[22rem]"
+            className="block h-auto max-h-[20rem] w-full object-cover object-top sm:max-h-[27rem]"
           />
         </div>
       </div>
