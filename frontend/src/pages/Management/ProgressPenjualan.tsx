@@ -6,7 +6,7 @@ import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import CurrencyInput from "../../components/shared/CurrencyInput";
 import FileInput from "../../components/shared/FileInput";
-import { isBuktiPdfUrl } from "../../utils/fileUrl";
+import { isBuktiPdfUrl, openAuthFileInNewTab } from "../../utils/fileUrl";
 import FilePreviewModal, { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
@@ -536,9 +536,13 @@ const ProgressPenjualan = () => {
             <>
               <InlineFilePreview url={url} title={title} isPdf={isPdf} />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10">
-                <a href={url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => void openAuthFileInNewTab(url)}
+                  className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors cursor-pointer"
+                >
                   Buka di Tab Baru
-                </a>
+                </button>
               </div>
             </>
           ) : (
@@ -1534,9 +1538,13 @@ const ProgressPenjualan = () => {
             <>
               <InlineFilePreview url={url} title={title} isPdf={isPdf} />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10">
-                <a href={url} target="_blank" rel="noopener noreferrer" className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => void openAuthFileInNewTab(url)}
+                  className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors cursor-pointer"
+                >
                   Buka di Tab Baru
-                </a>
+                </button>
               </div>
             </>
           ) : (
@@ -1812,7 +1820,7 @@ const ProgressPenjualan = () => {
                                 </span>
                               </div>
                               <div
-                                onClick={() => !isUploading && fileUrl && window.open(fileUrl, '_blank')}
+                                onClick={() => !isUploading && fileUrl && void openAuthFileInNewTab(fileUrl)}
                                 className={`aspect-video w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative transition-all ${fileUrl ? 'border-slate-200 cursor-pointer hover:border-blue-400' : 'border-slate-300 bg-slate-100'}`}
                               >
                                 {isUploading && (

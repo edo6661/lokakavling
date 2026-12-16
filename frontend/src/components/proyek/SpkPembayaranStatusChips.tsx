@@ -1,4 +1,5 @@
 import { ExternalLink, FileText } from 'lucide-react';
+import { openAuthFileInNewTab } from '../../utils/fileUrl';
 import type { SpkPembayaranData } from '../../services/spkPembayaran.service';
 import type { SpkTerminSchemeKey } from '../../services/spk.service';
 import {
@@ -87,12 +88,13 @@ const SpkPembayaranStatusChips = ({
               {shortLabel[jenis]} {paid ? '✓' : '…'}
             </span>
             {showBuktiLinks && paid && row.buktiPembayaran && (
-              <a
-                href={row.buktiPembayaran}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 hover:underline"
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  void openAuthFileInNewTab(row.buktiPembayaran);
+                }}
+                className="inline-flex items-center gap-0.5 text-[9px] font-bold text-emerald-700 hover:underline cursor-pointer"
               >
                 {row.buktiPembayaran.toLowerCase().includes('.pdf') ? (
                   <FileText size={10} />
@@ -100,7 +102,7 @@ const SpkPembayaranStatusChips = ({
                   <ExternalLink size={10} />
                 )}
                 Bukti
-              </a>
+              </button>
             )}
           </span>
         );

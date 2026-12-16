@@ -19,6 +19,7 @@ import { getNikValidationError, sanitizeNikInput } from '../../utils/nik';
 import type { AgentData } from '../../types/models/agent';
 import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import FilePreviewModal from '../../components/shared/FilePreviewModal';
+import { downloadAuthFile } from '../../utils/fileUrl';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from 'react-i18next';
 
@@ -458,14 +459,18 @@ const AgentProfile = () => {
                       disabled={uploadDocMutation.isPending}
                     />
                     {key === 'fileSuratPernyataan' && !fileUrl && agentData.defaultSuratPernyataan && (
-                      <a
-                        href={agentData.defaultSuratPernyataan}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-2 w-full px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-widest text-center rounded-lg transition-colors border border-blue-100"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void downloadAuthFile(
+                            agentData.defaultSuratPernyataan,
+                            'Surat_Pernyataan_Agent.pdf',
+                          )
+                        }
+                        className="mt-2 w-full px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-widest text-center rounded-lg transition-colors border border-blue-100 cursor-pointer"
                       >
                         Unduh Template
-                      </a>
+                      </button>
                     )}
                   </div>
                 );

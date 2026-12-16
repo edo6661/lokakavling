@@ -257,11 +257,7 @@ const Administrasi = () => {
   const currentCustomer = customers.find(c => c.id === selectedCustomer?.id) || selectedCustomer;
 
   const handleViewDocument = (url: string) => {
-    if (url.toLowerCase().includes('.pdf')) {
-      window.open(url, '_blank');
-    } else {
-      setPreviewImage(url);
-    }
+    setPreviewImage(url);
   };
 
   const columns = [
@@ -486,15 +482,14 @@ const Administrasi = () => {
                     <div className="flex items-center gap-2">
                       {sale.fileSpr ? (
                         <>
-                          <a
-                            href={sale.fileSpr}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors shadow-sm text-[11px] font-bold"
+                          <button
+                            type="button"
+                            onClick={() => setPreviewImage(sale.fileSpr)}
+                            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors shadow-sm cursor-pointer text-[11px] font-bold"
                             title="Lihat PDF SPR"
                           >
                             <FileText size={14} />
-                          </a>
+                          </button>
                           <button
                             onClick={() => handleShareWASpr(sale)}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-600 rounded-md hover:bg-green-100 transition-colors shadow-sm cursor-pointer text-[11px] font-bold"

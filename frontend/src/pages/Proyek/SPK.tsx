@@ -29,6 +29,7 @@ import FileInput from "../../components/shared/FileInput";
 import { getTodayWibString } from "../../utils/wibDate";
 import PageLoader from "../PageLoader";
 import { formatRupiah, formatDate, formatTanpaDesimal } from "../../utils/formatters";
+import { openAuthFileInNewTab } from "../../utils/fileUrl";
 import { handleApiError } from '../../utils/errorHandler';
 import { useAuth } from "../../context/AuthContext";
 import { usePermission } from "../../hooks/usePermission";
@@ -767,16 +768,17 @@ const SPK = () => {
       accessor: 'fileSpk',
       minWidth: 'min-w-[4.5rem]',
       render: (val: string | null) => val ? (
-        <a
-          href={val}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-1 rounded-lg hover:bg-blue-100 transition-colors"
-          onClick={(e) => e.stopPropagation()}
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600 bg-blue-50 border border-blue-100 px-2 py-1 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
+          onClick={(e) => {
+            e.stopPropagation();
+            void openAuthFileInNewTab(val);
+          }}
         >
           <FileText size={11} />
           PDF
-        </a>
+        </button>
       ) : (
         <span className="text-slate-300 text-xs">—</span>
       ),
@@ -1605,16 +1607,15 @@ const SPK = () => {
                 <div>
                   <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dokumen SPK</p>
                   {detailItem.fileSpk ? (
-                    <a
-                      href={detailItem.fileSpk}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => void openAuthFileInNewTab(detailItem.fileSpk)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
                       <FileText size={14} />
                       Buka PDF
                       <ExternalLink size={12} />
-                    </a>
+                    </button>
                   ) : (
                     <span className="text-xs text-slate-400">Belum ada dokumen</span>
                   )}
@@ -1622,16 +1623,15 @@ const SPK = () => {
                 <div>
                   <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dokumen RAB</p>
                   {detailItem.fileRab ? (
-                    <a
-                      href={detailItem.fileRab}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => void openAuthFileInNewTab(detailItem.fileRab)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
                       <FileText size={14} />
                       Buka RAB
                       <ExternalLink size={12} />
-                    </a>
+                    </button>
                   ) : (
                     <span className="text-xs text-slate-400">Belum ada dokumen</span>
                   )}
@@ -2031,15 +2031,14 @@ const SPK = () => {
                     )}
                   </p>
                   {formData.existingFileSpk && !formData.fileSpk && (
-                    <a
-                      href={formData.existingFileSpk}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => void openAuthFileInNewTab(formData.existingFileSpk)}
+                      className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                     >
                       <ExternalLink size={11} />
                       Pratinjau dokumen tersimpan
-                    </a>
+                    </button>
                   )}
                   {filePreviewUrl && formData.fileSpk && (
                     <p className="text-xs text-slate-500 mt-0.5">Siap diunggah saat simpan</p>
@@ -2086,15 +2085,14 @@ const SPK = () => {
                     )}
                   </p>
                   {formData.existingFileRab && !formData.fileRab && (
-                    <a
-                      href={formData.existingFileRab}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => void openAuthFileInNewTab(formData.existingFileRab)}
+                      className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                     >
                       <ExternalLink size={11} />
                       Pratinjau dokumen tersimpan
-                    </a>
+                    </button>
                   )}
                   {rabPreviewUrl && formData.fileRab && (
                     <p className="text-xs text-slate-500 mt-0.5">Siap diunggah saat simpan</p>

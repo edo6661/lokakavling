@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, FileText, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Camera, Loader2, Pencil, Plus, Trash2 } from 'lucide-react';
 import Modal from '../shared/Modal';
 import Select from '../shared/Select';
 import FileInput from '../shared/FileInput';
 import CollapsibleDetailSection from '../shared/CollapsibleDetailSection';
 import CurrencyInput from '../shared/CurrencyInput';
 import BuktiFileThumbnail from '../shared/BuktiFileThumbnail';
-import { isBuktiPdfUrl } from '../../utils/fileUrl';
+import FilePreviewModal from '../shared/FilePreviewModal';
+import { openAuthFileInNewTab } from '../../utils/fileUrl';
 import { formatRupiah, formatDate } from '../../utils/formatters';
 import { getTodayWibString } from '../../utils/wibDate';
 import { handleApiError } from '../../utils/errorHandler';
@@ -432,19 +433,12 @@ const KasbonBatchDetailView = ({
               >
                 <div className="flex gap-2.5 items-start">
                   {bon.fotoBon ? (
-                    <a
-                      href={bon.fotoBon}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title="Lihat foto bon"
-                      className="shrink-0"
-                    >
-                      <img
-                        src={bon.fotoBon}
-                        alt=""
-                        className={`h-11 w-11 rounded-md object-cover border border-slate-200 hover:ring-2 ${ringColor} transition-shadow`}
-                      />
-                    </a>
+                    <BuktiFileThumbnail
+                      url={bon.fotoBon}
+                      alt="Foto bon"
+                      onClick={() => void openAuthFileInNewTab(bon.fotoBon)}
+                      className={`h-11 w-11 rounded-md hover:ring-2 ${ringColor} shrink-0`}
+                    />
                   ) : null}
                   <div className="min-w-0 flex-1">
                     <p className="text-[9px] font-semibold text-slate-500 mb-1">
@@ -901,18 +895,12 @@ const MaterialSuppliersEditor = ({
 
             {(bon.fotoBonPreview || bon.fotoBonUrl) && (
               <div className="flex items-center gap-3 p-2 rounded-lg border border-green-200 bg-green-50/50">
-                <a
-                  href={bon.fotoBonPreview ?? bon.fotoBonUrl!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0"
-                >
-                  <img
-                    src={bon.fotoBonPreview ?? bon.fotoBonUrl!}
-                    alt={`Preview bon ${bonIndex + 1}`}
-                    className="h-20 w-20 rounded-lg object-cover border border-slate-200"
-                  />
-                </a>
+                <BuktiFileThumbnail
+                  url={(bon.fotoBonPreview ?? bon.fotoBonUrl)!}
+                  alt={`Preview bon ${bonIndex + 1}`}
+                  onClick={() => void openAuthFileInNewTab((bon.fotoBonPreview ?? bon.fotoBonUrl)!)}
+                  className="h-20 w-20 rounded-lg shrink-0"
+                />
                 <p className="text-[10px] font-semibold text-green-800 leading-snug">
                   Preview foto bon {bonIndex + 1}
                   <span className="block font-normal text-green-700">
@@ -3894,30 +3882,12 @@ const SpkPembayaranPanel = ({
         )}
       </Modal>
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!previewUrl}
         onClose={() => setPreviewUrl(null)}
+        url={previewUrl}
         title="Bukti Pembayaran"
-        size="lg"
-      >
-        {previewUrl && (
-          <div className="flex justify-center">
-            {isBuktiPdfUrl(previewUrl) ? (
-              <a
-                href={previewUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="flex flex-col items-center gap-2 text-red-600 font-bold"
-              >
-                <FileText size={48} />
-                Buka PDF
-              </a>
-            ) : (
-              <img src={previewUrl} alt="Bukti pembayaran" className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+      />
     </>
   );
 };

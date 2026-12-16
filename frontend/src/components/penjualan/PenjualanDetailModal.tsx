@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import Modal from "../shared/Modal";
 import { formatDate, formatRupiah, formatTanpaDesimal } from "../../utils/formatters";
+import { openAuthFileInNewTab } from "../../utils/fileUrl";
 import { Clock } from "lucide-react";
 
 export interface PenjualanDetailData {
@@ -288,14 +289,13 @@ const PenjualanDetailModal = ({
                         <Clock size={10} /> {formatDate(riwayat.createdAt)}
                       </p>
                     </div>
-                    <a
-                      href={riwayat.fileSpr}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-4 py-2 bg-slate-50 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-900 hover:text-white transition-all border border-slate-200 shadow-sm"
+                    <button
+                      type="button"
+                      onClick={() => void openAuthFileInNewTab(riwayat.fileSpr)}
+                      className="px-4 py-2 bg-slate-50 text-slate-700 text-[10px] font-bold rounded-lg hover:bg-slate-900 hover:text-white transition-all border border-slate-200 shadow-sm cursor-pointer"
                     >
                       Lihat PDF Lama
-                    </a>
+                    </button>
                   </div>
                 ))}
               </div>

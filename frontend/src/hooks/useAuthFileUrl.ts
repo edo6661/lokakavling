@@ -1,16 +1,6 @@
 import { useEffect, useState } from 'react';
+import { isDirectFileUrl } from '../utils/fileUrl';
 import { storage } from '../utils/storage';
-
-const isDirectUrl = (url: string) => {
-  const trimmed = url.trim();
-  return (
-    trimmed.startsWith('blob:') ||
-    trimmed.startsWith('data:') ||
-    trimmed.startsWith('http://') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('/uploads/seed/public/')
-  );
-};
 
 export interface AuthFileUrlState {
   resolvedUrl: string | null;
@@ -31,7 +21,7 @@ export function useAuthFileUrl(url: string | null | undefined): AuthFileUrlState
     mimeType: string | null;
   } | null>(null);
 
-  const direct = Boolean(url && isDirectUrl(url));
+  const direct = Boolean(url && isDirectFileUrl(url));
 
   useEffect(() => {
     if (!url || direct) {

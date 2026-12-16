@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Modal from '../../components/shared/Modal';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import EmptyState from '../../components/shared/EmptyState';
 import QueryErrorState from '../../components/shared/QueryErrorState';
 import { TableSkeleton } from '../../components/shared/Skeleton';
@@ -45,6 +46,7 @@ const ApproveSpk = () => {
   const [detailItem, setDetailItem] = useState<SpkData | null>(null);
   const [rejectItem, setRejectItem] = useState<SpkData | null>(null);
   const [catatanPenolakan, setCatatanPenolakan] = useState('');
+  const [previewDoc, setPreviewDoc] = useState<{ url: string; title: string } | null>(null);
 
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -430,28 +432,36 @@ const ApproveSpk = () => {
               <CollapsibleDetailSection title="Dokumen" defaultOpen>
                 <div className="flex flex-col gap-2">
                   {detailItem.fileSpk && (
-                    <a
-                      href={detailItem.fileSpk}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewDoc({
+                          url: detailItem.fileSpk!,
+                          title: `Dokumen SPK — ${detailItem.noSpk}`,
+                        })
+                      }
+                      className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:underline cursor-pointer w-fit"
                     >
                       <FileText size={16} />
                       Lihat Dokumen SPK
                       <ExternalLink size={14} />
-                    </a>
+                    </button>
                   )}
                   {detailItem.fileRab && (
-                    <a
-                      href={detailItem.fileRab}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewDoc({
+                          url: detailItem.fileRab!,
+                          title: `Dokumen RAB — ${detailItem.noSpk}`,
+                        })
+                      }
+                      className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:underline cursor-pointer w-fit"
                     >
                       <FileText size={16} />
                       Lihat Dokumen RAB
                       <ExternalLink size={14} />
-                    </a>
+                    </button>
                   )}
                 </div>
               </CollapsibleDetailSection>
@@ -521,6 +531,13 @@ const ApproveSpk = () => {
           </div>
         )}
       </Modal>
+
+      <FilePreviewModal
+        isOpen={!!previewDoc}
+        onClose={() => setPreviewDoc(null)}
+        url={previewDoc?.url}
+        title={previewDoc?.title}
+      />
     </div>
   );
 };

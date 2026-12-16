@@ -9,6 +9,7 @@ import Select from "../../components/shared/Select";
 import BuktiFileThumbnail from "../../components/shared/BuktiFileThumbnail";
 import FilePreviewModal from "../../components/shared/FilePreviewModal";
 import { formatDate, formatRupiah, formatTanpaDesimal } from "../../utils/formatters";
+import { openAuthFileInNewTab } from "../../utils/fileUrl";
 import { getTodayWibString } from "../../utils/wibDate";
 import { useToast } from '../../context/ToastContext';
 import { useConfirm } from '../../context/ConfirmContext';
@@ -1540,18 +1541,17 @@ const Penjualan = () => {
                                 }}
                               />
                               <div className="absolute left-0 right-0 top-full mt-1 z-[90] bg-white border border-slate-200 rounded-lg shadow-lg py-1 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-                                <a
-                                  href={row.fileSpr}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                                <button
+                                  type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setActiveSprMenuId(null);
+                                    void openAuthFileInNewTab(row.fileSpr);
                                   }}
-                                  className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                                  className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                                 >
                                   <Eye size={14} className="text-blue-600" /> Lihat SPR
-                                </a>
+                                </button>
                                 {canUpdate && (
                                   <button
                                     type="button"

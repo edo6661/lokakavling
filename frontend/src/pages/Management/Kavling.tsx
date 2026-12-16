@@ -26,7 +26,7 @@ import { useGetBankRekening } from '../../hooks/queries/useBankRekening';
 import type { KavlingData, CreateKavlingDTO, JenisKavling } from '../../services/kavling.service';
 import { kavlingService } from '../../services/kavling.service';
 import CurrencyInput from '../../components/shared/CurrencyInput';
-import { isBuktiPdfUrl } from '../../utils/fileUrl';
+import { isBuktiPdfUrl, openAuthFileInNewTab } from '../../utils/fileUrl';
 import { InlineFilePreview } from '../../components/shared/FilePreviewModal';
 import { handleApiError } from '../../utils/errorHandler';
 import { formatCurrencyIdr } from '../../utils/i18nFormatters';
@@ -663,14 +663,13 @@ const Kavling = () => {
           <div className="w-full h-64 bg-[#F6F4EF] rounded-[10px] border border-[#E2DDD3] overflow-hidden relative group">
             <InlineFilePreview url={url} title={title} isPdf={isPdf} />
             <div className="absolute inset-0 bg-[#14332D]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="pointer-events-auto px-4 py-2 bg-white text-[#16221F] text-xs font-bold rounded-[10px] shadow-md hover:bg-[#F6F4EF] transition-colors"
+              <button
+                type="button"
+                onClick={() => void openAuthFileInNewTab(url)}
+                className="pointer-events-auto px-4 py-2 bg-white text-[#16221F] text-xs font-bold rounded-[10px] shadow-md hover:bg-[#F6F4EF] transition-colors cursor-pointer"
               >
                 {t('management:kavling.docs.openNewTab')}
-              </a>
+              </button>
             </div>
           </div>
         ) : (

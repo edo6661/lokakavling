@@ -24,6 +24,7 @@ import Select from '../../components/shared/Select';
 import FileInput from '../../components/shared/FileInput';
 import PageLoader from '../PageLoader';
 import { formatRupiah, formatDate, formatTanpaDesimal } from '../../utils/formatters';
+import { openAuthFileInNewTab } from '../../utils/fileUrl';
 import { getTodayWibString } from '../../utils/wibDate';
 import { handleApiError } from '../../utils/errorHandler';
 import { useAuth } from '../../context/AuthContext';
@@ -1147,16 +1148,15 @@ const SpkInfrastrukturPanel = () => {
                 <div>
                   <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dokumen SPK</p>
                   {detailItem.fileSpk ? (
-                    <a
-                      href={detailItem.fileSpk}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => void openAuthFileInNewTab(detailItem.fileSpk)}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
                       <FileText size={14} />
                       Buka PDF
                       <ExternalLink size={12} />
-                    </a>
+                    </button>
                   ) : (
                     <span className="text-xs text-slate-400">Belum ada dokumen</span>
                   )}
@@ -1520,26 +1520,24 @@ const SpkInfrastrukturPanel = () => {
                   )}
                 </p>
                 {formData.existingFileSpk && !formData.fileSpk && (
-                  <a
-                    href={formData.existingFileSpk}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline"
+                  <button
+                    type="button"
+                    onClick={() => void openAuthFileInNewTab(formData.existingFileSpk)}
+                    className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                   >
                     <ExternalLink size={11} />
                     Pratinjau dokumen tersimpan
-                  </a>
+                  </button>
                 )}
                 {filePreviewUrl && formData.fileSpk && (
-                  <a
-                    href={filePreviewUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline"
+                  <button
+                    type="button"
+                    onClick={() => void openAuthFileInNewTab(filePreviewUrl)}
+                    className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                   >
                     <ExternalLink size={11} />
                     Pratinjau file baru
-                  </a>
+                  </button>
                 )}
               </div>
               <button

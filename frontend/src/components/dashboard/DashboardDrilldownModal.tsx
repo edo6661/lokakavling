@@ -11,6 +11,7 @@ import { PENJUALAN_BULAN_CARA_OPTIONS } from '../../services/dashboard.service';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { formatDate } from '../../utils/formatters';
 import BuktiFileThumbnail from '../shared/BuktiFileThumbnail';
+import FilePreviewModal from '../shared/FilePreviewModal';
 
 interface DashboardDrilldownModalProps {
   isOpen: boolean;
@@ -343,49 +344,12 @@ export default function DashboardDrilldownModal({
         )}
       </Modal>
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
+        url={previewImage}
         title="Bukti Transfer"
-      >
-        {previewImage && (
-          <div className="flex flex-col items-center">
-            <div className="relative w-full flex justify-center bg-slate-100 rounded-2xl p-2 border border-slate-200 shadow-inner">
-              {previewImage.split('?')[0].toLowerCase().endsWith('.pdf') ||
-              previewImage.includes('application/pdf') ? (
-                <iframe
-                  src={previewImage}
-                  className="w-full h-[60vh] rounded-lg border-none"
-                  title="PDF Preview"
-                />
-              ) : (
-                <img
-                  src={previewImage}
-                  alt="Preview Bukti Transfer"
-                  className="max-w-full max-h-[60vh] rounded-lg shadow-xl object-contain"
-                />
-              )}
-            </div>
-            <div className="mt-6 flex gap-3">
-              <a
-                href={previewImage}
-                target="_blank"
-                rel="noreferrer"
-                className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-all"
-              >
-                Buka Tab Baru
-              </a>
-              <button
-                type="button"
-                onClick={() => setPreviewImage(null)}
-                className="px-10 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer shadow-md"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
+      />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import Modal from '../shared/Modal';
+import FilePreviewModal from '../shared/FilePreviewModal';
 import AgentPencairanHistoryTable from './AgentPencairanHistoryTable';
 import { formatRupiah } from '../../utils/formatters';
 import type { AgentPencairanData } from '../../services/agentPencairan.service';
@@ -85,17 +86,12 @@ const PencairanHistoryModal = ({
         </div>
       </Modal>
 
-      <Modal isOpen={!!previewUrl} onClose={onClosePreview} title="Pratinjau Dokumen">
-        {previewUrl && (
-          <div className="flex justify-center">
-            {previewUrl.toLowerCase().includes('.pdf') ? (
-              <iframe src={previewUrl} className="w-full h-[60vh] rounded-lg" title="Bukti PDF" />
-            ) : (
-              <img src={previewUrl} alt="Bukti" className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+      <FilePreviewModal
+        isOpen={!!previewUrl}
+        onClose={onClosePreview}
+        url={previewUrl}
+        title="Pratinjau Dokumen"
+      />
     </>
   );
 };
