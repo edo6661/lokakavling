@@ -55,7 +55,7 @@ const AgentProfile = () => {
 
   if (isLoading) return <PageLoader />;
   if (!agentData) {
-    return <div className="p-8 text-center font-bold text-slate-500">Gagal memuat profil Agent.</div>;
+    return <div className="p-8 text-center font-bold text-slate-500">{t('profile:agent.loadError')}</div>;
   }
 
   const isPerusahaan = isAgentPerusahaan(agentData.type);
@@ -77,14 +77,14 @@ const AgentProfile = () => {
     if (!file) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      toast.warning('Hanya format gambar dan PDF yang diperbolehkan!');
+      toast.warning(t('profile:agent.invalidFileType'));
       e.target.value = '';
       return;
     }
 
     try {
       await uploadDocMutation.mutateAsync({ docType, file });
-      toast.success('Dokumen berhasil diunggah!');
+      toast.success(t('profile:agent.uploadSuccess'));
     } catch (error: any) {
       toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     } finally {
@@ -243,19 +243,19 @@ const AgentProfile = () => {
     }
   };
 
-  const baseDocs = [{ key: 'fileSuratPernyataan', label: 'Surat Pernyataan (TTD & Materai)' }];
+  const baseDocs = [{ key: 'fileSuratPernyataan', label: t('profile:agent.docs.suratPernyataan') }];
 
   const documentFields = !isPerusahaan
     ? [
         ...baseDocs,
-        { key: 'fileKtp', label: 'Foto KTP' },
-        { key: 'fileNpwp', label: 'Foto NPWP' },
+        { key: 'fileKtp', label: t('profile:agent.docs.ktp') },
+        { key: 'fileNpwp', label: t('profile:agent.docs.npwp') },
       ]
     : [
         ...baseDocs,
-        { key: 'fileSuratKeterangan', label: 'Surat Keterangan' },
-        { key: 'fileKtpDirektur', label: 'KTP Direktur' },
-        { key: 'fileNpwpPerusahaan', label: 'NPWP Perusahaan' },
+        { key: 'fileSuratKeterangan', label: t('profile:agent.docs.suratKeterangan') },
+        { key: 'fileKtpDirektur', label: t('profile:agent.docs.ktpDirektur') },
+        { key: 'fileNpwpPerusahaan', label: t('profile:agent.docs.npwpPerusahaan') },
       ];
 
   const totalPenjualan = agentData.penjualan?.length || 0;
@@ -267,10 +267,11 @@ const AgentProfile = () => {
         <div className="bg-amber-50 border border-amber-200 p-5 rounded-2xl shadow-sm flex items-start gap-4 text-amber-800">
           <AlertCircle className="shrink-0 mt-0.5" size={24} />
           <div>
-            <h3 className="font-bold text-base mb-1">Akun Anda masih dalam status PENDING</h3>
+            <h3 className="font-bold text-base mb-1">{t('profile:agent.pendingTitle')}</h3>
             <p className="text-sm font-medium leading-relaxed">
-              Anda belum di-approve sebagai agent. Anda harus melengkapi berkas-berkas dokumen di bawah ini.
-              Setelah dokumen lengkap, silakan <strong>hubungi admin untuk approval</strong> dan validasi berkas.
+              {t('profile:agent.pendingDescBefore')}
+              <strong>{t('profile:agent.pendingDescStrong')}</strong>
+              {t('profile:agent.pendingDescAfter')}
             </p>
           </div>
         </div>
@@ -279,29 +280,35 @@ const AgentProfile = () => {
       <div className="bg-gradient-to-r from-blue-600 to-blue-600 p-8 rounded-2xl shadow-lg text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
         <div>
           <span className="px-3 py-1 bg-white/20 rounded-full text-[10px] font-bold uppercase tracking-widest backdrop-blur-sm border border-white/20 mb-3 inline-block">
-            Agent {agentData.type}
+            {t('profile:agent.badgeType', { type: agentData.type })}
           </span>
           {isPerusahaan && perusahaan ? (
             <>
               <h2 className="text-3xl font-black mb-1">{perusahaan.nama}</h2>
               <p className="text-blue-100 font-medium tracking-wide">
-                PIC: {agentData.nama} · NIK: {agentData.nik}
+                {t('profile:agent.picLine', { nama: agentData.nama, nik: agentData.nik })}
               </p>
             </>
           ) : (
             <>
               <h2 className="text-3xl font-black mb-1">{agentData.nama}</h2>
-              <p className="text-blue-100 font-medium tracking-wide">NIK: {agentData.nik}</p>
+              <p className="text-blue-100 font-medium tracking-wide">
+                {t('profile:agent.nikLine', { nik: agentData.nik })}
+              </p>
             </>
           )}
         </div>
         <div className="flex gap-4 w-full md:w-auto">
           <div className="bg-white/10 p-4 rounded-xl backdrop-blur-sm border border-white/20 flex-1 md:w-32 text-center">
-            <p className="text-[10px] font-bold text-blue-100 uppercase tracking-widest mb-1">Total Closing</p>
+            <p className="text-[10px] font-bold text-blue-100 uppercase tracking-widest mb-1">
+              {t('profile:agent.totalClosing')}
+            </p>
             <p className="text-2xl font-black">{totalPenjualan}</p>
           </div>
           <div className="bg-white/10 p-4 rounded-xl backdrop-blur-sm border border-white/20 flex-1 md:w-32 text-center">
-            <p className="text-[10px] font-bold text-blue-100 uppercase tracking-widest mb-1">Status Lunas</p>
+            <p className="text-[10px] font-bold text-blue-100 uppercase tracking-widest mb-1">
+              {t('profile:agent.lunasStatus')}
+            </p>
             <p className="text-2xl font-black">{penjualanLunas}</p>
           </div>
         </div>
@@ -312,37 +319,39 @@ const AgentProfile = () => {
           {isPerusahaan && perusahaan && (
             <div className="bg-white rounded-2xl border border-blue-100 shadow-sm p-6">
               <h3 className="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-4 flex items-center gap-2">
-                <Building2 size={16} className="text-blue-600" /> Data Perusahaan
+                <Building2 size={16} className="text-blue-600" /> {t('profile:agent.companyDataTitle')}
               </h3>
               <div className="space-y-4 text-sm">
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                    Nama Perusahaan
+                    {t('profile:agent.companyName')}
                   </p>
                   <p className="font-semibold text-slate-800">{perusahaan.nama}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">NPWP</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
+                    {t('profile:agent.npwp')}
+                  </p>
                   <p className="font-semibold text-slate-800 font-mono">{perusahaan.npwp || '-'}</p>
                 </div>
                 <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 space-y-2">
                   <p className="text-[10px] font-bold text-blue-800 uppercase tracking-wide">
-                    Rekening — dari master perusahaan
+                    {t('profile:agent.bankFromCompany')}
                   </p>
                   <div>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase">Bank</p>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase">{t('profile:agent.bank')}</p>
                     <p className="font-semibold text-slate-900">{commercial.namaBank || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase">No. Rekening</p>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase">{t('profile:agent.accountNo')}</p>
                     <p className="font-semibold text-slate-900 font-mono">{commercial.noRekening || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase">Atas Nama</p>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase">{t('profile:agent.accountHolder')}</p>
                     <p className="font-semibold text-slate-900">{commercial.atasNamaRekening || '-'}</p>
                   </div>
                   <p className="text-[11px] text-slate-500 pt-2 border-t border-blue-100">
-                    Perubahan rekening dilakukan oleh admin melalui menu Perusahaan Agent.
+                    {t('profile:agent.companyBankNote')}
                   </p>
                 </div>
               </div>
@@ -352,20 +361,20 @@ const AgentProfile = () => {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <div className="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
               <h3 className="font-bold text-slate-800">
-                {isPerusahaan ? 'Biodata PIC Agent' : 'Biodata Agent'}
+                {isPerusahaan ? t('profile:agent.bioPicTitle') : t('profile:agent.bioTitle')}
               </h3>
               <div className="flex gap-2">
                 <button
                   onClick={openProfileModal}
                   className="p-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition-colors cursor-pointer"
-                  title="Edit Biodata"
+                  title={t('profile:agent.editBioTooltip')}
                 >
                   <Pencil size={16} />
                 </button>
                 <button
                   onClick={openAccountModal}
                   className="p-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg transition-colors cursor-pointer"
-                  title="Pengaturan Akun"
+                  title={t('profile:agent.accountSettingsTooltip')}
                 >
                   <Settings size={16} />
                 </button>
@@ -375,30 +384,32 @@ const AgentProfile = () => {
               {isPerusahaan && (
                 <div>
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                    Nama Agent / PIC
+                    {t('profile:agent.picNameLabel')}
                   </p>
                   <p className="font-semibold text-slate-800">{agentData.nama}</p>
                 </div>
               )}
               <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">NIK</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
+                  {t('profile:agent.nik')}
+                </p>
                 <p className="font-semibold text-slate-800 font-mono">{agentData.nik}</p>
               </div>
               <div>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                  No WhatsApp
+                  {t('profile:agent.whatsapp')}
                 </p>
                 <p className="font-semibold text-slate-800">{agentData.noHp}</p>
               </div>
               <div>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                  Email Login
+                  {t('profile:agent.loginEmail')}
                 </p>
                 <p className="font-semibold text-slate-800">{agentData.email}</p>
               </div>
               <div>
                 <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">
-                  Alamat Lengkap
+                  {t('profile:agent.fullAddress')}
                 </p>
                 <p className="font-medium text-slate-600 leading-relaxed">{agentData.alamat || '-'}</p>
               </div>
@@ -408,7 +419,7 @@ const AgentProfile = () => {
           {agentData.pics && agentData.pics.length > 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
               <h3 className="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-4 flex items-center gap-2">
-                <Users size={16} className="text-blue-600" /> Tim / PIC Agent
+                <Users size={16} className="text-blue-600" /> {t('profile:agent.teamPicTitle')}
               </h3>
               <div className="space-y-3">
                 {agentData.pics.map((pic: any, idx: number) => (
@@ -426,7 +437,7 @@ const AgentProfile = () => {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <h3 className="font-bold text-slate-800 mb-6 border-b border-slate-100 pb-4 flex items-center gap-2">
               <UploadCloud size={18} className="text-blue-600" />{' '}
-              {isPerusahaan ? 'Kelengkapan Berkas Perusahaan' : 'Upload Kelengkapan Berkas'}
+              {isPerusahaan ? t('profile:agent.docsTitleCompany') : t('profile:agent.docsTitlePersonal')}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -449,11 +460,11 @@ const AgentProfile = () => {
                       />
                     ) : (
                       <div className="aspect-[4/3] w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative border-slate-300 bg-slate-100">
-                        <span className="text-[10px] font-bold text-slate-400 italic">BELUM ADA DOKUMEN</span>
+                        <span className="text-[10px] font-bold text-slate-400 italic">{t('profile:agent.noDoc')}</span>
                       </div>
                     )}
                     <FileInput
-                      label={fileUrl ? 'Ganti Dokumen' : 'Upload Dokumen'}
+                      label={fileUrl ? t('profile:agent.replaceDoc') : t('profile:agent.uploadDoc')}
                       accept="image/*,.pdf"
                       onChange={(e) => handleUpload(key, e)}
                       disabled={uploadDocMutation.isPending}
@@ -469,7 +480,7 @@ const AgentProfile = () => {
                         }
                         className="mt-2 w-full px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 text-[10px] font-bold uppercase tracking-widest text-center rounded-lg transition-colors border border-blue-100 cursor-pointer"
                       >
-                        Unduh Template
+                        {t('profile:agent.downloadTemplate')}
                       </button>
                     )}
                   </div>
@@ -480,7 +491,7 @@ const AgentProfile = () => {
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
             <h3 className="font-bold text-slate-800 mb-4 border-b border-slate-100 pb-4 flex items-center gap-2">
-              <ShoppingCart size={18} className="text-blue-600" /> Riwayat Transaksi (Closing)
+              <ShoppingCart size={18} className="text-blue-600" /> {t('profile:agent.closingHistoryTitle')}
             </h3>
 
             {agentData.penjualan && agentData.penjualan.length > 0 ? (
@@ -488,10 +499,10 @@ const AgentProfile = () => {
                 <table className="w-full text-sm text-left border-collapse">
                   <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                     <tr>
-                      <th className="p-4 border-b border-slate-200">Customer</th>
-                      <th className="p-4 border-b border-slate-200">Kavling</th>
-                      <th className="p-4 border-b border-slate-200 text-right">Nilai Jual</th>
-                      <th className="p-4 border-b border-slate-200 text-center">Status</th>
+                      <th className="p-4 border-b border-slate-200">{t('profile:agent.cols.customer')}</th>
+                      <th className="p-4 border-b border-slate-200">{t('profile:agent.cols.kavling')}</th>
+                      <th className="p-4 border-b border-slate-200 text-right">{t('profile:agent.cols.salePrice')}</th>
+                      <th className="p-4 border-b border-slate-200 text-center">{t('profile:agent.cols.status')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -502,7 +513,11 @@ const AgentProfile = () => {
                           <p className="text-[10px] text-slate-500 mt-1">{sale.noTransaksi}</p>
                         </td>
                         <td className="p-4 font-medium text-slate-700">
-                          {sale.kavling?.perumahan?.nama} Blok {sale.kavling?.blok}-{sale.kavling?.nomorUnit}
+                          {t('profile:agent.blokUnit', {
+                            perumahan: sale.kavling?.perumahan?.nama ?? '',
+                            blok: sale.kavling?.blok ?? '',
+                            unit: sale.kavling?.nomorUnit ?? '',
+                          })}
                         </td>
                         <td className="p-4 text-right font-black text-slate-900 tabular-nums">
                           {formatRupiah(sale.hargaJual)}
@@ -521,25 +536,27 @@ const AgentProfile = () => {
               </div>
             ) : (
               <div className="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-                <p className="text-sm text-slate-500 italic">Belum ada riwayat closing penjualan.</p>
+                <p className="text-sm text-slate-500 italic">{t('profile:agent.noClosingHistory')}</p>
               </div>
             )}
           </div>
         </div>
       </div>
 
-      <Modal isOpen={isProfileModalOpen} onClose={() => setIsProfileModalOpen(false)} title="Edit Biodata Agent">
+      <Modal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+        title={t('profile:agent.editBioModalTitle')}
+      >
         <form onSubmit={handleProfileSubmit} className="space-y-4">
           <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-100 mb-2">
             <p className="text-xs text-slate-600 leading-relaxed font-medium">
-              {isPerusahaan
-                ? 'Perbarui data PIC (NIK, nama, WhatsApp, alamat). Informasi rekening mengikuti data perusahaan dan tidak dapat diubah dari sini.'
-                : 'Perbarui data diri, alamat, dan informasi rekening bank Anda.'}
+              {isPerusahaan ? t('profile:agent.editBioHintCompany') : t('profile:agent.editBioHintPersonal')}
             </p>
           </div>
 
           <Input
-            label="NIK KTP"
+            label={t('profile:agent.nikKtpLabel')}
             name="nik"
             value={profileForm.nik}
             maxLength={16}
@@ -548,13 +565,13 @@ const AgentProfile = () => {
               setProfileForm({ ...profileForm, nik: sanitizeNikInput(e.target.value) });
               if (profileErrors.nik) setProfileErrors((prev) => ({ ...prev, nik: undefined }));
             }}
-            placeholder="16 Digit NIK"
+            placeholder={t('profile:agent.nikPlaceholder')}
             required
             inputMode="numeric"
           />
 
           <Input
-            label={isPerusahaan ? 'Nama Agent / PIC' : 'Nama Lengkap'}
+            label={isPerusahaan ? t('profile:agent.picNameLabel') : t('profile:agent.fullNameLabel')}
             name="nama"
             value={profileForm.nama}
             error={profileErrors.nama}
@@ -562,12 +579,12 @@ const AgentProfile = () => {
               setProfileForm({ ...profileForm, nama: e.target.value });
               if (profileErrors.nama) setProfileErrors((prev) => ({ ...prev, nama: undefined }));
             }}
-            placeholder="Sesuai KTP"
+            placeholder={t('profile:agent.namePlaceholder')}
             required
           />
 
           <Input
-            label="No. WhatsApp"
+            label={t('profile:agent.waLabel')}
             name="noHp"
             value={profileForm.noHp}
             error={profileErrors.noHp}
@@ -575,12 +592,12 @@ const AgentProfile = () => {
               setProfileForm({ ...profileForm, noHp: e.target.value });
               if (profileErrors.noHp) setProfileErrors((prev) => ({ ...prev, noHp: undefined }));
             }}
-            placeholder="08xxxxxxxx"
+            placeholder={t('profile:agent.waPlaceholder')}
             required
           />
 
           <Input
-            label="Alamat Lengkap"
+            label={t('profile:agent.fullAddress')}
             name="alamat"
             value={profileForm.alamat}
             error={profileErrors.alamat}
@@ -588,16 +605,16 @@ const AgentProfile = () => {
               setProfileForm({ ...profileForm, alamat: e.target.value });
               if (profileErrors.alamat) setProfileErrors((prev) => ({ ...prev, alamat: undefined }));
             }}
-            placeholder="Alamat domisili"
+            placeholder={t('profile:agent.addressPlaceholder')}
           />
 
           {!isPerusahaan && (
             <div className="pt-4 border-t border-slate-100 space-y-4">
               <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                Informasi Rekening Bank
+                {t('profile:agent.bankSectionTitle')}
               </h4>
               <Input
-                label="Nama Bank"
+                label={t('profile:fields.bankName')}
                 name="namaBank"
                 value={profileForm.namaBank}
                 error={profileErrors.namaBank}
@@ -607,10 +624,10 @@ const AgentProfile = () => {
                     setProfileErrors((prev) => ({ ...prev, namaBank: undefined }));
                   }
                 }}
-                placeholder="Contoh: BCA / BSI"
+                placeholder={t('profile:agent.bankPlaceholder')}
               />
               <Input
-                label="No. Rekening"
+                label={t('profile:agent.accountNo')}
                 name="noRekening"
                 value={profileForm.noRekening}
                 error={profileErrors.noRekening}
@@ -620,10 +637,10 @@ const AgentProfile = () => {
                     setProfileErrors((prev) => ({ ...prev, noRekening: undefined }));
                   }
                 }}
-                placeholder="Nomor rekening"
+                placeholder={t('profile:agent.accountNoPlaceholder')}
               />
               <Input
-                label="Atas Nama Rekening"
+                label={t('profile:fields.accountHolder')}
                 name="atasNamaRekening"
                 value={profileForm.atasNamaRekening}
                 error={profileErrors.atasNamaRekening}
@@ -633,7 +650,7 @@ const AgentProfile = () => {
                     setProfileErrors((prev) => ({ ...prev, atasNamaRekening: undefined }));
                   }
                 }}
-                placeholder="Nama pemilik rekening"
+                placeholder={t('profile:agent.accountHolderPlaceholder')}
               />
             </div>
           )}
@@ -644,25 +661,28 @@ const AgentProfile = () => {
               onClick={() => setIsProfileModalOpen(false)}
               className="px-6 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={updateProfileMutation.isPending}
               className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-md transition cursor-pointer disabled:opacity-50"
             >
-              {updateProfileMutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
+              {updateProfileMutation.isPending ? t('profile:agent.saving') : t('profile:saveChanges')}
             </button>
           </div>
         </form>
       </Modal>
 
-      <Modal isOpen={isAccountModalOpen} onClose={() => setIsAccountModalOpen(false)} title="Pengaturan Akun">
+      <Modal
+        isOpen={isAccountModalOpen}
+        onClose={() => setIsAccountModalOpen(false)}
+        title={t('profile:agent.accountModalTitle')}
+      >
         <form onSubmit={handleAccountSubmit} className="space-y-4">
           <div className="p-4 bg-blue-50/50 rounded-xl border border-blue-100 mb-4">
             <p className="text-xs text-slate-600 leading-relaxed font-medium">
-              Anda dapat memperbarui email untuk login dan password Anda di sini. Kosongkan kolom password jika tidak
-              ingin mengubahnya.
+              {t('profile:agent.accountModalHint')}
             </p>
           </div>
           <Input
@@ -675,7 +695,7 @@ const AgentProfile = () => {
               setAccountForm({ ...accountForm, email: e.target.value });
               if (accountErrors.email) setAccountErrors((prev) => ({ ...prev, email: undefined }));
             }}
-            placeholder="nama@email.com"
+            placeholder={t('profile:agent.emailPlaceholder')}
           />
           <Input
             label={t('profile:fields.currentPassword')}

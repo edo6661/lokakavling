@@ -26,7 +26,7 @@ export function AuthPageHeader() {
           >
             <ArrowLeft className="size-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">{t('login.backToLanding')}</span>
-            <span className="sm:hidden">Beranda</span>
+            <span className="sm:hidden">{t('login.backHome')}</span>
           </Link>
           <LanguageSwitcher size="sm" />
         </div>

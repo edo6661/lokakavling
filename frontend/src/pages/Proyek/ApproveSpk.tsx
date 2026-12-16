@@ -356,36 +356,40 @@ const ApproveSpk = () => {
       <Modal
         isOpen={!!detailItem}
         onClose={() => setDetailItem(null)}
-        title={detailItem ? `Detail SPK — ${detailItem.noSpk}` : 'Detail SPK'}
+        title={
+          detailItem
+            ? `${t('proyek:approveSpk.detail.titlePrefix')} — ${detailItem.noSpk}`
+            : t('proyek:approveSpk.detail.titlePrefix')
+        }
         size="lg"
       >
         {detailItem && (
           <div className="space-y-4 max-h-[min(74vh,660px)] overflow-y-auto pr-1 -mr-1">
             <div className="grid grid-cols-2 gap-3 text-sm">
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase">Judul</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase">{t('proyek:approveSpk.detail.jobTitle')}</p>
                 <p className="font-semibold text-black">{detailItem.judulPekerjaan}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase">Mandor</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase">{t('proyek:approveSpk.detail.mandor')}</p>
                 <p className="font-semibold text-black">{detailItem.mandor.username}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase">Nilai Kontrak</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase">{t('proyek:approveSpk.detail.contractValue')}</p>
                 <p className="font-bold text-blue-700">{formatRupiah(detailItem.nilaiKontrak)}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase">Tanggal SPK</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase">{t('proyek:approveSpk.detail.spkDate')}</p>
                 <p className="font-semibold text-black">{formatDate(detailItem.tanggalSpk)}</p>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase">Status</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase">{t('proyek:approveSpk.detail.status')}</p>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold uppercase bg-amber-100 text-amber-800 rounded">
-                  <Clock size={10} /> Menunggu Persetujuan
+                  <Clock size={10} /> {t('proyek:approveSpk.detail.pendingStatus')}
                 </span>
               </div>
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase">Diajukan Oleh</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase">{t('proyek:approveSpk.detail.submittedBy')}</p>
                 <p className="font-semibold text-black">
                   {detailItem.diajukanOleh?.username ?? '-'}
                 </p>
@@ -393,11 +397,18 @@ const ApproveSpk = () => {
             </div>
 
             {detailItem.jenis === 'RUMAH' && detailItem.kavlingItems.length > 0 && (
-              <CollapsibleDetailSection title={`Kavling (${detailItem.kavlingItems.length})`} defaultOpen>
+              <CollapsibleDetailSection
+                title={t('proyek:approveSpk.detail.kavlingsTitle', { count: detailItem.kavlingItems.length })}
+                defaultOpen
+              >
                 <ul className="space-y-1 text-xs">
                   {detailItem.kavlingItems.map((k) => (
                     <li key={k.kavlingId} className="text-slate-700">
-                      Blok {k.blok} · Unit {k.nomorUnit} · {k.customerNama}
+                      {t('proyek:approveSpk.detail.kavlingLine', {
+                        blok: k.blok,
+                        unit: k.nomorUnit,
+                        customer: k.customerNama,
+                      })}
                     </li>
                   ))}
                 </ul>
@@ -405,11 +416,12 @@ const ApproveSpk = () => {
             )}
 
             {detailItem.jenis === 'INFRASTRUKTUR' && (
-              <CollapsibleDetailSection title="Infrastruktur" defaultOpen>
+              <CollapsibleDetailSection title={t('proyek:approveSpk.detail.infraTitle')} defaultOpen>
                 <div className="text-xs space-y-1">
                   {detailItem.zona && (
                     <p>
-                      <span className="font-bold text-slate-500">Zona:</span> {detailItem.zona.nama}
+                      <span className="font-bold text-slate-500">{t('proyek:approveSpk.detail.zonaLabel')}</span>{' '}
+                      {detailItem.zona.nama}
                     </p>
                   )}
                   {detailItem.pekerjaanInfraItems.map((p) => (
@@ -421,7 +433,9 @@ const ApproveSpk = () => {
 
             {detailItem.notesPekerjaan && (
               <div>
-                <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Catatan</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">
+                  {t('proyek:approveSpk.detail.notes')}
+                </p>
                 <p className="text-sm text-slate-700 whitespace-pre-wrap">
                   {detailItem.notesPekerjaan}
                 </p>
@@ -429,7 +443,7 @@ const ApproveSpk = () => {
             )}
 
             {(detailItem.fileSpk || detailItem.fileRab) && (
-              <CollapsibleDetailSection title="Dokumen" defaultOpen>
+              <CollapsibleDetailSection title={t('proyek:approveSpk.detail.documents')} defaultOpen>
                 <div className="flex flex-col gap-2">
                   {detailItem.fileSpk && (
                     <button
@@ -437,13 +451,13 @@ const ApproveSpk = () => {
                       onClick={() =>
                         setPreviewDoc({
                           url: detailItem.fileSpk!,
-                          title: `Dokumen SPK — ${detailItem.noSpk}`,
+                          title: t('proyek:approveSpk.detail.spkDocTitle', { noSpk: detailItem.noSpk }),
                         })
                       }
                       className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:underline cursor-pointer w-fit"
                     >
                       <FileText size={16} />
-                      Lihat Dokumen SPK
+                      {t('proyek:approveSpk.detail.viewSpkDoc')}
                       <ExternalLink size={14} />
                     </button>
                   )}
@@ -453,13 +467,13 @@ const ApproveSpk = () => {
                       onClick={() =>
                         setPreviewDoc({
                           url: detailItem.fileRab!,
-                          title: `Dokumen RAB — ${detailItem.noSpk}`,
+                          title: t('proyek:approveSpk.detail.rabDocTitle', { noSpk: detailItem.noSpk }),
                         })
                       }
                       className="inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:underline cursor-pointer w-fit"
                     >
                       <FileText size={16} />
-                      Lihat Dokumen RAB
+                      {t('proyek:approveSpk.detail.viewRabDoc')}
                       <ExternalLink size={14} />
                     </button>
                   )}

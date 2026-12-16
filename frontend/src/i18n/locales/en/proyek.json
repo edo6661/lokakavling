@@ -355,6 +355,26 @@
       "contractValue": "Contract Value",
       "submittedAt": "Submitted",
       "submittedBy": "By"
+    },
+    "detail": {
+      "titlePrefix": "SPK Details",
+      "jobTitle": "Title",
+      "mandor": "Foreman",
+      "contractValue": "Contract Value",
+      "spkDate": "SPK Date",
+      "status": "Status",
+      "pendingStatus": "Pending Approval",
+      "submittedBy": "Submitted By",
+      "kavlingsTitle": "Plots ({{count}})",
+      "kavlingLine": "Block {{blok}} · Unit {{unit}} · {{customer}}",
+      "infraTitle": "Infrastructure",
+      "zonaLabel": "Zone:",
+      "notes": "Notes",
+      "documents": "Documents",
+      "spkDocTitle": "SPK Document — {{noSpk}}",
+      "rabDocTitle": "RAB Document — {{noSpk}}",
+      "viewSpkDoc": "View SPK Document",
+      "viewRabDoc": "View RAB Document"
     }
   },
   "approveKasbon": {

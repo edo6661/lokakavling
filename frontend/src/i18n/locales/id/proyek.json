@@ -355,6 +355,26 @@
       "contractValue": "Nilai Kontrak",
       "submittedAt": "Diajukan",
       "submittedBy": "Oleh"
+    },
+    "detail": {
+      "titlePrefix": "Detail SPK",
+      "jobTitle": "Judul",
+      "mandor": "Mandor",
+      "contractValue": "Nilai Kontrak",
+      "spkDate": "Tanggal SPK",
+      "status": "Status",
+      "pendingStatus": "Menunggu Persetujuan",
+      "submittedBy": "Diajukan Oleh",
+      "kavlingsTitle": "Kavling ({{count}})",
+      "kavlingLine": "Blok {{blok}} · Unit {{unit}} · {{customer}}",
+      "infraTitle": "Infrastruktur",
+      "zonaLabel": "Zona:",
+      "notes": "Catatan",
+      "documents": "Dokumen",
+      "spkDocTitle": "Dokumen SPK — {{noSpk}}",
+      "rabDocTitle": "Dokumen RAB — {{noSpk}}",
+      "viewSpkDoc": "Lihat Dokumen SPK",
+      "viewRabDoc": "Lihat Dokumen RAB"
     }
   },
   "approveKasbon": {

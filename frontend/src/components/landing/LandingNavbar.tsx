@@ -21,6 +21,7 @@ export function LandingNavbar() {
   const portalContainerRef = useRef<HTMLDivElement>(null);
   const portalTriggerRef = useRef<HTMLButtonElement>(null);
   const hoverCloseTimeoutRef = useRef<number | null>(null);
+  const hoverOpenedAtRef = useRef(0);
 
   const navLinks = [
     { href: '#katalog', label: t('nav.catalog') },
@@ -104,11 +105,17 @@ export function LandingNavbar() {
       window.clearTimeout(hoverCloseTimeoutRef.current);
       hoverCloseTimeoutRef.current = null;
     }
-    setPortalMenuOpen(true);
+    setPortalMenuOpen((prev) => {
+      if (!prev) {
+        hoverOpenedAtRef.current = Date.now();
+      }
+      return true;
+    });
   };
 
   const closePortalOnLeave = (pointerType: string) => {
     if (pointerType === 'touch') return;
+    hoverOpenedAtRef.current = 0;
     if (hoverCloseTimeoutRef.current !== null) {
       window.clearTimeout(hoverCloseTimeoutRef.current);
     }
@@ -170,7 +177,15 @@ export function LandingNavbar() {
               type="button"
               aria-expanded={portalMenuOpen}
               aria-controls={portalMenuId}
-              onClick={() => setPortalMenuOpen((prev) => !prev)}
+              onClick={() => {
+                if (Date.now() - hoverOpenedAtRef.current < 400) {
+                  hoverOpenedAtRef.current = 0;
+                  setPortalMenuOpen(true);
+                  return;
+                }
+                hoverOpenedAtRef.current = 0;
+                setPortalMenuOpen((prev) => !prev);
+              }}
               className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
             >
               <span>{t('nav.portalDropdown')}</span>
