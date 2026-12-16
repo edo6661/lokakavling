@@ -1,6 +1,7 @@
 // Lokasi: src/pages/Public/AgentRegisterSuccess.tsx
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Printer, CheckCircle2, ArrowRight } from 'lucide-react';
+import { AuthPageHeader } from '../../components/auth/AuthPageHeader';
 
 const AgentRegisterSuccess = () => {
   const location = useLocation();
@@ -12,7 +13,11 @@ const AgentRegisterSuccess = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 font-sans print:bg-white print:py-0">
+    <div className="min-h-dvh bg-[#F6F4EF] print:bg-white print:py-0">
+      <div className="print:hidden">
+        <AuthPageHeader />
+      </div>
+      <div className="py-10 px-4 print:py-0">
 
       {/* Mengurangi padding cetak agar tersedia lebih banyak ruang vertikal */}
       <style>
@@ -129,6 +134,7 @@ const AgentRegisterSuccess = () => {
           </div>
 
         </div>
+      </div>
       </div>
     </div>
   );

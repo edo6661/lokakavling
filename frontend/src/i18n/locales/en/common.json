@@ -110,6 +110,18 @@
     "reload": "Reload Page",
     "backHome": "Back to Home"
   },
+  "accessDenied": {
+    "title": "Access Denied",
+    "rolesOnly": "Sorry, this page is only accessible to: {{roles}}.",
+    "noModulePermission": "Sorry, your role does not have permission to view the {{module}} module.",
+    "backToDashboard": "Back to Dashboard"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page Not Found",
+    "description": "Sorry, the page or route you are looking for is unavailable or has been moved.",
+    "backHome": "Back to Home"
+  },
   "toast": {
     "close": "Dismiss notification"
   },

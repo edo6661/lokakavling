@@ -1,21 +1,26 @@
 import { Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { getRoleRedirectPath } from '../../constants/demoAccounts';
-
-const NAV_LINKS = [
-  { href: '#fitur', label: 'Fitur' },
-  { href: '#portal', label: 'Portal & Role' },
-  { href: '#tech-stack', label: 'Tech Stack' },
-] as const;
+import BrandLogo from '../shared/BrandLogo';
+import LanguageSwitcher from '../shared/LanguageSwitcher';
 
 export function LandingNavbar() {
+  const { t } = useTranslation('landing');
   const { isAuthenticated, user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const drawerId = useId();
   const drawerRef = useRef<HTMLDialogElement>(null);
   const pressedOutsideRef = useRef(false);
+
+  const navLinks = [
+    { href: '#katalog', label: t('nav.catalog') },
+    { href: '#fitur', label: t('nav.features') },
+    { href: '#portal', label: t('nav.portals') },
+    { href: '#tech-stack', label: t('nav.techStack') },
+  ];
 
   useEffect(() => {
     const dialog = drawerRef.current;
@@ -39,80 +44,71 @@ export function LandingNavbar() {
   const authenticatedHome = getRoleRedirectPath(user?.role, '/dashboard');
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex shrink-0 items-center gap-3">
+    <header className="sticky top-0 z-30 border-b border-[#E2DDD3] bg-[#F6F4EF]/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <div className="flex shrink-0 items-center gap-2.5">
           <button
             type="button"
-            aria-label="Buka menu navigasi"
+            aria-label={t('nav.openMenu')}
             aria-expanded={mobileMenuOpen}
             aria-controls={drawerId}
             onClick={() => setMobileMenuOpen(true)}
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 lg:hidden cursor-pointer"
+            className="inline-flex size-9 items-center justify-center rounded-[10px] border border-[#E2DDD3] bg-white text-[#16221F] transition-colors hover:bg-[#EFECE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D] lg:hidden cursor-pointer"
           >
             <Menu className="size-4" aria-hidden="true" />
           </button>
 
           <Link
             to="/"
-            className="flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+            className="inline-flex items-center rounded-[10px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
           >
-            <span className="flex size-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold tracking-tight text-white shadow-sm">
-              LK
-            </span>
-            <span className="text-base font-bold tracking-tight text-slate-900">
-              LokaKavling
-            </span>
+            <BrandLogo variant="full" size="sm" />
           </Link>
         </div>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-7 lg:flex">
-          {NAV_LINKS.map((item) => (
+        <nav aria-label={t('nav.mainNav')} className="hidden items-center gap-6 lg:flex">
+          {navLinks.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+              className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
             >
               {item.label}
             </a>
           ))}
           <Link
             to="/customer-login"
-            className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+            className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
           >
-            Portal Customer
+            {t('nav.customerPortal')}
           </Link>
           <Link
             to="/agent-login"
-            className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+            className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
           >
-            Portal Agent
+            {t('nav.agentPortal')}
           </Link>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          <div className="hidden sm:block">
+            <LanguageSwitcher size="sm" />
+          </div>
+
           {isAuthenticated ? (
             <Link
               to={authenticatedHome}
-              className="inline-flex h-9 items-center justify-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+              className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#14332D] px-4 text-sm font-semibold text-[#F6F4EF] transition-colors hover:bg-[#1D473F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
             >
-              Buka Dashboard
+              {t('nav.openDashboard')}
             </Link>
           ) : (
-            <>
-              <Link
-                to="/login"
-                className="hidden h-9 items-center justify-center rounded-lg px-3.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950 sm:inline-flex"
-              >
-                Masuk
-              </Link>
-              <Link
-                to="/login"
-                className="inline-flex h-9 items-center justify-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
-              >
-                Coba Demo
-              </Link>
-            </>
+            <Link
+              to="/login"
+              className="inline-flex h-9 items-center justify-center rounded-[10px] bg-[#14332D] px-4 text-sm font-semibold text-[#F6F4EF] transition-colors hover:bg-[#1D473F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
+            >
+              {t('nav.tryDemo')}
+            </Link>
           )}
         </div>
       </div>
@@ -120,7 +116,7 @@ export function LandingNavbar() {
       <dialog
         id={drawerId}
         ref={drawerRef}
-        aria-label="Menu navigasi mobile"
+        aria-label={t('nav.mobileNav')}
         onPointerDown={(event) => {
           const el = drawerRef.current;
           if (!el) return;
@@ -145,34 +141,29 @@ export function LandingNavbar() {
           }
           pressedOutsideRef.current = false;
         }}
-        className="m-0 h-dvh max-h-dvh w-72 max-w-[85vw] border-r border-slate-200 bg-white p-0 text-slate-900 backdrop:bg-slate-900/40"
+        className="m-0 h-dvh max-h-dvh w-72 max-w-[85vw] border-r border-[#E2DDD3] bg-[#F6F4EF] p-0 text-[#16221F] backdrop:bg-[#14332D]/40"
       >
         <div className="flex h-full flex-col justify-between p-5">
           <div>
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-slate-900 text-xs font-bold text-white">
-                  LK
-                </span>
-                <span className="text-base font-bold text-slate-900">LokaKavling</span>
-              </div>
+            <div className="flex items-center justify-between border-b border-[#E2DDD3] pb-4">
+              <BrandLogo variant="full" size="sm" />
               <button
                 type="button"
-                aria-label="Tutup menu"
+                aria-label={t('nav.closeMenu')}
                 onClick={closeDrawer}
-                className="inline-flex size-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                className="inline-flex size-8 items-center justify-center rounded-[10px] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] cursor-pointer"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
             </div>
 
-            <nav aria-label="Menu mobile" className="mt-4 flex flex-col gap-1">
-              {NAV_LINKS.map((item) => (
+            <nav aria-label={t('nav.mobileNav')} className="mt-5 flex flex-col gap-1">
+              {navLinks.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   onClick={closeDrawer}
-                  className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+                  className="rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#16221F] hover:bg-[#EFECE5]"
                 >
                   {item.label}
                 </a>
@@ -180,27 +171,32 @@ export function LandingNavbar() {
               <Link
                 to="/customer-login"
                 onClick={closeDrawer}
-                className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+                className="rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#16221F] hover:bg-[#EFECE5]"
               >
-                Portal Customer
+                {t('nav.customerPortal')}
               </Link>
               <Link
                 to="/agent-login"
                 onClick={closeDrawer}
-                className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-950"
+                className="rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#16221F] hover:bg-[#EFECE5]"
               >
-                Portal Agent
+                {t('nav.agentPortal')}
               </Link>
             </nav>
+
+            <div className="mt-5 border-t border-[#E2DDD3] pt-4">
+              <p className="mb-2 text-xs font-semibold text-[#52605C]">{t('nav.language')}</p>
+              <LanguageSwitcher size="md" />
+            </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-4">
+          <div className="border-t border-[#E2DDD3] pt-4">
             <Link
               to={isAuthenticated ? authenticatedHome : '/login'}
               onClick={closeDrawer}
-              className="flex h-11 w-full items-center justify-center rounded-lg bg-slate-900 px-4 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+              className="flex h-10 w-full items-center justify-center rounded-[10px] bg-[#14332D] text-sm font-semibold text-[#F6F4EF] hover:bg-[#1D473F]"
             >
-              {isAuthenticated ? 'Buka Dashboard' : 'Masuk ke Demo'}
+              {isAuthenticated ? t('nav.openDashboard') : t('nav.tryDemo')}
             </Link>
           </div>
         </div>

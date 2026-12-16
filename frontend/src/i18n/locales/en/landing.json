@@ -1,12 +1,197 @@
 {
   "brand": "LokaKavling",
+  "nav": {
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "mainNav": "Main navigation",
+    "mobileNav": "Mobile navigation menu",
+    "catalog": "Unit Catalog",
+    "features": "Features",
+    "portals": "Portals & Roles",
+    "techStack": "Tech Stack",
+    "customerPortal": "Customer Portal",
+    "agentPortal": "Agent Portal",
+    "openDashboard": "Open Dashboard",
+    "login": "Sign In",
+    "tryDemo": "Try Demo",
+    "language": "Language"
+  },
   "hero": {
-    "title": "Integrated Property, Plot & Construction Management System",
-    "subtitle": "Manage unit sales, mortgage administration, construction progress, and financial reporting in one platform."
+    "badge": "PT Loka Properti Nusantara • Portfolio Demo",
+    "title": "Integrated Property, Plot & Construction Management Platform",
+    "subtitle": "Manage unit sales, work orders & field cash advances, payment approvals, tax compliance, agent commissions, and customer transparency portals in one unified system.",
+    "primaryCta": "Sign In & Try Demo",
+    "primaryCtaAuth": "Open Dashboard",
+    "secondaryCta": "Customer Portal",
+    "assurance": "9 ready-to-use demo accounts (1-click login) with RBAC isolation & audit trail.",
+    "tabsLabel": "LokaKavling module preview",
+    "tabs": {
+      "penjualan": "Plots & Sales",
+      "proyek": "Projects & SPK",
+      "finance": "Finance & Tax"
+    },
+    "preview": {
+      "penjualan": {
+        "heading": "LokaKavling Residence — Block A-01",
+        "badge": "KPR Akad",
+        "customerLabel": "Customer",
+        "customerValue": "Budi Hartono",
+        "typeLabel": "Unit Type",
+        "typeValue": "Ansara 36/60",
+        "priceLabel": "Sale Price",
+        "paidLabel": "Paid Amount",
+        "progressLabel": "Admin Progress",
+        "progressValue": "85% — Bank Verification",
+        "note": "Directly connected to customer billing & QR verification for SPR documents."
+      },
+      "proyek": {
+        "heading": "House SPK — Block A-01 & A-02",
+        "badge": "100% Progress",
+        "contractorLabel": "Supervisor",
+        "contractorValue": "Field Foreman Team",
+        "valueLabel": "SPK Contract Value",
+        "terminLabel": "Term Disbursement",
+        "terminValue": "Terms 1–3 Paid",
+        "kasbonLabel": "Cash Advance Status",
+        "kasbonValue": "Supervisor & PM Approved",
+        "note": "Field progress photos are verified sequentially from Foreman to Supervisor."
+      },
+      "finance": {
+        "heading": "Reconciliation & Tax — LokaKavling Residence",
+        "badge": "WIB Unified",
+        "cashInLabel": "Verified Revenue",
+        "pphLabel": "Final PPh Billing",
+        "pphValue": "Recorded & Ready to Pay",
+        "feeLabel": "Agent Fee Payouts",
+        "feeValue": "Synced to Financial Report",
+        "auditLabel": "Audit Trail",
+        "auditValue": "Before / After Diff Active",
+        "note": "All dashboard KPIs, sales reports, and financial ledgers stay reconciled."
+      }
+    }
+  },
+  "catalog": {
+    "title": "Plot Catalog & Site Plan Preview",
+    "subtitle": "Inspect live unit availability across LokaKavling Residence and LokaKavling Gardenia with booking status and building specifications.",
+    "clusterLabel": "Select Cluster",
+    "sitePlanTitle": "Site Plan by Block",
+    "unitsAvailable": "{{count}} units available",
+    "blockLabel": "Block {{block}}",
+    "buildingArea": "BA {{area}} m²",
+    "landArea": "LA {{area}} m²",
+    "startingFrom": "Base Price",
+    "viewAllUnits": "Manage in ERP",
+    "checkPortal": "Customer Portal",
+    "empty": "No unit data available for this cluster yet.",
+    "error": "Unit catalog is currently showing preview data.",
+    "status": {
+      "AVAILABLE": "Available",
+      "BOOKING": "Booked",
+      "TERJUAL": "Sold",
+      "HOLD": "On Hold"
+    },
+    "type": {
+      "PERUMAHAN": "Residential",
+      "RUKO": "Shophouse"
+    }
+  },
+  "features": {
+    "title": "Every Property Developer Workflow in One System",
+    "subtitle": "Designed to align marketing, field engineering, finance, notaries, mortgage banks, and buyers on a single source of truth.",
+    "items": {
+      "kavling": {
+        "title": "Master Plots & Site Plan",
+        "desc": "Manage clusters, blocks, unit types, base pricing, legal documents (PBG, SHM, PBB), and live unit status."
+      },
+      "sales": {
+        "title": "3 Payment Schemes & Swaps",
+        "desc": "Support Cash, Installments, and Mortgage (KPR) with automated billing schedules, unit swaps, and cancellations."
+      },
+      "spk": {
+        "title": "SPK, Cash Advances & Field Progress",
+        "desc": "Issue house & infrastructure work orders, worker cash advances, photo progress verification, and multi-tier approvals."
+      },
+      "finance": {
+        "title": "Payment Approvals & Tax",
+        "desc": "Verify customer transfer proofs, Final PPh billing codes, VAT invoices, SPK term payouts, notary, and KPR bank disbursements."
+      },
+      "agent": {
+        "title": "Agent Portal & Commissions",
+        "desc": "Individual and corporate agent onboarding, digital signatures, sales tracking, and transparent commission payouts."
+      },
+      "audit": {
+        "title": "9 Reports & Audit Trail",
+        "desc": "Executive, sales revenue, project cost, financial reports, and before/after audit diffs with Excel exports."
+      }
+    }
+  },
+  "portals": {
+    "title": "9 Isolated Roles with Enforced RBAC",
+    "subtitle": "Each user only sees the modules and actions authorized for their role, backed by 1-click demo switching for rapid evaluation.",
+    "portalCards": {
+      "internal": {
+        "title": "Internal & Operations Portal",
+        "desc": "For Superadmin, Admin, Finance, Marketing, Foreman, Supervisor, and KPR Bank with 1-click demo switcher.",
+        "cta": "Open Internal Portal"
+      },
+      "customer": {
+        "title": "Customer Portal",
+        "desc": "Homebuyers track payment schedules, upload transfer proofs & ID documents (KTP/KK/NPWP), and monitor construction progress.",
+        "cta": "Open Customer Portal"
+      },
+      "agent": {
+        "title": "Partner Agent Portal",
+        "desc": "Individual and agency sales partners track transactions, onboarding documents, and commission payout history.",
+        "cta": "Open Agent Portal"
+      }
+    },
+    "rolesLabel": "Active System Roles",
+    "roles": {
+      "SUPERADMIN": "Full system access, RBAC & audit log",
+      "ADMIN": "Master data, sales, SPK & PM approvals",
+      "FINANCE": "Payment approvals, tax, SPK & agent payouts",
+      "MARKETING": "Sales pipeline, customers, agents & fees",
+      "MANDOR": "Field progress, cash advances & worker wages",
+      "PENGAWAS": "Field verification & cash advance approvals",
+      "AGENT": "Partner sales entry & commission tracking",
+      "BANK": "KPR document review & bank disbursement",
+      "CUSTOMER": "Payment schedules, proof uploads & progress"
+    }
+  },
+  "tech": {
+    "title": "Modern, Auditable Architecture",
+    "subtitle": "Built with clear layer separation, strict schema validation, and reliable offline-ready local asset storage.",
+    "items": {
+      "frontend": {
+        "title": "Frontend",
+        "value": "React 19, TypeScript, Vite 7, Tailwind CSS v4, TanStack Query v5, React Router v7"
+      },
+      "backend": {
+        "title": "Backend API",
+        "value": "Node.js, Express 5, Clean Architecture, Zod Validation, JWT & RBAC Matrix"
+      },
+      "database": {
+        "title": "Database & Documents",
+        "value": "MySQL 8.0, Prisma ORM, PDFKit / PDF-Lib, ExcelJS, QR Verification"
+      },
+      "realtime": {
+        "title": "Operations & i18n",
+        "value": "Socket.IO Multi-Role Notifications, Asia/Jakarta (WIB), Bilingual ID / EN"
+      }
+    }
   },
   "cta": {
-    "login": "Sign In",
+    "title": "Ready to Explore the Full LokaKavling Workflow?",
+    "subtitle": "Sign in with 1 click as any of the 9 demo roles, or test the buyer and partner agent portals directly.",
+    "login": "Open Demo Login",
     "customerPortal": "Customer Portal",
     "agentPortal": "Agent Portal"
+  },
+  "footer": {
+    "desc": "Integrated property, plot, SPK construction, and financial management system — PT Loka Properti Nusantara (Portfolio Demo).",
+    "copyright": "© {{year}} LokaKavling. All data in this demo is fictional for portfolio purposes.",
+    "pagesHeading": "Sections",
+    "portalsHeading": "Portal Access",
+    "verifySample": "New Agent Registration"
   }
 }

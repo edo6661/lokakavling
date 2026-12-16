@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { sendResponse } from "../../utils/response.js";
+import { prisma } from "../../infrastructure/database/prisma.js";
 import type { TypedRequest } from "../../types/request.js";
 import type {
   CreatePerumahanUseCase,
@@ -15,6 +16,23 @@ import type {
 } from "../../validations/perumahanSchema.js";
 import { getPerumahanPaginatedSchema } from "../../validations/perumahanSchema.js";
 import type { PerumahanFilterDTO } from "../../domain/dtos/PerumahanDTO.js";
+
+const resolveKavlingImageUrl = (namaTipe: string | null, jenisKavling: string): string => {
+  const tipe = (namaTipe ?? "").toLowerCase();
+  if (tipe.includes("ansara")) return "/uploads/seed/public/kavling-ansara-36.jpg";
+  if (tipe.includes("asvara")) return "/uploads/seed/public/kavling-asvara-48.jpg";
+  if (tipe.includes("adara")) return "/uploads/seed/public/kavling-adara-52.jpg";
+  if (tipe.includes("aruna")) return "/uploads/seed/public/kavling-aruna-73.jpg";
+  if (tipe.includes("ruko gardenia")) return "/uploads/seed/public/kavling-ruko-gardenia.jpg";
+  if (tipe.includes("ruko")) return "/uploads/seed/public/kavling-ruko-90.jpg";
+  if (tipe.includes("gardenia 45")) return "/uploads/seed/public/kavling-gardenia-45.jpg";
+  if (tipe.includes("gardenia 60") || tipe.includes("gardenia")) {
+    return "/uploads/seed/public/kavling-gardenia-60.jpg";
+  }
+  return jenisKavling === "RUKO"
+    ? "/uploads/seed/public/kavling-ruko-90.jpg"
+    : "/uploads/seed/public/kavling-adara-52.jpg";
+};
 
 export class PerumahanController {
   constructor(
@@ -89,5 +107,57 @@ export class PerumahanController {
     const id = parseInt(req.params.id, 10);
     await this.deleteUseCase.execute(id);
     sendResponse(res, StatusCodes.OK, "Perumahan berhasil dihapus");
+  };
+
+  getCatalog = async (_req: Request, res: Response): Promise<void> => {
+    const clusters = await prisma.perumahan.findMany({
+      orderBy: { id: "asc" },
+      select: {
+        id: true,
+        nama: true,
+        alamat: true,
+        logo: true,
+        kavlings: {
+          orderBy: [{ blok: "asc" }, { nomorUnit: "asc" }],
+          select: {
+            id: true,
+            blok: true,
+            nomorUnit: true,
+            status: true,
+            luasBangunan: true,
+            luasTanah: true,
+            namaTipe: true,
+            hargaDasar: true,
+            jenisKavling: true,
+          },
+        },
+      },
+    });
+
+    const data = clusters.map((cluster) => ({
+      id: cluster.id,
+      nama: cluster.nama,
+      alamat: cluster.alamat,
+      logo: cluster.logo,
+      kavlings: cluster.kavlings.map((k) => ({
+        id: k.id,
+        blok: k.blok,
+        nomorUnit: k.nomorUnit,
+        status: k.status,
+        luasBangunan: Number(k.luasBangunan),
+        luasTanah: Number(k.luasTanah),
+        namaTipe: k.namaTipe,
+        hargaDasar: Number(k.hargaDasar),
+        jenisKavling: k.jenisKavling,
+        imageUrl: resolveKavlingImageUrl(k.namaTipe, k.jenisKavling),
+      })),
+    }));
+
+    sendResponse(
+      res,
+      StatusCodes.OK,
+      "Katalog perumahan & kavling berhasil diambil",
+      data,
+    );
   };
 }

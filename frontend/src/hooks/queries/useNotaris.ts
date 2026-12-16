@@ -1,4 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../../context/AuthContext";
+import { canReadResource } from "../../utils/permissions";
 import {
   notarisService,
   type CreateNotarisDTO,
@@ -8,10 +10,15 @@ export const NOTARIS_KEYS = {
   all: ["notaris"] as const,
 };
 
-export const useGetNotaris = () => {
+export const useGetNotaris = (options?: { enabled?: boolean }) => {
+  const { user } = useAuth();
+  const hasPermission = canReadResource(user, "NOTARIS");
+  const enabled = options?.enabled ?? hasPermission;
+
   return useQuery({
     queryKey: NOTARIS_KEYS.all,
     queryFn: notarisService.getAll,
+    enabled,
   });
 };
 

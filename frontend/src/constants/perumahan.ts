@@ -1,4 +1,4 @@
-export const DEFAULT_PERUMAHAN_NAME = 'LokaKavling';
+export const DEFAULT_PERUMAHAN_NAME = 'LokaKavling Residence';
 
 export function resolveDefaultPerumahanId(
   list: { id: string | number; nama: string }[],

@@ -1,5 +1,7 @@
 // src/hooks/queries/useBankRekening.ts
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "../../context/AuthContext";
+import { canReadResource } from "../../utils/permissions";
 import {
   bankRekeningService,
   type CreateBankRekeningPtDTO,
@@ -9,10 +11,19 @@ export const BANK_KEYS = {
   all: ["bank-rekenings"] as const,
 };
 
-export const useGetBankRekening = () => {
+const BANK_REKENING_READ_RESOURCES = ["BANK", "SPK", "PENJUALAN", "KAVLING"] as const;
+
+export const useGetBankRekening = (options?: { enabled?: boolean }) => {
+  const { user } = useAuth();
+  const hasPermission = BANK_REKENING_READ_RESOURCES.some((res) =>
+    canReadResource(user, res),
+  );
+  const enabled = options?.enabled ?? hasPermission;
+
   return useQuery({
     queryKey: BANK_KEYS.all,
     queryFn: bankRekeningService.getAll,
+    enabled,
   });
 };
 

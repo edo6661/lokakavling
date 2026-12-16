@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import PageLoader from './pages/PageLoader';
 import RootLayout from './components/layouts/RootLayout';
 import { useAuth } from './context/AuthContext';
+import { SESSION_EXPIRED_KEY } from './lib/axios';
 import { AuthProvider } from './providers/AuthProvider';
 import { QueryProvider } from './providers/QueryProvider';
 import PermissionGuard from './components/layouts/PermissionGuard';
@@ -74,7 +75,17 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
 
-  if (!isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
+  if (!isAuthenticated) {
+    let expiredRole: string | null = null;
+    try {
+      expiredRole = sessionStorage.getItem(SESSION_EXPIRED_KEY);
+    } catch {
+      // Ignore sessionStorage errors
+    }
+    if (expiredRole === 'AGENT') return <Navigate to="/agent-login" replace />;
+    if (expiredRole === 'CUSTOMER') return <Navigate to="/customer-login" replace />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
   if (user?.role === 'CUSTOMER') return <Navigate to="/portal" replace />;
   if (user?.role === 'AGENT' && (location.pathname === '/' || location.pathname === '/dashboard')) {
     return <Navigate to="/management/manajemen-transaksi" replace />;
@@ -156,7 +167,7 @@ const App = () => {
                 <Route path="management/role-permission" element={<PermissionGuard resource="ROLE_PERMISSION"><RolePermission /></PermissionGuard>} />
                 <Route path="management/audit-log" element={<PermissionGuard resource="AUDIT_LOG"><AuditLog /></PermissionGuard>} />
                 <Route path="customer/administrasi" element={<AdministrasiProgressGuard><AdministrasiProgress /></AdministrasiProgressGuard>} />
-                <Route path="/customer-detail/:id" element={
+                <Route path="customer-detail/:id" element={
                   <PermissionGuard resource="CUSTOMER_DETAIL">
                     <CustomerDetail />
                   </PermissionGuard>

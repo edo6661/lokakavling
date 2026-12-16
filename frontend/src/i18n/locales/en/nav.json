@@ -1,6 +1,7 @@
 {
   "sidebar": {
     "dashboard": "Dashboard",
+    "sales": "Sales",
     "management": "Management",
     "manajemenTransaksi": "Transaction Management",
     "penjualan": "Sales",
@@ -17,6 +18,7 @@
     "customerKavling": "Customer Plots",
     "customerTagihan": "Customer Billing",
     "marketing": "Marketing",
+    "agents": "Agents",
     "agentPribadi": "Individual Agents",
     "agentPerusahaan": "Corporate Agents",
     "feeAgent": "Agent Fees",
@@ -29,9 +31,13 @@
     "bayarKpr": "KPR Bank Payments",
     "proyek": "Projects",
     "spk": "Work Orders (SPK)",
+    "spkRumah": "House SPK",
+    "spkInfra": "Infrastructure SPK",
+    "approve": "Approvals",
     "approveSpk": "SPK Approvals",
     "approveKasbon": "Cash Advance Approvals",
     "approveKasbonAdmin": "Cash Advance Approvals (Admin)",
+    "pembayaran": "Payments",
     "tukang": "Workers",
     "upahTukang": "Worker Wages",
     "progressProyek": "Project Progress",
@@ -45,8 +51,16 @@
     "laporanBiayaProyek": "Project Cost Report",
     "laporanKeuangan": "Financial Report",
     "laporanMarketing": "Marketing Report",
-    "profile": "My Profile",
-    "logout": "Sign Out"
+    "profile": "Agent Profile",
+    "logout": "Sign Out",
+    "logoutTitle": "Sign out of system",
+    "internalSystem": "Internal System",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "closeSidebar": "Close sidebar",
+    "openMenu": "Open navigation menu",
+    "selectCluster": "Select housing cluster",
+    "myProfile": "My profile"
   },
   "titles": {
     "landing": "LokaKavling — Property, Plot & Construction Management System",
@@ -103,8 +117,17 @@
   "notifications": {
     "title": "Notifications",
     "empty": "No notifications yet",
+    "emptySubtitle": "Cross-role activity updates will appear here.",
+    "loading": "Loading notifications...",
+    "allRead": "All caught up",
     "markAllRead": "Mark all as read",
     "unreadCount_one": "{{count}} unread",
-    "unreadCount_other": "{{count}} unread"
+    "unreadCount_other": "{{count}} unread",
+    "ariaLabel": "Notifications",
+    "ariaLabelUnread": "Notifications, {{count}} unread",
+    "justNow": "Just now",
+    "minutesAgo": "{{count}}m ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago"
   }
 }

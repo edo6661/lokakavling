@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { LandingNavbar } from '../../components/landing/LandingNavbar';
 import { HeroSection } from '../../components/landing/HeroSection';
+import { CatalogSection } from '../../components/landing/CatalogSection';
 import { FeaturesSection } from '../../components/landing/FeaturesSection';
 import { PortalsAndRolesSection } from '../../components/landing/PortalsAndRolesSection';
 import { TechStackSection } from '../../components/landing/TechStackSection';
@@ -8,15 +8,12 @@ import { DemoCtaSection } from '../../components/landing/DemoCtaSection';
 import { LandingFooter } from '../../components/landing/LandingFooter';
 
 const LandingPage = () => {
-  useEffect(() => {
-    document.title = 'LokaKavling — Sistem Manajemen Properti, Kavling & Konstruksi';
-  }, []);
-
   return (
-    <div className="min-h-dvh bg-white text-slate-900 selection:bg-slate-900 selection:text-white">
+    <div className="min-h-dvh bg-[#F6F4EF] text-[#16221F]">
       <LandingNavbar />
       <main>
         <HeroSection />
+        <CatalogSection />
         <FeaturesSection />
         <PortalsAndRolesSection />
         <TechStackSection />

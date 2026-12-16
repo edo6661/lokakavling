@@ -22,6 +22,8 @@ export const createPerumahanRoutes = (
     controller.getPaginated,
   );
 
+  router.get("/catalog", controller.getCatalog);
+
   router.use(authenticate);
 
   router.post(

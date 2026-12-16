@@ -110,6 +110,18 @@
     "reload": "Muat Ulang Halaman",
     "backHome": "Kembali ke Beranda"
   },
+  "accessDenied": {
+    "title": "Akses Ditolak",
+    "rolesOnly": "Maaf, halaman ini hanya dapat diakses oleh peran: {{roles}}.",
+    "noModulePermission": "Maaf, peran Anda tidak memiliki izin untuk melihat modul {{module}}.",
+    "backToDashboard": "Kembali ke Dashboard"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Halaman Tidak Ditemukan",
+    "description": "Maaf, halaman atau rute yang Anda tuju tidak tersedia atau telah dipindahkan.",
+    "backHome": "Kembali ke Beranda"
+  },
   "toast": {
     "close": "Tutup notifikasi"
   },

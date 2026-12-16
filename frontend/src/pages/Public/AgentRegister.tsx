@@ -1,8 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import Input from '../../components/shared/Input';
 import Select from '../../components/shared/Select';
 import Modal from '../../components/shared/Modal';
+import { AuthPageHeader } from '../../components/auth/AuthPageHeader';
 import { UserPlus, Info } from 'lucide-react';
 import { authService, type RegisterAgentPayload } from '../../services/auth.service';
 import SignatureCanvas from 'react-signature-canvas';
@@ -11,6 +13,7 @@ import { handleApiError } from '../../utils/errorHandler';
 import { getNikValidationError, sanitizeNikInput } from '../../utils/nik';
 
 const AgentRegister = () => {
+  const { t } = useTranslation('auth');
   const [formData, setFormData] = useState<RegisterAgentPayload>({
     nik: '',
     nama: '',
@@ -94,7 +97,7 @@ const AgentRegister = () => {
         replace: true
       });
 
-    } catch (err: any) {
+    } catch (err: unknown) {
       // ✅ KODE YANG DIUBAH: Menggunakan helper standar untuk mapping validasi field
       const { message, errors: backendErrors } = handleApiError(err);
 
@@ -131,14 +134,21 @@ const AgentRegister = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-blue-50 p-4 font-sans py-12">
-      <div className="max-w-xl w-full bg-white rounded-2xl shadow-xl border border-blue-100 p-8">
+    <div className="min-h-dvh flex flex-col bg-[#F6F4EF] text-[#16221F]">
+      <AuthPageHeader />
+      <main className="flex-1 flex items-center justify-center p-4 py-10">
+      <div className="max-w-xl w-full bg-white rounded-[14px] border border-[#E2DDD3] p-6 sm:p-8">
         <div className="text-center mb-8">
-          <div className="w-14 h-14 bg-blue-600 rounded-2xl mx-auto flex items-center justify-center text-white shadow-lg shadow-blue-600/30 mb-4">
-            <UserPlus size={28} />
+          <div className="w-12 h-12 bg-[#14332D] rounded-[12px] mx-auto flex items-center justify-center text-[#F6F4EF] mb-4">
+            <UserPlus size={24} aria-hidden="true" />
           </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Daftar Agent Marketing</h1>
-          <p className="text-sm text-slate-500 mt-2 font-medium">Lengkapi data diri Anda untuk bergabung sebagai Agent</p>
+          <h1
+            className="text-2xl font-bold text-[#16221F] tracking-[-0.025em]"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            {t('agentRegister.title')}
+          </h1>
+          <p className="text-sm text-[#52605C] mt-1.5">{t('agentRegister.subtitle')}</p>
         </div>
 
         <form onSubmit={handleRegister} className="space-y-4">
@@ -285,15 +295,24 @@ const AgentRegister = () => {
             </div>
           </div>
 
-          <button type="submit" disabled={isLoading} className="w-full bg-blue-600 text-white font-bold text-sm py-3.5 rounded-xl hover:bg-blue-700 transition-all shadow-md mt-6 disabled:opacity-50 cursor-pointer">
+          <button type="submit" disabled={isLoading} className="w-full bg-[#14332D] text-[#F6F4EF] font-semibold text-sm py-3.5 rounded-[10px] hover:bg-[#1D473F] transition-colors mt-6 disabled:opacity-50 cursor-pointer">
             {isLoading ? 'Memproses Registrasi...' : 'Daftar Sekarang'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-slate-500 mt-6 font-medium">
-          Sudah punya akun? <Link to="/agent-login" className="text-blue-600 hover:underline font-bold">Login di sini</Link>
+        <p className="text-center text-sm text-[#52605C] mt-6 font-medium">
+          {t('agentRegister.alreadyHaveAccount')}{' '}
+          <Link to="/agent-login" className="text-[#14332D] hover:text-[#C87D32] hover:underline font-semibold">
+            {t('agentRegister.loginHere')}
+          </Link>
+        </p>
+        <p className="text-center text-xs text-[#52605C] mt-2">
+          <Link to="/" className="font-semibold text-[#14332D] hover:text-[#C87D32] hover:underline">
+            {t('login.backToLanding')}
+          </Link>
         </p>
       </div>
+      </main>
 
       {/* Modal Surat Pernyataan */}
       <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Detail Persyaratan">

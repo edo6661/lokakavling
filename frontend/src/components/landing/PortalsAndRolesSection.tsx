@@ -1,100 +1,104 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, Briefcase, Building2, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { DEMO_ACCOUNTS } from '../../constants/demoAccounts';
+import { useTranslation } from 'react-i18next';
 
-const PORTAL_CARDS = [
-  {
-    title: 'Workspace Internal',
-    subtitle: 'Super Admin, Admin, Finance, Marketing, Mandor, Pengawas & Bank',
-    description:
-      'Akses penuh ke dashboard analitik, manajemen kavling, approval pembayaran, SPK proyek, serta 1-Click Demo Quick Switcher.',
-    to: '/login',
-    cta: 'Masuk ke /login',
-  },
-  {
-    title: 'Portal Customer',
-    subtitle: 'Khusus Pembeli Unit Perumahan',
-    description:
-      'Pembeli login menggunakan No. Handphone & NIK untuk memantau status unit, jadwal tagihan, riwayat pembayaran, dan progres konstruksi.',
-    to: '/customer-login',
-    cta: 'Masuk ke /customer-login',
-  },
-  {
-    title: 'Portal Agent',
-    subtitle: 'Agen Pemasaran Pribadi & Perusahaan',
-    description:
-      'Agen dapat login atau mendaftar mandiri untuk mencatat transaksi penjualan, memantau status berkas, dan melihat riwayat komisi.',
-    to: '/agent-login',
-    cta: 'Masuk ke /agent-login',
-  },
+const ROLE_CODES = [
+  'SUPERADMIN',
+  'ADMIN',
+  'FINANCE',
+  'MARKETING',
+  'MANDOR',
+  'PENGAWAS',
+  'AGENT',
+  'BANK',
+  'CUSTOMER',
 ] as const;
 
 export function PortalsAndRolesSection() {
+  const { t } = useTranslation('landing');
+
+  const portals = [
+    {
+      key: 'internal',
+      to: '/login',
+      icon: ShieldCheck,
+    },
+    {
+      key: 'customer',
+      to: '/customer-login',
+      icon: Building2,
+    },
+    {
+      key: 'agent',
+      to: '/agent-login',
+      icon: Briefcase,
+    },
+  ] as const;
+
   return (
-    <section id="portal" className="scroll-mt-16 border-b border-slate-200 bg-white">
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.35fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              Multi-Portal &amp; RBAC
-            </p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-              9 Role Terisolasi dengan Portal Khusus
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-slate-600">
-              Setiap pengguna hanya melihat modul dan aksi yang sesuai perannya—mulai dari pengendalian
-              sistem di tingkat Super Admin hingga transparansi progres bagi Customer.
-            </p>
+    <section id="portal" className="border-b border-[#E2DDD3] bg-white py-16 sm:py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl">
+          <h2
+            className="text-2xl font-bold tracking-[-0.025em] text-[#16221F] sm:text-3xl"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            {t('portals.title')}
+          </h2>
+          <p className="mt-3 text-base leading-relaxed text-[#52605C]">
+            {t('portals.subtitle')}
+          </p>
+        </div>
 
-            <div className="mt-8 space-y-4">
-              {PORTAL_CARDS.map((portal) => (
-                <div
-                  key={portal.title}
-                  className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition-colors hover:border-slate-300"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-base font-bold text-slate-900">{portal.title}</h3>
-                      <p className="text-xs font-medium text-blue-700">{portal.subtitle}</p>
-                    </div>
-                    <Link
-                      to={portal.to}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm ring-1 ring-slate-200 transition-colors hover:bg-slate-900 hover:text-white"
-                    >
-                      {portal.cta}
-                      <ArrowUpRight className="size-3.5" aria-hidden="true" />
-                    </Link>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{portal.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {portals.map(({ key, to, icon: Icon }) => (
+            <div
+              key={key}
+              className="flex flex-col justify-between rounded-[14px] border border-[#E2DDD3] bg-[#F6F4EF] p-6"
+            >
               <div>
-                <h3 className="text-base font-bold text-slate-900">Matriks Role Demo</h3>
-                <p className="text-xs text-slate-500">
-                  Seluruh role tersedia pada Demo Quick Switcher di halaman login
+                <div className="inline-flex size-10 items-center justify-center rounded-[10px] bg-[#14332D] text-[#F6F4EF]">
+                  <Icon className="size-5" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-lg font-bold text-[#16221F]">
+                  {t(`portals.portalCards.${key}.title`)}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#52605C]">
+                  {t(`portals.portalCards.${key}.desc`)}
                 </p>
               </div>
-              <span className="rounded-full bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white">
-                9 Roles
-              </span>
-            </div>
 
-            <dl className="divide-y divide-slate-100">
-              {DEMO_ACCOUNTS.map((account) => (
-                <div
-                  key={account.id}
-                  className="grid gap-1 py-3.5 sm:grid-cols-[10.5rem_1fr] sm:items-baseline sm:gap-4"
+              <div className="mt-6 pt-4 border-t border-[#E2DDD3]">
+                <Link
+                  to={to}
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14332D] hover:text-[#C87D32]"
                 >
-                  <dt className="text-sm font-semibold text-slate-900">{account.label}</dt>
-                  <dd className="text-sm text-slate-600">{account.scope}</dd>
-                </div>
-              ))}
-            </dl>
+                  {t(`portals.portalCards.${key}.cta`)}
+                  <ArrowRight className="size-4" aria-hidden="true" />
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-10 rounded-[14px] border border-[#E2DDD3] bg-[#F6F4EF] p-6">
+          <p className="text-xs font-bold uppercase tracking-wider text-[#52605C]">
+            {t('portals.rolesLabel')}
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ROLE_CODES.map((role) => (
+              <div
+                key={role}
+                className="flex items-start gap-3 rounded-[10px] border border-[#E2DDD3] bg-white px-3.5 py-3"
+              >
+                <span className="shrink-0 rounded-md bg-[#E6EFEA] px-2 py-0.5 font-mono text-[11px] font-bold text-[#14332D]">
+                  {role}
+                </span>
+                <span className="text-xs leading-relaxed text-[#52605C]">
+                  {t(`portals.roles.${role}`)}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>

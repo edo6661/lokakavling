@@ -1,6 +1,7 @@
 {
   "sidebar": {
     "dashboard": "Dashboard",
+    "sales": "Penjualan",
     "management": "Manajemen",
     "manajemenTransaksi": "Manajemen Transaksi",
     "penjualan": "Penjualan",
@@ -17,6 +18,7 @@
     "customerKavling": "Kavling Customer",
     "customerTagihan": "Tagihan Customer",
     "marketing": "Marketing",
+    "agents": "Agents",
     "agentPribadi": "Agent Pribadi",
     "agentPerusahaan": "Agent Perusahaan",
     "feeAgent": "Fee Agent",
@@ -29,9 +31,13 @@
     "bayarKpr": "Bayar Bank KPR",
     "proyek": "Proyek",
     "spk": "SPK",
+    "spkRumah": "SPK Rumah",
+    "spkInfra": "SPK Infrastruktur",
+    "approve": "Persetujuan",
     "approveSpk": "Persetujuan SPK",
     "approveKasbon": "Persetujuan Kasbon",
     "approveKasbonAdmin": "Persetujuan Kasbon (Admin)",
+    "pembayaran": "Pembayaran",
     "tukang": "Tukang",
     "upahTukang": "Upah Tukang",
     "progressProyek": "Progress Proyek",
@@ -45,8 +51,16 @@
     "laporanBiayaProyek": "Laporan Biaya Proyek",
     "laporanKeuangan": "Laporan Keuangan",
     "laporanMarketing": "Laporan Marketing",
-    "profile": "Profil Saya",
-    "logout": "Keluar"
+    "profile": "Profil Agent",
+    "logout": "Keluar",
+    "logoutTitle": "Keluar Sistem",
+    "internalSystem": "Sistem Internal",
+    "collapseSidebar": "Ciutkan menu samping",
+    "expandSidebar": "Luaskan menu samping",
+    "closeSidebar": "Tutup menu samping",
+    "openMenu": "Buka menu navigasi",
+    "selectCluster": "Pilih cluster perumahan",
+    "myProfile": "Profil saya"
   },
   "titles": {
     "landing": "LokaKavling — Sistem Manajemen Properti, Kavling & Konstruksi",
@@ -103,8 +117,17 @@
   "notifications": {
     "title": "Notifikasi",
     "empty": "Belum ada notifikasi",
+    "emptySubtitle": "Pembaruan aktivitas lintas peran akan muncul di sini.",
+    "loading": "Memuat notifikasi...",
+    "allRead": "Semua sudah dibaca",
     "markAllRead": "Tandai semua dibaca",
     "unreadCount_one": "{{count}} belum dibaca",
-    "unreadCount_other": "{{count}} belum dibaca"
+    "unreadCount_other": "{{count}} belum dibaca",
+    "ariaLabel": "Notifikasi",
+    "ariaLabelUnread": "Notifikasi, {{count}} belum dibaca",
+    "justNow": "Baru saja",
+    "minutesAgo": "{{count}} menit lalu",
+    "hoursAgo": "{{count}} jam lalu",
+    "daysAgo": "{{count}} hari lalu"
   }
 }

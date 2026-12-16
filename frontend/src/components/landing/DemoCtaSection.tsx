@@ -1,39 +1,44 @@
-import { ArrowRight, Users } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { getRoleRedirectPath } from '../../constants/demoAccounts';
+import { useTranslation } from 'react-i18next';
 
 export function DemoCtaSection() {
-  const { isAuthenticated, user } = useAuth();
-  const authenticatedHome = getRoleRedirectPath(user?.role, '/dashboard');
+  const { t } = useTranslation('landing');
 
   return (
-    <section className="bg-slate-950 text-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 md:flex-row md:items-center md:justify-between md:py-20">
+    <section className="bg-[#14332D] py-16 text-[#F6F4EF] sm:py-20">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center">
         <div className="max-w-2xl">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Siap Menjelajahi Simulasi LokaKavling?
+          <h2
+            className="text-2xl font-bold tracking-[-0.025em] text-[#F6F4EF] sm:text-3xl"
+            style={{ fontFamily: 'var(--font-heading)' }}
+          >
+            {t('cta.title')}
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-300">
-            Gunakan panel 1-Click Quick-Login di halaman login untuk mencoba perspektif Super Admin,
-            Finance, Mandor, Pengawas, Marketing, Agent, Bank, hingga Customer secara langsung.
+          <p className="mt-3 text-base leading-relaxed text-[#CBD7D3]">
+            {t('cta.subtitle')}
           </p>
         </div>
 
-        <div className="flex shrink-0 flex-wrap gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
-            to={isAuthenticated ? authenticatedHome : '/login'}
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-semibold text-slate-950 shadow-sm transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            to="/login"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-[#C87D32] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#AE6A26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C38A]"
           >
-            {isAuthenticated ? 'Buka Dashboard' : 'Buka Halaman Login'}
+            {t('cta.login')}
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <Link
             to="/customer-login"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 text-sm font-semibold text-slate-200 transition-colors hover:bg-slate-800 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/25 bg-white/10 px-5 text-sm font-semibold text-[#F6F4EF] transition-colors hover:bg-white/20"
           >
-            <Users className="size-4" aria-hidden="true" />
-            Portal Customer
+            {t('cta.customerPortal')}
+          </Link>
+          <Link
+            to="/agent-login"
+            className="inline-flex h-11 items-center justify-center rounded-[10px] border border-white/25 bg-white/10 px-5 text-sm font-semibold text-[#F6F4EF] transition-colors hover:bg-white/20"
+          >
+            {t('cta.agentPortal')}
           </Link>
         </div>
       </div>

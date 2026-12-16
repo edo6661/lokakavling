@@ -6,11 +6,8 @@ import ScrollToTop from './ScrollToTop';
 const RootLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-
-
-
   return (
-    <div className="flex h-screen w-full bg-slate-50 overflow-hidden font-sans text-slate-900 selection:bg-black selection:text-white">
+    <div className="flex h-screen w-full bg-[#F6F4EF] overflow-hidden font-sans text-[#16221F]">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Navbar onMenuClick={() => setIsSidebarOpen(true)} />

@@ -1,12 +1,197 @@
 {
   "brand": "LokaKavling",
+  "nav": {
+    "openMenu": "Buka menu navigasi",
+    "closeMenu": "Tutup menu navigasi",
+    "mainNav": "Navigasi utama",
+    "mobileNav": "Menu navigasi mobile",
+    "catalog": "Katalog Unit",
+    "features": "Fitur",
+    "portals": "Portal & Role",
+    "techStack": "Tech Stack",
+    "customerPortal": "Portal Customer",
+    "agentPortal": "Portal Agent",
+    "openDashboard": "Buka Dashboard",
+    "login": "Masuk",
+    "tryDemo": "Coba Demo",
+    "language": "Bahasa"
+  },
   "hero": {
-    "title": "Sistem Manajemen Properti, Kavling & Konstruksi Terpadu",
-    "subtitle": "Kelola penjualan unit, administrasi KPR, progres konstruksi, hingga laporan keuangan dalam satu platform."
+    "badge": "PT Loka Properti Nusantara • Portfolio Demo",
+    "title": "Platform Terpadu Manajemen Kavling, Proyek & Keuangan Properti",
+    "subtitle": "Kelola penjualan unit, penerbitan SPK & kasbon lapangan, approval pembayaran, perpajakan, komisi agent, hingga portal transparansi customer dalam satu sistem terintegrasi.",
+    "primaryCta": "Masuk & Coba Demo",
+    "primaryCtaAuth": "Buka Dashboard",
+    "secondaryCta": "Portal Customer",
+    "assurance": "9 akun demo siap pakai (1-click login) dengan isolasi RBAC & audit trail.",
+    "tabsLabel": "Pratinjau modul LokaKavling",
+    "tabs": {
+      "penjualan": "Kavling & Sales",
+      "proyek": "Proyek & SPK",
+      "finance": "Finance & Pajak"
+    },
+    "preview": {
+      "penjualan": {
+        "heading": "LokaKavling Residence — Blok A-01",
+        "badge": "KPR Akad",
+        "customerLabel": "Customer",
+        "customerValue": "Budi Hartono",
+        "typeLabel": "Tipe Unit",
+        "typeValue": "Ansara 36/60",
+        "priceLabel": "Harga Jual",
+        "paidLabel": "Pembayaran Masuk",
+        "progressLabel": "Progres Administrasi",
+        "progressValue": "85% — Verifikasi Bank",
+        "note": "Terhubung langsung ke tagihan customer & verifikasi QR dokumen SPR."
+      },
+      "proyek": {
+        "heading": "SPK Rumah — Blok A-01 & A-02",
+        "badge": "Progress 100%",
+        "contractorLabel": "Pelaksana",
+        "contractorValue": "Tim Mandor Lapangan",
+        "valueLabel": "Nilai Kontrak SPK",
+        "terminLabel": "Realisasi Termin",
+        "terminValue": "Termin 1–3 Cair",
+        "kasbonLabel": "Status Kasbon",
+        "kasbonValue": "Approval Pengawas & PM",
+        "note": "Foto progres lapangan divalidasi berjenjang dari Mandor ke Pengawas."
+      },
+      "finance": {
+        "heading": "Rekonsiliasi & Pajak — LokaKavling Residence",
+        "badge": "WIB Terpadu",
+        "cashInLabel": "Pemasukan Terverifikasi",
+        "pphLabel": "Billing PPh Final",
+        "pphValue": "Terekam & Siap Bayar",
+        "feeLabel": "Pencairan Fee Agent",
+        "feeValue": "Terhubung ke Laporan Keuangan",
+        "auditLabel": "Audit Trail",
+        "auditValue": "Diff Before / After Aktif",
+        "note": "Seluruh angka dashboard, laporan penjualan, dan keuangan tersinkronisasi."
+      }
+    }
+  },
+  "catalog": {
+    "title": "Katalog Kavling & Pratinjau Site Plan",
+    "subtitle": "Pantau ketersediaan unit secara langsung di cluster LokaKavling Residence dan LokaKavling Gardenia beserta status pemesanan dan spesifikasi bangunan.",
+    "clusterLabel": "Pilih Cluster",
+    "sitePlanTitle": "Peta Site Plan per Blok",
+    "unitsAvailable": "{{count}} unit tersedia",
+    "blockLabel": "Blok {{block}}",
+    "buildingArea": "LB {{area}} m²",
+    "landArea": "LT {{area}} m²",
+    "startingFrom": "Harga Dasar",
+    "viewAllUnits": "Kelola di Sistem",
+    "checkPortal": "Portal Customer",
+    "empty": "Belum ada data unit untuk cluster ini.",
+    "error": "Katalog unit sementara menampilkan data pratinjau.",
+    "status": {
+      "AVAILABLE": "Tersedia",
+      "BOOKING": "Booking",
+      "TERJUAL": "Terjual",
+      "HOLD": "Ditahan"
+    },
+    "type": {
+      "PERUMAHAN": "Hunian",
+      "RUKO": "Ruko"
+    }
+  },
+  "features": {
+    "title": "Seluruh Alur Developer Properti dalam Satu Sistem",
+    "subtitle": "Dirancang untuk menyatukan tim marketing, teknik lapangan, keuangan, notaris, bank KPR, dan pembeli dalam data yang konsisten.",
+    "items": {
+      "kavling": {
+        "title": "Master Kavling & Site Plan",
+        "desc": "Kelola cluster, blok, tipe unit, harga dasar, dokumen legalitas (PBG, SHM, PBB), dan status unit real-time."
+      },
+      "sales": {
+        "title": "Penjualan 3 Skema & Ganti/Batal",
+        "desc": "Dukung Cash Keras, Cash Bertahap, dan KPR lengkap dengan jadwal termin otomatis, tukar kavling, dan pembatalan."
+      },
+      "spk": {
+        "title": "SPK, Kasbon & Progress Lapangan",
+        "desc": "Penerbitan SPK rumah & infrastruktur, pengajuan kasbon tukang, verifikasi foto lapangan, hingga approval berjenjang."
+      },
+      "finance": {
+        "title": "Approval Pembayaran & Pajak",
+        "desc": "Verifikasi bukti transfer customer, kode billing PPh Final, faktur PPN, pencairan termin SPK, notaris, dan bank KPR."
+      },
+      "agent": {
+        "title": "Portal Agent & Komisi",
+        "desc": "Registrasi agent pribadi maupun perusahaan, tanda tangan digital, tracking penjualan, dan pencairan fee transparan."
+      },
+      "audit": {
+        "title": "9 Laporan & Audit Trail",
+        "desc": "Laporan eksekutif, pemasukan, biaya proyek, keuangan, dan log audit diff before/after dengan ekspor Excel."
+      }
+    }
+  },
+  "portals": {
+    "title": "9 Peran Terisolasi dengan RBAC Terkontrol",
+    "subtitle": "Setiap pengguna hanya melihat modul dan tindakan yang sesuai dengan perannya, didukung demo 1-klik untuk pengujian cepat.",
+    "portalCards": {
+      "internal": {
+        "title": "Portal Internal & Operasional",
+        "desc": "Untuk Superadmin, Admin, Finance, Marketing, Mandor, Pengawas, dan Bank KPR dengan 1-click demo switcher.",
+        "cta": "Masuk Portal Internal"
+      },
+      "customer": {
+        "title": "Portal Customer",
+        "desc": "Pembeli memantau jadwal tagihan, mengunggah bukti bayar & berkas KTP/KK/NPWP, serta melacak progres konstruksi.",
+        "cta": "Buka Portal Customer"
+      },
+      "agent": {
+        "title": "Portal Agent Mitra",
+        "desc": "Mitra penjualan pribadi dan agensi memantau transaksi, dokumen keagenan, dan riwayat pencairan komisi.",
+        "cta": "Buka Portal Agent"
+      }
+    },
+    "rolesLabel": "Peran Aktif dalam Sistem",
+    "roles": {
+      "SUPERADMIN": "Akses penuh sistem, RBAC & audit log",
+      "ADMIN": "Master data, penjualan, SPK & approval PM",
+      "FINANCE": "Approval bayar, pajak, termin SPK & fee",
+      "MARKETING": "Penjualan, customer, agent & komisi",
+      "MANDOR": "Progress lapangan, kasbon & upah tukang",
+      "PENGAWAS": "Verifikasi lapangan & approval kasbon",
+      "AGENT": "Input penjualan mitra & monitoring fee",
+      "BANK": "Verifikasi berkas KPR & pencairan bank",
+      "CUSTOMER": "Jadwal tagihan, upload bukti & progres unit"
+    }
+  },
+  "tech": {
+    "title": "Arsitektur Modern & Siap Audit",
+    "subtitle": "Dibangun dengan pemisahan layer yang jelas, validasi skema ketat, dan penyimpanan aset lokal yang andal secara offline.",
+    "items": {
+      "frontend": {
+        "title": "Frontend",
+        "value": "React 19, TypeScript, Vite 7, Tailwind CSS v4, TanStack Query v5, React Router v7"
+      },
+      "backend": {
+        "title": "Backend API",
+        "value": "Node.js, Express 5, Clean Architecture, Zod Validation, JWT & RBAC Matrix"
+      },
+      "database": {
+        "title": "Database & Dokumen",
+        "value": "MySQL 8.0, Prisma ORM, PDFKit / PDF-Lib, ExcelJS, QR Verification"
+      },
+      "realtime": {
+        "title": "Operasional & i18n",
+        "value": "Socket.IO Notifikasi Lintas Role, Asia/Jakarta (WIB), Bilingual ID / EN"
+      }
+    }
   },
   "cta": {
-    "login": "Masuk ke Sistem",
+    "title": "Siap Menjelajahi Seluruh Alur LokaKavling?",
+    "subtitle": "Masuk dengan 1 klik sebagai salah satu dari 9 peran demo, atau uji langsung portal pembeli dan mitra agent.",
+    "login": "Masuk ke Demo",
     "customerPortal": "Portal Customer",
     "agentPortal": "Portal Agent"
+  },
+  "footer": {
+    "desc": "Sistem manajemen properti, kavling, konstruksi SPK, dan keuangan terpadu — PT Loka Properti Nusantara (Portfolio Demo).",
+    "copyright": "© {{year}} LokaKavling. Seluruh data pada demo ini bersifat fiktif untuk keperluan portofolio.",
+    "pagesHeading": "Halaman",
+    "portalsHeading": "Akses Portal",
+    "verifySample": "Registrasi Agent Baru"
   }
 }

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   LayoutDashboard,
   Briefcase,
@@ -13,20 +14,20 @@ import {
   Banknote,
   ChevronLeft,
   ChevronRight,
-  Building2,
   FileBarChart,
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { canReadResource } from '../utils/permissions';
 import { useSidebarBadges } from '../hooks/queries/useSidebarBadges';
 import SidebarBadge from './ui/SidebarBadge';
+import BrandLogo from './shared/BrandLogo';
 
 const FINANCE_STAFF_ROLES = ['FINANCE', 'ADMIN', 'SUPERADMIN'] as const;
 const ADMIN_STAFF_ROLES = ['ADMIN', 'SUPERADMIN'] as const;
 
 type SubmenuChild = {
-  title: string;
+  titleKey: string;
+  badgeTitle: string;
   path: string;
   resource?: string;
   pengawasOnly?: boolean;
@@ -35,7 +36,8 @@ type SubmenuChild = {
 
 type SubmenuItem =
   | {
-      title: string;
+      titleKey: string;
+      badgeTitle: string;
       path: string;
       resource?: string;
       resources?: string[];
@@ -43,7 +45,8 @@ type SubmenuItem =
       rolesOnly?: readonly string[];
     }
   | {
-      title: string;
+      titleKey: string;
+      badgeTitle: string;
       resource?: string;
       resources?: string[];
       rolesOnly?: readonly string[];
@@ -51,7 +54,9 @@ type SubmenuItem =
     };
 
 type MenuItem = {
-  title: string;
+  id: string;
+  titleKey: string;
+  badgeTitle: string;
   icon: ReactNode;
   path?: string;
   submenus?: SubmenuItem[];
@@ -60,111 +65,130 @@ type MenuItem = {
 
 const menuItems: MenuItem[] = [
   {
-    title: 'Dashboard',
+    id: 'dashboard',
+    titleKey: 'sidebar.dashboard',
+    badgeTitle: 'Dashboard',
     path: '/dashboard',
     icon: <LayoutDashboard size={18} strokeWidth={1.75} />,
   },
   {
-    title: 'Profil Agent',
+    id: 'agent-profile',
+    titleKey: 'sidebar.profile',
+    badgeTitle: 'Profil Agent',
     path: '/profile',
     icon: <UserCircle size={18} strokeWidth={1.75} />,
     agentOnly: true,
   },
   {
-    title: 'Penjualan',
+    id: 'penjualan',
+    titleKey: 'sidebar.sales',
+    badgeTitle: 'Penjualan',
     icon: <ShoppingCart size={18} strokeWidth={1.75} />,
     submenus: [
-      { title: 'Manajemen Transaksi', path: '/management/manajemen-transaksi', resource: 'PENJUALAN' },
-      { title: 'Ganti Kavling', path: '/management/ganti-kavling', resource: 'GANTI_KAVLING' },
-      { title: 'Batal Transaksi', path: '/management/batal-transaksi', resource: 'BATAL_TRANSAKSI' },
+      { titleKey: 'sidebar.manajemenTransaksi', badgeTitle: 'Manajemen Transaksi', path: '/management/manajemen-transaksi', resource: 'PENJUALAN' },
+      { titleKey: 'sidebar.gantiKavling', badgeTitle: 'Ganti Kavling', path: '/management/ganti-kavling', resource: 'GANTI_KAVLING' },
+      { titleKey: 'sidebar.batalTransaksi', badgeTitle: 'Batal Transaksi', path: '/management/batal-transaksi', resource: 'BATAL_TRANSAKSI' },
     ],
   },
   {
-    title: 'Management',
+    id: 'management',
+    titleKey: 'sidebar.management',
+    badgeTitle: 'Management',
     icon: <Briefcase size={18} strokeWidth={1.75} />,
     submenus: [
-      { title: 'Kavling', path: '/management/kavling', resource: 'KAVLING' },
-      { title: 'Notaris', path: '/management/notaris', resource: 'NOTARIS' },
-      { title: 'Bank', path: '/management/bank', resource: 'BANK' },
-      { title: 'User', path: '/management/users', resource: 'USER' },
-      { title: 'Akses & Role', path: '/management/role-permission', resource: 'ROLE_PERMISSION' },
-      { title: 'Audit Log', path: '/management/audit-log', resource: 'AUDIT_LOG' },
+      { titleKey: 'sidebar.kavling', badgeTitle: 'Kavling', path: '/management/kavling', resource: 'KAVLING' },
+      { titleKey: 'sidebar.notaris', badgeTitle: 'Notaris', path: '/management/notaris', resource: 'NOTARIS' },
+      { titleKey: 'sidebar.bank', badgeTitle: 'Bank', path: '/management/bank', resource: 'BANK' },
+      { titleKey: 'sidebar.users', badgeTitle: 'User', path: '/management/users', resource: 'USER' },
+      { titleKey: 'sidebar.rolePermission', badgeTitle: 'Akses & Role', path: '/management/role-permission', resource: 'ROLE_PERMISSION' },
+      { titleKey: 'sidebar.auditLog', badgeTitle: 'Audit Log', path: '/management/audit-log', resource: 'AUDIT_LOG' },
     ],
   },
   {
-    title: 'Customer',
+    id: 'customer',
+    titleKey: 'sidebar.customer',
+    badgeTitle: 'Customer',
     icon: <Users size={18} strokeWidth={1.75} />,
     submenus: [
-      { title: 'Administrasi', path: '/customer/administrasi', resources: ['CUSTOMER', 'PROGRESS_PENJUALAN'] },
-      // { title: 'Kavling Customer', path: '/customer/kavling', resource: 'CUSTOMER_KAVLING' },
-      // { title: 'Pembayaran', path: '/customer/tagihan', resource: 'TAGIHAN' },
+      { titleKey: 'sidebar.administrasi', badgeTitle: 'Administrasi', path: '/customer/administrasi', resources: ['CUSTOMER', 'PROGRESS_PENJUALAN'] },
     ],
   },
   {
-    title: 'Marketing',
+    id: 'marketing',
+    titleKey: 'sidebar.marketing',
+    badgeTitle: 'Marketing',
     icon: <UserCircle size={18} strokeWidth={1.75} />,
     submenus: [
       {
-        title: 'Agents',
+        titleKey: 'sidebar.agents',
+        badgeTitle: 'Agents',
         resource: 'AGENT',
         children: [
-          { title: 'Agent Pribadi', path: '/marketing/agents/pribadi' },
-          { title: 'Agent Perusahaan', path: '/marketing/agents/perusahaan' },
+          { titleKey: 'sidebar.agentPribadi', badgeTitle: 'Agent Pribadi', path: '/marketing/agents/pribadi' },
+          { titleKey: 'sidebar.agentPerusahaan', badgeTitle: 'Agent Perusahaan', path: '/marketing/agents/perusahaan' },
         ],
       },
-      { title: 'Riwayat Pencairan', path: '/marketing/fee-agent', resource: 'FEE_AGENT' },
+      { titleKey: 'sidebar.feeAgent', badgeTitle: 'Riwayat Pencairan', path: '/marketing/fee-agent', resource: 'FEE_AGENT' },
     ],
   },
   {
-    title: 'Finance',
+    id: 'finance',
+    titleKey: 'sidebar.finance',
+    badgeTitle: 'Finance',
     icon: <Banknote size={18} strokeWidth={1.75} />,
     submenus: [
-      { title: 'Approve Pembayaran', path: '/finance/approve-pembayaran', resource: 'TAGIHAN' },
-      { title: 'Kode Billing PPh', path: '/finance/bayar-kode-billing-pph', resource: 'TAGIHAN' },
-      { title: 'Bayar SPK', path: '/finance/bayar-spk', resource: 'TAGIHAN' },
-      { title: 'Bayar Agent', path: '/finance/bayar-agent', resource: 'TAGIHAN' },
-      { title: 'Bayar Notaris', path: '/finance/bayar-notaris', resource: 'TAGIHAN' },
-      { title: 'Bayar Bank KPR', path: '/finance/bayar-kpr', resource: 'TAGIHAN' },
+      { titleKey: 'sidebar.approvePembayaran', badgeTitle: 'Approve Pembayaran', path: '/finance/approve-pembayaran', resource: 'TAGIHAN', rolesOnly: FINANCE_STAFF_ROLES },
+      { titleKey: 'sidebar.bayarPph', badgeTitle: 'Kode Billing PPh', path: '/finance/bayar-kode-billing-pph', resource: 'TAGIHAN', rolesOnly: FINANCE_STAFF_ROLES },
+      { titleKey: 'sidebar.bayarSpk', badgeTitle: 'Bayar SPK', path: '/finance/bayar-spk', resource: 'TAGIHAN', rolesOnly: FINANCE_STAFF_ROLES },
+      { titleKey: 'sidebar.bayarAgent', badgeTitle: 'Bayar Agent', path: '/finance/bayar-agent', resource: 'TAGIHAN', rolesOnly: FINANCE_STAFF_ROLES },
+      { titleKey: 'sidebar.bayarNotaris', badgeTitle: 'Bayar Notaris', path: '/finance/bayar-notaris', resource: 'TAGIHAN', rolesOnly: FINANCE_STAFF_ROLES },
+      { titleKey: 'sidebar.bayarKpr', badgeTitle: 'Bayar Bank KPR', path: '/finance/bayar-kpr', resource: 'TAGIHAN', rolesOnly: FINANCE_STAFF_ROLES },
     ],
   },
   {
-    title: 'Proyek',
+    id: 'proyek',
+    titleKey: 'sidebar.proyek',
+    badgeTitle: 'Proyek',
     icon: <FolderKanban size={18} strokeWidth={1.75} />,
     submenus: [
-      { title: 'SPK', path: '/proyek/spk', resource: 'SPK' },
+      { titleKey: 'sidebar.spk', badgeTitle: 'SPK', path: '/proyek/spk', resource: 'SPK' },
       {
-        title: 'Approve',
+        titleKey: 'sidebar.approve',
+        badgeTitle: 'Approve',
         resource: 'SPK',
         children: [
-          { title: 'Approve SPK', path: '/proyek/approve-spk', resource: 'SPK', rolesOnly: ADMIN_STAFF_ROLES },
-          { title: 'Approve Pembayaran SPK', path: '/proyek/approve-kasbon', resource: 'SPK', pengawasOnly: true },
-          { title: 'Approve Pembayaran SPK (PM)', path: '/proyek/approve-kasbon-admin', resource: 'SPK', rolesOnly: ADMIN_STAFF_ROLES },
+          { titleKey: 'sidebar.approveSpk', badgeTitle: 'Approve SPK', path: '/proyek/approve-spk', resource: 'SPK', rolesOnly: ADMIN_STAFF_ROLES },
+          { titleKey: 'sidebar.approveKasbon', badgeTitle: 'Approve Pembayaran SPK', path: '/proyek/approve-kasbon', resource: 'SPK', pengawasOnly: true },
+          { titleKey: 'sidebar.approveKasbonAdmin', badgeTitle: 'Approve Pembayaran SPK (PM)', path: '/proyek/approve-kasbon-admin', resource: 'SPK', rolesOnly: ADMIN_STAFF_ROLES },
         ],
       },
       {
-        title: 'Pembayaran',
+        titleKey: 'sidebar.pembayaran',
+        badgeTitle: 'Pembayaran',
         rolesOnly: FINANCE_STAFF_ROLES,
         children: [
-          { title: 'Upah Tukang', path: '/proyek/pembayaran/upah-tukang' },
+          { titleKey: 'sidebar.upahTukang', badgeTitle: 'Upah Tukang', path: '/proyek/pembayaran/upah-tukang' },
         ],
       },
-      { title: 'Tukang', path: '/proyek/tukang', resource: 'SPK' },
-      { title: 'Progress Proyek', path: '/proyek/progress', resource: 'PROGRESS_PROYEK' },
+      { titleKey: 'sidebar.tukang', badgeTitle: 'Tukang', path: '/proyek/tukang', resource: 'SPK' },
+      { titleKey: 'sidebar.progressProyek', badgeTitle: 'Progress Proyek', path: '/proyek/progress', resource: 'PROGRESS_PROYEK' },
     ],
   },
   {
-    title: 'Laporan',
+    id: 'laporan',
+    titleKey: 'sidebar.laporan',
+    badgeTitle: 'Laporan',
     icon: <FileBarChart size={18} strokeWidth={1.75} />,
     submenus: [
-      // { title: 'Eksekutif', path: '/laporan/eksekutif', resource: 'LAPORAN' },
-      // { title: 'Penjualan & Koleksi', path: '/laporan/penjualan', resource: 'LAPORAN' },
-      { title: 'Pemasukan Penjualan', path: '/laporan/pemasukan-penjualan', resource: 'LAPORAN' },
-      { title: 'Rekap Pemasukan', path: '/laporan/rekap-pemasukan', resource: 'LAPORAN' },
-      // { title: 'Rekap Pembayaran', path: '/laporan/rekap-pembayaran', resource: 'LAPORAN' },
-      // { title: 'Progress Proyek', path: '/laporan/progress-proyek', resource: 'LAPORAN' },
-      // { title: 'Biaya Proyek', path: '/laporan/biaya-proyek', resource: 'LAPORAN' },
-      // { title: 'Keuangan', path: '/laporan/keuangan', resource: 'LAPORAN' },
-      // { title: 'Marketing', path: '/laporan/marketing', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanEksekutif', badgeTitle: 'Eksekutif', path: '/laporan/eksekutif', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanPenjualan', badgeTitle: 'Penjualan & Koleksi', path: '/laporan/penjualan', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanRekapPembayaran', badgeTitle: 'Rekap Pembayaran', path: '/laporan/rekap-pembayaran', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanPemasukanPenjualan', badgeTitle: 'Pemasukan Penjualan', path: '/laporan/pemasukan-penjualan', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanRekapPemasukan', badgeTitle: 'Rekap Pemasukan', path: '/laporan/rekap-pemasukan', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanProgressProyek', badgeTitle: 'Progress Proyek', path: '/laporan/progress-proyek', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanBiayaProyek', badgeTitle: 'Biaya Proyek', path: '/laporan/biaya-proyek', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanKeuangan', badgeTitle: 'Keuangan', path: '/laporan/keuangan', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanMarketing', badgeTitle: 'Marketing', path: '/laporan/marketing', resource: 'LAPORAN' },
     ],
   },
 ];
@@ -188,6 +212,7 @@ const isMenuPathActive = (path: string, pathname: string, search: string) => {
 };
 
 const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
+  const { t } = useTranslation('nav');
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const locationSearch = location.search || (searchParams.toString() ? `?${searchParams.toString()}` : '');
@@ -197,8 +222,8 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
   const { getBadgeForPath, getSectionBadge } = useSidebarBadges();
 
   const canAccessSubmenuChild = (child: SubmenuChild) => {
-    if (child.rolesOnly) {
-      return !!user?.role && child.rolesOnly.includes(user.role);
+    if (child.rolesOnly && (!user?.role || !child.rolesOnly.includes(user.role))) {
+      return false;
     }
     if (child.pengawasOnly) {
       return user?.role === 'PENGAWAS' || user?.role === 'SUPERADMIN';
@@ -208,8 +233,8 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
   };
 
   const canAccessSubmenu = (sub: SubmenuItem) => {
-    if ('rolesOnly' in sub && sub.rolesOnly) {
-      return !!user?.role && sub.rolesOnly.includes(user.role);
+    if ('rolesOnly' in sub && sub.rolesOnly && (!user?.role || !sub.rolesOnly.includes(user.role))) {
+      return false;
     }
     if ('pengawasOnly' in sub && sub.pengawasOnly) {
       return user?.role === 'PENGAWAS' || user?.role === 'SUPERADMIN';
@@ -221,47 +246,47 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
     return canReadResource(user, sub.resource);
   };
 
-  const filteredMenuItems = menuItems.map(item => {
-    if (item.agentOnly && user?.role !== 'AGENT') return null;
-    if (!item.agentOnly && user?.role === 'AGENT' && item.path === '/dashboard') return null;
-    if (user?.role === 'AGENT' && item.title === 'Management') return null;
-    if (!item.submenus) {
-      if (item.path === '/dashboard' && (user?.role === 'MANDOR' || user?.role === 'PENGAWAS')) {
-        return null;
+  const filteredMenuItems = menuItems
+    .map((item) => {
+      if (item.agentOnly && user?.role !== 'AGENT') return null;
+      if (!item.agentOnly && user?.role === 'AGENT' && item.path === '/dashboard') return null;
+      if (user?.role === 'AGENT' && item.id === 'management') return null;
+      if (user?.role === 'MANDOR' && item.id === 'penjualan') return null;
+      if (!item.submenus) {
+        if (item.path === '/dashboard' && (user?.role === 'MANDOR' || user?.role === 'PENGAWAS')) {
+          return null;
+        }
+        return item;
       }
-      return item;
-    }
-    const filteredSubmenus = item.submenus
-      .filter(canAccessSubmenu)
-      .map((sub) => {
-        if ('children' in sub && sub.children) {
-          return { ...sub, children: sub.children.filter(canAccessSubmenuChild) };
-        }
-        if (
-          user?.role === 'SUPERADMIN' &&
-          'path' in sub &&
-          sub.path === '/proyek/spk'
-        ) {
-          return {
-            title: 'SPK',
-            resource: 'SPK',
-            children: [
-              { title: 'SPK Rumah', path: '/proyek/spk' },
-              { title: 'SPK Infrastruktur', path: '/proyek/spk?tab=infra' },
-            ],
-          };
-        }
-        return sub;
-      })
-      .filter((sub) => {
-        if ('children' in sub && sub.children) return sub.children.length > 0;
-        return true;
-      });
-    return { ...item, submenus: filteredSubmenus };
-  }).filter(item => {
-    if (!item) return false;
-    return item.submenus ? item.submenus.length > 0 : true;
-  });
+      const filteredSubmenus = item.submenus
+        .filter(canAccessSubmenu)
+        .map((sub) => {
+          if ('children' in sub && sub.children) {
+            return { ...sub, children: sub.children.filter(canAccessSubmenuChild) };
+          }
+          if (user?.role === 'SUPERADMIN' && 'path' in sub && sub.path === '/proyek/spk') {
+            return {
+              titleKey: 'sidebar.spk',
+              badgeTitle: 'SPK',
+              resource: 'SPK',
+              children: [
+                { titleKey: 'sidebar.spkRumah', badgeTitle: 'SPK Rumah', path: '/proyek/spk' },
+                { titleKey: 'sidebar.spkInfra', badgeTitle: 'SPK Infrastruktur', path: '/proyek/spk?tab=infra' },
+              ],
+            };
+          }
+          return sub;
+        })
+        .filter((sub) => {
+          if ('children' in sub && sub.children) return sub.children.length > 0;
+          return true;
+        });
+      return { ...item, submenus: filteredSubmenus };
+    })
+    .filter((item): item is MenuItem => {
+      if (!item) return false;
+      return item.submenus ? item.submenus.length > 0 : true;
+    });
 
   const isSubmenuPathActive = (sub: SubmenuItem) => {
     if ('path' in sub && sub.path) {
@@ -280,9 +305,9 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
 
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>(() => {
     const initialOpenMenus: Record<string, boolean> = {};
-    menuItems.forEach(item => {
+    menuItems.forEach((item) => {
       if (item.submenus?.some(isSubmenuPathActive)) {
-        initialOpenMenus[item.title] = true;
+        initialOpenMenus[item.id] = true;
       }
     });
     return initialOpenMenus;
@@ -290,7 +315,7 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
 
   const [openSubMenus, setOpenSubMenus] = useState<Record<string, boolean>>(() => {
     const initialOpenSubMenus: Record<string, boolean> = {};
-    menuItems.forEach(item => {
+    menuItems.forEach((item) => {
       item.submenus?.forEach((sub) => {
         if (
           'children' in sub &&
@@ -298,19 +323,19 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
             isMenuPathActive(child.path, location.pathname, locationSearch),
           )
         ) {
-          initialOpenSubMenus[`${item.title}::${sub.title}`] = true;
+          initialOpenSubMenus[`${item.id}::${sub.titleKey}`] = true;
         }
       });
     });
     return initialOpenSubMenus;
   });
 
-  const handleMenuClick = (title: string) => {
+  const handleMenuClick = (id: string) => {
     if (isCollapsed) {
       setIsCollapsed(false);
-      setOpenMenus((prev) => ({ ...prev, [title]: true }));
+      setOpenMenus((prev) => ({ ...prev, [id]: true }));
     } else {
-      setOpenMenus((prev) => ({ ...prev, [title]: !prev[title] }));
+      setOpenMenus((prev) => ({ ...prev, [id]: !prev[id] }));
     }
   };
 
@@ -320,11 +345,11 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
     return false;
   };
 
-  const handleSubMenuClick = (parentTitle: string, subTitle: string) => {
-    const key = `${parentTitle}::${subTitle}`;
+  const handleSubMenuClick = (parentId: string, subKeyName: string) => {
+    const key = `${parentId}::${subKeyName}`;
     if (isCollapsed) {
       setIsCollapsed(false);
-      setOpenMenus((prev) => ({ ...prev, [parentTitle]: true }));
+      setOpenMenus((prev) => ({ ...prev, [parentId]: true }));
       setOpenSubMenus((prev) => ({ ...prev, [key]: true }));
     } else {
       setOpenSubMenus((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -333,106 +358,93 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
 
   const handleLogout = () => {
     const isAgent = user?.role === 'AGENT';
+    setIsOpen(false);
     logout();
     navigate(isAgent ? '/agent-login' : '/login', { replace: true });
+  };
+
+  const handleMobileLinkClick = () => {
+    setIsOpen(false);
   };
 
   const sidebarWidth = isCollapsed ? 'md:w-[72px]' : 'md:w-[260px]';
 
   return (
     <>
-      {/* Mobile overlay */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm md:hidden"
-            onClick={() => setIsOpen(false)}
-          />
-        )}
-      </AnimatePresence>
+      {isOpen && (
+        <div
+          aria-hidden="true"
+          className="no-print fixed inset-0 z-40 bg-[#0F2420]/60 backdrop-blur-[2px] md:hidden"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
 
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 flex flex-col
-          bg-[#0f1117] text-white
-          transition-all duration-300 ease-in-out shrink-0
+          no-print fixed inset-y-0 left-0 z-50 flex flex-col
+          bg-[#0F2420] text-[#CBD7D3] border-r border-white/10
+          transition-all duration-200 ease-out shrink-0
           md:static md:translate-x-0
           ${isOpen ? 'translate-x-0 w-[260px] shadow-2xl' : '-translate-x-full w-[260px] shadow-none'}
           ${sidebarWidth}
         `}
       >
-        {/* Collapse toggle button (desktop only) */}
         <button
+          type="button"
           onClick={() => setIsCollapsed(!isCollapsed)}
-          className="hidden md:flex absolute -right-3.5 top-8 z-50 w-7 h-7 bg-[#0f1117] border border-slate-700 text-slate-400 hover:text-white shadow-lg rounded-full items-center justify-center cursor-pointer transition-all hover:scale-110"
+          aria-label={isCollapsed ? t('sidebar.expandSidebar') : t('sidebar.collapseSidebar')}
+          className="hidden md:flex absolute -right-3.5 top-7 z-50 w-7 h-7 bg-[#0F2420] border border-white/15 text-[#CBD7D3] hover:text-white shadow-md rounded-full items-center justify-center cursor-pointer transition-colors"
         >
-          {isCollapsed
-            ? <ChevronRight size={14} />
-            : <ChevronLeft size={14} />
-          }
+          {isCollapsed ? <ChevronRight size={14} aria-hidden="true" /> : <ChevronLeft size={14} aria-hidden="true" />}
         </button>
 
-        {/* Logo header */}
-        <div className={`h-[64px] flex items-center shrink-0 px-5 border-b border-white/5 ${isCollapsed ? 'md:px-0 md:justify-center' : ''}`}>
-          <div className={`flex items-center gap-3 overflow-hidden ${isCollapsed ? 'md:gap-0' : ''}`}>
-            <div className="min-w-9 w-9 h-9 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-base shadow-lg shadow-blue-500/25 shrink-0">
-              <Building2 size={18} />
-            </div>
-            <div className={`overflow-hidden transition-all duration-300 ${isCollapsed ? 'md:w-0 md:opacity-0' : 'w-auto opacity-100'}`}>
-              <p className="font-bold text-white text-[15px] tracking-tight whitespace-nowrap leading-tight">
-                LokaKavling
-              </p>
-              <p className="text-[10px] text-slate-400 font-medium whitespace-nowrap tracking-widest uppercase">
-                Sistem Internal
-              </p>
-            </div>
-          </div>
+        <div className={`h-[64px] flex items-center shrink-0 px-4 border-b border-white/10 ${isCollapsed ? 'md:px-0 md:justify-center' : ''}`}>
+          <BrandLogo variant={isCollapsed ? 'mark' : 'full'} theme="dark" size="sm" />
           <button
+            type="button"
             onClick={() => setIsOpen(false)}
-            className="md:hidden ml-auto p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-lg transition-all cursor-pointer"
+            aria-label={t('sidebar.closeSidebar')}
+            className="md:hidden ml-auto p-2 text-[#CBD7D3] hover:text-white hover:bg-white/10 rounded-[10px] transition-colors cursor-pointer"
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        {/* Navigation */}
         <div className="flex-1 overflow-y-auto overflow-x-hidden py-4 custom-scrollbar">
           <nav className="px-3 space-y-0.5">
             {filteredMenuItems.map((item) => {
-              if (!item) return null;
+              const title = t(item.titleKey);
               const hasSubmenus = !!item.submenus;
               const isActive = checkActive(item.path, item.submenus);
-              const isOpenMenu = openMenus[item.title];
-              const sectionBadge = getSectionBadge(item.title);
+              const isOpenMenu = openMenus[item.id];
+              const sectionBadge = getSectionBadge(item.badgeTitle);
 
               return (
-                <div key={item.title}>
+                <div key={item.id}>
                   {hasSubmenus ? (
                     <>
                       <button
-                        onClick={() => handleMenuClick(item.title)}
-                        title={isCollapsed ? item.title : undefined}
+                        type="button"
+                        onClick={() => handleMenuClick(item.id)}
+                        title={isCollapsed ? title : undefined}
                         className={`
-                          w-full flex items-center py-2.5 rounded-xl transition-all duration-200 group cursor-pointer
+                          w-full flex items-center py-2.5 rounded-[10px] transition-colors group cursor-pointer
                           ${isCollapsed ? 'md:px-0 md:justify-center px-3' : 'px-3 justify-between'}
                           ${isActive
                             ? 'bg-white/10 text-white'
-                            : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                            : 'text-[#CBD7D3] hover:bg-white/[0.06] hover:text-white'
                           }
                         `}
                       >
                         <div className={`flex items-center gap-3 min-w-0 ${isCollapsed ? 'md:gap-0' : ''}`}>
-                          <span className={`relative shrink-0 transition-colors ${isActive ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300'}`}>
+                          <span className={`relative shrink-0 transition-colors ${isActive ? 'text-[#F6C38A]' : 'text-[#8FA59E] group-hover:text-[#CBD7D3]'}`}>
                             {item.icon}
                             {isCollapsed && sectionBadge > 0 && (
                               <SidebarBadge count={sectionBadge} variant="compact" />
                             )}
                           </span>
-                          <span className={`text-[13px] font-medium tracking-tight whitespace-nowrap transition-all duration-300 ${isCollapsed ? 'md:w-0 md:opacity-0 md:overflow-hidden' : 'w-auto opacity-100'}`}>
-                            {item.title}
+                          <span className={`text-[13px] font-medium tracking-tight whitespace-nowrap transition-all duration-200 ${isCollapsed ? 'md:w-0 md:opacity-0 md:overflow-hidden' : 'w-auto opacity-100'}`}>
+                            {title}
                           </span>
                         </div>
                         <div className={`flex items-center gap-2 shrink-0 ${isCollapsed ? 'md:hidden' : ''}`}>
@@ -441,20 +453,18 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
                           )}
                           <ChevronDown
                             size={13}
-                            className={`
-                              transition-all duration-200 text-slate-600 group-hover:text-slate-400
-                              ${isOpenMenu ? 'rotate-180 text-slate-400' : ''}
-                            `}
+                            aria-hidden="true"
+                            className={`transition-transform duration-200 text-[#8FA59E] ${isOpenMenu ? 'rotate-180 text-[#CBD7D3]' : ''}`}
                           />
                         </div>
                       </button>
 
-                      {/* Submenu */}
-                      <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpenMenu && !isCollapsed ? 'max-h-[600px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                      <div className={`overflow-hidden transition-all duration-200 ease-out ${isOpenMenu && !isCollapsed ? 'max-h-[700px] opacity-100' : 'max-h-0 opacity-0'}`}>
                         <div className="ml-4 mt-0.5 mb-1 pl-3 border-l border-white/10 space-y-0.5">
                           {item.submenus!.map((sub) => {
+                            const subTitle = t(sub.titleKey);
                             if ('children' in sub && sub.children) {
-                              const subKey = `${item.title}::${sub.title}`;
+                              const subKey = `${item.id}::${sub.titleKey}`;
                               const isNestedOpen = openSubMenus[subKey];
                               const isNestedActive = isSubmenuPathActive(sub);
                               const nestedBadgeCount = sub.children.reduce(
@@ -463,32 +473,33 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
                               );
 
                               return (
-                                <div key={sub.title}>
+                                <div key={sub.titleKey}>
                                   <button
                                     type="button"
-                                    onClick={() => handleSubMenuClick(item.title, sub.title)}
+                                    onClick={() => handleSubMenuClick(item.id, sub.titleKey)}
                                     className={`
-                                      w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-[12px] font-medium transition-all duration-200 cursor-pointer
+                                      w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[8px] text-[12px] font-medium transition-colors cursor-pointer
                                       ${isNestedActive
-                                        ? 'bg-white/10 text-slate-200'
-                                        : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                                        ? 'bg-white/10 text-white'
+                                        : 'text-[#9FB2AC] hover:text-white hover:bg-white/[0.06]'
                                       }
                                     `}
                                   >
                                     <span className="flex items-center gap-2 min-w-0">
                                       <span className="w-1 h-1 rounded-full bg-current opacity-60 shrink-0" />
-                                      <span className="truncate">{sub.title}</span>
+                                      <span className="truncate">{subTitle}</span>
                                     </span>
                                     <span className="flex items-center gap-1.5 shrink-0">
                                       <SidebarBadge count={nestedBadgeCount} />
                                       <ChevronDown
                                         size={12}
+                                        aria-hidden="true"
                                         className={`transition-transform duration-200 ${isNestedOpen ? 'rotate-180' : ''}`}
                                       />
                                     </span>
                                   </button>
 
-                                  <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isNestedOpen ? 'max-h-52 opacity-100' : 'max-h-0 opacity-0'}`}>
+                                  <div className={`overflow-hidden transition-all duration-200 ease-out ${isNestedOpen ? 'max-h-52 opacity-100' : 'max-h-0 opacity-0'}`}>
                                     <div className="ml-3 mt-0.5 pl-3 border-l border-white/10 space-y-0.5">
                                       {sub.children.map((child) => {
                                         const badgeCount = getBadgeForPath(child.path);
@@ -501,16 +512,17 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
                                           <NavLink
                                             key={child.path}
                                             to={child.path}
+                                            onClick={handleMobileLinkClick}
                                             className={`
-                                              flex items-center gap-2 px-3 py-2 rounded-lg text-[11px] font-medium transition-all duration-200
+                                              flex items-center gap-2 px-3 py-2 rounded-[8px] text-[11px] font-medium transition-colors
                                               ${childLinkActive
-                                                ? 'bg-blue-500/20 text-blue-300 font-semibold'
-                                                : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 hover:translate-x-0.5'
+                                                ? 'bg-[#C87D32]/20 text-[#F6C38A] font-semibold'
+                                                : 'text-[#9FB2AC] hover:text-white hover:bg-white/[0.06]'
                                               }
                                             `}
                                           >
                                             <span className="w-1 h-1 rounded-full bg-current opacity-60 shrink-0" />
-                                            <span className="flex-1 truncate">{child.title}</span>
+                                            <span className="flex-1 truncate">{t(child.titleKey)}</span>
                                             <SidebarBadge count={badgeCount} />
                                           </NavLink>
                                         );
@@ -529,16 +541,17 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
                                 key={sub.path}
                                 to={sub.path}
                                 end
+                                onClick={handleMobileLinkClick}
                                 className={({ isActive: linkActive }) => `
-                                  flex items-center gap-2 px-3 py-2 rounded-lg text-[12px] font-medium transition-all duration-200
+                                  flex items-center gap-2 px-3 py-2 rounded-[8px] text-[12px] font-medium transition-colors
                                   ${linkActive
-                                    ? 'bg-blue-500/20 text-blue-300 font-semibold'
-                                    : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 hover:translate-x-0.5'
+                                    ? 'bg-[#C87D32]/20 text-[#F6C38A] font-semibold'
+                                    : 'text-[#9FB2AC] hover:text-white hover:bg-white/[0.06]'
                                   }
                                 `}
                               >
                                 <span className="w-1 h-1 rounded-full bg-current opacity-60 shrink-0" />
-                                <span className="flex-1 truncate">{sub.title}</span>
+                                <span className="flex-1 truncate">{subTitle}</span>
                                 <SidebarBadge count={badgeCount} />
                               </NavLink>
                             );
@@ -549,23 +562,24 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
                   ) : (
                     <NavLink
                       to={item.path!}
-                      title={isCollapsed ? item.title : undefined}
+                      title={isCollapsed ? title : undefined}
+                      onClick={handleMobileLinkClick}
                       className={({ isActive: linkActive }) => `
-                        w-full flex items-center py-2.5 rounded-xl transition-all duration-200 group cursor-pointer
+                        w-full flex items-center py-2.5 rounded-[10px] transition-colors group cursor-pointer
                         ${isCollapsed ? 'md:px-0 md:justify-center px-3' : 'px-3'}
                         ${linkActive
-                          ? 'bg-blue-500/15 text-blue-300'
-                          : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                          ? 'bg-[#C87D32]/20 text-[#F6C38A]'
+                          : 'text-[#CBD7D3] hover:bg-white/[0.06] hover:text-white'
                         }
                       `}
                     >
                       {({ isActive: linkActive }) => (
                         <div className={`flex items-center gap-3 ${isCollapsed ? 'md:gap-0' : ''}`}>
-                          <span className={`shrink-0 transition-colors ${linkActive ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300'}`}>
+                          <span className={`shrink-0 transition-colors ${linkActive ? 'text-[#F6C38A]' : 'text-[#8FA59E] group-hover:text-white'}`}>
                             {item.icon}
                           </span>
-                          <span className={`text-[13px] font-medium tracking-tight whitespace-nowrap transition-all duration-300 ${isCollapsed ? 'md:w-0 md:opacity-0 md:overflow-hidden' : 'w-auto opacity-100'}`}>
-                            {item.title}
+                          <span className={`text-[13px] font-medium tracking-tight whitespace-nowrap transition-all duration-200 ${isCollapsed ? 'md:w-0 md:opacity-0 md:overflow-hidden' : 'w-auto opacity-100'}`}>
+                            {title}
                           </span>
                         </div>
                       )}
@@ -577,34 +591,33 @@ const Sidebar = ({ isOpen, setIsOpen }: SidebarProps) => {
           </nav>
         </div>
 
-        {/* User info + Logout */}
-        <div className={`shrink-0 border-t border-white/5 p-3 ${isCollapsed ? 'md:flex md:flex-col md:items-center' : ''}`}>
-          {/* User card */}
+        <div className={`shrink-0 border-t border-white/10 p-3 ${isCollapsed ? 'md:flex md:flex-col md:items-center' : ''}`}>
           {!isCollapsed && (
-            <div className="flex items-center gap-3 px-3 py-2 mb-2 rounded-xl bg-white/5">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-white font-bold text-xs shrink-0">
+            <div className="flex items-center gap-3 px-3 py-2 mb-2 rounded-[10px] bg-white/[0.06]">
+              <div className="w-8 h-8 rounded-full bg-[#C87D32] flex items-center justify-center text-white font-bold text-xs shrink-0">
                 {user?.username?.trim().slice(0, 2).toUpperCase() || 'U'}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-semibold text-white truncate">{user?.username}</p>
-                <p className="text-[10px] text-slate-500 uppercase tracking-widest">{user?.role}</p>
+                <p className="text-[10px] text-[#9FB2AC] uppercase tracking-widest">{user?.role}</p>
               </div>
             </div>
           )}
 
-          {/* Logout button */}
           <button
+            type="button"
             onClick={handleLogout}
-            title={isCollapsed ? 'Keluar Sistem' : undefined}
+            title={isCollapsed ? t('sidebar.logoutTitle') : undefined}
+            aria-label={t('sidebar.logoutTitle')}
             className={`
-              w-full flex items-center py-2.5 rounded-xl transition-all duration-200 group cursor-pointer
-              text-slate-500 hover:bg-red-500/10 hover:text-red-400
+              w-full flex items-center py-2.5 rounded-[10px] transition-colors group cursor-pointer
+              text-[#9FB2AC] hover:bg-red-500/15 hover:text-red-300
               ${isCollapsed ? 'md:px-0 md:justify-center px-3' : 'px-3 gap-3'}
             `}
           >
-            <LogOut size={18} strokeWidth={1.75} className="shrink-0" />
-            <span className={`text-[13px] font-medium transition-all duration-300 ${isCollapsed ? 'md:w-0 md:opacity-0 md:overflow-hidden' : 'w-auto opacity-100'}`}>
-              Keluar
+            <LogOut size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+            <span className={`text-[13px] font-medium transition-all duration-200 ${isCollapsed ? 'md:w-0 md:opacity-0 md:overflow-hidden' : 'w-auto opacity-100'}`}>
+              {t('sidebar.logout')}
             </span>
           </button>
         </div>
