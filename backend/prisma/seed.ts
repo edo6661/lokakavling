@@ -2635,7 +2635,7 @@ async function main(): Promise<void> {
         spkCount: 6,
       };
     },
-    { maxWait: 10000, timeout: 60000 },
+    { maxWait: 60000, timeout: 600000 },
   );
 
   console.log("LokaKavling demo seed completed successfully:");

@@ -177,7 +177,7 @@ jobs:
           $COMPOSE up -d mysql
 
           mysql_ready=0
-          for i in $(seq 1 40); do
+          for i in $(seq 1 90); do
             if docker inspect --format='{{.State.Health.Status}}' lokakavling_mysql 2>/dev/null | grep -qx healthy; then
               mysql_ready=1
               break
@@ -194,14 +194,14 @@ jobs:
           $COMPOSE up -d --remove-orphans
 
           healthy=0
-          for i in $(seq 1 40); do
+          for i in $(seq 1 120); do
             be_status="$(docker inspect --format='{{.State.Health.Status}}' lokakavling_backend 2>/dev/null || echo starting)"
             fe_status="$(docker inspect --format='{{.State.Health.Status}}' lokakavling_frontend 2>/dev/null || echo starting)"
             if [ "$be_status" = "healthy" ] && [ "$fe_status" = "healthy" ]; then
               healthy=1
               break
             fi
-            sleep 3
+            sleep 5
           done
           if [ "$healthy" -ne 1 ]; then
             echo "Services failed to become healthy (backend=${be_status:-unknown}, frontend=${fe_status:-unknown})." >&2
