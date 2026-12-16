@@ -796,7 +796,7 @@ const SpkInfrastrukturPanel = () => {
       });
     }
     return result;
-  }, [adminSpkList, orderBy]);
+  }, [adminSpkList, orderBy, t]);
 
   const mandorGroupColumns = [
     {
