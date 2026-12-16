@@ -100,7 +100,7 @@ const BayarBankKprPembayaran = () => {
     status: statusFilter === 'ALL' ? 'ALL' : (statusFilter as 'MENUNGGU_PEMBAYARAN' | 'SUDAH_DIBAYAR'),
   });
 
-  const items = response?.items ?? [];
+  const items = useMemo(() => response?.items ?? [], [response?.items]);
   const meta = response?.meta;
 
   const { data: summaryResponse } = useGetBankKprPembayaranList({

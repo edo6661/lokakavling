@@ -198,25 +198,25 @@ export const useSidebarBadges = () => {
     ],
   });
 
+  const d0 = results[0].data ?? 0;
+  const d1 = results[1].data ?? 0;
+  const d2 = results[2].data ?? 0;
+  const d3 = results[3].data ?? 0;
+  const d4 = results[4].data ?? 0;
+  const d5 = results[5].data ?? 0;
+  const d6 = results[6].data ?? 0;
+
   const counts = useMemo(
     () => ({
-      spkApproval: results[0].data ?? 0,
-      spkApprove: results[1].data ?? 0,
-      spkApproveAdmin: results[2].data ?? 0,
-      spkBayar: results[3].data ?? 0,
-      tagihanApprove: results[4].data ?? 0,
-      kodeBillingPph: results[5].data ?? 0,
-      agentPencairanBayar: results[6].data ?? 0,
+      spkApproval: d0,
+      spkApprove: d1,
+      spkApproveAdmin: d2,
+      spkBayar: d3,
+      tagihanApprove: d4,
+      kodeBillingPph: d5,
+      agentPencairanBayar: d6,
     }),
-    [
-      results[0].data,
-      results[1].data,
-      results[2].data,
-      results[3].data,
-      results[4].data,
-      results[5].data,
-      results[6].data,
-    ],
+    [d0, d1, d2, d3, d4, d5, d6],
   );
 
   const getBadgeForPath = (path: string): number => {

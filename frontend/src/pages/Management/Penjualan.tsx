@@ -537,42 +537,6 @@ const Penjualan = () => {
 
       return updates;
     };
-  // const handleBulkGenerateSPR = async () => {
-  //   if (!window.confirm("Yakin ingin men-generate SPR untuk data penjualan yang BELUM memiliki dokumen SPR?")) return;
-
-  //   setIsGeneratingBulk(true);
-  //   try {
-  //     const res = await penjualanService.getAll({ limit: 300 });
-  //     const allData = res.items || [];
-
-  //     let count = 0;
-  //     let skipped = 0;
-
-  //     for (const item of allData) {
-  //       if (item.status === 'BATAL') continue;
-  //       if (item.fileSpr) {
-  //         skipped++;
-  //         continue;
-  //       }
-
-  //       try {
-  //         await penjualanService.regenerateSpr(item.id as string);
-  //         count++;
-  //       } catch (err) {
-  //         console.error(`Gagal generate SPR Transaksi ${item.id}`, err);
-  //       }
-  //     }
-
-  //     queryClient.invalidateQueries({ queryKey: PENJUALAN_KEYS.all });
-
-  //     alert(`Selesai! Berhasil men-generate ${count} dokumen SPR baru.\n(Dilewati: ${skipped} data karena sudah memiliki SPR)`);
-  //   } catch (error) {
-  //     console.error(error);
-  //     alert("Gagal mengambil data penjualan.");
-  //   } finally {
-  //     setIsGeneratingBulk(false);
-  //   }
-  // };
 
   const availableKavlings = useMemo(() => {
     return kavlingList.filter(k =>
@@ -1457,17 +1421,6 @@ const Penjualan = () => {
     }
   };
 
-  // const handleQuickGenerateSPR = async (id: string) => {
-  //   if (!window.confirm("Apakah Anda yakin ingin men-generate dokumen SPR dengan data saat ini?")) return;
-
-  //   try {
-  //     await regenerateSprMutation.mutateAsync(id);
-  //     alert("Dokumen SPR berhasil di-generate!");
-  //   } catch (error: any) {
-  //     const { message } = handleApiError(error);
-  //     alert(message);
-  //   }
-  // };
   const expandedRowRender = (row: PenjualanData) => {
     if (row.status === 'BATAL') {
       return (

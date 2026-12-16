@@ -17,7 +17,7 @@ export interface CreateZonaDTO {
   deskripsi: string;
 }
 
-export interface UpdateZonaDTO extends Partial<CreateZonaDTO> {}
+export type UpdateZonaDTO = Partial<CreateZonaDTO>;
 
 export const zonaService = {
   getAll: async (search?: string): Promise<ZonaData[]> => {

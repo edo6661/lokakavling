@@ -800,7 +800,7 @@ const LaporanRekapPemasukan = () => {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                     <SkemaTable
                       title="KPR"
-                      accentClass="bg-gradient-to-r from-pink-400 to-rose-500"
+                      accentClass="bg-[#1B3A34]"
                       items={[
                         report.kpr.dp,
                         {
@@ -817,7 +817,7 @@ const LaporanRekapPemasukan = () => {
                     />
                     <SkemaTable
                       title="Cash Bertahap"
-                      accentClass="bg-gradient-to-r from-violet-400 to-purple-500"
+                      accentClass="bg-[#B55427]"
                       items={cashBertahapItems}
                       onItemClick={(item) =>
                         handleOpenKategoriModal(item, report.kategoriTerbayar ?? {})

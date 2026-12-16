@@ -1,17 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { FileText, ImageOff, Loader2, ZoomIn } from 'lucide-react';
 import { useAuthFileUrl } from '../../hooks/useAuthFileUrl';
-
-export const isBuktiPdfUrl = (url: string) => {
-  const lower = url.toLowerCase();
-  const path = lower.split('?')[0];
-  return (
-    path.endsWith('.pdf') ||
-    lower.includes('application/pdf') ||
-    lower.includes('/raw/upload/') ||
-    lower.includes('format=pdf')
-  );
-};
+import { isBuktiPdfUrl } from '../../utils/fileUrl';
 
 interface BuktiFileThumbnailProps {
   url: string;
@@ -29,11 +19,8 @@ const BuktiFileThumbnail = ({
   isPdf: isPdfOverride,
 }: BuktiFileThumbnailProps) => {
   const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(url);
-  const [imgError, setImgError] = useState(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [url]);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imgError = failedUrl === url;
 
   const isPdf =
     isPdfOverride ??
@@ -70,7 +57,7 @@ const BuktiFileThumbnail = ({
         <img
           src={resolvedUrl}
           alt={alt}
-          onError={() => setImgError(true)}
+          onError={() => setFailedUrl(url)}
           className="w-full h-full object-cover"
         />
       ) : null}

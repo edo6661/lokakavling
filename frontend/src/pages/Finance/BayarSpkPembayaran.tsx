@@ -88,7 +88,7 @@ const tdParentClass = 'px-4 py-3 text-sm text-slate-800 align-middle border-b bo
 const getItemLabel = (row: SpkPembayaranData) => {
   const targetLabel =
     row.mengurangiTermin && row.spk
-      ? (buildSpkKasbonTargetLabel(row.spk as any)[row.mengurangiTermin] ?? SPK_KASBON_TARGET_LABEL[row.mengurangiTermin])
+      ? (buildSpkKasbonTargetLabel(row.spk as Parameters<typeof buildSpkKasbonTargetLabel>[0])[row.mengurangiTermin] ?? SPK_KASBON_TARGET_LABEL[row.mengurangiTermin])
       : row.mengurangiTermin
         ? SPK_KASBON_TARGET_LABEL[row.mengurangiTermin]
         : '';
@@ -111,7 +111,7 @@ const getItemLabel = (row: SpkPembayaranData) => {
     return `Upah ${tukangCount} tukang${periode}${target}`;
   }
   if (row.spk) {
-    const labels = buildSpkPembayaranJenisLabel(row.spk as any);
+    const labels = buildSpkPembayaranJenisLabel(row.spk as Parameters<typeof buildSpkPembayaranJenisLabel>[0]);
     if (labels[row.jenis]) return labels[row.jenis];
   }
   return SPK_PEMBAYARAN_JENIS_LABEL[row.jenis] || row.jenis;

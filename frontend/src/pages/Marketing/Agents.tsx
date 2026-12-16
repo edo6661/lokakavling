@@ -178,7 +178,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
     ...(statusFilter ? { status: statusFilter } : {}),
     ...(typeFilter ? { type: typeFilter } : {}),
   });
-  const agentData = agentsResponse?.items ?? [];
+  const agentData = useMemo(() => agentsResponse?.items ?? [], [agentsResponse?.items]);
   const meta = agentsResponse?.meta;
 
   const { data: summaryAgentsResponse } = useGetAgentsPaginated({
@@ -248,7 +248,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
   const { data: feeData = [] } = useGetFeeAgents();
   const { data: pencairanData = [] } = useGetAllAgentPencairan();
   const { data: perusahaanList = [] } = useGetPerusahaanAgents();
-  const penjualanList = penjualanResponse?.items || [];
+  const penjualanList = useMemo(() => penjualanResponse?.items ?? [], [penjualanResponse?.items]);
 
   const createMutation = useCreateAgent();
   const updateMutation = useUpdateAgent();

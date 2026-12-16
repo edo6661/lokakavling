@@ -56,7 +56,7 @@ export const CustomTerminBuilder: React.FC<CustomTerminBuilderProps> = ({
   const handleUpdateField = (
     index: number,
     field: keyof SpkCustomTerminStep,
-    val: any,
+    val: string | number | boolean,
   ) => {
     if (disabled) return;
     const next = steps.map((s, i) => {

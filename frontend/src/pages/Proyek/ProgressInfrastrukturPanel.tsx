@@ -502,7 +502,6 @@ const InfraPekerjaanEditModal = ({
   const addLogMutation = useAddTahapanLogBySpk();
 
   const pekerjaanItem = data?.pekerjaanItems.find((p) => p.nama === namaPekerjaan);
-  const PekerjaanIcon = getPekerjaanInfraIcon(pekerjaanItem?.urutan ?? 1);
   const pekerjaanColor = getPekerjaanInfraActiveColor(pekerjaanItem?.urutan ?? 1);
 
   const today = getTodayWibString();
@@ -630,7 +629,7 @@ const InfraPekerjaanEditModal = ({
   return (
     <Modal isOpen onClose={onClose} title={`Pekerjaan: ${namaPekerjaan}`} size="md">
       <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold mb-5 ${pekerjaanColor}`}>
-        <PekerjaanIcon size={14} strokeWidth={1.5} />
+        {React.createElement(getPekerjaanInfraIcon(pekerjaanItem?.urutan ?? 1), { size: 14, strokeWidth: 1.5 })}
         {namaPekerjaan}
       </div>
 

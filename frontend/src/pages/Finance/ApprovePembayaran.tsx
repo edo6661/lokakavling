@@ -147,7 +147,7 @@ const ApprovePembayaran = () => {
     {
       header: t('finance:approvePembayaran.columns.customerKavling'),
       accessor: 'namaCustomer',
-      render: (_: any, row: any) => (
+      render: (_: unknown, row: { namaCustomer: string; blok: string; nomorUnit: string }) => (
         <div className="flex flex-col">
           <span className="font-semibold text-[var(--lk-ink)]">{row.namaCustomer}</span>
           <span className="text-[11px] font-mono text-[var(--lk-ink-muted)]">
@@ -245,7 +245,7 @@ const ApprovePembayaran = () => {
     {
       header: t('common:label.actions'),
       accessor: 'id',
-      render: (_: any, row: any) => {
+      render: (_: unknown, row: { id: number; status: string }) => {
         if (row.status === 'MENUNGGU_KONFIRMASI') {
           return (
             <div className="flex items-center gap-2">

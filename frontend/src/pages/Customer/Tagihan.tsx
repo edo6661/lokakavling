@@ -119,12 +119,12 @@ const Tagihan = () => {
   const { data: tagihansResponse, isLoading: isLoadingTagihan } = useGetAllTagihans({
     limit: TAGIHAN_FETCH_LIMIT,
   });
-  const tagihans = tagihansResponse?.items || [];
+  const tagihans = useMemo(() => tagihansResponse?.items ?? [], [tagihansResponse?.items]);
 
   const { data: customers = [], isLoading: isLoadingCustomer } = useGetCustomers();
   const { data: penjualanList = [], isLoading: isLoadingPenjualan } = useGetCustomerKavlings({ limit: 500 });
   const { data: penjualanFullResponse, isLoading: isLoadingPenjualanDetail } = useGetPenjualan({ limit: 500, page: 1 });
-  const penjualanFullList = penjualanFullResponse?.items || [];
+  const penjualanFullList = useMemo(() => penjualanFullResponse?.items ?? [], [penjualanFullResponse?.items]);
   const { data: bankList = [] } = useGetBankRekening();
   const { selectedPerumahan, user } = useAuth();
   const toast = useToast();

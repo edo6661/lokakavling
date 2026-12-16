@@ -6,9 +6,11 @@ import { formatDate, formatRupiah } from '../../utils/formatters';
 import { jsPDF } from "jspdf";
 import * as htmlToImage from 'html-to-image';
 import QRCode from "react-qr-code";
+import { useToast } from '../../context/ToastContext';
 
 const VerifyDocument = () => {
   const { id } = useParams<{ id: string }>();
+  const toast = useToast();
   const { data: documentData, isLoading, isError } = useVerifyDocument(id || '');
 
   if (isLoading) {
@@ -86,7 +88,7 @@ const VerifyDocument = () => {
       pdf.save(fileName);
     } catch (error) {
       console.error('Gagal membuat PDF:', error);
-      alert('Terjadi kesalahan saat memproses file PDF.');
+      toast.error('Terjadi kesalahan saat memproses file PDF.');
     }
   };
 

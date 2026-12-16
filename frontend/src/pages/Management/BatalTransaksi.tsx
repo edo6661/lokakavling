@@ -46,7 +46,7 @@ const BatalTransaksi = () => {
     limit: 500,
     status: 'BATAL',
   });
-  const penjualanData = penjualanResponse?.items || [];
+  const penjualanData = useMemo(() => penjualanResponse?.items ?? [], [penjualanResponse?.items]);
   const uploadRefundMutation = useUploadRefundTagihan();
   const updateBatalMutation = useUpdateBatalPenjualan();
   const createBatalMutation = useCreateManualBatalPenjualan();

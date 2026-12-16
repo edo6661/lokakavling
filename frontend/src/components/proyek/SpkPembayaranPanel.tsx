@@ -5,7 +5,8 @@ import Select from '../shared/Select';
 import FileInput from '../shared/FileInput';
 import CollapsibleDetailSection from '../shared/CollapsibleDetailSection';
 import CurrencyInput from '../shared/CurrencyInput';
-import BuktiFileThumbnail, { isBuktiPdfUrl } from '../shared/BuktiFileThumbnail';
+import BuktiFileThumbnail from '../shared/BuktiFileThumbnail';
+import { isBuktiPdfUrl } from '../../utils/fileUrl';
 import { formatRupiah, formatDate } from '../../utils/formatters';
 import { getTodayWibString } from '../../utils/wibDate';
 import { handleApiError } from '../../utils/errorHandler';
@@ -1595,7 +1596,7 @@ const SpkPembayaranPanel = ({
   const [draftAutoSaveStatus, setDraftAutoSaveStatus] = useState<
     'idle' | 'saving' | 'saved' | 'error'
   >('idle');
-  const hydratedDraftKeyRef = useRef<string | null>(null);
+  const [hydratedDraftKeyState, setHydratedDraftKeyState] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const kasbonCreateModalOpen = kasbonModalOpen || kasbonOnly;
@@ -1629,17 +1630,18 @@ const SpkPembayaranPanel = ({
     spk.mandorId,
     canAjukan && !isAssignedMandor,
   );
+  const mandorProfile = profile?.mandor;
   const mandorRekeningOptions: MandorRekeningData[] = useMemo(() => {
     if (isAssignedMandor) {
-      const list = profile?.mandor?.rekeningList;
+      const list = mandorProfile?.rekeningList;
       if (list?.length) return list;
-      if (profile?.mandor) {
+      if (mandorProfile) {
         return [
           {
             id: 0,
-            namaBank: profile.mandor.namaBank,
-            noRekening: profile.mandor.noRekening,
-            atasNamaRekening: profile.mandor.atasNamaRekening,
+            namaBank: mandorProfile.namaBank,
+            noRekening: mandorProfile.noRekening,
+            atasNamaRekening: mandorProfile.atasNamaRekening,
             isDefault: true,
           },
         ];
@@ -1647,14 +1649,19 @@ const SpkPembayaranPanel = ({
       return [];
     }
     return mandorRekeningRemote;
-  }, [isAssignedMandor, profile?.mandor, mandorRekeningRemote]);
+  }, [isAssignedMandor, mandorProfile, mandorRekeningRemote]);
 
-  const [selectedMandorRekeningId, setSelectedMandorRekeningId] = useState<number | ''>('');
-
-  useEffect(() => {
-    if (!canAjukan) return;
-    setSelectedMandorRekeningId(pickDefaultMandorRekeningId(mandorRekeningOptions));
-  }, [canAjukan, mandorRekeningOptions, spk.id]);
+  const [selectedMandorRekeningBySpk, setSelectedMandorRekeningBySpk] = useState<{
+    spkId: number;
+    id: number | '';
+  } | null>(null);
+  const selectedMandorRekeningId =
+    selectedMandorRekeningBySpk?.spkId === spk.id
+      ? selectedMandorRekeningBySpk.id
+      : pickDefaultMandorRekeningId(mandorRekeningOptions);
+  const setSelectedMandorRekeningId = (id: number | '') => {
+    setSelectedMandorRekeningBySpk({ spkId: spk.id, id });
+  };
 
   const resolveSubmitMandorRekeningId = (): number | undefined => {
     if (!mandorRekeningOptions.length) return undefined;
@@ -1790,29 +1797,20 @@ const SpkPembayaranPanel = ({
   const kasbonLegacyEditTotal =
     kasbonLegacyNominal === '' ? 0 : Number(kasbonLegacyNominal);
 
-  const kasbonCreatePlafonValidation = useMemo(() => {
-    if (!pengurangCheck.targetTermin || activeCreateTotal <= 0) {
-      return { allowed: true as const };
-    }
-    return validatePengurangTerminNominal(
-      spk.nilaiKontrak,
-      pengurangRows,
-      pengurangCheck.targetTermin,
-      activeCreateTotal,
-      undefined,
-      terminStatus,
-      terminScheme,
-      spk.progress,
-    );
-  }, [
-    pengurangCheck.targetTermin,
-    activeCreateTotal,
-    spk.nilaiKontrak,
-    pengurangRows,
-    terminStatus,
-    terminScheme,
-    spk.progress,
-  ]);
+  const pengurangTargetTermin = pengurangCheck.targetTermin;
+  const kasbonCreatePlafonValidation =
+    !pengurangTargetTermin || activeCreateTotal <= 0
+      ? { allowed: true as const }
+      : validatePengurangTerminNominal(
+          spk.nilaiKontrak,
+          pengurangRows,
+          pengurangTargetTermin,
+          activeCreateTotal,
+          undefined,
+          terminStatus,
+          terminScheme,
+          spk.progress,
+        );
 
   const kasbonCreateOverPlafon = !kasbonCreatePlafonValidation.allowed;
 
@@ -1838,6 +1836,8 @@ const SpkPembayaranPanel = ({
     pengurangRows,
     spk.nilaiKontrak,
     terminStatus,
+    terminScheme,
+    spk.progress,
   ]);
 
   const upahEditOverPlafon = useMemo(() => {
@@ -1853,7 +1853,7 @@ const SpkPembayaranPanel = ({
       terminScheme,
       spk.progress,
     ).allowed;
-  }, [editingUpah, upahTotalPreview, pengurangRows, spk.nilaiKontrak, terminStatus, spk.progress]);
+  }, [editingUpah, upahTotalPreview, pengurangRows, spk.nilaiKontrak, terminStatus, terminScheme, spk.progress]);
 
   const handleAjukanTermin = (jenis: SpkTerminPembayaranJenis) => {
     const check = canRequestSpkPembayaran(jenis, spkInput, statusRows, terminScheme);
@@ -1949,7 +1949,7 @@ const SpkPembayaranPanel = ({
     setKasbonInputMode('detail');
     setLegacyCreateRows([newLegacyKasbonRow()]);
     setDraftAutoSaveStatus('idle');
-    hydratedDraftKeyRef.current = null;
+    setHydratedDraftKeyState(null);
   };
 
   const openKasbonCreateModal = () => {
@@ -1969,7 +1969,7 @@ const SpkPembayaranPanel = ({
   const closeKasbonCreateModal = () => {
     setKasbonModalOpen(false);
     setIsMandorSendiriMode(false);
-    hydratedDraftKeyRef.current = null;
+    setHydratedDraftKeyState(null);
     clearKasbonDraftCache(queryClient, spk.id);
     if (kasbonOnly) onKasbonModalClose?.();
   };
@@ -2019,42 +2019,46 @@ const SpkPembayaranPanel = ({
         return false;
       }
     },
-    [saveDraftMutation, spk.id, isMandorSendiriMode],
+    [saveDraftMutation, spk.id, isMandorSendiriMode, toast],
   );
 
+  const [prevKasbonOnlyKey, setPrevKasbonOnlyKey] = useState<string | null>(null);
+  const kasbonOnlyKey = kasbonOnly ? `${spk.id}:${canAjukan}` : null;
+  if (kasbonOnlyKey && kasbonOnlyKey !== prevKasbonOnlyKey) {
+    setPrevKasbonOnlyKey(kasbonOnlyKey);
+    if (canAjukan) {
+      clearKasbonDraftCache(queryClient, spk.id);
+      resetKasbonForm();
+      setKasbonModalOpen(true);
+    }
+  }
+
   useEffect(() => {
-    if (!kasbonOnly) return;
-    if (!canAjukan) {
+    if (kasbonOnly && !canAjukan) {
       toast.error('Anda tidak dapat mengajukan kasbon untuk SPK ini.');
       onKasbonModalClose?.();
-      return;
     }
-    clearKasbonDraftCache(queryClient, spk.id);
-    resetKasbonForm();
-    setKasbonModalOpen(true);
-  }, [kasbonOnly, canAjukan, spk.id, queryClient]);
+  }, [kasbonOnly, canAjukan, onKasbonModalClose, toast]);
 
-  useEffect(() => {
-    if (!kasbonCreateModalOpen || isMandorSendiriMode) {
-      hydratedDraftKeyRef.current = null;
-      return;
+  if (!kasbonCreateModalOpen || isMandorSendiriMode) {
+    if (hydratedDraftKeyState !== null) {
+      setHydratedDraftKeyState(null);
     }
-    if (!kasbonDraftFetched || kasbonDraftFetching) return;
-
+  } else if (kasbonDraftFetched && !kasbonDraftFetching) {
     const draftKey = kasbonDraft?.kasbonBaris?.length
-      ? `draft-${kasbonDraft!.id}`
+      ? `draft-${kasbonDraft.id}`
       : 'empty';
-    if (hydratedDraftKeyRef.current === draftKey) return;
-
-    if (kasbonDraft?.kasbonBaris?.length) {
-      setKasbonInputMode('detail');
-      setMaterialSuppliers(kasbonBarisToSuppliers(kasbonDraft.kasbonBaris));
-    } else if (hydratedDraftKeyRef.current !== 'empty') {
-      setMaterialSuppliers([newMaterialSupplier()]);
-      setDraftAutoSaveStatus('idle');
+    if (hydratedDraftKeyState !== draftKey) {
+      setHydratedDraftKeyState(draftKey);
+      if (kasbonDraft?.kasbonBaris?.length) {
+        setKasbonInputMode('detail');
+        setMaterialSuppliers(kasbonBarisToSuppliers(kasbonDraft.kasbonBaris));
+      } else if (hydratedDraftKeyState !== 'empty') {
+        setMaterialSuppliers([newMaterialSupplier()]);
+        setDraftAutoSaveStatus('idle');
+      }
     }
-    hydratedDraftKeyRef.current = draftKey;
-  }, [kasbonCreateModalOpen, isMandorSendiriMode, kasbonDraft, kasbonDraftFetched, kasbonDraftFetching]);
+  }
 
   const handleAjukanLegacyKasbon = async () => {
     const rows = legacyCreateRows.filter(

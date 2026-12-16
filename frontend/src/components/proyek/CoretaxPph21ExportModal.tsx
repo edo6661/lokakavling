@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Modal from '../shared/Modal';
 import type { SpkPembayaranData } from '../../services/spkPembayaran.service';
 import {
@@ -38,13 +38,16 @@ const CoretaxPph21ExportModal = ({
 
   const [nitkuPemotong, setNitkuPemotong] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [prevOpen, setPrevOpen] = useState(false);
 
-  useEffect(() => {
-    if (!isOpen || !kso) return;
-    const stored = getStoredNitkuPemotong(kso.companyCode);
-    setNitkuPemotong(stored ?? buildDefaultNitkuPemotong(kso.tin));
-    setError(null);
-  }, [isOpen, kso]);
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
+    if (isOpen && kso) {
+      const stored = getStoredNitkuPemotong(kso.companyCode);
+      setNitkuPemotong(stored ?? buildDefaultNitkuPemotong(kso.tin));
+      setError(null);
+    }
+  }
 
   const invalidNikEntries = useMemo(
     () => (pembayaran ? getInvalidCoretaxNikEntries(pembayaran) : []),

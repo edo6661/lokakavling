@@ -26,7 +26,7 @@ import { useGetBankRekening } from '../../hooks/queries/useBankRekening';
 import type { KavlingData, CreateKavlingDTO, JenisKavling } from '../../services/kavling.service';
 import { kavlingService } from '../../services/kavling.service';
 import CurrencyInput from '../../components/shared/CurrencyInput';
-import { isBuktiPdfUrl } from '../../components/shared/BuktiFileThumbnail';
+import { isBuktiPdfUrl } from '../../utils/fileUrl';
 import { InlineFilePreview } from '../../components/shared/FilePreviewModal';
 import { handleApiError } from '../../utils/errorHandler';
 import { formatCurrencyIdr } from '../../utils/i18nFormatters';

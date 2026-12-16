@@ -24,31 +24,22 @@ export interface AuthFileUrlState {
  * into revocable `blob:` URLs so `<img>` and `<iframe>` work without leaking JWTs in URLs.
  */
 export function useAuthFileUrl(url: string | null | undefined): AuthFileUrlState {
-  const [state, setState] = useState<AuthFileUrlState>(() => {
-    if (!url) {
-      return { resolvedUrl: null, isLoading: false, hasError: false, mimeType: null };
-    }
-    if (isDirectUrl(url)) {
-      return { resolvedUrl: url, isLoading: false, hasError: false, mimeType: null };
-    }
-    return { resolvedUrl: null, isLoading: true, hasError: false, mimeType: null };
-  });
+  const [fetched, setFetched] = useState<{
+    sourceUrl: string;
+    resolvedUrl: string | null;
+    hasError: boolean;
+    mimeType: string | null;
+  } | null>(null);
+
+  const direct = Boolean(url && isDirectUrl(url));
 
   useEffect(() => {
-    if (!url) {
-      setState({ resolvedUrl: null, isLoading: false, hasError: false, mimeType: null });
-      return;
-    }
-
-    if (isDirectUrl(url)) {
-      setState({ resolvedUrl: url, isLoading: false, hasError: false, mimeType: null });
+    if (!url || direct) {
       return;
     }
 
     const controller = new AbortController();
     let objectUrl: string | null = null;
-
-    setState({ resolvedUrl: null, isLoading: true, hasError: false, mimeType: null });
 
     const token = storage.getToken();
     fetch(url, {
@@ -62,18 +53,18 @@ export function useAuthFileUrl(url: string | null | undefined): AuthFileUrlState
         const blob = await res.blob();
         if (controller.signal.aborted) return;
         objectUrl = URL.createObjectURL(blob);
-        setState({
+        setFetched({
+          sourceUrl: url,
           resolvedUrl: objectUrl,
-          isLoading: false,
           hasError: false,
           mimeType: blob.type || res.headers.get('content-type'),
         });
       })
       .catch((err) => {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        setState({
+        setFetched({
+          sourceUrl: url,
           resolvedUrl: null,
-          isLoading: false,
           hasError: true,
           mimeType: null,
         });
@@ -85,7 +76,21 @@ export function useAuthFileUrl(url: string | null | undefined): AuthFileUrlState
         URL.revokeObjectURL(objectUrl);
       }
     };
-  }, [url]);
+  }, [url, direct]);
 
-  return state;
+  if (!url) {
+    return { resolvedUrl: null, isLoading: false, hasError: false, mimeType: null };
+  }
+  if (direct) {
+    return { resolvedUrl: url, isLoading: false, hasError: false, mimeType: null };
+  }
+  if (fetched && fetched.sourceUrl === url) {
+    return {
+      resolvedUrl: fetched.resolvedUrl,
+      isLoading: false,
+      hasError: fetched.hasError,
+      mimeType: fetched.mimeType,
+    };
+  }
+  return { resolvedUrl: null, isLoading: true, hasError: false, mimeType: null };
 }

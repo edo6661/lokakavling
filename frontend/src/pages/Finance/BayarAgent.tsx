@@ -82,7 +82,7 @@ const BayarAgent = () => {
     status: statusFilter,
   });
 
-  const items = response?.items ?? [];
+  const items = useMemo(() => response?.items ?? [], [response?.items]);
   const meta = response?.meta;
 
   const { data: summaryResponse } = useGetAgentPencairanList({

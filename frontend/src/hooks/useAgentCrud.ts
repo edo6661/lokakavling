@@ -24,6 +24,8 @@ import {
 } from '../utils/agentCommercialProfile';
 import { AGENT_PLACEHOLDER_NIK_PREFIXES } from '../utils/pageSummaries';
 import type { AgentFormState, UseAgentCrudOptions } from '../components/marketing/agentCrudTypes';
+import { useToast } from '../context/ToastContext';
+import { useConfirm } from '../context/ConfirmContext';
 
 type AgentCommercialFormFields = Pick<
   AgentFormState,
@@ -92,6 +94,8 @@ export interface OpenAgentModalOptions {
 }
 
 export function useAgentCrud({ defaultAgentType, lockAgentType = false }: UseAgentCrudOptions) {
+  const toast = useToast();
+  const confirm = useConfirm();
   const { data: perusahaanList = [] } = useGetPerusahaanAgents();
   const { data: allAgents = [] } = useGetAgents();
   const createMutation = useCreateAgent();
@@ -384,41 +388,50 @@ export function useAgentCrud({ defaultAgentType, lockAgentType = false }: UseAge
 
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message ?? 'Terjadi kesalahan.');
       }
     }
   };
 
   const handleApprove = async (agent: AgentData) => {
     if (!agent.fileSuratPernyataan) {
-      alert(`Gagal: Agent ${agent.nama} belum mengunggah Surat Pernyataan Bermaterai. Approval tidak dapat dilakukan.`);
+      toast.error(`Gagal: Agent ${agent.nama} belum mengunggah Surat Pernyataan Bermaterai. Approval tidak dapat dilakukan.`);
       return;
     }
-    if (window.confirm(`Setujui pendaftaran agent ${agent.nama}? Status akan menjadi Aktif.`)) {
+    const ok = await confirm({
+      title: 'Setujui Pendaftaran Agent',
+      message: `Setujui pendaftaran agent ${agent.nama}? Status akan menjadi Aktif.`,
+    });
+    if (ok) {
       try {
         await updateMutation.mutateAsync({ id: agent.id, data: { status: 'AKTIF' } });
-        alert(`Agent ${agent.nama} berhasil disetujui!`);
+        toast.success(`Agent ${agent.nama} berhasil disetujui!`);
       } catch (error: any) {
         const { message } = handleApiError(error);
-        alert(message);
+        toast.error(message ?? 'Terjadi kesalahan.');
       }
     }
   };
 
   const handleDelete = async (item: AgentData) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus agen ${item.nama}?`)) {
+    const ok = await confirm({
+      title: 'Hapus Agent',
+      message: `Apakah Anda yakin ingin menghapus agen ${item.nama}?`,
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         await deleteMutation.mutateAsync(item.id);
       } catch (error: any) {
         const { message } = handleApiError(error);
-        alert(message);
+        toast.error(message ?? 'Terjadi kesalahan.');
       }
     }
   };
 
   const handleGenerateAccount = async (agent: AgentData) => {
     if (!agent.email) {
-      alert('Gagal: Email agent masih kosong. Silakan edit dan isi email terlebih dahulu!');
+      toast.error('Gagal: Email agent masih kosong. Silakan edit dan isi email terlebih dahulu!');
       return;
     }
     const actionText = agent.hasAccount ? 'me-reset password' : 'membuat akun portal';
@@ -426,19 +439,19 @@ export function useAgentCrud({ defaultAgentType, lockAgentType = false }: UseAge
 
     if (password === null) return;
     if (password.length < 6) {
-      alert('Password harus minimal 6 karakter!');
+      toast.error('Password harus minimal 6 karakter!');
       return;
     }
 
     try {
       const res = await generateAccountMutation.mutateAsync({ id: agent.id, password });
-      alert(
+      toast.success(
         res.message ||
           `Berhasil! Kredensial untuk ${agent.nama} telah disimpan. Silakan login menggunakan email: ${agent.email}`,
       );
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? 'Terjadi kesalahan.');
     }
   };
 
@@ -446,13 +459,13 @@ export function useAgentCrud({ defaultAgentType, lockAgentType = false }: UseAge
     const file = e.target.files?.[0];
     if (!file || !selectedUploadAgent) return;
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert('Hanya format gambar dan PDF yang diperbolehkan!');
+      toast.error('Hanya format gambar dan PDF yang diperbolehkan!');
       e.target.value = '';
       return;
     }
     try {
       await uploadDocMutation.mutateAsync({ id: selectedUploadAgent.id, docType, file });
-      alert('Dokumen berhasil diunggah!');
+      toast.success('Dokumen berhasil diunggah!');
 
       setSelectedUploadAgent((prev) =>
         prev ? { ...prev, [docType]: URL.createObjectURL(file) } : prev,
@@ -464,7 +477,7 @@ export function useAgentCrud({ defaultAgentType, lockAgentType = false }: UseAge
       }
     } catch (err: any) {
       const { message } = handleApiError(err);
-      alert(message);
+      toast.error(message ?? 'Terjadi kesalahan.');
     } finally {
       e.target.value = '';
     }

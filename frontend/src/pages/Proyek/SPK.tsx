@@ -235,7 +235,6 @@ const KavlingListItem = ({ k }: { k: SpkKavlingItem }) => (
 );
 
 const SpkKavlingCell = ({ items }: { items: SpkData['kavlingItems'] }) => {
-  const [expanded, setExpanded] = useState(false);
   const sorted = useMemo(
     () => [...items].sort(compareKavlingBlokUnit),
     [items],
@@ -244,10 +243,15 @@ const SpkKavlingCell = ({ items }: { items: SpkData['kavlingItems'] }) => {
     () => sorted.map((k) => k.kavlingId).join(','),
     [sorted],
   );
-
-  useEffect(() => {
-    setExpanded(false);
-  }, [kavlingIdsKey]);
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const expanded = expandedKey === kavlingIdsKey;
+  const setExpanded = (updater: boolean | ((prev: boolean) => boolean)) => {
+    setExpandedKey((prev) => {
+      const current = prev === kavlingIdsKey;
+      const next = typeof updater === 'function' ? updater(current) : updater;
+      return next ? kavlingIdsKey : null;
+    });
+  };
 
   if (sorted.length === 0) {
     return <span className="text-xs text-slate-400">-</span>;
@@ -433,8 +437,8 @@ const SPK = () => {
     { enabled: isAdminRole && activeTab === 'rumah' },
   );
 
-  const spkData = spkResponse?.items ?? [];
-  const adminSpkList = adminSpkResponse?.items ?? [];
+  const spkData = useMemo(() => spkResponse?.items ?? [], [spkResponse?.items]);
+  const adminSpkList = useMemo(() => adminSpkResponse?.items ?? [], [adminSpkResponse?.items]);
   const meta = isAdminRole ? adminSpkResponse?.meta : spkResponse?.meta;
 
   const { data: spkAllList = [] } = useGetSpk(
@@ -508,8 +512,10 @@ const SPK = () => {
     if (!detailItem) return;
     const source = isAdminRole ? adminSpkList : spkData;
     const fresh = source.find((s) => s.id === detailItem.id);
-    if (fresh) setDetailItem(fresh);
-  }, [spkData, adminSpkList, detailItem?.id, isAdminRole]);
+    if (fresh && fresh !== detailItem) {
+      setDetailItem(fresh);
+    }
+  }, [spkData, adminSpkList, detailItem, isAdminRole]);
 
   const bankOptions = useMemo(() => {
     const filtered = selectedPerumahan

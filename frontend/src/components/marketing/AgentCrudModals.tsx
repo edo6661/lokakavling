@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { FileText } from 'lucide-react';
 import Modal from '../shared/Modal';
 import Input from '../shared/Input';

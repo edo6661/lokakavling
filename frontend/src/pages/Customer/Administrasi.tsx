@@ -88,7 +88,7 @@ const Administrasi = () => {
     search,
     ...(orderBy ? { orderBy } : {}),
   });
-  const serverCustomers = customersResponse?.items ?? [];
+  const serverCustomers = useMemo(() => customersResponse?.items ?? [], [customersResponse?.items]);
   const meta = customersResponse?.meta;
   const { data: allCustomers = [] } = useGetCustomers();
 

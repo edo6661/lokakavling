@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Modal from '../shared/Modal';
 import { formatRupiah } from '../../utils/formatters';
@@ -51,13 +51,15 @@ const BsiBatchPaymentPreviewModal = ({
   const { t } = useTranslation(['finance', 'common']);
   const [rows, setRows] = useState<BsiBatchPaymentRow[]>(initialRows);
   const [header, setHeader] = useState<BsiBatchHeader>(initialHeader);
+  const [prevOpen, setPrevOpen] = useState(isOpen);
 
-  useEffect(() => {
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen);
     if (isOpen) {
       setRows(initialRows);
       setHeader(initialHeader);
     }
-  }, [isOpen, initialRows, initialHeader]);
+  }
 
   const validationErrors = useMemo(() => validateBsiBatchRows(rows), [rows]);
 

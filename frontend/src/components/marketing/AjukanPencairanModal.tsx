@@ -92,25 +92,30 @@ const AjukanPencairanModal = ({
 }: AjukanPencairanModalProps) => {
   const [selected, setSelected] = useState<Set<PencairanKomponenKey>>(new Set());
   const [invoiceFiles, setInvoiceFiles] = useState<File[]>([]);
-  const [invoicePreviewUrls, setInvoicePreviewUrls] = useState<string[]>([]);
   const [invoiceZoomIndex, setInvoiceZoomIndex] = useState<number | null>(null);
   const [invoiceError, setInvoiceError] = useState<string | undefined>();
+  const [prevPreview, setPrevPreview] = useState<PencairanAjukanPreview | null>(null);
+
+  if (preview !== prevPreview) {
+    setPrevPreview(preview);
+    if (preview) {
+      setSelected(new Set(preview.komponenSekarang.map((k) => k.key)));
+      setInvoiceFiles([]);
+      setInvoiceZoomIndex(null);
+      setInvoiceError(undefined);
+    }
+  }
+
+  const invoicePreviewUrls = useMemo(
+    () => invoiceFiles.map((file) => URL.createObjectURL(file)),
+    [invoiceFiles],
+  );
 
   useEffect(() => {
-    const urls = invoiceFiles.map((file) => URL.createObjectURL(file));
-    setInvoicePreviewUrls(urls);
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      invoicePreviewUrls.forEach((url) => URL.revokeObjectURL(url));
     };
-  }, [invoiceFiles]);
-
-  useEffect(() => {
-    if (!preview) return;
-    setSelected(new Set(preview.komponenSekarang.map((k) => k.key)));
-    setInvoiceFiles([]);
-    setInvoiceZoomIndex(null);
-    setInvoiceError(undefined);
-  }, [preview]);
+  }, [invoicePreviewUrls]);
 
   const totals = useMemo(() => {
     if (!preview) return null;

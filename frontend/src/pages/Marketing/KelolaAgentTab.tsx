@@ -22,7 +22,7 @@ const KelolaAgentTab = () => {
 
   const crud = useAgentCrud({ defaultAgentType: 'PERUSAHAAN', lockAgentType: true });
 
-  const agents = agentsResponse?.items ?? [];
+  const agents = useMemo(() => agentsResponse?.items ?? [], [agentsResponse?.items]);
 
   const agentsByPerusahaan = useMemo(() => {
     const map = new Map<number, AgentData[]>();

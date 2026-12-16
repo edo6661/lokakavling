@@ -227,11 +227,10 @@ const SpkInfrastrukturPanel = () => {
   const [pekerjaanSearch, setPekerjaanSearch] = useState('');
   const [kasbonQuickSpk, setKasbonQuickSpk] = useState<SpkData | null>(null);
   const [historiKasbonSpk, setHistoriKasbonSpk] = useState<SpkData | null>(null);
-  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [spkProgressInput, setSpkProgressInput] = useState<string>('');
 
-  const spkData = spkResponse?.items ?? [];
-  const adminSpkList = adminSpkResponse?.items ?? [];
+  const spkData = useMemo(() => spkResponse?.items ?? [], [spkResponse?.items]);
+  const adminSpkList = useMemo(() => adminSpkResponse?.items ?? [], [adminSpkResponse?.items]);
   const displaySpkData = isAdminRole ? adminSpkList : spkData;
   const meta = isAdminRole ? adminSpkResponse?.meta : spkResponse?.meta;
 
@@ -289,21 +288,22 @@ const SpkInfrastrukturPanel = () => {
         .filter((z) => {
           if (z.id === formData.zonaId) return true;
           if (formData.mandorId === '') return true;
-          return !isZonaTakenByMandor(z.id, formData.mandorId);
+          return !(usedZonaByMandor.get(z.id)?.has(Number(formData.mandorId)) ?? false);
         })
         .map((z) => ({ value: String(z.id), label: z.nama })),
     [zonaList, formData.zonaId, formData.mandorId, usedZonaByMandor],
   );
 
+  const filePreviewUrl = useMemo(
+    () => (formData.fileSpk ? URL.createObjectURL(formData.fileSpk) : null),
+    [formData.fileSpk],
+  );
+
   useEffect(() => {
-    if (!formData.fileSpk) {
-      setFilePreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(formData.fileSpk);
-    setFilePreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [formData.fileSpk]);
+    return () => {
+      if (filePreviewUrl) URL.revokeObjectURL(filePreviewUrl);
+    };
+  }, [filePreviewUrl]);
 
   const handleOrderByChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSearchParams((prev) => {
@@ -622,16 +622,17 @@ const SpkInfrastrukturPanel = () => {
     return canReadSpk;
   };
 
-  useEffect(() => {
-    if (!detailItem) return;
-    const fresh = displaySpkData.find((s) => s.id === detailItem.id);
-    if (fresh) setDetailItem(fresh);
-  }, [displaySpkData, detailItem?.id]);
+  const [prevDetailSync, setPrevDetailSync] = useState<{ id: number; progress: number } | null>(null);
+  const currentDetailProgress = Number(detailItem?.progress ?? 0);
+  if (detailItem && (prevDetailSync?.id !== detailItem.id || prevDetailSync?.progress !== currentDetailProgress)) {
+    setPrevDetailSync({ id: detailItem.id, progress: currentDetailProgress });
+    setSpkProgressInput(String(clampPercent(currentDetailProgress)));
+  }
 
-  useEffect(() => {
-    if (!detailItem) return;
-    setSpkProgressInput(String(clampPercent(Number(detailItem.progress ?? 0))));
-  }, [detailItem?.id, detailItem?.progress]);
+  const freshDetailItem = detailItem ? displaySpkData.find((s) => s.id === detailItem.id) : undefined;
+  if (freshDetailItem && freshDetailItem !== detailItem) {
+    setDetailItem(freshDetailItem);
+  }
 
   const columns = [
     {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Download,
   ExternalLink,
@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import Modal from './Modal';
 import { useAuthFileUrl } from '../../hooks/useAuthFileUrl';
-import { isBuktiPdfUrl } from './BuktiFileThumbnail';
+import { isBuktiPdfUrl } from '../../utils/fileUrl';
 
 interface FilePreviewModalProps {
   isOpen: boolean;
@@ -30,13 +30,18 @@ const FilePreviewModal = ({
   const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(
     isOpen ? url : null,
   );
-  const [imgError, setImgError] = useState(false);
-  const [zoom, setZoom] = useState(1);
-
-  useEffect(() => {
-    setImgError(false);
-    setZoom(1);
-  }, [url, isOpen]);
+  const currentKey = `${url ?? ''}:${isOpen}`;
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+  const [zoomState, setZoomState] = useState<{ key: string; value: number }>({ key: '', value: 1 });
+  const imgError = failedKey === currentKey;
+  const zoom = zoomState.key === currentKey ? zoomState.value : 1;
+  const setZoom = (updater: number | ((prev: number) => number)) => {
+    setZoomState((prev) => {
+      const base = prev.key === currentKey ? prev.value : 1;
+      const next = typeof updater === 'function' ? updater(base) : updater;
+      return { key: currentKey, value: next };
+    });
+  };
 
   const isPdf =
     isPdfOverride ??
@@ -76,7 +81,7 @@ const FilePreviewModal = ({
             <img
               src={resolvedUrl}
               alt={title}
-              onError={() => setImgError(true)}
+              onError={() => setFailedKey(currentKey)}
               style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
               className="max-w-full max-h-[65vh] rounded-lg shadow-xl object-contain transition-transform duration-200"
             />
@@ -173,11 +178,8 @@ export const InlineFilePreview = ({
   className = 'w-full h-full',
 }: InlineFilePreviewProps) => {
   const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(url);
-  const [imgError, setImgError] = useState(false);
-
-  useEffect(() => {
-    setImgError(false);
-  }, [url]);
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const imgError = failedUrl === url;
 
   const isPdf =
     isPdfOverride ??
@@ -217,7 +219,7 @@ export const InlineFilePreview = ({
     <img
       src={resolvedUrl}
       alt={title}
-      onError={() => setImgError(true)}
+      onError={() => setFailedUrl(url)}
       className={`${className} object-cover group-hover:scale-105 transition-transform duration-300`}
     />
   );

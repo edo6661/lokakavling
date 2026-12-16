@@ -6,7 +6,7 @@ import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import CurrencyInput from "../../components/shared/CurrencyInput";
 import FileInput from "../../components/shared/FileInput";
-import { isBuktiPdfUrl } from "../../components/shared/BuktiFileThumbnail";
+import { isBuktiPdfUrl } from "../../utils/fileUrl";
 import { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";

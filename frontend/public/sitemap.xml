@@ -14,7 +14,7 @@
   </url>
 
   <url>
-    <loc>https://lokakavling.example.com/portal-login</loc>
+    <loc>https://lokakavling.example.com/customer-login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -23,6 +23,12 @@
     <loc>https://lokakavling.example.com/agent-login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://lokakavling.example.com/agent-register</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
 
 </urlset>

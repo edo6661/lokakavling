@@ -25,7 +25,7 @@ const GantiKavling = () => {
   const toast = useToast();
   const confirm = useConfirm();
   const { data: penjualanResponse, isLoading: loadingPenjualan } = useGetPenjualan({ limit: 500 });
-  const penjualanData = penjualanResponse?.items || [];
+  const penjualanData = useMemo(() => penjualanResponse?.items ?? [], [penjualanResponse?.items]);
   const { data: kavlingResponse, isLoading: loadingKavling } = useGetKavlings({ limit: 500 });
   const { data: pengajuanList = [], isLoading: loadingPengajuan } = useGetPengajuanGantiKavling();
 

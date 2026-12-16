@@ -35,9 +35,10 @@ Built as an engineering portfolio showcase demonstrating **Backend Clean Archite
 | :--- | :--- |
 | **Backend API** | Node.js, Express 5, TypeScript, Prisma ORM 6.19, Zod, JWT (`jsonwebtoken`), `bcrypt`, `pino`, `socket.io`, `multer` |
 | **Document & Export** | `pdfkit`, `pdf-lib`, `pdfjs-dist`, `exceljs`, `xlsx`, `qrcode`, `sharp` (PDF SPR, Surat Pernyataan, Excel & QR Verification) |
-| **Frontend Web** | React 19, TypeScript, Vite 7, Tailwind CSS v4, TanStack Query v5, React Router v7, Recharts, Framer Motion, Lucide Icons |
-| **Database** | MySQL 8.0 (`mysql:8.0` with `Asia/Jakarta` timezone), Prisma Migrate (67 migrations) & Idempotent Demo Seeder |
-| **Integrations (Optional)** | Cloudinary / Cloudflare R2 (`@aws-sdk/client-s3`), Google Vision & Gemini AI, Telegram Bot (`telegraf`), Nodemailer, Sentry |
+| **Frontend Web** | React 19, TypeScript, Vite 7, Tailwind CSS v4, TanStack Query v5, React Router v7, `react-i18next` (ID/EN), Recharts, Framer Motion, Lucide Icons |
+| **Database** | MySQL 8.0 (`mysql:8.0` with `Asia/Jakarta` timezone), Prisma Migrate & Idempotent WIB-Relative Demo Seeder |
+| **Storage & Media** | Local Storage (`uploads/seed/` offline demo assets + `uploads/user/` authenticated uploads with magic-byte validation), optional Cloudinary / R2 |
+| **Integrations (Optional)** | Google Vision & Gemini AI, Telegram Bot (`telegraf`), Nodemailer, Sentry |
 | **Infrastructure** | Docker, Docker Compose, Nginx Alpine (SPA fallback + `/api/` & `/socket.io/` reverse proxy) |
 
 ---
@@ -100,8 +101,12 @@ flowchart LR
   - **Agent Portal (`/agent-login`)**: Dedicated portal for property agents to submit sales and track commission/fee disbursements.
   - **Customer Portal (`/customer-login` → `/portal`)**: Self-service portal for buyers using Phone/NIK to monitor unit billing, payment history, and construction progress.
   - **Public QR Verification (`/verify/:id`)**: Instant authenticity verification for generated SPR and official PDF documents.
-- **Graceful Demo Mode & External Integration Fallbacks:**
-  - External services (Cloudinary, Cloudflare R2, Gemini AI, Google Vision, Telegram Bot, SMTP, Sentry) are designed to degrade gracefully with safe fallbacks when credentials are omitted in local/demo environments.
+- **Visual Site Plan & Bilingual UI (`ID`/`EN`):**
+  - Interactive color-coded Kavling Site Plan (`/management/kavling`) and public catalog preview (`/`) with status badges (`Tersedia`, `Booking`, `Hold`, `Terjual`).
+  - Full Indonesian & English (`ID`/`EN`) switching via `react-i18next` with synchronized `Asia/Jakarta` (WIB) date and currency formatting.
+- **Offline Demo Assets & One-Command Reset:**
+  - `backend/scripts/generateDemoAssets.ts` generates 135+ offline demo files (logos, site plans, unit photos, mock ID/tax docs, payment receipts, PDFs) under `uploads/seed/`, cleanly separated from user uploads (`uploads/user/`).
+  - External services (Cloudinary, Cloudflare R2, Gemini AI, Google Vision, Telegram Bot, SMTP, Sentry) degrade gracefully with safe fallbacks when credentials are omitted.
 - **1-Click Quick-Login Demo Switcher:**
   - Built-in demo switcher on `/login`, `/agent-login`, and `/customer-login` backed by an idempotent Prisma seeder (`backend/prisma/seed.ts`).
 
@@ -135,9 +140,8 @@ Run the entire stack (MySQL 8.0, Express Backend, Nginx + React Frontend) with a
 # 1. Build and start all services
 docker compose up -d --build
 
-# 2. Run Prisma migrations and seed demo data
-docker compose exec backend npx prisma migrate deploy
-docker compose exec backend npm run seed
+# 2. Run migrations, generate offline demo assets, and seed demo data
+npm run demo:reset
 ```
 
 Once running, open:
