@@ -187,11 +187,11 @@ const ProgressPenjualan = () => {
           className={`${filterSelectClass} pl-9`}
           value={orderBy}
           onChange={handleSortChange}
-          aria-label="Urutkan data"
+          aria-label={t('customer:progress.sortLabel')}
         >
-          <option value="">Penjualan Terbaru</option>
-          <option value="blokNomorUnit:asc">Blok & No Unit (A-Z)</option>
-          <option value="nama:asc">Nama Customer (A-Z)</option>
+          <option value="">{t('customer:progress.sortNewest')}</option>
+          <option value="blokNomorUnit:asc">{t('customer:progress.sortBlokAsc')}</option>
+          <option value="nama:asc">{t('customer:progress.sortNameAsc')}</option>
         </select>
         <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
         <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
@@ -201,12 +201,12 @@ const ProgressPenjualan = () => {
           className={`${filterSelectClass} pl-9`}
           value={caraPembayaran}
           onChange={handleCaraPembayaranChange}
-          aria-label="Filter cara pembayaran"
+          aria-label={t('customer:progress.filterPaymentLabel')}
         >
-          <option value="">Semua</option>
-          <option value="CASH_KERAS">Cash Keras</option>
-          <option value="CASH_BERTAHAP">Cash Bertahap</option>
-          <option value="KPR">KPR</option>
+          <option value="">{t('customer:progress.filterPaymentAll')}</option>
+          <option value="CASH_KERAS">{t('customer:progress.filterCashKeras')}</option>
+          <option value="CASH_BERTAHAP">{t('customer:progress.filterCashBertahap')}</option>
+          <option value="KPR">{t('customer:progress.filterKpr')}</option>
         </select>
         <Filter size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
         <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
@@ -488,9 +488,9 @@ const ProgressPenjualan = () => {
           <div className="flex flex-col">
             <h5 className="text-[12px] font-bold text-slate-700 uppercase tracking-wide">{title}</h5>
             {urutan > 1 && (
-              <span className="text-[9px] text-blue-600 font-bold">Sertifikat Tanah ke-{urutan}</span>
+              <span className="text-[9px] text-blue-600 font-bold">{t('customer:progress.uploadBox.landCertOrder', { order: urutan })}</span>
             )}
-            <span className="text-[9px] text-slate-400 font-medium">Drag / Paste file di sini</span>
+            <span className="text-[9px] text-slate-400 font-medium">{t('customer:progress.uploadBox.dragPasteHint')}</span>
           </div>
           <div className="flex gap-1">
             {url && (
@@ -499,16 +499,16 @@ const ProgressPenjualan = () => {
                 onClick={() => handleDeleteKavlingDoc(docType, urutan, title)}
                 disabled={isUploading || isDeleting}
                 className="flex items-center justify-center gap-1 px-3 py-1.5 bg-red-50 text-red-600 text-[10px] font-bold rounded-lg border border-red-200 transition-all hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Hapus File"
+                title={t('customer:progress.uploadBox.deleteFile')}
               >
                 {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
               </button>
             )}
             <label className={`flex items-center justify-center gap-2 px-3 py-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold rounded-lg border border-slate-200 transition-all ${isUploading || isDeleting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 cursor-pointer'}`}>
               {isUploading ? (
-                <><Loader2 size={14} className="animate-spin text-blue-600" /> Mengunggah...</>
+                <><Loader2 size={14} className="animate-spin text-blue-600" /> {t('customer:progress.uploadBox.uploading')}</>
               ) : (
-                <><UploadCloud size={14} /> {url ? 'Ganti File' : 'Upload File'}</>
+                <><UploadCloud size={14} /> {url ? t('customer:progress.uploadBox.replaceFile') : t('customer:progress.uploadBox.uploadFile')}</>
               )}
               <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -523,13 +523,13 @@ const ProgressPenjualan = () => {
           {isUploading && (
             <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
               <Loader2 size={32} className="animate-spin text-blue-600 mb-3" />
-              <span className="text-xs font-bold text-blue-600 animate-pulse">Sedang mengunggah...</span>
+              <span className="text-xs font-bold text-blue-600 animate-pulse">{t('customer:progress.uploadBox.uploadingStatus')}</span>
             </div>
           )}
           {isDeleting && (
             <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
               <Loader2 size={32} className="animate-spin text-red-600 mb-3" />
-              <span className="text-xs font-bold text-red-600 animate-pulse">Sedang menghapus...</span>
+              <span className="text-xs font-bold text-red-600 animate-pulse">{t('customer:progress.uploadBox.deletingStatus')}</span>
             </div>
           )}
           {url ? (
@@ -541,13 +541,13 @@ const ProgressPenjualan = () => {
                   onClick={() => void openAuthFileInNewTab(url)}
                   className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  Buka di Tab Baru
+                  {t('customer:progress.uploadBox.openNewTab')}
                 </button>
               </div>
             </>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2 pointer-events-none">
-              <span className="text-[10px] font-medium italic text-center px-4">Area Upload<br />Klik / Drag & Drop / Paste</span>
+              <span className="text-[10px] font-medium italic text-center px-4">{t('customer:progress.uploadBox.uploadAreaLine1')}<br />{t('customer:progress.uploadBox.uploadAreaLine2')}</span>
             </div>
           )}
         </div>
@@ -588,43 +588,43 @@ const ProgressPenjualan = () => {
     if (skema === 'KPR') {
       return (
         <div className="flex items-center gap-1">
-          <IconNode active={!!safeProgress.berkasCustomerValid} icon={UserCheck} title="1. Berkas Valid" step="VALIDASI_BERKAS" />
+          <IconNode active={!!safeProgress.berkasCustomerValid} icon={UserCheck} title={t('customer:progress.steps.validasiBerkas')} step="VALIDASI_BERKAS" />
           <LineNode active={hasAnySertifikat} />
-          <IconNode active={hasSertifikat} icon={Map} title="2. Sertifikat Kavling" step="SERTIFIKAT_KAVLING" />
+          <IconNode active={hasSertifikat} icon={Map} title={t('customer:progress.steps.sertifikatKavling')} step="SERTIFIKAT_KAVLING" />
           <LineNode active={!!safeProgress.fileSp3k} />
-          <IconNode active={!!safeProgress.fileSp3k} icon={Landmark} title="3. SP3K" step="SP3K" />
+          <IconNode active={!!safeProgress.fileSp3k} icon={Landmark} title={t('customer:progress.steps.sp3k')} step="SP3K" />
           <LineNode active={hasAjb} />
-          <IconNode active={hasAjb} icon={ScrollText} title="4. AJB" step="AJB" />
+          <IconNode active={hasAjb} icon={ScrollText} title={t('customer:progress.steps.ajbStep4')} step="AJB" />
           <LineNode active={!!safeProgress.fileBast} />
-          <IconNode active={!!safeProgress.fileBast} icon={Key} title="5. BAST" step="BAST" />
+          <IconNode active={!!safeProgress.fileBast} icon={Key} title={t('customer:progress.steps.bastStep5')} step="BAST" />
         </div>
       );
     }
     if (skema === 'CASH BERTAHAP') {
       return (
         <div className="flex items-center gap-1">
-          <IconNode active={!!safeProgress.berkasCustomerValid} icon={UserCheck} title="1. Berkas Valid" step="VALIDASI_BERKAS" />
+          <IconNode active={!!safeProgress.berkasCustomerValid} icon={UserCheck} title={t('customer:progress.steps.validasiBerkas')} step="VALIDASI_BERKAS" />
           <LineNode active={hasAnySertifikat} />
-          <IconNode active={hasSertifikat} icon={Map} title="2. Sertifikat Kavling" step="SERTIFIKAT_KAVLING" />
+          <IconNode active={hasSertifikat} icon={Map} title={t('customer:progress.steps.sertifikatKavling')} step="SERTIFIKAT_KAVLING" />
           <LineNode active={hasPpjb} />
-          <IconNode active={hasPpjb} icon={FileSignature} title="3. PPJB" step="PPJB" />
+          <IconNode active={hasPpjb} icon={FileSignature} title={t('customer:progress.steps.ppjb')} step="PPJB" />
           <LineNode active={hasAjb} />
-          <IconNode active={hasAjb} icon={ScrollText} title="4. AJB" step="AJB" />
+          <IconNode active={hasAjb} icon={ScrollText} title={t('customer:progress.steps.ajbStep4')} step="AJB" />
           <LineNode active={!!safeProgress.fileBast} />
-          <IconNode active={!!safeProgress.fileBast} icon={Key} title="5. BAST" step="BAST" />
+          <IconNode active={!!safeProgress.fileBast} icon={Key} title={t('customer:progress.steps.bastStep5')} step="BAST" />
         </div>
       );
     }
     if (skema === 'CASH KERAS') {
       return (
         <div className="flex items-center gap-1">
-          <IconNode active={!!safeProgress.berkasCustomerValid} icon={UserCheck} title="1. Berkas Valid" step="VALIDASI_BERKAS" />
+          <IconNode active={!!safeProgress.berkasCustomerValid} icon={UserCheck} title={t('customer:progress.steps.validasiBerkas')} step="VALIDASI_BERKAS" />
           <LineNode active={hasAnySertifikat} />
-          <IconNode active={hasSertifikat} icon={Map} title="2. Sertifikat Kavling" step="SERTIFIKAT_KAVLING" />
+          <IconNode active={hasSertifikat} icon={Map} title={t('customer:progress.steps.sertifikatKavling')} step="SERTIFIKAT_KAVLING" />
           <LineNode active={hasAjb} />
-          <IconNode active={hasAjb} icon={ScrollText} title="3. AJB" step="AJB" />
+          <IconNode active={hasAjb} icon={ScrollText} title={t('customer:progress.steps.ajbStep3')} step="AJB" />
           <LineNode active={!!safeProgress.fileBast} />
-          <IconNode active={!!safeProgress.fileBast} icon={Key} title="4. BAST" step="BAST" />        </div>
+          <IconNode active={!!safeProgress.fileBast} icon={Key} title={t('customer:progress.steps.bastStep4')} step="BAST" />        </div>
       );
     }
     return <span className="text-xs text-slate-400 italic">-</span>;
@@ -655,7 +655,7 @@ const ProgressPenjualan = () => {
         );
       }
     },
-    { header: 'Progress', accessor: 'id', render: (_: unknown, row: Record<string, any>) => <ProgressIcons row={row} /> }
+    { header: t('customer:progress.cols.progress'), accessor: 'id', render: (_: unknown, row: Record<string, any>) => <ProgressIcons row={row} /> }
   ];
 
   const handleDeleteDokumenLainnya = async (docId: string) => {
@@ -918,9 +918,9 @@ const ProgressPenjualan = () => {
         (isMultiSertifikat ? suketRecords : suketRecord ? [suketRecord] : []).find(
           (row) => (row?.sertifikatUrutan ?? 1) === sertifikatUrutan,
         );
-      const action = existing ? 'diperbarui' : 'disimpan';
-      const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-      toast.success(`Suket PPh${tanahLabel} untuk kavling ini berhasil ${action}!`);
+      const action = existing ? t('customer:progress.actions.updated') : t('customer:progress.actions.saved');
+      const tanahLabel = isMultiSertifikat ? ` ${t('customer:progress.slot.landOrderLabel', { order: sertifikatUrutan })}` : '';
+      toast.success(t('customer:progress.messages.suketSaved', { tanahLabel, action }));
     } catch (error: unknown) {
       toast.error(handleApiError(error).message ?? '');
     } finally {
@@ -943,9 +943,9 @@ const ProgressPenjualan = () => {
         (isMultiSertifikat ? fakturPpnRecords : fakturPpnRecord ? [fakturPpnRecord] : []).find(
           (row) => (row?.sertifikatUrutan ?? 1) === sertifikatUrutan,
         );
-      const action = existing ? 'diperbarui' : 'disimpan';
-      const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-      toast.success(`Faktur Pajak PPN${tanahLabel} untuk kavling ini berhasil ${action}!`);
+      const action = existing ? t('customer:progress.actions.updated') : t('customer:progress.actions.saved');
+      const tanahLabel = isMultiSertifikat ? ` ${t('customer:progress.slot.landOrderLabel', { order: sertifikatUrutan })}` : '';
+      toast.success(t('customer:progress.messages.fakturSaved', { tanahLabel, action }));
     } catch (error: unknown) {
       toast.error(handleApiError(error).message ?? '');
     } finally {
@@ -955,10 +955,10 @@ const ProgressPenjualan = () => {
 
   const handleDeleteFakturPajakPpn = async (sertifikatUrutan = 1) => {
     if (!selectedPenjualan?.dbId) return;
-    const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
+    const tanahLabel = isMultiSertifikat ? ` ${t('customer:progress.slot.landOrderLabel', { order: sertifikatUrutan })}` : '';
     const isConfirm = await confirm({
       title: t('common:confirm.deleteTitle'),
-      message: `Apakah Anda yakin ingin menghapus Faktur Pajak PPN${tanahLabel}?`,
+      message: t('customer:progress.messages.deleteFakturConfirm', { tanahLabel }),
       variant: 'danger',
       confirmLabel: t('common:actions.delete'),
     });
@@ -971,7 +971,7 @@ const ProgressPenjualan = () => {
         penjualanId: Number(selectedPenjualan.dbId),
         sertifikatUrutan,
       });
-      toast.success(`Faktur Pajak PPN${tanahLabel} berhasil dihapus!`);
+      toast.success(t('customer:progress.messages.fakturDeleted', { tanahLabel }));
     } catch (error: unknown) {
       toast.error(handleApiError(error).message ?? '');
     } finally {
@@ -1003,9 +1003,9 @@ const ProgressPenjualan = () => {
         (isMultiSertifikat ? kodeBillingRecords : kodeBillingRecord ? [kodeBillingRecord] : []).find(
           (row) => (row?.sertifikatUrutan ?? 1) === sertifikatUrutan,
         );
-      const action = existing ? 'diperbarui' : 'disimpan';
-      const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-      toast.success(`Kode billing PPh${tanahLabel} kavling ini berhasil ${action}: ${result.kodeBilling}`);
+      const action = existing ? t('customer:progress.actions.updated') : t('customer:progress.actions.saved');
+      const tanahLabel = isMultiSertifikat ? ` ${t('customer:progress.slot.landOrderLabel', { order: sertifikatUrutan })}` : '';
+      toast.success(t('customer:progress.messages.kodeBillingSaved', { tanahLabel, action, kode: result.kodeBilling }));
     } catch (error: unknown) {
       toast.error(handleApiError(error).message ?? '');
     } finally {
@@ -1120,29 +1120,29 @@ const ProgressPenjualan = () => {
               <span className="text-blue-500">
                 {isSingleFileSlot
                   ? hasSingleSlotFile
-                    ? '(1 File)'
-                    : '(Belum ada)'
-                  : `(${fileItems.length} File)`}
+                    ? t('customer:progress.slot.oneFile')
+                    : t('customer:progress.slot.none')
+                  : t('customer:progress.slot.fileCount', { count: fileItems.length })}
               </span>
             </span>
             {isKodeBilling && slotKodeBilling && (
               <span className="text-[9px] font-bold text-blue-600 mt-0.5 font-mono">
-                Kode: {slotKodeBilling}
+                {t('customer:progress.slot.codePrefix', { code: slotKodeBilling })}
               </span>
             )}
             {isKodeBilling && (
               <span className="text-[8px] text-slate-400 mt-0.5">
-                1 PDF per kavling — {hasSingleSlotFile ? 'tombol ganti untuk ubah file' : 'kode billing diekstrak otomatis'}
+                {hasSingleSlotFile ? t('customer:progress.slot.kodeBillingHasFile') : t('customer:progress.slot.kodeBillingNoFile')}
               </span>
             )}
             {isSuket && (
               <span className="text-[8px] text-slate-400 mt-0.5">
-                1 file per kavling — {hasSingleSlotFile ? 'tombol ganti untuk ubah file' : 'upload suket untuk unit ini'}
+                {hasSingleSlotFile ? t('customer:progress.slot.suketHasFile') : t('customer:progress.slot.suketNoFile')}
               </span>
             )}
             {isFaktur && (
               <span className="text-[8px] text-slate-400 mt-0.5">
-                1 file per kavling — {hasSingleSlotFile ? 'ganti atau hapus jika salah upload' : 'upload faktur pajak PPN untuk unit ini'}
+                {hasSingleSlotFile ? t('customer:progress.slot.fakturHasFile') : t('customer:progress.slot.fakturNoFile')}
               </span>
             )}
           </div>
@@ -1156,17 +1156,17 @@ const ProgressPenjualan = () => {
               title={
                 isKodeBilling
                   ? hasSingleSlotFile
-                    ? 'Ganti File PDF'
-                    : 'Upload PDF'
+                    ? t('customer:progress.slot.replacePdf')
+                    : t('customer:progress.slot.uploadPdf')
                   : isSuket
                     ? hasSingleSlotFile
-                      ? 'Ganti File Suket'
-                      : 'Upload Suket'
+                      ? t('customer:progress.slot.replaceSuket')
+                      : t('customer:progress.slot.uploadSuket')
                     : isFaktur
                       ? hasSingleSlotFile
-                        ? 'Ganti File Faktur'
-                        : 'Upload Faktur'
-                    : 'Tambah File ke Grup Ini'
+                        ? t('customer:progress.slot.replaceFaktur')
+                        : t('customer:progress.slot.uploadFaktur')
+                    : t('customer:progress.slot.addFileToGroup')
               }
             >
               {isUploadingSlot || (uploadCustomerDocMutation.isPending && !isSingleFileSlot) ? (
@@ -1177,7 +1177,7 @@ const ProgressPenjualan = () => {
                 <Plus size={14} />
               )}
               {isSingleFileSlot && hasSingleSlotFile && (
-                <span className="text-[8px] font-bold uppercase pr-0.5">Ganti</span>
+                <span className="text-[8px] font-bold uppercase pr-0.5">{t('customer:progress.slot.replaceShort')}</span>
               )}
               <input
                 type="file"
@@ -1212,7 +1212,7 @@ const ProgressPenjualan = () => {
                 onClick={() => handleDeleteFakturPajakPpn(slotUrutan)}
                 disabled={isUploadingSlot || isDeletingFaktur}
                 className="p-1.5 bg-red-50 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-lg transition-all z-30 disabled:opacity-50"
-                title="Hapus Faktur PPN"
+                title={t('customer:progress.slot.deleteFakturTooltip')}
               >
                 {isDeletingFaktur ? (
                   <Loader2 size={14} className="animate-spin" />
@@ -1227,7 +1227,7 @@ const ProgressPenjualan = () => {
                 onClick={() => handleDeleteDokumenLainnya(doc.id)}
                 disabled={updateCustomerMutation.isPending}
                 className="p-1.5 bg-red-50 text-red-500 hover:text-red-700 hover:bg-red-100 rounded-lg transition-all z-30 disabled:opacity-50"
-                title="Hapus Grup Dokumen"
+                title={t('customer:progress.slot.deleteGroupTooltip')}
               >
                 {updateCustomerMutation.isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
               </button>
@@ -1250,7 +1250,7 @@ const ProgressPenjualan = () => {
                 <InlineFilePreview url={item.url} title={`${doc.nama}-${idx}`} isPdf={isPdf} className="w-full h-full pointer-events-none" />
 
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/item:opacity-100 flex items-center justify-center gap-2 transition-opacity z-10">
-                  <button type="button" onClick={() => setPreviewDocUrl(item.url)} className="p-1.5 bg-white text-slate-800 rounded-md hover:bg-slate-200 transition cursor-pointer" title="Lihat">
+                  <button type="button" onClick={() => setPreviewDocUrl(item.url)} className="p-1.5 bg-white text-slate-800 rounded-md hover:bg-slate-200 transition cursor-pointer" title={t('customer:progress.slot.viewTooltip')}>
                     <ZoomIn size={16} />
                   </button>
                   {(!isSingleFileSlot || isFaktur) && (
@@ -1262,7 +1262,7 @@ const ProgressPenjualan = () => {
                       }
                       disabled={isFaktur && (isUploadingSlot || isDeletingFaktur)}
                       className="p-1.5 bg-red-500 text-white rounded-md hover:bg-red-600 transition disabled:opacity-50"
-                      title={isFaktur ? 'Hapus Faktur PPN' : 'Hapus Gambar Ini'}
+                      title={isFaktur ? t('customer:progress.slot.deleteFakturTooltip') : t('customer:progress.slot.deleteImageTooltip')}
                     >
                       {isFaktur && isDeletingFaktur ? (
                         <Loader2 size={16} className="animate-spin" />
@@ -1277,7 +1277,7 @@ const ProgressPenjualan = () => {
           })}
           {fileItems.length === 0 && (
             <div className="h-32 w-full max-w-[240px] rounded-lg border-2 border-dashed border-slate-200 flex items-center justify-center bg-white text-slate-400">
-              <span className="text-[9px] font-bold uppercase">Belum ada file</span>
+              <span className="text-[9px] font-bold uppercase">{t('customer:progress.slot.noFiles')}</span>
             </div>
           )}
         </div>
@@ -1297,7 +1297,7 @@ const ProgressPenjualan = () => {
       kodeBilling?: string,
     ) => {
       const nama = isMultiSertifikat
-        ? `${baseNama} (Tanah ${sertifikatUrutan})`
+        ? `${baseNama} (${t('customer:progress.slot.landSuffix', { order: sertifikatUrutan })})`
         : baseNama;
       const fileUrls = url ? [url] : [];
       const docId = recordId
@@ -1366,6 +1366,7 @@ const ProgressPenjualan = () => {
       ),
     ];
   }, [
+    t,
     selectedPenjualan?.dbId,
     isMultiSertifikat,
     jumlahSertifikatTanah,
@@ -1395,8 +1396,8 @@ const ProgressPenjualan = () => {
           sertifikatUrutan: urutan,
         },
       });
-      const tanahLabel = isMultiSertifikat ? ` tanah ke-${urutan}` : '';
-      toast.success(`Nilai AJB${tanahLabel} & pajak otomatis berhasil dihitung dan disimpan!`);
+      const tanahLabel = isMultiSertifikat ? ` ${t('customer:progress.slot.landOrderLabel', { order: urutan })}` : '';
+      toast.success(t('customer:progress.messages.nilaiAjbSaved', { tanahLabel }));
     } catch (err: any) {
       toast.error(handleApiError(err).message ?? '');
     }
@@ -1429,7 +1430,7 @@ const ProgressPenjualan = () => {
       <div className="bg-blue-50 p-4 rounded-xl border border-blue-100 flex flex-col justify-between">
         <div>
           <CurrencyInput
-            label="Nilai AJB"
+            label={t('customer:progress.ajb.nilaiAjbLabel')}
             name={`nilaiAjb-${urutan}`}
             value={nilaiAjbInput}
             onValueChange={(_, val) =>
@@ -1439,13 +1440,13 @@ const ProgressPenjualan = () => {
           />
           <div className="grid grid-cols-2 gap-3 mt-3 border-t border-blue-200/50 pt-3">
             <div>
-              <p className="text-[9px] font-bold text-slate-500 uppercase">BPHTB</p>
+              <p className="text-[9px] font-bold text-slate-500 uppercase">{t('customer:progress.ajb.bphtb')}</p>
               <p className="text-sm font-black text-slate-900 tabular-nums">
                 {formatRupiah(calculatedBphtb)}
               </p>
             </div>
             <div>
-              <p className="text-[9px] font-bold text-slate-500 uppercase">PPh (2.5%)</p>
+              <p className="text-[9px] font-bold text-slate-500 uppercase">{t('customer:progress.ajb.pph')}</p>
               <p className="text-sm font-black text-slate-900 tabular-nums">
                 {formatRupiah(calculatedPph)}
               </p>
@@ -1457,7 +1458,7 @@ const ProgressPenjualan = () => {
           disabled={updateMutation.isPending}
           className="w-full mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
         >
-          {updateMutation.isPending ? 'Menyimpan...' : 'Hitung & Simpan Nilai AJB'}
+          {updateMutation.isPending ? t('customer:progress.modal.saving') : t('customer:progress.ajb.calcSaveBtn')}
         </button>
       </div>
     );
@@ -1490,9 +1491,9 @@ const ProgressPenjualan = () => {
           <div className="flex flex-col">
             <h5 className="text-[12px] font-bold text-slate-700 uppercase tracking-wide">{title}</h5>
             {urutan > 1 && (
-              <span className="text-[9px] text-blue-600 font-bold">Sertifikat Tanah ke-{urutan}</span>
+              <span className="text-[9px] text-blue-600 font-bold">{t('customer:progress.uploadBox.landCertOrder', { order: urutan })}</span>
             )}
-            <span className="text-[9px] text-slate-400 font-medium">Drag / Paste file di sini</span>
+            <span className="text-[9px] text-slate-400 font-medium">{t('customer:progress.uploadBox.dragPasteHint')}</span>
           </div>
           <div className="flex gap-1">
             {showDelete && url && (
@@ -1501,16 +1502,16 @@ const ProgressPenjualan = () => {
                 onClick={() => handleDeleteProgressDoc(docType, urutan, title)}
                 disabled={isUploading || isDeleting}
                 className="flex items-center justify-center gap-1 px-3 py-1.5 bg-red-50 text-red-600 text-[10px] font-bold rounded-lg border border-red-200 transition-all hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Hapus File"
+                title={t('customer:progress.uploadBox.deleteFile')}
               >
                 {isDeleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
               </button>
             )}
             <label className={`flex items-center justify-center gap-2 px-3 py-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold rounded-lg border border-slate-200 transition-all ${isUploading || isDeleting ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 cursor-pointer'}`}>
               {isUploading ? (
-                <><Loader2 size={14} className="animate-spin text-blue-600" /> Mengunggah...</>
+                <><Loader2 size={14} className="animate-spin text-blue-600" /> {t('customer:progress.uploadBox.uploading')}</>
               ) : (
-                <><UploadCloud size={14} /> {url ? 'Ganti File' : 'Upload File'}</>
+                <><UploadCloud size={14} /> {url ? t('customer:progress.uploadBox.replaceFile') : t('customer:progress.uploadBox.uploadFile')}</>
               )}
               <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -1525,13 +1526,13 @@ const ProgressPenjualan = () => {
           {isUploading && (
             <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
               <Loader2 size={32} className="animate-spin text-blue-600 mb-3" />
-              <span className="text-xs font-bold text-blue-600 animate-pulse">Sedang mengunggah...</span>
+              <span className="text-xs font-bold text-blue-600 animate-pulse">{t('customer:progress.uploadBox.uploadingStatus')}</span>
             </div>
           )}
           {isDeleting && (
             <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
               <Loader2 size={32} className="animate-spin text-red-600 mb-3" />
-              <span className="text-xs font-bold text-red-600 animate-pulse">Sedang menghapus...</span>
+              <span className="text-xs font-bold text-red-600 animate-pulse">{t('customer:progress.uploadBox.deletingStatus')}</span>
             </div>
           )}
           {url ? (
@@ -1543,13 +1544,13 @@ const ProgressPenjualan = () => {
                   onClick={() => void openAuthFileInNewTab(url)}
                   className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors cursor-pointer"
                 >
-                  Buka di Tab Baru
+                  {t('customer:progress.uploadBox.openNewTab')}
                 </button>
               </div>
             </>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2 pointer-events-none">
-              <span className="text-[10px] font-medium italic text-center px-4">Area Upload<br />Klik / Drag & Drop / Paste</span>
+              <span className="text-[10px] font-medium italic text-center px-4">{t('customer:progress.uploadBox.uploadAreaLine1')}<br />{t('customer:progress.uploadBox.uploadAreaLine2')}</span>
             </div>
           )}
         </div>
@@ -1564,11 +1565,11 @@ const ProgressPenjualan = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
         {isMultiSertifikat && (
           <p className="md:col-span-2 text-[11px] font-bold text-blue-700 uppercase tracking-wide">
-            Sertifikat Tanah ke-{urutan}
+            {t('customer:progress.uploadBox.landCertOrder', { order: urutan })}
           </p>
         )}
         <Input
-          label="Nomor AJB Resmi"
+          label={t('customer:progress.ajb.officialNoLabel')}
           value={ajbForm.nomor}
           onChange={(e) =>
             setAjbForms((prev) => ({
@@ -1576,10 +1577,10 @@ const ProgressPenjualan = () => {
               [urutan]: { ...ajbForm, nomor: e.target.value },
             }))
           }
-          placeholder="Masukkan nomor AJB..."
+          placeholder={t('customer:progress.ajb.officialNoPlaceholder')}
         />
         <Input
-          label="Tanggal AJB"
+          label={t('customer:progress.ajb.ajbDateLabel')}
           type="date"
           value={ajbForm.tanggal}
           onChange={(e) =>
@@ -1601,8 +1602,8 @@ const ProgressPenjualan = () => {
                     sertifikatUrutan: urutan,
                   },
                 });
-                const tanahLabel = isMultiSertifikat ? ` tanah ke-${urutan}` : '';
-                toast.success(`Detail nomor & tanggal AJB${tanahLabel} berhasil disimpan!`);
+                const tanahLabel = isMultiSertifikat ? ` ${t('customer:progress.slot.landOrderLabel', { order: urutan })}` : '';
+                toast.success(t('customer:progress.messages.ajbDetailSaved', { tanahLabel }));
               } catch (e: any) {
                 toast.error(handleApiError(e).message ?? '');
               }
@@ -1610,7 +1611,7 @@ const ProgressPenjualan = () => {
             disabled={updateMutation.isPending}
             className="w-full px-4 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition shadow-sm disabled:opacity-50 cursor-pointer"
           >
-            {updateMutation.isPending ? 'Menyimpan...' : 'Simpan Detail AJB'}
+            {updateMutation.isPending ? t('customer:progress.modal.saving') : t('customer:progress.ajb.saveDetailBtn')}
           </button>
         </div>
       </div>
@@ -1620,16 +1621,16 @@ const ProgressPenjualan = () => {
   const renderNotarisBox = () => (
     <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
       <Select
-        label="Pilih Notaris"
+        label={t('customer:progress.notaris.selectLabel')}
         value={notarisForm.notarisId}
         onChange={(e) => setNotarisForm({ ...notarisForm, notarisId: e.target.value })}
         options={[
-          { value: '', label: '-- Pilih Notaris --' },
+          { value: '', label: t('customer:progress.notaris.selectPlaceholder') },
           ...notarisList.map((n) => ({ value: n.id.toString(), label: n.nama })),
         ]}
       />
       <CurrencyInput
-        label="Biaya Notaris (Rp)"
+        label={t('customer:progress.notaris.feeLabel')}
         name="biayaNotaris"
         value={notarisForm.biayaNotaris}
         onValueChange={(_, val) => setNotarisForm({ ...notarisForm, biayaNotaris: val })}
@@ -1641,7 +1642,7 @@ const ProgressPenjualan = () => {
         disabled={updateMutation.isPending}
         className="w-full mt-2 px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg hover:bg-black transition cursor-pointer disabled:opacity-50"
       >
-        {updateMutation.isPending ? 'Menyimpan...' : 'Simpan Notaris'}
+        {updateMutation.isPending ? t('customer:progress.modal.saving') : t('customer:progress.notaris.saveBtn')}
       </button>
     </div>
   );
@@ -1679,19 +1680,19 @@ const ProgressPenjualan = () => {
   const renderChecklistBast = () => (
     <div className="bg-slate-50 p-5 rounded-xl border border-slate-200 mt-6">
       <div className="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
-        <h5 className="text-sm font-bold text-slate-800">Checklist BAST / Komplain Customer</h5>
+        <h5 className="text-sm font-bold text-slate-800">{t('customer:progress.bast.title')}</h5>
         <button type="button" onClick={() => setChecklist([...checklist, { key: '', value: '' }])} className="flex items-center gap-1 text-xs font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition cursor-pointer">
-          <Plus size={14} /> Tambah Ceklis
+          <Plus size={14} /> {t('customer:progress.bast.addBtn')}
         </button>
       </div>
       <div className="space-y-3 mb-4">
         {checklist.length === 0 ? (
-          <p className="text-xs text-slate-400 italic text-center py-4 bg-white border border-slate-100 rounded-lg">Belum ada data checklist BAST.</p>
+          <p className="text-xs text-slate-400 italic text-center py-4 bg-white border border-slate-100 rounded-lg">{t('customer:progress.bast.empty')}</p>
         ) : (
           checklist.map((c, idx) => (
             <div key={idx} className="flex items-start gap-2">
-              <input type="text" placeholder="Bagian (Contoh: Cat Dinding)" value={c.key} onChange={(e) => { const newArr = [...checklist]; newArr[idx].key = e.target.value; setChecklist(newArr); }} className="w-1/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 text-black" />
-              <input type="text" placeholder="Catatan / Status (Contoh: Ada retak rambut sedikit)" value={c.value} onChange={(e) => { const newArr = [...checklist]; newArr[idx].value = e.target.value; setChecklist(newArr); }} className="w-2/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 text-black" />
+              <input type="text" placeholder={t('customer:progress.bast.itemPlaceholder')} value={c.key} onChange={(e) => { const newArr = [...checklist]; newArr[idx].key = e.target.value; setChecklist(newArr); }} className="w-1/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 text-black" />
+              <input type="text" placeholder={t('customer:progress.bast.notePlaceholder')} value={c.value} onChange={(e) => { const newArr = [...checklist]; newArr[idx].value = e.target.value; setChecklist(newArr); }} className="w-2/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 text-black" />
               <button type="button" onClick={() => setChecklist(checklist.filter((_, i) => i !== idx))} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition cursor-pointer shrink-0"><Trash2 size={14} /></button>
             </div>
           ))
@@ -1699,7 +1700,7 @@ const ProgressPenjualan = () => {
       </div>
       <div className="flex justify-end">
         <button onClick={handleSaveChecklist} disabled={updateMutation.isPending} className="px-5 py-2 bg-black text-white text-xs font-bold rounded-lg hover:bg-slate-800 transition cursor-pointer disabled:opacity-50 shadow-md">
-          {updateMutation.isPending ? 'Menyimpan...' : 'Simpan Checklist BAST'}
+          {updateMutation.isPending ? t('customer:progress.modal.saving') : t('customer:progress.bast.saveBtn')}
         </button>
       </div>
     </div>
@@ -1722,13 +1723,13 @@ const ProgressPenjualan = () => {
               <div className="w-1 h-14 rounded-full bg-gradient-to-b from-blue-500 to-blue-600 shrink-0" />
               <div>
                 <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-[0.15em] mb-0.5">
-                  Manajemen Dokumen
+                  {t('customer:progress.headerEyebrow')}
                 </p>
                 <h1 className="text-[26px] font-black text-slate-900 tracking-tight leading-none">
-                  Progress Penjualan
+                  {t('customer:progress.headerTitle')}
                 </h1>
                 <p className="text-[12px] text-slate-400 mt-1.5 font-medium">
-                  Pantau kelengkapan berkas, sertifikat, dan legalitas tiap kavling customer
+                  {t('customer:progress.headerSubtitle')}
                 </p>
               </div>
             </div>
@@ -1736,7 +1737,7 @@ const ProgressPenjualan = () => {
         </div>
 
         <DataTable
-          title="Progress"
+          title={t('customer:progress.tableTitle')}
           columns={columns}       
         data={penjualanData}
         serverSide={true}
@@ -1751,7 +1752,7 @@ const ProgressPenjualan = () => {
         onPageSizeChange={handlePageSizeChange}
       />
 
-      <Modal isOpen={!!modalStep} onClose={() => { setModalStep(null); setSelectedPenjualan(null); }} title="Kelola Progress Dokumen Penjualan">
+      <Modal isOpen={!!modalStep} onClose={() => { setModalStep(null); setSelectedPenjualan(null); }} title={t('customer:progress.modal.title')}>
         {selectedPenjualan && (
          <div className="space-y-6">
           <div className="p-5 bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl text-white shadow-lg shadow-slate-900/20 flex justify-between items-center relative overflow-hidden border border-slate-700">
@@ -1761,13 +1762,13 @@ const ProgressPenjualan = () => {
             </div>
             
             <div className="relative z-10">
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Skema Pembayaran</p>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">{t('customer:progress.modal.paymentScheme')}</p>
               <p className="text-2xl font-black tracking-tight text-white">{selectedPenjualan.caraPembayaran?.replace(/_/g, ' ')}</p>
             </div>
             <div className="text-right relative z-10">
-              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">Customer / Kavling</p>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1">{t('customer:progress.modal.customerKavling')}</p>
               <p className="text-base font-bold text-white tracking-wide">{selectedPenjualan.nama}</p>
-              <p className="text-xs text-blue-300 font-medium mt-0.5">Blok {selectedPenjualan.blok}-{selectedPenjualan.nomorUnit}</p>
+              <p className="text-xs text-blue-300 font-medium mt-0.5">{t('customer:progress.modal.blokFormat', { blok: selectedPenjualan.blok, unit: selectedPenjualan.nomorUnit })}</p>
             </div>
           </div>
 
@@ -1780,10 +1781,10 @@ const ProgressPenjualan = () => {
                   <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                     <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm">
                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center border-b border-slate-100 pb-3 mb-4 gap-3">
-                        <h4 className="text-sm font-bold text-slate-800">Tahap 1: Validasi Berkas KPR</h4>
+                        <h4 className="text-sm font-bold text-slate-800">{t('customer:progress.modal.stage1Title')}</h4>
                         <label className="flex items-center gap-2 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100 hover:bg-blue-100 transition-colors w-fit">
                           <input type="checkbox" checked={progressData.berkasCustomerValid} onChange={(e) => updateMutation.mutate({ id: progressData.penjualanId, data: { berkasCustomerValid: e.target.checked } })} className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer" />
-                          <span className="text-[11px] font-bold text-blue-700 uppercase tracking-widest mt-0.5">Tandai Valid & Siap KPR</span>
+                          <span className="text-[11px] font-bold text-blue-700 uppercase tracking-widest mt-0.5">{t('customer:progress.modal.markValidKpr')}</span>
                         </label>
                       </div>
 
@@ -1816,7 +1817,7 @@ const ProgressPenjualan = () => {
                                   {type.replace('file', '')}
                                 </span>
                                 <span className="text-[9px] text-slate-400 font-medium bg-slate-100 px-1.5 py-0.5 rounded">
-                                  Drag / Paste
+                                  {t('customer:progress.modal.dragPasteBadge')}
                                 </span>
                               </div>
                               <div
@@ -1826,7 +1827,7 @@ const ProgressPenjualan = () => {
                                 {isUploading && (
                                   <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
                                     <Loader2 size={24} className="animate-spin text-blue-600 mb-2" />
-                                    <span className="text-[10px] font-bold text-blue-600 animate-pulse">Mengunggah...</span>
+                                    <span className="text-[10px] font-bold text-blue-600 animate-pulse">{t('customer:progress.uploadBox.uploading')}</span>
                                   </div>
                                 )}
                                 {fileUrl ? (
@@ -1839,12 +1840,12 @@ const ProgressPenjualan = () => {
                                 ) : (
                                   <div className="flex flex-col items-center gap-1 text-slate-400 pointer-events-none">
                                     <ImageIcon size={24} strokeWidth={1.5} />
-                                    <span className="text-[9px] font-bold">KOSONG</span>
+                                    <span className="text-[9px] font-bold">{t('customer:progress.modal.emptyBadge')}</span>
                                   </div>
                                 )}
                               </div>
                               <FileInput
-                                label={isUploading ? "Mengunggah..." : "Upload / Ganti"}
+                                label={isUploading ? t('customer:progress.uploadBox.uploading') : t('customer:progress.modal.uploadOrReplace')}
                                 accept="image/*,application/pdf"
                                 onChange={(e) => {
                                   const file = e.target.files?.[0];
@@ -1861,7 +1862,7 @@ const ProgressPenjualan = () => {
                       <div className="pt-4 border-t border-slate-100 space-y-4">
                         <div>
                           <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-3 flex items-center gap-2">
-                            <PlusCircle size={14} className="text-blue-600" /> Dokumen Pendukung KPR (Slip Gaji, Mutasi, dll)
+                            <PlusCircle size={14} className="text-blue-600" /> {t('customer:progress.modal.kprSupportDocsTitle')}
                           </h4>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {kprDokumenLainnya.map((doc) => renderDokumenLainnyaGroup(doc))}
@@ -1880,13 +1881,13 @@ const ProgressPenjualan = () => {
                             onPaste={(e) => handlePaste(e, handleUploadLainnya)}
                           >
                             <div className="flex justify-between items-center mb-1">
-                              <span className="text-[10px] font-bold text-blue-600 uppercase">Input Grup Baru</span>
-                              <span className="text-[9px] text-blue-500/70 font-medium bg-blue-100/50 px-1.5 py-0.5 rounded">Drag / Paste Di Sini</span>
+                              <span className="text-[10px] font-bold text-blue-600 uppercase">{t('customer:progress.modal.newGroupTitle')}</span>
+                              <span className="text-[9px] text-blue-500/70 font-medium bg-blue-100/50 px-1.5 py-0.5 rounded">{t('customer:progress.modal.dragPasteHere')}</span>
                             </div>
                             {uploadingCustDoc === 'lainnya' && (
                               <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
                                 <Loader2 size={24} className="animate-spin text-blue-600 mb-2" />
-                                <span className="text-[10px] font-bold text-blue-600 animate-pulse">Mengunggah...</span>
+                                <span className="text-[10px] font-bold text-blue-600 animate-pulse">{t('customer:progress.uploadBox.uploading')}</span>
                               </div>
                             )}
                             <div className="w-full">
@@ -1894,12 +1895,12 @@ const ProgressPenjualan = () => {
                                 type="text"
                                 value={newDocName}
                                 onChange={(e) => setNewDocName(e.target.value)}
-                                placeholder="Nama Dok. (Cth: Slip Gaji)"
+                                placeholder={t('customer:progress.modal.newGroupPlaceholder')}
                                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all bg-white text-slate-900 placeholder:text-slate-400"
                               />
                             </div>
                             <FileInput
-                              label="Pilih File Manual"
+                              label={t('customer:progress.modal.chooseFileManual')}
                               accept="image/*,application/pdf"
                               multiple
                               onChange={(e) => {
@@ -1918,18 +1919,18 @@ const ProgressPenjualan = () => {
                 {modalStep === 'SERTIFIKAT_KAVLING' && (
                   <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                     <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm">
-                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Tahap 2: Sertifikat Kavling</h4>
+                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">{t('customer:progress.modal.stage2Title')}</h4>
                       {Array.from({ length: jumlahSertifikatTanah }, (_, idx) => idx + 1).map((urutan) => (
                         <div key={urutan} className={isMultiSertifikat ? 'mb-6 last:mb-0' : ''}>
                           {isMultiSertifikat && (
                             <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wide mb-3">
-                              Sertifikat Tanah ke-{urutan}
+                              {t('customer:progress.uploadBox.landCertOrder', { order: urutan })}
                             </p>
                           )}
                           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            {renderKavlingFileBox("PBG", "filePbg", getSertifikatTanahFileUrl("filePbg", urutan), urutan)}
-                            {renderKavlingFileBox("Tanah", "fileSertifikatTanah", getSertifikatTanahFileUrl("fileSertifikatTanah", urutan), urutan)}
-                            {renderKavlingFileBox("PBB", "fileNopPbb", getSertifikatTanahFileUrl("fileNopPbb", urutan), urutan)}
+                            {renderKavlingFileBox(t('customer:progress.modal.pbgLabel'), "filePbg", getSertifikatTanahFileUrl("filePbg", urutan), urutan)}
+                            {renderKavlingFileBox(t('customer:progress.modal.tanahLabel'), "fileSertifikatTanah", getSertifikatTanahFileUrl("fileSertifikatTanah", urutan), urutan)}
+                            {renderKavlingFileBox(t('customer:progress.modal.pbbLabel'), "fileNopPbb", getSertifikatTanahFileUrl("fileNopPbb", urutan), urutan)}
                           </div>
                         </div>
                       ))}
@@ -1940,13 +1941,13 @@ const ProgressPenjualan = () => {
                 {modalStep === 'SP3K' && (
                   <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                     <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm">
-                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Tahap SP3K & Biaya Notaris</h4>
+                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">{t('customer:progress.modal.sp3kTitle')}</h4>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-4">
-                          {renderFileBox("Dokumen SP3K Bank", "fileSp3k", progressData.fileSp3k)}
+                          {renderFileBox(t('customer:progress.modal.sp3kBankDoc'), "fileSp3k", progressData.fileSp3k)}
                           {renderFileBox(
-                            "Surat Kesiapan Akad Kredit",
+                            t('customer:progress.modal.akadReadinessDoc'),
                             "fileSuratPernyataanAkadKredit",
                             progressData.fileSuratPernyataanAkadKredit,
                           )}
@@ -1958,7 +1959,7 @@ const ProgressPenjualan = () => {
                             <div key={urutan}>
                               {isMultiSertifikat && (
                                 <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wide mb-3">
-                                  Nilai AJB Tanah ke-{urutan}
+                                  {t('customer:progress.modal.nilaiAjbLandTitle', { order: urutan })}
                                 </p>
                               )}
                               {renderNilaiAjbBox(urutan)}
@@ -1967,7 +1968,7 @@ const ProgressPenjualan = () => {
                         </div>
                       </div>
 
-                      {renderPphPpnDokumenSection('Dokumen PPh & PPN SP3K')}
+                      {renderPphPpnDokumenSection(t('customer:progress.modal.sp3kTaxDocsTitle'))}
                     </div>
                   </div>
                 )}
@@ -1975,14 +1976,14 @@ const ProgressPenjualan = () => {
                 {modalStep === 'PPJB' && (
                   <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                     <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm">
-                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Dokumen Pengikatan Jual Beli (PPJB) & Biaya Notaris</h4>
+                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">{t('customer:progress.modal.ppjbTitle')}</h4>
 
                       <div className="space-y-6">
                         {renderNotarisBox()}
                         {/* PPJB selalu 1; nilai AJB mengikuti jumlah sertifikat */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                           {renderFileBox(
-                            "Dokumen PPJB",
+                            t('customer:progress.modal.ppjbDoc'),
                             "filePpjb",
                             getProgressSlot(progressData, 1).filePpjb ?? null,
                             1,
@@ -1993,7 +1994,7 @@ const ProgressPenjualan = () => {
                           Array.from({ length: jumlahSertifikatTanah }, (_, idx) => idx + 1).map((urutan) => (
                             <div key={urutan} className="pt-2 border-t border-slate-100">
                               <p className="text-[11px] font-bold text-blue-700 uppercase tracking-wide mb-3">
-                                Nilai AJB — Sertifikat Tanah ke-{urutan}
+                                {t('customer:progress.modal.nilaiAjbCertTitle', { order: urutan })}
                               </p>
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 {renderNilaiAjbBox(urutan)}
@@ -2002,7 +2003,7 @@ const ProgressPenjualan = () => {
                           ))}
                       </div>
 
-                      {renderPphPpnDokumenSection('Dokumen PPh & PPN')}
+                      {renderPphPpnDokumenSection(t('customer:progress.modal.taxDocsTitle'))}
                     </div>
                   </div>
                 )}
@@ -2010,13 +2011,13 @@ const ProgressPenjualan = () => {
                 {modalStep === 'AJB' && (
                   <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                     <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm">
-                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Dokumen Akta Jual Beli (AJB)</h4>
+                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">{t('customer:progress.modal.ajbTitle')}</h4>
 
                       {Array.from({ length: jumlahSertifikatTanah }, (_, idx) => idx + 1).map((urutan) => (
                         <div key={urutan} className={isMultiSertifikat ? 'mb-6 last:mb-0' : ''}>
                           {renderAjbDetailForm(urutan)}
                           {renderFileBox(
-                            "Scan Dokumen AJB",
+                            t('customer:progress.modal.ajbScanDoc'),
                             "fileAjb",
                             getProgressSlot(progressData, urutan).fileAjb ?? null,
                             urutan,
@@ -2026,16 +2027,16 @@ const ProgressPenjualan = () => {
                       ))}
 
                       {/* Cash keras tidak punya SP3K/PPJB — slot pajak ada di sini saja */}
-                      {isCashKerasSelected && renderPphPpnDokumenSection('Dokumen PPh & PPN')}
+                      {isCashKerasSelected && renderPphPpnDokumenSection(t('customer:progress.modal.taxDocsTitle'))}
                     </div>
                   </div>
                 )}
                 {modalStep === 'BAST' && (
                   <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
                     <div className="bg-white p-5 border border-slate-200 rounded-xl shadow-sm">
-                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">Dokumen Serah Terima (BAST) & Checklist</h4>
+                      <h4 className="text-sm font-bold text-slate-800 mb-4 border-b border-slate-100 pb-2">{t('customer:progress.modal.bastTitle')}</h4>
                       <div className="mb-6">
-                        {renderFileBox("Dokumen BAST", "fileBast", progressData.fileBast)}
+                        {renderFileBox(t('customer:progress.modal.bastDoc'), "fileBast", progressData.fileBast)}
                       </div>
                       {renderChecklistBast()}
                     </div>
@@ -2047,7 +2048,7 @@ const ProgressPenjualan = () => {
 
             <div className="flex justify-end pt-4 sticky bottom-0 bg-white border-t border-slate-100 mt-6 -mx-4 -mb-4 px-4 py-4 z-20">
               <button onClick={() => { setModalStep(null); setSelectedPenjualan(null); }} className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-black transition-colors shadow-md cursor-pointer">
-                Tutup Manajemen Progress
+                {t('customer:progress.modal.closeBtn')}
               </button>
             </div>
           </div>
@@ -2056,19 +2057,19 @@ const ProgressPenjualan = () => {
       <Modal
         isOpen={showPdfPasswordModal}
         onClose={() => { setShowPdfPasswordModal(false); setPendingUpload(null); setPdfPassword(""); }}
-        title="File PDF Terkunci"
+        title={t('customer:progress.modal.pdfLockedTitle')}
         size="sm"
       >
         <div className="space-y-4">
           <p className="text-sm text-slate-500">
-            Masukkan password untuk membuka PDF ini. Kosongkan jika PDF tidak memiliki password.
+            {t('customer:progress.modal.pdfLockedDesc')}
           </p>
           <input
             type="password"
             value={pdfPassword}
             onChange={(e) => setPdfPassword(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleConfirmPdfPassword()}
-            placeholder="Password PDF (kosongkan jika tidak ada)"
+            placeholder={t('customer:progress.modal.pdfPasswordPlaceholder')}
             className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-slate-900"
             autoFocus
           />
@@ -2077,13 +2078,13 @@ const ProgressPenjualan = () => {
               onClick={() => { setShowPdfPasswordModal(false); setPendingUpload(null); setPdfPassword(""); }}
               className="flex-1 px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl hover:bg-slate-200 transition cursor-pointer"
             >
-              Batal
+              {t('customer:progress.modal.cancelBtn')}
             </button>
             <button
               onClick={handleConfirmPdfPassword}
               className="flex-1 px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition cursor-pointer"
             >
-              Upload PDF
+              {t('customer:progress.modal.uploadPdfBtn')}
             </button>
           </div>
         </div>
@@ -2093,7 +2094,7 @@ const ProgressPenjualan = () => {
         isOpen={!!previewDocUrl}
         onClose={() => setPreviewDocUrl(null)}
         url={previewDocUrl}
-        title="Pratinjau Dokumen Progress"
+        title={t('customer:progress.modal.previewTitle')}
       />
     </div>
   </div>

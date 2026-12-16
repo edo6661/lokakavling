@@ -206,7 +206,7 @@ interface BiayaTambahan {
 }
 
 const Penjualan = () => {
-  const { t } = useTranslation(['management', 'enums', 'common']);
+  const { t, i18n } = useTranslation(['management', 'enums', 'common']);
   const toast = useToast();
   const confirm = useConfirm();
   const getEnumLabel = useEnumLabel();
@@ -567,11 +567,11 @@ const Penjualan = () => {
   }, [availableKavlings, formData.blok]);
 
   const columns = [
-    { header: 'Customer', accessor: 'nama', render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
-    { header: 'Blok', accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
-    { header: 'No', accessor: 'nomorUnit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('management:penjualan.cols.customer'), accessor: 'nama', render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
+    { header: t('management:penjualan.cols.blok'), accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('management:penjualan.cols.no'), accessor: 'nomorUnit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
     {
-      header: 'Mandor',
+      header: t('management:penjualan.cols.mandor'),
       accessor: 'progressProyek',
       render: (val: PenjualanData['progressProyek']) => (
         <span className="font-medium text-slate-700">
@@ -579,19 +579,19 @@ const Penjualan = () => {
         </span>
       ),
     },
-    { header: 'Tanggal', accessor: 'tanggal', render: (val: string) => formatDate(val) },
+    { header: t('management:penjualan.cols.date'), accessor: 'tanggal', render: (val: string) => formatDate(val) },
     {
-      header: 'Pembayaran',
+      header: t('management:penjualan.cols.payment'),
       accessor: 'caraPembayaran',
       render: (val: string) => {
         if (!val) return '-';
-        if (val === 'CASH_KERAS' || val === 'CASH KERAS') return 'KERAS';
-        if (val === 'CASH_BERTAHAP' || val === 'CASH BERTAHAP') return 'BERTAHAP';
+        if (val === 'CASH_KERAS' || val === 'CASH KERAS') return t('management:penjualan.cols.cashKerasShort');
+        if (val === 'CASH_BERTAHAP' || val === 'CASH BERTAHAP') return t('management:penjualan.cols.cashBertahapShort');
         return val;
       }
     },
     {
-      header: 'Status',
+      header: t('management:penjualan.cols.status'),
       accessor: 'status',
       render: (val: string) => {
         let bgClass = 'bg-blue-50 text-blue-700 border-blue-200';
@@ -600,13 +600,13 @@ const Penjualan = () => {
         if (val === 'BATAL') bgClass = 'bg-red-50 text-red-700 border-red-200';
         return (
           <span className={`${bgClass} px-2.5 py-1 border rounded-md text-[10px] font-bold uppercase tracking-wider shadow-sm`}>
-            {val}
+            {getEnumLabel('penjualanStatus', val)}
           </span>
         )
       }
     },
     {
-      header: 'Cicilan',
+      header: t('management:penjualan.cols.installment'),
       accessor: 'progressCicilan',
       render: (val: string) => (
         <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
@@ -615,7 +615,7 @@ const Penjualan = () => {
       )
     },
     {
-      header: 'Aksi',
+      header: t('management:penjualan.cols.actions'),
       accessor: 'id',
       render: (_: unknown, row: PenjualanData) => {
         const hasActions = row.hargaJual || row.fileBuktiBooking;
@@ -650,7 +650,7 @@ const Penjualan = () => {
                 ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
                 : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 shadow-sm'
                 }`}
-              title="Opsi"
+              title={t('management:penjualan.actions.options')}
             >
               <MoreVertical size={16} />
             </button>
@@ -681,7 +681,7 @@ const Penjualan = () => {
                       }}
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                     >
-                      <Eye size={14} /> Detail
+                      <Eye size={14} /> {t('management:penjualan.actions.detail')}
                     </button>
                   )}
 
@@ -698,7 +698,7 @@ const Penjualan = () => {
                       }}
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                     >
-                      <Edit2 size={14} /> Edit
+                      <Edit2 size={14} /> {t('management:penjualan.actions.edit')}
                     </button>
                   )}
 
@@ -722,7 +722,7 @@ const Penjualan = () => {
                         }}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                       >
-                        <Receipt size={14} /> Tagihan
+                        <Receipt size={14} /> {t('management:penjualan.actions.tagihan')}
                       </button>
                       <button
                         onClick={(e) => {
@@ -738,7 +738,7 @@ const Penjualan = () => {
                         }}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                       >
-                        <TrendingUp size={14} /> Pemasukan 
+                        <TrendingUp size={14} /> {t('management:penjualan.actions.pemasukan')}
                       </button>
                     </>
                   )}
@@ -970,7 +970,7 @@ const Penjualan = () => {
   const handleAddBiayaTambahan = () => {
     const newList = [
       ...biayaTambahanList,
-      { id: Date.now().toString(), nama: 'Uang Muka', nominal: 0 }
+      { id: Date.now().toString(), nama: t('management:penjualan.defaultExtraCostName'), nominal: 0 }
     ];
     setBiayaTambahanList(newList);
     updateKprWithBiayaTambahan(newList);
@@ -1001,7 +1001,7 @@ const Penjualan = () => {
   };
 
   const handleAddBiayaTambahanKpr = () => {
-    const newList = [...biayaTambahanKprList, { id: Date.now().toString(), nama: 'Kanopi / Furnish', nominal: 0 }];
+    const newList = [...biayaTambahanKprList, { id: Date.now().toString(), nama: t('management:penjualan.defaultExtraKprName'), nominal: 0 }];
     setBiayaTambahanKprList(newList);
     updateKprCalculations(biayaTambahanList, newList);
   };
@@ -1163,15 +1163,15 @@ const Penjualan = () => {
   const validateForm = () => {
     const newErrors: Partial<Record<keyof PenjualanData, string>> = {};
 
-    if (!formData.nama?.trim()) newErrors.nama = 'Nama wajib diisi';
+    if (!formData.nama?.trim()) newErrors.nama = t('management:penjualan.formValidation.nameRequired');
     const nikError = getOptionalNikValidationError(formData.noIdentitas ?? '', 'NIK', {
       unchangedFrom: isEditing ? editingOriginalNoIdentitas : undefined,
     });
     if (nikError) newErrors.noIdentitas = nikError;
-    if (!formData.perumahan?.trim()) newErrors.perumahan = 'Perumahan wajib diisi';
-    if (!formData.blok?.trim()) newErrors.blok = 'Blok wajib diisi';
-    if (!formData.nomorUnit?.trim()) newErrors.nomorUnit = 'Nomor Unit wajib diisi';
-    if (!formData.agent?.trim()) newErrors.agent = 'Agent wajib dipilih/diisi';
+    if (!formData.perumahan?.trim()) newErrors.perumahan = t('management:penjualan.formValidation.perumahanRequired');
+    if (!formData.blok?.trim()) newErrors.blok = t('management:penjualan.formValidation.blokRequired');
+    if (!formData.nomorUnit?.trim()) newErrors.nomorUnit = t('management:penjualan.formValidation.unitRequired');
+    if (!formData.agent?.trim()) newErrors.agent = t('management:penjualan.formValidation.agentRequired');
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -1181,7 +1181,7 @@ const Penjualan = () => {
     e.preventDefault();
 
     const newErrors: Record<string, string> = {};
-    if (!formData.caraPembayaran) newErrors.caraPembayaran = 'Cara pembayaran wajib dipilih';
+    if (!formData.caraPembayaran) newErrors.caraPembayaran = t('management:penjualan.formValidation.paymentMethodRequired');
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
@@ -1190,7 +1190,7 @@ const Penjualan = () => {
       let finalKeterangan = isRevisiSpr ? keteranganRevisi : '';
       if (biayaTambahanKprList.length > 0) {
         const textKpr = biayaTambahanKprList.map(b => `${b.nama}: ${formatRupiah(b.nominal)}`).join(', ');
-        finalKeterangan += ` [Penambahan Nilai KPR: ${textKpr}]`;
+        finalKeterangan += t('management:penjualan.extraKprNote', { text: textKpr });
       }
       const updatePayload: any = {
         caraPembayaran: formData.caraPembayaran,
@@ -1429,16 +1429,16 @@ const Penjualan = () => {
       return (
         <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-sm animate-in fade-in duration-300">
           <div className="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
-            <h4 className="text-sm font-bold text-slate-800">Manajemen Dokumen Penjualan & Tagihan Awal</h4>
+            <h4 className="text-sm font-bold text-slate-800">{t('management:penjualan.expanded.title')}</h4>
             <span className="px-3 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200 shadow-sm">
-              Status: BATAL
+              {t('management:penjualan.expanded.statusCanceled')}
             </span>
           </div>
           <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-red-700 text-sm flex items-start gap-3">
             <Ban size={20} className="mt-0.5 shrink-0" />
             <div>
-              <p className="font-bold mb-1">Transaksi ini telah dibatalkan.</p>
-              <p className="font-medium text-red-600">Alasan: {row.alasanBatal || 'Tidak ada alasan yang dicantumkan.'}</p>
+              <p className="font-bold mb-1">{t('management:penjualan.expanded.canceledDesc')}</p>
+              <p className="font-medium text-red-600">{t('management:penjualan.expanded.reasonPrefix', { reason: row.alasanBatal || t('management:penjualan.expanded.noReason') })}</p>
             </div>
           </div>
         </div>
@@ -1450,11 +1450,11 @@ const Penjualan = () => {
         <div className="flex justify-between items-center mb-5 border-b border-slate-200/60 pb-3">
           <h4 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
             <FileText size={16} className="text-blue-500" />
-            Manajemen Dokumen & Penagihan
+            {t('management:penjualan.expanded.docsTitle')}
           </h4>
           {row.isPendingBatal ? (
             <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-50 text-amber-700 border border-amber-200 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm">
-              <Clock size={12} className="animate-spin" /> Pending Batal
+              <Clock size={12} className="animate-spin" /> {t('management:penjualan.expanded.pendingCancel')}
             </div>
           ) : (
             <div className="flex items-center gap-2">
@@ -1467,7 +1467,7 @@ const Penjualan = () => {
                   }}
                   className="flex items-center gap-1 px-2.5 py-1  text-red-600 bg-red-50 hover:bg-red-100  rounded-md text-[11px] font-medium transition-colors"
                 >
-                  <Ban size={12} /> Ajukan Batal
+                  <Ban size={12} /> {t('management:penjualan.expanded.requestCancel')}
                 </button>
               )}
             </div>
@@ -1477,7 +1477,7 @@ const Penjualan = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-4">
             <div>
-              <h5 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2.5">Opsi Dokumen</h5>
+              <h5 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-2.5">{t('management:penjualan.expanded.docOptions')}</h5>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => {
@@ -1487,7 +1487,7 @@ const Penjualan = () => {
                   }}
                   className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg hover:border-slate-300 hover:shadow-sm transition-all cursor-pointer"
                 >
-                  <FileText size={14} className="text-slate-400" /> Invoice
+                  <FileText size={14} className="text-slate-400" /> {t('management:penjualan.expanded.invoice')}
                 </button>
 
                 {canLunaskanBookingFee && canMelunaskanBookingFee(row) && (
@@ -1496,10 +1496,10 @@ const Penjualan = () => {
                     onClick={() => handleLunaskanBookingFee(row.id!)}
                     disabled={lunaskanBookingFeeMutation.isPending}
                     className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg hover:bg-emerald-700 transition-all shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                    title="Tandai booking fee lunas (Finance/Admin)"
+                    title={t('management:penjualan.expanded.markBfPaidTooltip')}
                   >
                     <CheckCircle2 size={14} />
-                    {lunaskanBookingFeeMutation.isPending ? 'Memproses...' : 'Lunaskan BF'}
+                    {lunaskanBookingFeeMutation.isPending ? t('management:penjualan.expanded.processing') : t('management:penjualan.expanded.markBfPaidBtn')}
                   </button>
                 )}
 
@@ -1513,7 +1513,7 @@ const Penjualan = () => {
                       }}
                       className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-all shadow-sm cursor-pointer"
                     >
-                      <Receipt size={14} /> Kwitansi
+                      <Receipt size={14} /> {t('management:penjualan.expanded.receipt')}
                     </button>
                     
                     {row.fileSpr ? (
@@ -1527,7 +1527,7 @@ const Penjualan = () => {
                             }}
                             className="w-full flex justify-center items-center gap-1.5 px-3 py-2.5 bg-blue-50 border border-blue-100 text-blue-700 text-xs font-semibold rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
                           >
-                            <FileText size={14} /> SPR
+                            <FileText size={14} /> {t('management:penjualan.expanded.spr')}
                             <ChevronDown size={12} className={`transition-transform ${activeSprMenuId === row.id ? 'rotate-180' : ''}`} />
                           </button>
 
@@ -1550,7 +1550,7 @@ const Penjualan = () => {
                                   }}
                                   className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                                 >
-                                  <Eye size={14} className="text-blue-600" /> Lihat SPR
+                                  <Eye size={14} className="text-blue-600" /> {t('management:penjualan.expanded.viewSpr')}
                                 </button>
                                 {canUpdate && (
                                   <button
@@ -1561,7 +1561,7 @@ const Penjualan = () => {
                                     }}
                                     className="w-full flex items-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                                   >
-                                    <PenTool size={14} className="text-slate-600" /> Tanda Tangani SPR
+                                    <PenTool size={14} className="text-slate-600" /> {t('management:penjualan.expanded.signSpr')}
                                   </button>
                                 )}
                               </div>
@@ -1578,12 +1578,12 @@ const Penjualan = () => {
                               }}
                               className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-semibold rounded-lg hover:bg-emerald-100 transition-colors cursor-pointer"
                             >
-                              <Building2 size={14} /> Bank KPR
+                              <Building2 size={14} /> {t('management:penjualan.expanded.bankKpr')}
                             </button>
                             <button
                               onClick={() => openSkemaModal(row, true)}
                               className="flex justify-center items-center p-2.5 bg-amber-50 border border-amber-100 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
-                              title="Revisi Biaya SPR"
+                              title={t('management:penjualan.expanded.reviseSprTooltip')}
                             >
                               <PenTool size={14} />
                             </button>
@@ -1595,22 +1595,22 @@ const Penjualan = () => {
                         onClick={() => openSkemaModal(row)}
                         className="w-full flex justify-center items-center gap-1.5 px-3 py-2.5 mt-1 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-sm cursor-pointer"
                       >
-                        <Plus size={14} /> Buat Dokumen SPR
+                        <Plus size={14} /> {t('management:penjualan.expanded.createSprBtn')}
                       </button>
                     ) : null}
                   </>
                 ) : row.fileBuktiBooking ? (
                   <div className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold rounded-lg">
-                    <Clock size={14} /> Menunggu Konfirmasi Finance
+                    <Clock size={14} /> {t('management:penjualan.expanded.waitingFinance')}
                   </div>
                 ) : canUpdate ? (
                   <label className={`flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-sm ${uploadBuktiMutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
-                    <UploadCloud size={14} /> {uploadBuktiMutation.isPending ? "Mengunggah..." : "Upload Bukti Transfer"}
+                    <UploadCloud size={14} /> {uploadBuktiMutation.isPending ? t('management:penjualan.expanded.uploading') : t('management:penjualan.expanded.uploadProofBtn')}
                     <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => handleUploadBukti(row.id!, 'booking', e)} disabled={uploadBuktiMutation.isPending} />
                   </label>
                 ) : (
                   <div className="flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-slate-100 border border-slate-200 text-slate-500 text-xs font-semibold rounded-lg">
-                    <Clock size={14} /> Belum ada bukti transfer
+                    <Clock size={14} /> {t('management:penjualan.expanded.noProof')}
                   </div>
                 )}
               </div>
@@ -1621,21 +1621,21 @@ const Penjualan = () => {
             <div className="pl-0 md:pl-6 md:border-l border-slate-200/60 flex flex-col justify-center">
               <div className="flex justify-between items-center mb-2">
                 <div className="flex items-center gap-2">
-                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Bukti Transfer (BF)</p>
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">{t('management:penjualan.expanded.proofTitle')}</p>
                   {isBookingFeePendingApproval(row) && (
                     <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700 border border-amber-200">
-                      Pending
+                      {t('management:penjualan.expanded.pending')}
                     </span>
                   )}
                   {isBookingFeeApproved(row) && (
                     <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-700 border border-emerald-200">
-                      Lunas
+                      {t('management:penjualan.expanded.paid')}
                     </span>
                   )}
                 </div>
                 {canUpdate && !isBookingFeeApproved(row) && (
                   <label className={`text-[10px] font-bold text-blue-600 cursor-pointer hover:underline flex items-center gap-1 ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}>
-                    {uploadBuktiMutation.isPending ? 'Proses...' : 'Ganti File'}
+                    {uploadBuktiMutation.isPending ? t('management:penjualan.expanded.processing') : t('management:penjualan.expanded.replaceFile')}
                     <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => handleUploadBukti(row.id!, 'booking', e)} disabled={uploadBuktiMutation.isPending} />
                   </label>
                 )}
@@ -1644,7 +1644,7 @@ const Penjualan = () => {
               <BuktiFileThumbnail
                 url={row.fileBuktiBooking}
                 onClick={() => setPreviewImage(row.fileBuktiBooking as string)}
-                alt="Bukti Booking"
+                alt={t('management:penjualan.expanded.proofAlt')}
                 className="w-full h-24"
               />
             </div>
@@ -1679,24 +1679,42 @@ const Penjualan = () => {
     }
 
     if (rekening) {
-      rekeningText = `\n\n*Informasi Rekening Pembayaran:*\nBank: *${rekening.namaBank}*\nNo. Rekening: *${rekening.noRekening}*\nAtas Nama: *${rekening.atasNama}*`;
+      rekeningText = t('management:penjualan.wa.rekeningHeader', {
+        namaBank: rekening.namaBank,
+        noRekening: rekening.noRekening,
+        atasNama: rekening.atasNama,
+      });
     }
 
-    let message = `Halo Bapak/Ibu *${printData.nama}*, semoga senantiasa dalam keadaan sehat.\n\nBersama pesan ini, kami dari *Marketing ${selectedPerumahan?.nama || 'LokaKavling'}* ingin menyampaikan informasi terkait *${printTitle}* untuk unit Kavling *${printData.perumahan} Blok ${printData.blok}-${printData.nomorUnit}*.`;
+    const perumahanNama = selectedPerumahan?.nama || 'LokaKavling';
+    let message = t('management:penjualan.wa.body', {
+      nama: printData.nama,
+      perumahan: perumahanNama,
+      title: printTitle,
+      kavlingPerumahan: printData.perumahan,
+      blok: printData.blok,
+      nomorUnit: printData.nomorUnit,
+    });
 
     if (printType === 'invoice') {
-      message += `\n\n*Nominal Tagihan:* ${formatRupiah(printData.nominalCetak || 0)}${rekeningText}`;
+      message += t('management:penjualan.wa.invoiceAmount', {
+        amount: formatRupiah(printData.nominalCetak || 0),
+        rekeningText,
+      });
     } else {
-      message += `\n\nTerima kasih, pembayaran untuk ${printTitle} sebesar ${formatRupiah(printData.nominalCetak || 0)} telah kami terima dengan baik.`;
+      message += t('management:penjualan.wa.receiptReceived', {
+        title: printTitle,
+        amount: formatRupiah(printData.nominalCetak || 0),
+      });
     }
 
-    message += `\n\n*Unduh Dokumen PDF & Detail Transaksi:*\nBapak/Ibu dapat melihat dan mengunduh dokumen resmi secara mandiri melalui tautan berikut:\n${documentLink}`;
+    message += t('management:penjualan.wa.downloadLink', { link: documentLink });
 
     if (printType === 'invoice') {
-      message += `\n\n_Mohon perkenan Bapak/Ibu untuk melampirkan bukti transfer pada ruang obrolan ini apabila telah melakukan pembayaran._`;
+      message += t('management:penjualan.wa.attachProof');
     }
 
-    message += `\n\nTerima kasih atas kepercayaan Bapak/Ibu.\nSalam Hangat,\n*Marketing ${selectedPerumahan?.nama || 'LokaKavling'}*`;
+    message += t('management:penjualan.wa.closing', { perumahan: perumahanNama });
 
     window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -1969,7 +1987,7 @@ const Penjualan = () => {
         </button>
       </div> */}
       <DataTable
-        title="Data Penjualan"
+        title={t('management:penjualan.tableTitle')}
         columns={columns}
         data={penjualanData}
         onAdd={canCreate ? () => openModal() : undefined}
@@ -1982,20 +2000,20 @@ const Penjualan = () => {
         onPageChange={handlePageChange}
       />
 
-      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? "Edit Data Penjualan" : "Tambah Penjualan Baru"}>
+      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? t('management:penjualan.formModal.editTitle') : t('management:penjualan.formModal.createTitle')}>
         <form onSubmit={handleSubmit} className="space-y-2">
 
           <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
           <div className="flex items-center gap-3 mb-5 pb-3">
               <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">1</div>
-              <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Data Pembeli & Marketing</h4>
+              <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">{t('management:penjualan.formModal.section1Title')}</h4>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 gap-y-1">
               <div className="md:col-span-2 p-3 bg-blue-50/40 rounded-xl border border-blue-100/60 mb-2">
                 {isAgentUser ? (
                   <Input
-                    label="Agent Marketing"
+                    label={t('management:penjualan.formModal.agentLabel')}
                     name="agent"
                     value={formData.agent || myAgentProfile?.nama || ''}
                     readOnly
@@ -2003,7 +2021,7 @@ const Penjualan = () => {
                   />
                 ) : !isNewAgent ? (
                   <Select
-                    label="Agent Marketing"
+                    label={t('management:penjualan.formModal.agentLabel')}
                     name="agent"
                     value={formData.agent}
                     onChange={(e) => {
@@ -2016,21 +2034,21 @@ const Penjualan = () => {
                     }}
                     error={errors.agent}
                     options={[
-                      { value: '', label: '-- Pilih Agent --' },
+                      { value: '', label: t('management:penjualan.formModal.selectAgentPlaceholder') },
                       ...[...agentData]
                         .sort((a: AgentData, b: AgentData) => a.nama.localeCompare(b.nama))
                         .map((a: AgentData) => ({ value: a.nama, label: a.nama })),
-                      { value: 'NEW', label: '+ Tambah Agent Baru...' }
+                      { value: 'NEW', label: t('management:penjualan.formModal.addNewAgentOption') }
                     ]}
                   />
                 ) : (
                   <div className="relative animate-in fade-in zoom-in-95 duration-200">
                     <Input
-                      label="Nama Agent Baru"
+                      label={t('management:penjualan.formModal.newAgentLabel')}
                       name="agent"
                       value={formData.agent}
                       onChange={handleChange}
-                      placeholder="Ketik nama agent..."
+                      placeholder={t('management:penjualan.formModal.newAgentPlaceholder')}
                       error={errors.agent}
                     />
                     <button
@@ -2041,20 +2059,20 @@ const Penjualan = () => {
                       }}
                       className="absolute right-2 top-0 text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
                     >
-                      Batal Tambah
+                      {t('management:penjualan.formModal.cancelAddAgent')}
                     </button>
                   </div>
                 )}
               </div>
-              <Input label="Nama Lengkap Customer" name="nama" value={formData.nama} onChange={handleChange} error={errors.nama} />
-              <Input label="No Identitas (KTP) — Opsional" name="noIdentitas" value={formData.noIdentitas} onChange={handleChange} error={errors.noIdentitas} placeholder="Kosongkan jika belum tersedia" />
-              <Input label="No Telepon / HP" name="noTelepon" value={formData.noTelepon} onChange={handleChange} />
-              <Input label="Perusahaan (Opsional)" name="perusahaan" value={formData.perusahaan} onChange={handleChange} />
+              <Input label={t('management:penjualan.formModal.customerName')} name="nama" value={formData.nama} onChange={handleChange} error={errors.nama} />
+              <Input label={t('management:penjualan.formModal.nikOptional')} name="noIdentitas" value={formData.noIdentitas} onChange={handleChange} error={errors.noIdentitas} placeholder={t('management:penjualan.formModal.nikPlaceholder')} />
+              <Input label={t('management:penjualan.formModal.phone')} name="noTelepon" value={formData.noTelepon} onChange={handleChange} />
+              <Input label={t('management:penjualan.formModal.companyOptional')} name="perusahaan" value={formData.perusahaan} onChange={handleChange} />
               <div className="md:col-span-2">
-                <Input label="Alamat Sesuai KTP" name="alamat" value={formData.alamat} onChange={handleChange} error={errors.alamat} />
+                <Input label={t('management:penjualan.formModal.addressKtp')} name="alamat" value={formData.alamat} onChange={handleChange} error={errors.alamat} />
               </div>
               <div className="md:col-span-2">
-                <Input label="Alamat Koresponden" name="alamatKoresponden" value={formData.alamatKoresponden} onChange={handleChange} />
+                <Input label={t('management:penjualan.formModal.addressCorresp')} name="alamatKoresponden" value={formData.alamatKoresponden} onChange={handleChange} />
               </div>
             </div>
           </div>
@@ -2062,25 +2080,25 @@ const Penjualan = () => {
           <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
           <div className="flex items-center gap-3 mb-5 pb-3">
               <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-sm">2</div>
-              <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">Pilihan Unit Kavling</h4>
+              <h4 className="text-sm font-bold text-slate-800 uppercase tracking-wide">{t('management:penjualan.formModal.section2Title')}</h4>
             </div>
 
             <div className="space-y-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 gap-y-1">
                 <Select
-                  label="Perumahan"
+                  label={t('management:penjualan.formModal.perumahan')}
                   name="perumahan"
                   value={formData.perumahan}
                   onChange={handleChange}
                   error={errors.perumahan}
                   disabled={true}
                   options={[
-                    { value: '', label: '-- Pilih Perumahan --' },
+                    { value: '', label: t('management:penjualan.formModal.selectPerumahan') },
                     ...perumahanData.map((p) => ({ value: p.nama, label: p.nama }))
                   ]}
                 />
                 <Input
-                  label="Tipe Kavling"
+                  label={t('management:penjualan.formModal.kavlingType')}
                   name="tipe"
                   value={formData.tipe}
                   disabled={true}
@@ -2089,26 +2107,26 @@ const Penjualan = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 gap-y-1">
                 <Select
-                  label="Blok"
+                  label={t('management:penjualan.formModal.blok')}
                   name="blok"
                   value={formData.blok}
                   onChange={handleBlokChange}
                   error={errors.blok}
                   disabled={!formData.perumahan}
                   options={[
-                    { value: '', label: '-- Pilih Blok --' },
+                    { value: '', label: t('management:penjualan.formModal.selectBlok') },
                     ...uniqueBloks.map(b => ({ value: b, label: b }))
                   ]}
                 />
                 <Select
-                  label="Nomor Unit"
+                  label={t('management:penjualan.formModal.unitNumber')}
                   name="nomorUnit"
                   value={formData.nomorUnit}
                   onChange={handleUnitChange}
                   error={errors.nomorUnit}
                   disabled={!formData.blok}
                   options={[
-                    { value: '', label: '-- Pilih Unit --' },
+                    { value: '', label: t('management:penjualan.formModal.selectUnit') },
                     ...availableUnits.map(u => ({ value: u, label: u }))
                   ]}
                 />
@@ -2116,14 +2134,14 @@ const Penjualan = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 gap-y-1">
                 <Input
-                  label="Luas Tanah (m²)"
+                  label={t('management:penjualan.formModal.landArea')}
                   name="luasTanah"
                   type="number"
                   value={formData.luasTanah || ''}
                   disabled={true}
                 />
                 <Input
-                  label="Luas Bangunan (m²)"
+                  label={t('management:penjualan.formModal.buildingArea')}
                   name="luasBangunan"
                   type="number"
                   value={formData.luasBangunan || ''}
@@ -2134,7 +2152,7 @@ const Penjualan = () => {
               <div className="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-100">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-2 gap-y-1">
                   <CurrencyInput
-                    label="Harga Dasar Kavling"
+                    label={t('management:penjualan.formModal.basePriceKavling')}
                     name="hargaDasar"
                     value={formData.hargaDasar || 0}
                     onValueChange={handleCurrencyChange}
@@ -2143,17 +2161,17 @@ const Penjualan = () => {
                     disabled={true}
                   />
                   <Select
-                    label="Pembayaran Melalui Bank"
+                    label={t('management:penjualan.formModal.bankPayment')}
                     name="rekeningTujuanId"
                     value={formData.rekeningTujuanId || ''}
                     onChange={handleChange}
                     disabled
                     error={errors.rekeningTujuanId as string}
                     options={[
-                      { value: '', label: '-- Pilih Rekening Tujuan (Opsional) --' },
+                      { value: '', label: t('management:penjualan.formModal.selectBankPlaceholder') },
                       ...bankList.filter(b => formData.perumahan ? b.perumahan === formData.perumahan : true).map(b => ({
                         value: b.id,
-                        label: `${b.namaBank} - ${b.noRekening} (a/n ${b.atasNama})`
+                        label: t('management:penjualan.formModal.bankAccountFormat', { bank: b.namaBank, no: b.noRekening, name: b.atasNama })
                       }))
                     ]}
                   />
@@ -2164,18 +2182,18 @@ const Penjualan = () => {
           </div>
           {isEditing && (
             <div className="bg-blue-50/40 p-4 rounded-2xl border border-blue-100 mt-4">
-              <h4 className="text-base font-bold text-slate-900 mb-4 border-b border-blue-100 pb-2">2. Metode & Kalkulasi Pembayaran</h4>
+              <h4 className="text-base font-bold text-slate-900 mb-4 border-b border-blue-100 pb-2">{t('management:penjualan.formModal.paymentSectionTitle')}</h4>
               <div className="pt-2">
                 <Select
-                  label="Metode Pembayaran Utama"
+                  label={t('management:penjualan.formModal.mainPaymentMethod')}
                   name="caraPembayaran"
                   value={formData.caraPembayaran || ''}
                   onChange={handleChange}
                   options={[
-                    { value: '', label: '-- Pilih Metode --' },
-                    { value: 'CASH KERAS', label: 'CASH KERAS' },
-                    { value: 'CASH BERTAHAP', label: 'CASH BERTAHAP' },
-                    { value: 'KPR', label: 'KPR' }
+                    { value: '', label: t('management:penjualan.formModal.selectMethodPlaceholder') },
+                    { value: 'CASH KERAS', label: getEnumLabel('metodeBayar', 'CASH_KERAS', 'CASH KERAS') },
+                    { value: 'CASH BERTAHAP', label: getEnumLabel('metodeBayar', 'CASH_BERTAHAP', 'CASH BERTAHAP') },
+                    { value: 'KPR', label: getEnumLabel('metodeBayar', 'KPR', 'KPR') }
                   ]}
                   error={errors.caraPembayaran}
                 />
@@ -2183,11 +2201,11 @@ const Penjualan = () => {
 
               {formData.caraPembayaran && (
                 <div className="mt-2 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm space-y-5">
-                  <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-3">Rangkuman Kalkulasi</h4>
+                  <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-3">{t('management:penjualan.formModal.calcSummary')}</h4>
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-slate-600 w-full">Harga Dasar</span>
+                      <span className="text-sm font-bold text-slate-600 w-full">{t('management:penjualan.formModal.basePrice')}</span>
                       <div className="w-40 sm:w-44 shrink-0">
                         <CurrencyInput
                           name="hargaDasar"
@@ -2199,7 +2217,7 @@ const Penjualan = () => {
                     </div>
 
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-red-500 w-full">- Diskon Penjualan</span>
+                      <span className="text-sm font-bold text-red-500 w-full">{t('management:penjualan.formModal.salesDiscount')}</span>
                       <div className="w-40 sm:w-44 shrink-0">
                         <CurrencyInput
                           name="diskonPenjualan"
@@ -2212,12 +2230,12 @@ const Penjualan = () => {
 
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3 w-full">
-                        <span className="text-sm font-bold text-orange-500">- Booking Fee</span>
+                        <span className="text-sm font-bold text-orange-500">{t('management:penjualan.formModal.bookingFee')}</span>
                         <button
                           type="button"
                           className="w-7 h-7 flex items-center justify-center bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-black/50 transition-colors rounded-lg font-bold shadow-sm cursor-pointer"
                           onClick={handleAddBiayaTambahan}
-                          title="Tambah Biaya Lainnya"
+                          title={t('management:penjualan.formModal.addOtherFeeTooltip')}
                         >
                           <Plus size={16} />
                         </button>
@@ -2240,7 +2258,7 @@ const Penjualan = () => {
                             value={biaya.nama}
                             onChange={(e) => handleChangeBiayaTambahanNama(biaya.id, e.target.value)}
                             className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[100px] sm:max-w-[110px] shadow-sm transition-all"
-                            placeholder="Nama Biaya"
+                            placeholder={t('management:penjualan.formModal.feeNamePlaceholder')}
                           />
                           <button
                             type="button"
@@ -2264,7 +2282,7 @@ const Penjualan = () => {
 
                     {historyBiayaTambahan.length > 0 && (
                       <div className="mt-4 pt-3 border-t border-slate-200 border-dashed">
-                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Riwayat Biaya Tambahan (Tersimpan)</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">{t('management:penjualan.formModal.extraFeeHistory')}</p>
                         {historyBiayaTambahan.map((biaya) => (
                           <div key={biaya.id} className="flex justify-between items-center py-2 px-3 bg-slate-50 rounded-xl mb-1 border border-slate-100">
                             <div>
@@ -2283,11 +2301,11 @@ const Penjualan = () => {
 
                     {(formData.caraPembayaran === 'KPR') && (
                       <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 mt-4 space-y-2">
-                        <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">Kalkulasi KPR</h5>
+                        <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">{t('management:penjualan.formModal.kprCalcTitle')}</h5>
 
                         <div className="flex items-center justify-between">
                           <div className="w-full">
-                            <span className="text-sm font-medium text-slate-600">Plafon <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded ml-1">Dasar - Diskon - BF</span></span>
+                            <span className="text-sm font-medium text-slate-600">{t('management:penjualan.formModal.plafonLabel')} <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded ml-1">{t('management:penjualan.formModal.plafonFormula')}</span></span>
                           </div>
                           <div className="w-40 sm:w-44 shrink-0">
                             <CurrencyInput
@@ -2301,10 +2319,10 @@ const Penjualan = () => {
 
                         <div className="flex items-center justify-between mt-3">
                           <div className="w-full flex flex-col sm:flex-row sm:items-center gap-1.5">
-                            <span className="text-sm font-bold text-slate-600">+ Biaya KPR</span>
+                            <span className="text-sm font-bold text-slate-600">{t('management:penjualan.formModal.biayaKpr')}</span>
                             {!isBiayaKprNol && (
                               <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-100 px-2 py-0.5 rounded-md font-mono w-max shadow-sm">
-                                Default (6%): Rp {formatTanpaDesimal((formData.plafonAwal || 0) * 0.06)}
+                                {t('management:penjualan.formModal.biayaKprDefault', { amount: formatTanpaDesimal((formData.plafonAwal || 0) * 0.06) })}
                               </span>
                             )}
                             <label className="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -2315,7 +2333,7 @@ const Penjualan = () => {
                                 className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                               />
                               <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
-                                Tanpa Biaya KPR (0%)
+                                {t('management:penjualan.formModal.noBiayaKpr')}
                               </span>
                             </label>
                           </div>
@@ -2332,7 +2350,7 @@ const Penjualan = () => {
 
                         <div className="pt-3 border-t border-slate-200">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-blue-700 w-full">Plafon Kredit</span>
+                            <span className="text-sm font-bold text-blue-700 w-full">{t('management:penjualan.formModal.plafonKredit')}</span>
                             <div className="w-40 sm:w-44 shrink-0">
                               <CurrencyInput
                                 name="plafonKredit"
@@ -2348,12 +2366,12 @@ const Penjualan = () => {
 
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-3 w-full">
-                              <span className="text-sm font-bold text-blue-500">+ Tambah Nilai KPR (Furnish/dll)</span>
+                              <span className="text-sm font-bold text-blue-500">{t('management:penjualan.formModal.addKprValue')}</span>
                               <button
                                 type="button"
                                 className="w-7 h-7 flex items-center justify-center bg-blue-50 border border-blue-200 hover:border-blue-400 hover:text-blue-600 text-blue-500 transition-colors rounded-lg font-bold shadow-sm cursor-pointer"
                                 onClick={handleAddBiayaTambahanKpr}
-                                title="Tambah Nilai Pengajuan KPR"
+                                title={t('management:penjualan.formModal.addKprValueTooltip')}
                               >
                                 <Plus size={16} />
                               </button>
@@ -2368,7 +2386,7 @@ const Penjualan = () => {
                                   value={biaya.nama}
                                   onChange={(e) => handleChangeBiayaTambahanKprNama(biaya.id, e.target.value)}
                                   className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[130px] sm:max-w-[160px] shadow-sm transition-all"
-                                  placeholder="Kanopi / Furnish"
+                                  placeholder={t('management:penjualan.defaultExtraKprName')}
                                 />
                                 <button
                                   type="button"
@@ -2390,7 +2408,7 @@ const Penjualan = () => {
                           ))}
                           {historyBiayaTambahanKpr.length > 0 && (
                             <div className="mt-4 pt-3 border-t border-slate-200 border-dashed">
-                              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Riwayat Tambahan KPR (Tersimpan)</p>
+                              <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">{t('management:penjualan.formModal.extraKprHistory')}</p>
                               {historyBiayaTambahanKpr.map((biaya) => (
                                 <div key={biaya.id} className="flex justify-between items-center py-2 px-3 bg-blue-50/50 rounded-xl mb-1 border border-blue-100">
                                   <p className="text-sm font-bold text-slate-700">{biaya.nama}</p>
@@ -2404,9 +2422,9 @@ const Penjualan = () => {
 
                           <div className="flex items-center justify-between mt-3">
                             <div className="w-full">
-                              <span className="text-sm font-bold text-blue-700">Total Nilai Pengajuan KPR</span>
+                              <span className="text-sm font-bold text-blue-700">{t('management:penjualan.formModal.totalKprSubmission')}</span>
                               <p className="text-[10px] text-blue-500 font-medium mt-0.5">
-                                Otomatis dikurangi DP Dibayar jika diisi. Dapat di-override manual.
+                                {t('management:penjualan.formModal.totalKprHint')}
                               </p>
                             </div>
                             <div className="w-40 sm:w-44 shrink-0">
@@ -2423,7 +2441,7 @@ const Penjualan = () => {
 
                         <div className="pt-3 border-t border-slate-200">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-blue-700 w-full">Plafon ACC Bank</span>
+                            <span className="text-sm font-bold text-blue-700 w-full">{t('management:penjualan.formModal.plafonAcc')}</span>
                             <div className="w-40 sm:w-44 shrink-0">
                               <CurrencyInput
                                 name="plafonAcc"
@@ -2437,7 +2455,7 @@ const Penjualan = () => {
 
                         <div className="pt-3 border-t border-slate-200">
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-blue-600 w-full">DP Dibayar (Opsional)</span>
+                            <span className="text-sm font-bold text-blue-600 w-full">{t('management:penjualan.formModal.dpPaidOptional')}</span>
                             <div className="w-40 sm:w-44 shrink-0">
                               <CurrencyInput
                                 name="dpDibayar"
@@ -2448,10 +2466,10 @@ const Penjualan = () => {
                             </div>
                           </div>
                           <p className="text-[10px] text-slate-500 font-mono mt-1">
-                            <strong className="text-slate-400">Info:</strong> Jika diisi, SPR dan Kwitansi akan mencetak nilai DP Dibayar ini, serta mengurangi Total Nilai Pengajuan KPR.
+                            <strong className="text-slate-400">Info:</strong> {t('management:penjualan.formModal.dpPaidHint')}
                           </p>
                           <div className="flex items-center justify-between">
-                            <span className="text-sm font-bold text-amber-600 w-full">DP Tidak Dibayar 10%</span>
+                            <span className="text-sm font-bold text-amber-600 w-full">{t('management:penjualan.formModal.dpUnpaid10')}</span>
                             <div className="w-40 sm:w-44 shrink-0">
                               <CurrencyInput
                                 name="dpTidakDibayar"
@@ -2467,11 +2485,11 @@ const Penjualan = () => {
 
                     {(isCashBertahap(formData.caraPembayaran)) && (
                       <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 mt-4 space-y-2">
-                        <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">Kalkulasi Cash Bertahap</h5>
+                        <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">{t('management:penjualan.formModal.installmentCalcTitle')}</h5>
 
                         <div className="flex items-center justify-between">
                           <div className="w-full flex items-center gap-3">
-                            <span className="text-sm font-bold text-slate-600">DP</span>
+                            <span className="text-sm font-bold text-slate-600">{t('management:penjualan.formModal.dp')}</span>
                             <div className="relative w-20 group">
                               <input
                                 type="text"
@@ -2499,7 +2517,7 @@ const Penjualan = () => {
 
                         <div className="pt-3 border-t border-slate-200">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm font-bold text-orange-600 w-full">Sisa Pembayaran</span>
+                            <span className="text-sm font-bold text-orange-600 w-full">{t('management:penjualan.formModal.remainingPayment')}</span>
                             <div className="w-40 sm:w-44 relative shrink-0">
                               <div className="absolute inset-y-0 left-0 pl-[14px] flex items-center pointer-events-none">
                                 <span className="text-sm font-bold text-orange-600">Rp</span>
@@ -2514,11 +2532,11 @@ const Penjualan = () => {
                             </div>
                           </div>
                           <p className="text-[10px] text-slate-500 font-mono text-right mb-4">
-                            <strong className="text-slate-400">Kalkulasi:</strong> Harga Dasar - Diskon - DP - Booking Fee
+                            <strong className="text-slate-400">{t('management:penjualan.formModal.calcFormulaLabel')}</strong> {t('management:penjualan.formModal.calcFormulaDesc')}
                           </p>
 
                           <div className="flex items-center justify-between mb-4">
-                            <span className="text-sm font-bold text-slate-600 w-full">Termin Pembayaran</span>
+                            <span className="text-sm font-bold text-slate-600 w-full">{t('management:penjualan.formModal.paymentTerm')}</span>
                             <div className="w-40 sm:w-44 shrink-0 relative group">
                               <input
                                 type="text"
@@ -2540,23 +2558,26 @@ const Penjualan = () => {
                                 className="w-full pl-3 pr-14 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm text-right"
                                 placeholder="1-12"
                               />
-                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">Bulan</span>
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">{t('management:penjualan.formModal.monthUnit')}</span>
                             </div>
                           </div>
 
                           <div className="flex items-center justify-between bg-blue-50 p-3 rounded-xl border border-blue-100">
                             <div className="w-full">
-                              <span className="text-sm font-bold text-blue-700 block">Cicilan Per Bulan</span>
+                              <span className="text-sm font-bold text-blue-700 block">{t('management:penjualan.formModal.monthlyInstallment')}</span>
                               <span className="text-[10px] font-medium text-blue-500 mt-1 block">
-                                Estimasi: {(() => {
-                                  const termin = formData.termin || 3;
-                                  const start = new Date();
-                                  start.setMonth(start.getMonth() + 1);
-                                  const end = new Date(start);
-                                  end.setMonth(end.getMonth() + termin - 1);
-                                  const formatOpt: Intl.DateTimeFormatOptions = { month: 'short', year: 'numeric' };
-                                  return `${start.toLocaleDateString('id-ID', formatOpt)} - ${end.toLocaleDateString('id-ID', formatOpt)}`;
-                                })()}
+                                {t('management:penjualan.formModal.estimatePrefix', {
+                                  range: (() => {
+                                    const termin = formData.termin || 3;
+                                    const start = new Date();
+                                    start.setMonth(start.getMonth() + 1);
+                                    const end = new Date(start);
+                                    end.setMonth(end.getMonth() + termin - 1);
+                                    const formatOpt: Intl.DateTimeFormatOptions = { month: 'short', year: 'numeric' };
+                                    const loc = i18n.language === 'en' ? 'en-US' : 'id-ID';
+                                    return `${start.toLocaleDateString(loc, formatOpt)} - ${end.toLocaleDateString(loc, formatOpt)}`;
+                                  })(),
+                                })}
                               </span>
                             </div>
                             <div className="w-40 sm:w-44 shrink-0">
@@ -2577,11 +2598,11 @@ const Penjualan = () => {
                   <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 p-3 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl mt-8 shadow-lg shadow-emerald-500/20 text-white">
                     <div className="flex flex-col">
                       <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-100">
-                        Harga Jual
+                        {t('management:penjualan.formModal.sellingPrice')}
                       </span>
                       {formData.caraPembayaran === 'KPR' && (
                         <span className="text-[10px] text-emerald-100/80 font-medium mt-1">
-                          Default: (Plafon Kredit / 0.9) + Diskon
+                          {t('management:penjualan.formModal.kprSellingPriceFormula')}
                         </span>
                       )}
                     </div>
@@ -2611,7 +2632,7 @@ const Penjualan = () => {
                       name="keteranganAngsuran"
                       value={formData.keteranganAngsuran || ''}
                       onChange={handleChange}
-                      placeholder="Keterangan Angsuran (Opsional)..."
+                      placeholder={t('management:penjualan.formModal.installmentNotePlaceholder')}
                     />
                   )}
                 </div>
@@ -2621,39 +2642,39 @@ const Penjualan = () => {
 
           <div className="flex justify-end gap-3 pt-4 sticky bottom-0 bg-slate-50/80 backdrop-blur-md p-4 rounded-b-2xl border-t border-slate-200 -mx-4 -mb-4 mt-4 z-20">
             <button type="button" onClick={closeModal} className="px-6 py-2.5 text-sm font-bold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors shadow-sm cursor-pointer">
-              Batal
+              {t('management:penjualan.formModal.cancel')}
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
               className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50 active:scale-95"
             >
-              {createMutation.isPending || updateMutation.isPending ? 'Memproses...' : isEditing ? 'Simpan Perubahan' : 'Booking Unit'}
+              {createMutation.isPending || updateMutation.isPending ? t('management:penjualan.formModal.processing') : isEditing ? t('management:penjualan.formModal.saveChanges') : t('management:penjualan.formModal.bookUnit')}
             </button>
           </div>
         </form>
       </Modal>
 
-      <Modal isOpen={isSkemaModalOpen} onClose={() => { setIsSkemaModalOpen(false); setSelectedPenjualan(null); setIsBiayaKprNol(false); }} title="Buat Surat Pesanan Rumah (SPR)">
+      <Modal isOpen={isSkemaModalOpen} onClose={() => { setIsSkemaModalOpen(false); setSelectedPenjualan(null); setIsBiayaKprNol(false); }} title={t('management:penjualan.sprModal.title')}>
         {selectedPenjualan && (
           <form onSubmit={handleSkemaSubmit} className="space-y-2">
 
             <div className="bg-gradient-to-r from-blue-50 to-blue-50 p-3 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
               <div className="absolute top-0 right-0 p-4 opacity-10"><Building2 size={80} /></div>
-              <h4 className="text-[11px] font-bold text-blue-800 uppercase tracking-widest mb-4 border-b border-blue-200/50 pb-3">Informasi Pembeli & Kavling</h4>
+              <h4 className="text-[11px] font-bold text-blue-800 uppercase tracking-widest mb-4 border-b border-blue-200/50 pb-3">{t('management:penjualan.sprModal.buyerKavlingInfo')}</h4>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-y-4 gap-x-2 relative z-10">
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Customer</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('management:penjualan.sprModal.customer')}</p>
                   <p className="text-base font-black text-slate-900">{selectedPenjualan.nama}</p>
                   {selectedPenjualan.noIdentitas && (
                     <p className="text-xs text-slate-500 font-medium mt-1 tabular-nums">NIK: {selectedPenjualan.noIdentitas}</p>
                   )}
                 </div>
                 <div className="md:col-span-2">
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Detail Unit</p>
-                  <p className="text-sm font-bold text-slate-900">{selectedPenjualan.perumahan} - Blok {selectedPenjualan.blok}-{selectedPenjualan.nomorUnit}</p>
-                  <p className="text-xs text-slate-600 font-medium mt-1">Tipe {selectedPenjualan.tipe} (LB: {selectedPenjualan.luasBangunan} / LT: {selectedPenjualan.luasTanah})</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('management:penjualan.sprModal.unitDetail')}</p>
+                  <p className="text-sm font-bold text-slate-900">{selectedPenjualan.perumahan} - {t('management:penjualan.printModal.blockUnit', { blok: selectedPenjualan.blok, unit: selectedPenjualan.nomorUnit })}</p>
+                  <p className="text-xs text-slate-600 font-medium mt-1">{t('management:penjualan.sprModal.unitSpec', { tipe: selectedPenjualan.tipe, lb: selectedPenjualan.luasBangunan, lt: selectedPenjualan.luasTanah })}</p>
                   <div className="mt-3 inline-block px-3 py-1.5 bg-blue-600 text-white text-sm font-black rounded-lg tabular-nums shadow-sm">
                     {formatRupiah(selectedPenjualan.hargaDasar || 0)}
                   </div>
@@ -2663,26 +2684,26 @@ const Penjualan = () => {
 
             <div className="pt-2">
               <Select
-                label="Metode Pembayaran Utama"
+                label={t('management:penjualan.formModal.mainPaymentMethod')}
                 name="caraPembayaran"
                 value={formData.caraPembayaran}
                 onChange={handleChange}
                 options={[
-                  { value: '', label: '-- Pilih Metode --' },
-                  { value: 'CASH KERAS', label: 'CASH KERAS' },
-                  { value: 'CASH BERTAHAP', label: 'CASH BERTAHAP' },
-                  { value: 'KPR', label: 'KPR' }
+                  { value: '', label: t('management:penjualan.formModal.selectMethodPlaceholder') },
+                  { value: 'CASH KERAS', label: getEnumLabel('metodeBayar', 'CASH_KERAS', 'CASH KERAS') },
+                  { value: 'CASH BERTAHAP', label: getEnumLabel('metodeBayar', 'CASH_BERTAHAP', 'CASH BERTAHAP') },
+                  { value: 'KPR', label: getEnumLabel('metodeBayar', 'KPR', 'KPR') }
                 ]}
                 error={errors.caraPembayaran}
               />
             </div>
 
             <div className="mt-2 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5 space-y-5">
-              <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-3">Rangkuman Kalkulasi</h4>
+              <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-3">{t('management:penjualan.formModal.calcSummary')}</h4>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-slate-600 w-full">Harga Dasar</span>
+                  <span className="text-sm font-bold text-slate-600 w-full">{t('management:penjualan.formModal.basePrice')}</span>
                   <div className="w-40 sm:w-44 shrink-0">
                     <CurrencyInput
                       name="hargaDasar"
@@ -2694,7 +2715,7 @@ const Penjualan = () => {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-red-500 w-full">- Diskon Penjualan</span>
+                  <span className="text-sm font-bold text-red-500 w-full">{t('management:penjualan.formModal.salesDiscount')}</span>
                   <div className="w-40 sm:w-44 shrink-0">
                     <CurrencyInput
                       name="diskonPenjualan"
@@ -2707,12 +2728,12 @@ const Penjualan = () => {
 
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3 w-full">
-                    <span className="text-sm font-bold text-orange-500">- Booking Fee</span>
+                    <span className="text-sm font-bold text-orange-500">{t('management:penjualan.formModal.bookingFee')}</span>
                     <button
                       type="button"
                       className="w-7 h-7 flex items-center justify-center bg-slate-50 border border-slate-200 hover:border-blue-300 hover:text-blue-600 text-black/50 transition-colors rounded-lg font-bold shadow-sm cursor-pointer"
                       onClick={handleAddBiayaTambahan}
-                      title="Tambah Biaya Lainnya"
+                      title={t('management:penjualan.formModal.addOtherFeeTooltip')}
                     >
                       <Plus size={16} />
                     </button>
@@ -2736,7 +2757,7 @@ const Penjualan = () => {
 
 
                         className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[100px] sm:max-w-[110px] shadow-sm transition-all"
-                        placeholder="Nama Biaya"
+                        placeholder={t('management:penjualan.formModal.feeNamePlaceholder')}
                       />
                       <button
                         type="button"
@@ -2760,7 +2781,7 @@ const Penjualan = () => {
 
                 {historyBiayaTambahan.length > 0 && (
                   <div className="mt-4 pt-3 border-t border-slate-200 border-dashed">
-                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Riwayat Biaya Tambahan (Tersimpan)</p>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">{t('management:penjualan.formModal.extraFeeHistory')}</p>
                     {historyBiayaTambahan.map((biaya) => (
                       <div key={biaya.id} className="flex justify-between items-center py-2 px-3 bg-slate-50 rounded-xl mb-1 border border-slate-100">
                         <div>
@@ -2779,11 +2800,11 @@ const Penjualan = () => {
 
                 {(formData.caraPembayaran === 'KPR') && (
                   <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 mt-4 space-y-2">
-                    <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">Kalkulasi KPR</h5>
+                    <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">{t('management:penjualan.formModal.kprCalcTitle')}</h5>
 
                     <div className="flex items-center justify-between">
                       <div className="w-full">
-                        <span className="text-sm font-medium text-slate-600">Plafon <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded ml-1">Dasar - Diskon - BF</span></span>
+                        <span className="text-sm font-medium text-slate-600">{t('management:penjualan.formModal.plafonLabel')} <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded ml-1">{t('management:penjualan.formModal.plafonFormula')}</span></span>
                       </div>
                       <div className="w-40 sm:w-44 shrink-0">
                         <CurrencyInput
@@ -2797,10 +2818,10 @@ const Penjualan = () => {
 
                     <div className="flex items-center justify-between mt-3">
                       <div className="w-full flex flex-col sm:flex-row sm:items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-600">+ Biaya KPR</span>
+                        <span className="text-sm font-bold text-slate-600">{t('management:penjualan.formModal.biayaKpr')}</span>
                         {!isBiayaKprNol && (
                           <span className="text-[10px] bg-blue-50 text-blue-600 border border-blue-100 px-2 py-0.5 rounded-md font-mono w-max shadow-sm">
-                            Default (6%): Rp {formatTanpaDesimal((formData.plafonAwal || 0) * 0.06)}
+                            {t('management:penjualan.formModal.biayaKprDefault', { amount: formatTanpaDesimal((formData.plafonAwal || 0) * 0.06) })}
                           </span>
                         )}
                         <label className="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -2811,7 +2832,7 @@ const Penjualan = () => {
                             className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
                           />
                           <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
-                            Tanpa Biaya KPR (0%)
+                            {t('management:penjualan.formModal.noBiayaKpr')}
                           </span>
                         </label>
                       </div>
@@ -2828,7 +2849,7 @@ const Penjualan = () => {
 
                     <div className="pt-3 border-t border-slate-200">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-blue-700 w-full">Plafon Kredit</span>
+                        <span className="text-sm font-bold text-blue-700 w-full">{t('management:penjualan.formModal.plafonKredit')}</span>
                         <div className="w-40 sm:w-44 shrink-0">
                           <CurrencyInput
                             name="plafonKredit"
@@ -2844,12 +2865,12 @@ const Penjualan = () => {
 
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-3 w-full">
-                          <span className="text-sm font-bold text-blue-500">+ Tambah Nilai KPR (Furnish/dll)</span>
+                          <span className="text-sm font-bold text-blue-500">{t('management:penjualan.formModal.addKprValue')}</span>
                           <button
                             type="button"
                             className="w-7 h-7 flex items-center justify-center bg-blue-50 border border-blue-200 hover:border-blue-400 hover:text-blue-600 text-blue-500 transition-colors rounded-lg font-bold shadow-sm cursor-pointer"
                             onClick={handleAddBiayaTambahanKpr}
-                            title="Tambah Nilai Pengajuan KPR"
+                            title={t('management:penjualan.formModal.addKprValueTooltip')}
                           >
                             <Plus size={16} />
                           </button>
@@ -2864,7 +2885,7 @@ const Penjualan = () => {
                               value={biaya.nama}
                               onChange={(e) => handleChangeBiayaTambahanKprNama(biaya.id, e.target.value)}
                               className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[130px] sm:max-w-[160px] shadow-sm transition-all"
-                              placeholder="Kanopi / Furnish"
+                              placeholder={t('management:penjualan.defaultExtraKprName')}
                             />
                             <button
                               type="button"
@@ -2886,7 +2907,7 @@ const Penjualan = () => {
                       ))}
                       {historyBiayaTambahanKpr.length > 0 && (
                         <div className="mt-4 pt-3 border-t border-slate-200 border-dashed">
-                          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">Riwayat Tambahan KPR (Tersimpan)</p>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">{t('management:penjualan.formModal.extraKprHistory')}</p>
                           {historyBiayaTambahanKpr.map((biaya) => (
                             <div key={biaya.id} className="flex justify-between items-center py-2 px-3 bg-blue-50/50 rounded-xl mb-1 border border-blue-100">
                               <p className="text-sm font-bold text-slate-700">{biaya.nama}</p>
@@ -2898,9 +2919,9 @@ const Penjualan = () => {
 
                       <div className="flex items-center justify-between mt-3">
                         <div className="w-full">
-                          <span className="text-sm font-bold text-blue-700">Total Nilai Pengajuan KPR</span>
+                          <span className="text-sm font-bold text-blue-700">{t('management:penjualan.formModal.totalKprSubmission')}</span>
                           <p className="text-[10px] text-blue-500 font-medium mt-0.5">
-                            Otomatis dikurangi DP Dibayar jika diisi. Dapat di-override manual.
+                            {t('management:penjualan.formModal.totalKprHint')}
                           </p>
                         </div>
                         <div className="w-40 sm:w-44 shrink-0">
@@ -2917,7 +2938,7 @@ const Penjualan = () => {
 
                     <div className="pt-3 border-t border-slate-200">
                       <div className="flex items-center justify-between">
-                        <span className="text-sm font-bold text-blue-600 w-full">DP Dibayar (Opsional)</span>
+                        <span className="text-sm font-bold text-blue-600 w-full">{t('management:penjualan.formModal.dpPaidOptional')}</span>
                         <div className="w-40 sm:w-44 shrink-0">
                           <CurrencyInput
                             name="dpDibayar"
@@ -2928,10 +2949,10 @@ const Penjualan = () => {
                         </div>
                       </div>
                       <p className="text-[10px] text-slate-500 font-mono mt-1">
-                        <strong className="text-slate-400">Info:</strong> Jika diisi, SPR dan Kwitansi akan mencetak nilai DP Dibayar ini, serta mengurangi Total Nilai Pengajuan KPR.
+                        <strong className="text-slate-400">Info:</strong> {t('management:penjualan.formModal.dpPaidHint')}
                       </p>
                       <div className="flex items-center justify-between mt-2">
-                        <span className="text-sm font-bold text-amber-600 w-full">DP Tidak Dibayar 10%</span>
+                        <span className="text-sm font-bold text-amber-600 w-full">{t('management:penjualan.formModal.dpUnpaid10')}</span>
                         <div className="w-40 sm:w-44 shrink-0">
                           <CurrencyInput
                             name="dpTidakDibayar"
@@ -2947,11 +2968,11 @@ const Penjualan = () => {
 
                 {(isCashBertahap(formData.caraPembayaran)) && (
                   <div className="bg-slate-50 rounded-xl p-3 border border-slate-200 mt-4 space-y-2">
-                    <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">Kalkulasi Cash Bertahap</h5>
+                    <h5 className="text-[10px] font-bold text-blue-600 uppercase tracking-widest border-b border-slate-200 pb-2">{t('management:penjualan.formModal.installmentCalcTitle')}</h5>
 
                     <div className="flex items-center justify-between">
                       <div className="w-full flex items-center gap-3">
-                        <span className="text-sm font-bold text-slate-600">DP</span>
+                        <span className="text-sm font-bold text-slate-600">{t('management:penjualan.formModal.dp')}</span>
                         <div className="relative w-20 group">
                           <input
                             type="text"
@@ -2981,7 +3002,7 @@ const Penjualan = () => {
 
 
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-bold text-orange-600 w-full">Sisa Pembayaran</span>
+                        <span className="text-sm font-bold text-orange-600 w-full">{t('management:penjualan.formModal.remainingPayment')}</span>
                         <div className="w-40 sm:w-44 relative shrink-0">
                           <div className="absolute inset-y-0 left-0 pl-[14px] flex items-center pointer-events-none">
                             <span className="text-sm font-bold text-orange-600">Rp</span>
@@ -2996,11 +3017,11 @@ const Penjualan = () => {
                         </div>
                       </div>
                       <p className="text-[10px] text-slate-500 font-mono text-right mb-4">
-                        <strong className="text-slate-400">Kalkulasi:</strong> Harga Dasar - Diskon - DP - Booking Fee
+                        <strong className="text-slate-400">{t('management:penjualan.formModal.calcFormulaLabel')}</strong> {t('management:penjualan.formModal.calcFormulaDesc')}
                       </p>
 
                       <div className="flex items-center justify-between mb-4">
-                        <span className="text-sm font-bold text-slate-600 w-full">Termin Pembayaran</span>
+                        <span className="text-sm font-bold text-slate-600 w-full">{t('management:penjualan.formModal.paymentTerm')}</span>
                         <div className="w-40 sm:w-44 shrink-0 relative group">
                           <input
                             type="text"
@@ -3022,23 +3043,26 @@ const Penjualan = () => {
                             className="w-full pl-3 pr-14 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm text-right"
                             placeholder="1-12"
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">Bulan</span>
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">{t('management:penjualan.formModal.monthUnit')}</span>
                         </div>
                       </div>
 
                       <div className="flex items-center justify-between bg-blue-50 p-3 rounded-xl border border-blue-100">
                         <div className="w-full">
-                          <span className="text-sm font-bold text-blue-700 block">Cicilan Per Bulan</span>
+                          <span className="text-sm font-bold text-blue-700 block">{t('management:penjualan.formModal.monthlyInstallment')}</span>
                           <span className="text-[10px] font-medium text-blue-500 mt-1 block">
-                            Estimasi: {(() => {
-                              const termin = formData.termin || 3;
-                              const start = new Date();
-                              start.setMonth(start.getMonth() + 1);
-                              const end = new Date(start);
-                              end.setMonth(end.getMonth() + termin - 1);
-                              const formatOpt: Intl.DateTimeFormatOptions = { month: 'short', year: 'numeric' };
-                              return `${start.toLocaleDateString('id-ID', formatOpt)} - ${end.toLocaleDateString('id-ID', formatOpt)}`;
-                            })()}
+                            {t('management:penjualan.formModal.estimatePrefix', {
+                              range: (() => {
+                                const termin = formData.termin || 3;
+                                const start = new Date();
+                                start.setMonth(start.getMonth() + 1);
+                                const end = new Date(start);
+                                end.setMonth(end.getMonth() + termin - 1);
+                                const formatOpt: Intl.DateTimeFormatOptions = { month: 'short', year: 'numeric' };
+                                const loc = i18n.language === 'en' ? 'en-US' : 'id-ID';
+                                return `${start.toLocaleDateString(loc, formatOpt)} - ${end.toLocaleDateString(loc, formatOpt)}`;
+                              })(),
+                            })}
                           </span>
                         </div>
                         <div className="w-40 sm:w-44 shrink-0">
@@ -3059,11 +3083,11 @@ const Penjualan = () => {
               <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 p-3 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-xl mt-8 shadow-lg shadow-emerald-500/20 text-white">
                 <div className="flex flex-col">
                   <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-100">
-                    Harga Jual
+                    {t('management:penjualan.formModal.sellingPrice')}
                   </span>
                   {formData.caraPembayaran === 'KPR' && (
                     <span className="text-[10px] text-emerald-100/80 font-medium mt-1">
-                      Default: (Plafon Kredit / 0.9) + Diskon
+                      {t('management:penjualan.formModal.kprSellingPriceFormula')}
                     </span>
                   )}
                 </div>
@@ -3091,16 +3115,16 @@ const Penjualan = () => {
 
             {isRevisiSpr && (
               <div className="mt-4 p-3 bg-orange-50 border border-orange-200 rounded-xl">
-                <h4 className="text-[11px] font-bold text-orange-800 uppercase tracking-widest mb-3">Keterangan Revisi SPR</h4>
+                <h4 className="text-[11px] font-bold text-orange-800 uppercase tracking-widest mb-3">{t('management:penjualan.sprModal.revisionNoteTitle')}</h4>
                 <Input
                   name="keteranganRevisi"
                   value={keteranganRevisi}
                   onChange={(e) => setKeteranganRevisi(e.target.value)}
-                  placeholder="Contoh: Penambahan biaya strategis / Pindah bank KPR..."
+                  placeholder={t('management:penjualan.sprModal.revisionNotePlaceholder')}
                   required
                 />
                 <p className="text-[10px] font-medium text-orange-600 mt-1 flex items-center gap-1">
-                  <Clock size={12} /> Dokumen SPR lama akan diarsipkan otomatis.
+                  <Clock size={12} /> {t('management:penjualan.sprModal.revisionArchiveHint')}
                 </p>
               </div>
             )}
@@ -3112,20 +3136,20 @@ const Penjualan = () => {
                     name="keteranganAngsuran"
                     value={formData.keteranganAngsuran || ''}
                     onChange={handleChange}
-                    placeholder="Contoh: Diangsur 3x per tanggal 10..."
+                    placeholder={t('management:penjualan.sprModal.installmentNotePlaceholder')}
                   />
                 )}
               </div>
               <div className="flex justify-end gap-3 w-1/2">
                 <button type="button" onClick={() => { setIsSkemaModalOpen(false); setSelectedPenjualan(null); setIsBiayaKprNol(false); }} className="px-6 py-2.5 text-sm font-bold text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-100 transition-colors shadow-sm cursor-pointer">
-                  Batal
+                  {t('management:penjualan.formModal.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={updateMutation.isPending}
                   className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50 active:scale-95"
                 >
-                  {updateMutation.isPending ? 'Memproses...' : 'Simpan & Proses SPR'}
+                  {updateMutation.isPending ? t('management:penjualan.formModal.processing') : t('management:penjualan.sprModal.saveProcessSpr')}
                 </button>
               </div>
             </div>
@@ -3133,24 +3157,24 @@ const Penjualan = () => {
         )}
       </Modal>
 
-      <Modal isOpen={!!printData} onClose={() => setPrintData(null)} title={`Pratinjau Dokumen`}>
+      <Modal isOpen={!!printData} onClose={() => setPrintData(null)} title={t('management:penjualan.printModal.title')}>
         {printData && (
           <div className="bg-white" id="print-area" style={{ width: '100%', maxWidth: '800px', margin: '0 auto', fontFamily: 'sans-serif', borderTop: '8px solid #4f46e5' }}>
             <div className="p-8">
               <div className="flex justify-between items-start border-b-[2px] border-slate-900 pb-4 mb-6 mt-1">
                 <div>
                   <h2 className="text-3xl font-black uppercase tracking-[0.2em] text-slate-900 m-0">
-                    {printType === 'invoice' ? 'TAGIHAN' : 'BUKTI PEMBAYARAN'}
+                    {printType === 'invoice' ? t('management:penjualan.printModal.invoiceHeading') : t('management:penjualan.printModal.receiptHeading')}
                   </h2>
                   <div className="mt-3 space-y-2">
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest tabular-nums">
-                      <span className="w-24 inline-block text-slate-400">NO DOC</span>: {printData.id.toString().replace('INV-BF-', '').replace('INV-DP-', '')} / {new Date(printData.tanggal || new Date()).getFullYear()}
+                      <span className="w-24 inline-block text-slate-400">{t('management:penjualan.printModal.noDoc')}</span>: {printData.id.toString().replace('INV-BF-', '').replace('INV-DP-', '')} / {new Date(printData.tanggal || new Date()).getFullYear()}
                     </p>
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest tabular-nums">
-                      <span className="w-24 inline-block text-slate-400">NO INVOICE</span>: {printData.id.toString().replace('INV-BF-', '').replace('INV-DP-', '')}
+                      <span className="w-24 inline-block text-slate-400">{t('management:penjualan.printModal.noInvoice')}</span>: {printData.id.toString().replace('INV-BF-', '').replace('INV-DP-', '')}
                     </p>
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest tabular-nums">
-                      <span className="w-24 inline-block text-slate-400">TANGGAL</span>: {formatDate(printData.tanggal || new Date().toISOString())}
+                      <span className="w-24 inline-block text-slate-400">{t('management:penjualan.printModal.date')}</span>: {formatDate(printData.tanggal || new Date().toISOString())}
                     </p>
                   </div>
                 </div>
@@ -3165,7 +3189,7 @@ const Penjualan = () => {
 
               <div className="mb-8 p-3 bg-slate-50 rounded-2xl border border-slate-100">
                 <p className="text-[10px] text-slate-400 font-black mb-2 uppercase tracking-[0.2em]">
-                  {printType === 'kwitansi' ? 'Telah Diterima Dari:' : 'Ditagihkan Kepada:'}
+                  {printType === 'kwitansi' ? t('management:penjualan.printModal.receivedFrom') : t('management:penjualan.printModal.billedTo')}
                 </p>
                 <p className="font-black text-xl text-slate-900 m-0 mb-1">{printData.nama}</p>
                 <p className="text-sm m-0 mb-1 font-bold text-slate-500">{printData.noTelepon || '-'}</p>
@@ -3176,18 +3200,18 @@ const Penjualan = () => {
                 <table className="w-full border-collapse bg-white">
                   <thead>
                     <tr className="bg-slate-900 text-white">
-                      <th className="py-3.5 px-5 text-left text-[11px] uppercase tracking-widest font-bold">Deskripsi</th>
-                      <th className="py-3.5 px-5 text-right text-[11px] uppercase tracking-widest font-bold w-1/3">Jumlah</th>
+                      <th className="py-3.5 px-5 text-left text-[11px] uppercase tracking-widest font-bold">{t('management:penjualan.printModal.colDesc')}</th>
+                      <th className="py-3.5 px-5 text-right text-[11px] uppercase tracking-widest font-bold w-1/3">{t('management:penjualan.printModal.colAmount')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td className="py-5 px-5 border-b border-slate-100 align-top">
                         <p className="text-lg font-black text-slate-900 m-0 mb-3">{printTitle}</p>
-                        <p className="text-sm text-slate-600 font-medium m-0 mb-1">Perumahan: <strong>{printData.perumahan}</strong></p>
-                        <p className="text-sm text-slate-600 font-medium m-0 mb-1">Kavling: <strong>Blok {printData.blok} - No. {printData.nomorUnit}</strong> {printData.tipe ? `(Tipe ${printData.tipe})` : ''} LT: {printData.luasTanah || '-'} / LB: {printData.luasBangunan || '-'}</p>
+                        <p className="text-sm text-slate-600 font-medium m-0 mb-1">{t('management:penjualan.printModal.housing')} <strong>{printData.perumahan}</strong></p>
+                        <p className="text-sm text-slate-600 font-medium m-0 mb-1">{t('management:penjualan.printModal.plot')} <strong>{t('management:penjualan.printModal.blockUnit', { blok: printData.blok, unit: printData.nomorUnit })}</strong> {printData.tipe ? t('management:penjualan.printModal.typeLabel', { tipe: printData.tipe }) : ''} LT: {printData.luasTanah || '-'} / LB: {printData.luasBangunan || '-'}</p>
                         <p className="text-sm text-slate-600 font-medium m-0">
-                          Agent Marketing: <strong>{printData.agent || '-'}</strong>
+                          {t('management:penjualan.printModal.agentLabel')} <strong>{printData.agent || '-'}</strong>
                         </p>
                       </td>
                       <td className="py-5 px-5 border-b border-slate-100 text-right align-top text-xl font-black text-slate-900 tabular-nums">
@@ -3210,11 +3234,11 @@ const Penjualan = () => {
                     return (
                       <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200">
                         <span className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-3">
-                          {printType === 'kwitansi' ? 'Pembayaran Ditransfer Ke:' : 'Transfer Pembayaran Ke:'}
+                          {printType === 'kwitansi' ? t('management:penjualan.printModal.transferredTo') : t('management:penjualan.printModal.transferTo')}
                         </span>
-                        <p className="text-sm font-bold text-slate-900 uppercase mb-1">Bank {rekening.namaBank}</p>
+                        <p className="text-sm font-bold text-slate-900 uppercase mb-1">{t('management:penjualan.printModal.bankPrefix', { bank: rekening.namaBank })}</p>
                         <p className="text-xl font-black text-blue-700 my-0.5 font-mono tracking-tight tabular-nums">{rekening.noRekening}</p>
-                        <p className="text-[11px] font-bold text-slate-500 uppercase mt-2">A/N: {rekening.atasNama}</p>
+                        <p className="text-[11px] font-bold text-slate-500 uppercase mt-2">{t('management:penjualan.printModal.accountHolderPrefix', { name: rekening.atasNama })}</p>
                       </div>
                     );
                   })()}
@@ -3222,18 +3246,18 @@ const Penjualan = () => {
 
                 <div className="w-[320px] space-y-3">
                   <div className={`flex justify-between items-center p-3 rounded-2xl border-2 ${printType === 'kwitansi' ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : 'bg-slate-900 border-slate-900 text-white'}`}>
-                    <span className="text-sm font-black uppercase tracking-[0.2em]">Total</span>
+                    <span className="text-sm font-black uppercase tracking-[0.2em]">{t('management:penjualan.printModal.total')}</span>
                     <span className="text-2xl font-black tabular-nums">{formatRupiah(printData.nominalCetak || 0)}</span>
                   </div>
                 </div>
               </div>
 
               <div className="mb-8 p-3 bg-slate-50 border border-slate-100 rounded-2xl text-[10px] text-slate-600 leading-relaxed">
-                <p className="font-bold text-slate-800 mb-2 uppercase tracking-widest">Catatan:</p>
+                <p className="font-bold text-slate-800 mb-2 uppercase tracking-widest">{t('management:penjualan.printModal.notesTitle')}</p>
                 <ul className="list-disc pl-5 space-y-2">
-                  <li>Harga jual pembelian unit rumah sudah termasuk biaya AJB, Sertipikat, IMB, Listrik, BPHTB,  dan Notaris.</li>
-                  <li>Harga jual khusus pembelian kavling belum termasuk biaya BPHTB, PPJB, AJB, Sertipikat dan Biaya Mutasi PBB.</li>
-                  <li>Apabila terjadi pembatalan, uang tanda jadi (Booking Fee) tidak dapat dikembalikan / hangus.</li>
+                  <li>{t('management:penjualan.printModal.note1')}</li>
+                  <li>{t('management:penjualan.printModal.note2')}</li>
+                  <li>{t('management:penjualan.printModal.note3')}</li>
                 </ul>
               </div>
 
@@ -3251,9 +3275,9 @@ const Penjualan = () => {
                       level="H"
                     />
                   </div>
-                  <span className="text-[9px] text-slate-500 mt-2 font-bold tracking-widest uppercase">Scan Validasi</span>
+                  <span className="text-[9px] text-slate-500 mt-2 font-bold tracking-widest uppercase">{t('management:penjualan.printModal.scanValidation')}</span>
                   <span className="text-[10px] text-slate-800 font-bold mt-0.5 tracking-wide">www.lokakavling.example.com</span>
-                  <span className="text-[9px] text-slate-500 mt-3 font-bold tracking-widest uppercase">Hormat Kami,</span>
+                  <span className="text-[9px] text-slate-500 mt-3 font-bold tracking-widest uppercase">{t('management:penjualan.printModal.regards')}</span>
                   <span className="text-[11px] text-slate-900 font-black mt-1 tracking-wide uppercase">
                     {printData.pembuat}
                   </span>
@@ -3262,7 +3286,7 @@ const Penjualan = () => {
                 {printType === 'kwitansi' && (
                   <div className="text-center w-[220px] relative">
                     <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-3">
-                      Tangerang, {formatDate(printData.tanggal || new Date().toISOString())}
+                      {t('management:penjualan.printModal.cityDate', { date: formatDate(printData.tanggal || new Date().toISOString()) })}
                     </p>
 
                     {(() => {
@@ -3273,7 +3297,7 @@ const Penjualan = () => {
                         return (
                           <div className="flex flex-col items-center justify-center my-3 h-20">
                             <img src={ttdObj.url} alt="Tanda Tangan" className="h-16 object-contain" crossOrigin="anonymous" />
-                            <span className="text-[8px] text-slate-400 font-medium">Signed at: {formatDate(ttdObj.tanggal)}</span>
+                            <span className="text-[8px] text-slate-400 font-medium">{t('management:penjualan.printModal.signedAt', { date: formatDate(ttdObj.tanggal) })}</span>
                           </div>
                         );
                       }
@@ -3281,7 +3305,7 @@ const Penjualan = () => {
                     })()}
 
                     <p className="text-sm font-black text-slate-900 uppercase tracking-widest border-b-[2px] border-slate-900 pb-2 inline-block z-10 relative">
-                      MARKETING
+                      {t('management:penjualan.printModal.marketingRole')}
                     </p>
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">{selectedPerumahan?.nama}</p>
                   </div>
@@ -3318,52 +3342,52 @@ const Penjualan = () => {
         </div>
       </Modal>
 
-      <Modal isOpen={isCancelModalOpen} onClose={() => { setIsCancelModalOpen(false); setSelectedCancelRow(null); }} title="Ajukan Pembatalan Penjualan">
+      <Modal isOpen={isCancelModalOpen} onClose={() => { setIsCancelModalOpen(false); setSelectedCancelRow(null); }} title={t('management:penjualan.cancelModal.title')}>
         {selectedCancelRow && (
           <form onSubmit={handleCancelSubmit} className="space-y-5">
             <div className="p-3 bg-red-50 text-red-800 border border-red-200 rounded-2xl text-sm font-medium leading-relaxed">
-              <strong>Peringatan Tindakan!</strong> Tindakan ini akan mengirimkan <strong>Pengajuan Pembatalan</strong> ke Admin. Transaksi tidak akan langsung dibatalkan sampai Admin menyetujuinya. <br /><br />Jika disetujui, status transaksi menjadi "Batal", Kavling kembali "Available", dan tagihan belum terbayar akan dihapus.
+              <strong>{t('management:penjualan.cancelModal.warningStrong')}</strong> {t('management:penjualan.cancelModal.warningPart1')} <strong>{t('management:penjualan.cancelModal.warningStrong2')}</strong> {t('management:penjualan.cancelModal.warningPart2')} <br /><br />{t('management:penjualan.cancelModal.warningPart3')}
             </div>
 
             <div className="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
-              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Detail Transaksi</h4>
+              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">{t('management:penjualan.cancelModal.txDetail')}</h4>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Customer</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('management:penjualan.cancelModal.customer')}</p>
                   <p className="text-sm font-bold text-slate-900">{selectedCancelRow.nama}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Kavling</p>
-                  <p className="text-sm font-bold text-slate-900">{selectedCancelRow.perumahan} Blok {selectedCancelRow.blok}-{selectedCancelRow.nomorUnit}</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('management:penjualan.cancelModal.kavling')}</p>
+                  <p className="text-sm font-bold text-slate-900">{selectedCancelRow.perumahan} {t('management:penjualan.printModal.blockUnit', { blok: selectedCancelRow.blok, unit: selectedCancelRow.nomorUnit })}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Harga Jual</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('management:penjualan.cancelModal.sellingPrice')}</p>
                   <p className="text-sm font-bold text-blue-600 tabular-nums">{formatRupiah(selectedCancelRow.hargaJual)}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Metode</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('management:penjualan.cancelModal.method')}</p>
                   <p className="text-sm font-bold text-slate-900">{selectedCancelRow.caraPembayaran}</p>
                 </div>
               </div>
             </div>
 
             <Input
-              label="Alasan Pembatalan"
+              label={t('management:penjualan.cancelModal.reasonLabel')}
               name="alasanBatal"
               value={cancelData.alasanBatal}
               onChange={(e) => {
                 setCancelData({ ...cancelData, alasanBatal: e.target.value });
                 if (errors.alasanBatal) setErrors({});
               }}
-              placeholder="Contoh: Customer mengundurkan diri..."
+              placeholder={t('management:penjualan.cancelModal.reasonPlaceholder')}
               error={errors.alasanBatal}
               required
             />
 
             <div className="flex justify-end gap-3 pt-4 sticky bottom-0 bg-slate-50/80 backdrop-blur-md p-4 rounded-b-2xl border-t border-slate-200 -mx-4 -mb-4 mt-4 z-20">
-              <button type="button" onClick={() => { setIsCancelModalOpen(false); setSelectedCancelRow(null); }} className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm cursor-pointer hover:bg-slate-100 transition-colors shadow-sm">Batal</button>
+              <button type="button" onClick={() => { setIsCancelModalOpen(false); setSelectedCancelRow(null); }} className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm cursor-pointer hover:bg-slate-100 transition-colors shadow-sm">{t('management:penjualan.cancelModal.cancel')}</button>
               <button type="submit" disabled={cancelMutation.isPending} className="px-6 py-2.5 bg-red-600 text-white rounded-xl font-bold text-sm cursor-pointer hover:bg-red-700 shadow-md shadow-red-600/20 disabled:opacity-50 transition-all active:scale-95">
-                {cancelMutation.isPending ? "Memproses..." : "Ajukan Pembatalan"}
+                {cancelMutation.isPending ? t('management:penjualan.cancelModal.processing') : t('management:penjualan.cancelModal.submit')}
               </button>
             </div>
           </form>
@@ -3374,17 +3398,17 @@ const Penjualan = () => {
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
         url={previewImage}
-        title="Pratinjau Dokumen / Bukti"
+        title={t('management:penjualan.previewTitle')}
       />
 
-      <Modal isOpen={isTtdModalOpen} onClose={closeTtdModal} title={ttdSprRow ? "Tanda Tangan Digital SPR" : "Tanda Tangan Digital Kwitansi"}>
+      <Modal isOpen={isTtdModalOpen} onClose={closeTtdModal} title={ttdSprRow ? t('management:penjualan.ttdModal.sprTitle') : t('management:penjualan.ttdModal.receiptTitle')}>
         <div className="space-y-2">
           {ttdSprRow?.ttdData && ttdSprRow.ttdData[ttdData.sebagai] !== undefined && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2 text-amber-800 text-sm">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <div>
-                <p className="font-bold">Perhatian: {ttdData.sebagai} sudah menandatangani dokumen ini.</p>
-                <p className="text-xs mt-0.5 text-amber-700">Jika Anda melanjutkan, tanda tangan sebelumnya akan digantikan dengan yang baru.</p>
+                <p className="font-bold">{t('management:penjualan.ttdModal.alreadySignedTitle', { role: ttdData.sebagai })}</p>
+                <p className="text-xs mt-0.5 text-amber-700">{t('management:penjualan.ttdModal.alreadySignedDesc')}</p>
               </div>
             </div>
           )}
@@ -3392,23 +3416,23 @@ const Penjualan = () => {
           <div className={`bg-white p-4 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5 grid grid-cols-1 ${ttdSprRow ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-4`}>
             {ttdSprRow && (
               <Select
-                label="Sebagai"
+                label={t('management:penjualan.ttdModal.roleLabel')}
                 name="sebagai"
                 value={ttdData.sebagai}
                 onChange={(e) => setTtdData({ ...ttdData, sebagai: e.target.value })}
                 options={[
-                  { value: 'Pemesan', label: 'Pemesan' },
-                  { value: 'Marketing', label: 'Marketing' },
-                  { value: 'Supervisor', label: 'Supervisor' },
-                  { value: 'Manager', label: 'Manager' },
+                  { value: 'Pemesan', label: t('management:penjualan.ttdModal.roleBuyer') },
+                  { value: 'Marketing', label: t('management:penjualan.ttdModal.roleMarketing') },
+                  { value: 'Supervisor', label: t('management:penjualan.ttdModal.roleSupervisor') },
+                  { value: 'Manager', label: t('management:penjualan.ttdModal.roleManager') },
                 ]}
               />
             )}
-            <Input label="Nama Penandatangan" value={ttdData.nama} onChange={(e) => setTtdData({ ...ttdData, nama: e.target.value })} placeholder={ttdSprRow ? "Masukkan nama..." : "Nama Marketing..."} />
-            <Input label="Tanggal Tanda Tangan" type="date" value={ttdData.tanggal} onChange={(e) => setTtdData({ ...ttdData, tanggal: e.target.value })} />
+            <Input label={t('management:penjualan.ttdModal.signerName')} value={ttdData.nama} onChange={(e) => setTtdData({ ...ttdData, nama: e.target.value })} placeholder={ttdSprRow ? t('management:penjualan.ttdModal.signerPlaceholder') : t('management:penjualan.ttdModal.marketingPlaceholder')} />
+            <Input label={t('management:penjualan.ttdModal.signDate')} type="date" value={ttdData.tanggal} onChange={(e) => setTtdData({ ...ttdData, tanggal: e.target.value })} />
           </div>
           <div>
-            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1 mb-2 block">Area Tanda Tangan</label>
+            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-1 mb-2 block">{t('management:penjualan.ttdModal.canvasLabel')}</label>
             
             {/* 1. Tambahkan w-full dan h-48 di div pembungkusnya untuk memberikan ukuran tinggi yang pasti */}
             <div className="border-2 border-dashed border-blue-200 rounded-2xl bg-white overflow-hidden shadow-inner w-full h-48">
@@ -3421,15 +3445,15 @@ const Penjualan = () => {
               />
             </div>
             <div className="flex justify-between items-center mt-3 px-1">
-              <p className="text-xs font-medium text-slate-400">Pastikan tanda tangan berada di dalam kotak.</p>
-              <button type="button" onClick={() => sigCanvas.current?.clear()} className="text-xs font-bold text-red-500 hover:text-red-700 hover:underline cursor-pointer transition-colors">Hapus / Ulangi</button>
+              <p className="text-xs font-medium text-slate-400">{t('management:penjualan.ttdModal.canvasHint')}</p>
+              <button type="button" onClick={() => sigCanvas.current?.clear()} className="text-xs font-bold text-red-500 hover:text-red-700 hover:underline cursor-pointer transition-colors">{t('management:penjualan.ttdModal.clearBtn')}</button>
             </div>
           </div>
 
           <div className="flex justify-end gap-3 pt-4 sticky bottom-0 bg-slate-50/80 backdrop-blur-md p-4 rounded-b-2xl border-t border-slate-200 -mx-4 -mb-4 mt-4 z-20">
-            <button onClick={closeTtdModal} disabled={uploadSignatureMutation.isPending} className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-bold cursor-pointer hover:bg-slate-100 transition-colors shadow-sm disabled:opacity-50">Batal</button>
+            <button onClick={closeTtdModal} disabled={uploadSignatureMutation.isPending} className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-bold cursor-pointer hover:bg-slate-100 transition-colors shadow-sm disabled:opacity-50">{t('management:penjualan.ttdModal.cancel')}</button>
             <button onClick={saveSignature} disabled={uploadSignatureMutation.isPending} className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all active:scale-95 disabled:opacity-50">
-              {uploadSignatureMutation.isPending ? "Menyimpan..." : "Simpan Tanda Tangan"}
+              {uploadSignatureMutation.isPending ? t('management:penjualan.ttdModal.saving') : t('management:penjualan.ttdModal.save')}
             </button>
           </div>
         </div>
@@ -3440,48 +3464,48 @@ const Penjualan = () => {
         detailData={detailData}
       />
 
-      <Modal isOpen={isBankModalOpen} onClose={() => setIsBankModalOpen(false)} title="Informasi Bank KPR">
+      <Modal isOpen={isBankModalOpen} onClose={() => setIsBankModalOpen(false)} title={t('management:penjualan.bankModal.title')}>
         <form onSubmit={handleBankSubmit} className="space-y-5">
           <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5 space-y-4">
             <p className="text-xs font-medium text-slate-600">
-              Masukkan nama Bank yang menyetujui pengajuan KPR customer.
+              {t('management:penjualan.bankModal.desc')}
             </p>
             <Input
-              label="Nama Bank KPR"
+              label={t('management:penjualan.bankModal.bankLabel')}
               name="bank"
               value={bankData.bank}
               onChange={(e) => setBankData({ ...bankData, bank: e.target.value })}
-              placeholder="Contoh: MANDIRI / BTN / BSI"
+              placeholder={t('management:penjualan.bankModal.bankPlaceholder')}
               required
             />
 
             <div className="pt-2 border-t border-slate-100">
-              <p className="text-xs font-semibold text-slate-700 mb-1">Detail Rekening Bank KPR</p>
+              <p className="text-xs font-semibold text-slate-700 mb-1">{t('management:penjualan.bankModal.accountSectionTitle')}</p>
               <p className="text-[11px] text-slate-500 mb-4">
-                Field di bawah ini opsional. Isi jika informasi rekening sudah tersedia.
+                {t('management:penjualan.bankModal.accountSectionDesc')}
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4">
                 <Input
-                  label="Nama Rekening (Opsional)"
+                  label={t('management:penjualan.bankModal.accountNameLabel')}
                   name="bankKprNamaRekening"
                   value={bankData.bankKprNamaRekening}
                   onChange={(e) => setBankData({ ...bankData, bankKprNamaRekening: e.target.value })}
-                  placeholder="Contoh: Rekening Escrow KPR"
+                  placeholder={t('management:penjualan.bankModal.accountNamePlaceholder')}
                 />
                 <Input
-                  label="Nomor Rekening (Opsional)"
+                  label={t('management:penjualan.bankModal.accountNumberLabel')}
                   name="bankKprNoRekening"
                   value={bankData.bankKprNoRekening}
                   onChange={(e) => setBankData({ ...bankData, bankKprNoRekening: e.target.value })}
-                  placeholder="Masukkan nomor rekening"
+                  placeholder={t('management:penjualan.bankModal.accountNumberPlaceholder')}
                 />
                 <div className="md:col-span-2">
                   <Input
-                    label="Atas Nama Rekening (Opsional)"
+                    label={t('management:penjualan.bankModal.accountHolderLabel')}
                     name="bankKprAtasNamaRekening"
                     value={bankData.bankKprAtasNamaRekening}
                     onChange={(e) => setBankData({ ...bankData, bankKprAtasNamaRekening: e.target.value })}
-                    placeholder="Nama pemilik rekening"
+                    placeholder={t('management:penjualan.bankModal.accountHolderPlaceholder')}
                   />
                 </div>
               </div>
@@ -3494,14 +3518,14 @@ const Penjualan = () => {
               onClick={() => setIsBankModalOpen(false)}
               className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm cursor-pointer hover:bg-slate-100 transition-colors shadow-sm"
             >
-              Batal
+              {t('management:penjualan.bankModal.cancel')}
             </button>
             <button
               type="submit"
               disabled={updateMutation.isPending}
               className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all active:scale-95 disabled:opacity-50"
             >
-              {updateMutation.isPending ? "Menyimpan..." : "Simpan Bank KPR"}
+              {updateMutation.isPending ? t('management:penjualan.bankModal.saving') : t('management:penjualan.bankModal.save')}
             </button>
           </div>
         </form>
