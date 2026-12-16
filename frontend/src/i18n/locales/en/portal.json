@@ -1,4 +1,73 @@
 {
   "title": "Customer Portal",
-  "subtitle": "Track your plot status, billing schedule, and unit construction progress"
+  "subtitle": "Track your plot status, invoice schedule, and unit construction progress",
+  "logout": "Sign Out",
+  "profileSectionTitle": "Your Profile & Documents",
+  "accountSettings": "Account Settings",
+  "biodataTitle": "Personal Information",
+  "docsTitle": "Administrative Documents",
+  "unitsAndInvoices": "My Units & Invoices",
+  "emptyTransactions": "No unit purchase history yet.",
+  "salesStatus": "Sales Status",
+  "docPreviewTitle": "Document Preview",
+  "fields": {
+    "fullName": "Full Name",
+    "nik": "National ID (NIK)",
+    "phone": "Phone Number",
+    "email": "Email",
+    "occupation": "Occupation",
+    "address": "ID Address"
+  },
+  "docs": {
+    "kk": "Family Card (KK)",
+    "nameCol": "Document Name",
+    "statusCol": "Status / Preview",
+    "missing": "Not Uploaded",
+    "replace": "Replace",
+    "uploaded": "Uploaded",
+    "extraPlaceholder": "Document Name (e.g. Pay Slip)",
+    "addAndUpload": "Add & Upload"
+  },
+  "progress": {
+    "title": "Unit Construction Progress",
+    "empty": "No construction progress reports for this unit yet."
+  },
+  "invoices": {
+    "descCol": "Invoice Description",
+    "dueCol": "Due Date",
+    "amountCol": "Amount",
+    "docsCol": "Actions & Proof",
+    "receipt": "Receipt",
+    "invoice": "Invoice",
+    "addProof": "Add Proof",
+    "uploadProof": "Upload Proof",
+    "empty": "No invoice details yet."
+  },
+  "account": {
+    "modalTitle": "Portal Account Settings",
+    "helper": "You can update your Username, Email, and Password here. Leave fields blank if you do not wish to change them.",
+    "newUsername": "New Username (Optional)",
+    "newUsernamePlaceholder": "Enter new username...",
+    "newEmail": "New Email (Optional)",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Required when changing password",
+    "currentPasswordRequired": "Current password is required to change password",
+    "newPassword": "New Password",
+    "minChars": "Minimum 6 characters",
+    "confirmPassword": "Confirm New Password",
+    "retypePassword": "Retype password",
+    "saveChanges": "Save Changes"
+  },
+  "toast": {
+    "docUploaded": "Document uploaded successfully!",
+    "proofUploadedOne": "Payment proof uploaded, awaiting Admin verification.",
+    "proofUploadedMany": "{{count}} payment proofs uploaded, awaiting Admin verification.",
+    "docNameRequired": "Please enter a document name first (e.g. Pay Slip).",
+    "invalidFileType": "Only image and PDF files are allowed.",
+    "extraDocUploaded": "Additional document uploaded successfully!",
+    "passwordMinLength": "Password must be at least 6 characters.",
+    "passwordMismatch": "Password and Confirm Password do not match.",
+    "noChanges": "No changes detected.",
+    "accountUpdated": "Account updated! Please sign in again with your new credentials."
+  }
 }

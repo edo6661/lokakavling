@@ -8,6 +8,7 @@ export const PROFILE_KEYS = {
 export interface UpdateSelfPayload {
   username?: string;
   email?: string;
+  currentPassword?: string;
   password?: string;
   mandor?: {
     namaBank: string;

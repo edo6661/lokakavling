@@ -1,4 +1,42 @@
 {
   "title": "Profil Pengguna",
-  "subtitle": "Kelola informasi akun dan keamanan kata sandi Anda"
+  "subtitle": "Kelola informasi akun dan keamanan kata sandi Anda",
+  "saveChanges": "Simpan Perubahan",
+  "fields": {
+    "username": "Username",
+    "email": "Email",
+    "currentPassword": "Password Saat Ini",
+    "currentPasswordPlaceholder": "Wajib diisi jika mengubah password",
+    "newPassword": "Password Baru (Opsional)",
+    "newPasswordPlaceholder": "Kosongkan jika tidak ingin mengubah",
+    "confirmPassword": "Konfirmasi Password Baru",
+    "confirmPasswordPlaceholder": "Ulangi password baru"
+  },
+  "mandor": {
+    "sectionTitle": "Rekening Mandor",
+    "addAccount": "Tambah Rekening",
+    "accountLabel": "Rekening",
+    "primary": "Utama",
+    "removeAccount": "Hapus rekening",
+    "labelOptional": "Label (Opsional)",
+    "labelPlaceholder": "Contoh: Rekening pribadi",
+    "bankName": "Nama Bank",
+    "accountNumber": "Nomor Rekening",
+    "accountHolder": "Atas Nama Rekening"
+  },
+  "validation": {
+    "usernameRequired": "Username wajib diisi",
+    "emailRequired": "Email wajib diisi",
+    "currentPasswordRequired": "Password saat ini wajib diisi untuk mengubah password",
+    "passwordMinLength": "Password minimal 6 karakter",
+    "passwordMismatch": "Konfirmasi password tidak cocok",
+    "bankNameRequired": "Nama bank wajib diisi",
+    "accountNumberRequired": "Nomor rekening wajib diisi",
+    "accountHolderRequired": "Atas nama rekening wajib diisi"
+  },
+  "toast": {
+    "noChanges": "Tidak ada perubahan data.",
+    "updated": "Profil berhasil diperbarui.",
+    "updatedRelogin": "Data berhasil diperbarui. Silakan login kembali jika email atau password diubah."
+  }
 }

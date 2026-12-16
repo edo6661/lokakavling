@@ -31,8 +31,11 @@ export const useUploadMyAgentDoc = () => {
 export const useUpdateMyAgentAccount = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { email?: string; password?: string }) =>
-      authService.updateSelf(data),
+    mutationFn: (data: {
+      email?: string;
+      currentPassword?: string;
+      password?: string;
+    }) => authService.updateSelf(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: AGENT_PORTAL_KEYS.profile });
     },

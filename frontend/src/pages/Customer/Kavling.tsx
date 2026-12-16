@@ -17,6 +17,7 @@ import { useGetTagihans } from '../../hooks/queries/useTagihan';
 import CurrencyInput from '../../components/shared/CurrencyInput';
 import { handleApiError } from '../../utils/errorHandler';
 import { ArrowUpDown, ChevronDown } from 'lucide-react';
+import { useToast } from '../../context/ToastContext';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;
@@ -102,6 +103,7 @@ const initialFormState: KavlingData = {
 };
 
 const CustomerKavling = () => {
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -382,7 +384,7 @@ const CustomerKavling = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || 'Terjadi kesalahan.');
       }
     }
   };

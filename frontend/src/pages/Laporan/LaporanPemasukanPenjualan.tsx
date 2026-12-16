@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   CheckCircle2,
   ChevronDown,
@@ -8,16 +9,17 @@ import {
   ChevronUp,
   Filter,
   Search,
+  Wallet,
   XCircle,
 } from 'lucide-react';
 import { useGetPemasukanPenjualanReport } from '../../hooks/queries/usePemasukanPenjualanReport';
-import type {
-  PemasukanPenjualanReportItem,
-  PemasukanTerbayarDetail,
+import {
+  reportService,
+  type PemasukanPenjualanReportItem,
+  type PemasukanTerbayarDetail,
 } from '../../services/report.service';
-import PageLoader from '../PageLoader';
 import Select from '../../components/shared/Select';
-import { ReportSectionLabel } from '../../components/laporan/ReportPageLayout';
+import ReportPageLayout, { ReportSectionLabel } from '../../components/laporan/ReportPageLayout';
 import ReportMetricCard from '../../components/laporan/ReportMetricCard';
 import {
   PemasukanNominalCell,
@@ -27,32 +29,16 @@ import PembayaranTerbayarModal from '../../components/laporan/PembayaranTerbayar
 import CustomerNameActionTd from '../../components/laporan/CustomerNameActionTd';
 import { formatRupiah, formatTanpaDesimal } from '../../utils/formatters';
 import { useDefaultPerumahanId } from '../../hooks/useDefaultPerumahanId';
-
-const STATUS_OPTIONS = [
-  { value: 'ALL', label: 'Semua (non batal)' },
-  { value: 'BOOKED', label: 'Booked' },
-  { value: 'PROSES', label: 'Proses' },
-  { value: 'LUNAS', label: 'Lunas' },
-];
-
-const CARA_BAYAR_OPTIONS = [
-  { value: '', label: 'Semua' },
-  { value: 'CASH_KERAS', label: 'Cash Keras' },
-  { value: 'CASH_BERTAHAP', label: 'Cash Bertahap' },
-  { value: 'KPR', label: 'KPR' },
-];
-
-const SKEMA_PEMBAYARAN_OPTIONS = [
-  { value: '', label: 'Semua Skema' },
-  { value: 'Bertahap', label: 'Cash Bertahap' },
-  { value: 'KPR', label: 'KPR' },
-] as const;
+import { DashboardSkeleton } from '../../components/shared/Skeleton';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { DEFAULT_PERUMAHAN_NAME } from '../../constants/perumahan';
+import { handleApiError } from '../../utils/errorHandler';
+import { useEnumLabel } from '../../utils/enumLabels';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;
-
-const DP_SUB_COLUMNS = ['Nominal', 'Terbayar'] as const;
-const CICILAN_SUB_COLUMNS = ['Cicilan', 'Terbayar'] as const;
 
 /** (nominal DP + nominal cicilan) − total bayar DP − total bayar cicilan */
 function calcSisaPembayaran(item: PemasukanPenjualanReportItem): number {
@@ -62,12 +48,16 @@ function calcSisaPembayaran(item: PemasukanPenjualanReportItem): number {
 }
 
 function getRowSchemeClass(skema: string | null): string {
-  if (skema === 'KPR') return 'bg-pink-100/90 hover:bg-pink-100';
-  if (skema === 'Bertahap') return 'bg-purple-100/90 hover:bg-purple-100';
-  return 'hover:bg-slate-50/60';
+  if (skema === 'KPR') return 'bg-[#EAF2F8]/50 hover:bg-[#EAF2F8]';
+  if (skema === 'Bertahap') return 'bg-[#FBF0E4]/60 hover:bg-[#FBF0E4]';
+  return 'hover:bg-[#EFECE5]/40';
 }
 
 const LaporanPemasukanPenjualan = () => {
+  const { t } = useTranslation(['laporan', 'common']);
+  const enumLabel = useEnumLabel();
+  const toast = useToast();
+
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -93,7 +83,9 @@ const LaporanPemasukanPenjualan = () => {
   useEffect(() => {
     setFilterDraft({ status, caraPembayaran, blok });
   }, [status, caraPembayaran, blok]);
+
   const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
   const [modalTagihanList, setModalTagihanList] = useState<PemasukanTerbayarDetail[]>([]);
   const [modalContext, setModalContext] = useState<{
     customerNama: string;
@@ -101,8 +93,41 @@ const LaporanPemasukanPenjualan = () => {
     jenisPembayaran: string;
   } | null>(null);
 
-  const { perumahanId: defaultPerumahanId, isLoading: loadingPerumahan } =
-    useDefaultPerumahanId();
+  const statusOptions = useMemo(
+    () => [
+      { value: 'ALL', label: t('laporan:penjualan.statusAllNonCancel') },
+      { value: 'BOOKED', label: enumLabel('penjualanStatus', 'BOOKED') },
+      { value: 'PROSES', label: enumLabel('penjualanStatus', 'PROSES') },
+      { value: 'LUNAS', label: enumLabel('penjualanStatus', 'LUNAS') },
+    ],
+    [t, enumLabel],
+  );
+
+  const caraBayarOptions = useMemo(
+    () => [
+      { value: '', label: t('laporan:common.all') },
+      { value: 'CASH_KERAS', label: enumLabel('metodeBayar', 'CASH_KERAS') },
+      { value: 'CASH_BERTAHAP', label: enumLabel('metodeBayar', 'CASH_BERTAHAP') },
+      { value: 'KPR', label: enumLabel('metodeBayar', 'KPR') },
+    ],
+    [t, enumLabel],
+  );
+
+  const skemaOptions = useMemo(
+    () => [
+      { value: '', label: t('laporan:pemasukanPenjualan.allSchemes') },
+      { value: 'Bertahap', label: enumLabel('metodeBayar', 'CASH_BERTAHAP') },
+      { value: 'KPR', label: enumLabel('metodeBayar', 'KPR') },
+    ],
+    [t, enumLabel],
+  );
+
+  const {
+    perumahanId: defaultPerumahanId,
+    isLoading: loadingPerumahan,
+  } = useDefaultPerumahanId();
+  const { selectedPerumahan } = useAuth();
+  const perumahanName = selectedPerumahan?.nama || DEFAULT_PERUMAHAN_NAME;
 
   const queryParams = useMemo(
     () => ({
@@ -118,10 +143,14 @@ const LaporanPemasukanPenjualan = () => {
     [defaultPerumahanId, status, caraPembayaran, skemaPembayaran, blok, search, page, limit],
   );
 
-  const { data: report, isLoading, isFetching } = useGetPemasukanPenjualanReport(
-    queryParams,
-    !!defaultPerumahanId,
-  );
+  const {
+    data: report,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetPemasukanPenjualanReport(queryParams, !!defaultPerumahanId);
 
   const items = report?.items ?? [];
   const meta = report?.meta;
@@ -224,42 +253,72 @@ const LaporanPemasukanPenjualan = () => {
     });
   };
 
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await reportService.exportPemasukanPenjualanExcel(queryParams);
+    } catch (err) {
+      toast.error(handleApiError(err).message || t('common:errors.unexpected'));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   if (loadingPerumahan || (isLoading && !report)) {
-    return <PageLoader />;
+    return (
+      <div className="max-w-[1600px] mx-auto">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <QueryErrorState error={error} onRetry={() => refetch()} />;
   }
 
   const summary = report?.summary;
+  const dpSubColumns = [t('laporan:common.amount'), t('laporan:common.paid')];
+  const cicilanSubColumns = [t('laporan:pemasukanPenjualan.installment'), t('laporan:common.paid')];
 
   return (
-    <div className="space-y-6">
-      <section>
+    <ReportPageLayout
+      title={t('laporan:pemasukanPenjualan.title')}
+      subtitle={t('laporan:pemasukanPenjualan.subtitle')}
+      icon={Wallet}
+      onExportExcel={handleExportExcel}
+      isExporting={isExporting}
+    >
+      <section className="no-print">
         <button
           type="button"
           onClick={() => setIsFilterOpen((v) => !v)}
-          className="flex items-center gap-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 mb-3"
+          className="flex items-center gap-2 text-xs font-bold text-[#52605C] hover:text-[#16221F] mb-3 cursor-pointer"
         >
-          <Filter size={14} />
-          Filter Laporan
+          <Filter size={14} aria-hidden="true" />
+          {t('laporan:common.filterReport')}
           {isFilterOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
 
         {isFilterOpen && (
           <form
             onSubmit={handleFilterSubmit}
-            className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-4"
+            className="bg-white rounded-[14px] border border-[#E2DDD3] p-5 mb-4"
           >
-           
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <p className="text-xs text-[#52605C] mb-3">
+              {t('laporan:common.clusterLabel')}:{' '}
+              <span className="font-bold text-[#16221F]">{perumahanName || '-'}</span>
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
               <Select
-                label="Status Penjualan"
+                label={t('laporan:penjualan.salesStatus')}
                 value={filterDraft.status}
                 onChange={(e) =>
                   setFilterDraft((prev) => ({ ...prev, status: e.target.value }))
                 }
-                options={STATUS_OPTIONS}
+                options={statusOptions}
               />
               <Select
-                label="Cara Pembayaran"
+                label={t('laporan:common.paymentMethod')}
                 value={filterDraft.caraPembayaran}
                 onChange={(e) =>
                   setFilterDraft((prev) => ({
@@ -267,11 +326,11 @@ const LaporanPemasukanPenjualan = () => {
                     caraPembayaran: e.target.value,
                   }))
                 }
-                options={CARA_BAYAR_OPTIONS}
+                options={caraBayarOptions}
               />
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 mb-1.5">
-                  Blok
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:common.block')}
                 </label>
                 <input
                   type="text"
@@ -279,17 +338,17 @@ const LaporanPemasukanPenjualan = () => {
                   onChange={(e) =>
                     setFilterDraft((prev) => ({ ...prev, blok: e.target.value }))
                   }
-                  placeholder="Contoh: AA18"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-[13px] text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  placeholder={t('laporan:common.blockPlaceholder')}
+                  className="w-full rounded-[10px] border border-[#C9C2B4] bg-white px-3 py-2 text-xs text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
-              <div className="flex items-center">
+              <div>
                 <button
                   type="submit"
                   disabled={isFetching}
-                  className="w-full rounded-xl bg-blue-600 text-white text-[13px] font-bold py-2.5 hover:bg-blue-700 disabled:opacity-60"
+                  className="w-full rounded-[10px] bg-[#14332D] text-white text-xs font-semibold py-2.5 hover:bg-[#1D473F] disabled:opacity-60 transition-colors cursor-pointer"
                 >
-                  {isFetching ? 'Memuat...' : 'Terapkan Filter'}
+                  {isFetching ? t('common:status.loading') : t('laporan:common.applyFilter')}
                 </button>
               </div>
             </div>
@@ -299,73 +358,81 @@ const LaporanPemasukanPenjualan = () => {
 
       {summary && (
         <section>
-          <ReportSectionLabel>Ringkasan</ReportSectionLabel>
+          <ReportSectionLabel>{t('laporan:common.summary')}</ReportSectionLabel>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <ReportMetricCard
-              label="Jumlah Penjualan"
+              label={t('laporan:rekapPembayaran.salesCount')}
               value={String(summary.jumlahPenjualan)}
-              hint="Unit transaksi aktif"
+              hint={t('laporan:rekapPembayaran.salesCountHint')}
             />
             <ReportMetricCard
-              label="Booking Fee Terbayar"
+              label={t('laporan:pemasukanPenjualan.bookingFeePaid')}
               value={formatRupiah(summary.totalBookingTerbayar)}
-              hint={`dari ${formatRupiah(summary.totalBookingNominal)}`}
-              valueClassName="text-emerald-600"
+              hint={t('laporan:pemasukanPenjualan.ofAmount', {
+                amount: formatRupiah(summary.totalBookingNominal),
+              })}
+              valueClassName="text-[#1B6B4F]"
+              tone="success"
             />
             <ReportMetricCard
-              label="DP Terbayar"
+              label={t('laporan:rekapPembayaran.dpPaid')}
               value={formatRupiah(summary.totalDpTerbayar)}
-              hint={`dari ${formatRupiah(summary.totalDpNominal)}`}
-              valueClassName="text-blue-600"
+              hint={t('laporan:pemasukanPenjualan.ofAmount', {
+                amount: formatRupiah(summary.totalDpNominal),
+              })}
+              valueClassName="text-[#23537D]"
             />
             <ReportMetricCard
-              label="Cicilan Terbayar"
+              label={t('laporan:pemasukanPenjualan.installmentPaid')}
               value={formatRupiah(summary.totalCicilanTerbayar)}
-              hint={`dari ${formatRupiah(summary.totalCicilanNominal)}`}
-              valueClassName="text-violet-600"
+              hint={t('laporan:pemasukanPenjualan.ofAmount', {
+                amount: formatRupiah(summary.totalCicilanNominal),
+              })}
+              valueClassName="text-[#14332D]"
             />
           </div>
         </section>
       )}
 
       <section>
-        <ReportSectionLabel>Detail per Customer</ReportSectionLabel>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <ReportSectionLabel>{t('laporan:common.detailPerCustomer')}</ReportSectionLabel>
+        <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
           {!report || !hasReportData ? (
-            <p className="text-sm text-slate-400 text-center py-8">
+            <p className="text-sm text-[#6E7B77] text-center py-8">
               {hasTableFilters
-                ? 'Tidak ada data yang cocok dengan pencarian atau filter skema.'
-                : 'Tidak ada data penjualan untuk filter yang dipilih.'}
+                ? t('laporan:common.noSearchResults')
+                : t('laporan:penjualan.emptyDetail')}
             </p>
           ) : (
             <>
-              <div className="p-4 border-b border-slate-100">
+              <div className="p-4 border-b border-[#E2DDD3] no-print">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                   <div className="relative flex-1 sm:max-w-md group">
                     <Search
                       size={16}
-                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-slate-700 transition-colors"
+                      className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E7B77] group-focus-within:text-[#14332D] transition-colors"
+                      aria-hidden="true"
                     />
                     <input
                       type="text"
                       value={search}
                       onChange={(e) => handleSearchChange(e.target.value)}
-                      placeholder="Cari nama customer atau blok..."
-                      className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
+                      placeholder={t('laporan:common.searchCustomerOrBlock')}
+                      className="w-full pl-10 pr-4 py-2 bg-white border border-[#C9C2B4] rounded-[10px] text-xs focus:outline-none focus:border-[#14332D] transition-all text-[#16221F] placeholder:text-[#6E7B77]"
                     />
                   </div>
                   <div className="relative sm:w-52 shrink-0">
                     <label htmlFor="skema-pembayaran-filter" className="sr-only">
-                      Skema Pembayaran
+                      {t('laporan:pemasukanPenjualan.schemeFilter')}
                     </label>
                     <select
                       id="skema-pembayaran-filter"
                       value={skemaPembayaran}
                       onChange={(e) => handleSkemaPembayaranChange(e.target.value)}
-                      className="w-full appearance-none px-4 py-2.5 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 shadow-sm cursor-pointer focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all"
-                      aria-label="Filter skema pembayaran"
+                      className="w-full appearance-none px-4 py-2 pr-10 bg-white border border-[#C9C2B4] rounded-[10px] text-xs text-[#16221F] cursor-pointer focus:outline-none focus:border-[#14332D] transition-all"
+                      aria-label={t('laporan:pemasukanPenjualan.schemeFilter')}
                     >
-                      {SKEMA_PEMBAYARAN_OPTIONS.map((opt) => (
+                      {skemaOptions.map((opt) => (
                         <option key={opt.value || 'all'} value={opt.value}>
                           {opt.label}
                         </option>
@@ -373,99 +440,98 @@ const LaporanPemasukanPenjualan = () => {
                     </select>
                     <ChevronDown
                       size={16}
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E7B77] pointer-events-none"
                     />
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2">
-                  <p className="text-[10px] text-slate-400">
-                    Klik nama customer untuk buka penjualan atau tagihan. Klik kolom terbayar
-                    untuk melihat detail dan bukti pembayaran.
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2.5">
+                  <p className="text-[11px] text-[#6E7B77]">
+                    {t('laporan:pemasukanPenjualan.tableHint')}
                   </p>
-                  <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-600">
+                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#52605C]">
                     <span className="inline-flex items-center gap-1.5 font-medium">
-                      <span className="w-3 h-3 rounded-sm bg-pink-200 border border-pink-400 shrink-0" />
-                      Pink = KPR
+                      <span className="w-3 h-3 rounded-sm bg-[#EAF2F8] border border-[#BDD6EA] shrink-0" />
+                      {t('laporan:pemasukanPenjualan.legendKpr')}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-medium">
-                      <span className="w-3 h-3 rounded-sm bg-purple-200 border border-purple-400 shrink-0" />
-                      Ungu = Bertahap
+                      <span className="w-3 h-3 rounded-sm bg-[#FBF0E4] border border-[#F3D4A8] shrink-0" />
+                      {t('laporan:pemasukanPenjualan.legendInstallment')}
                     </span>
                   </div>
                 </div>
               </div>
 
               {items.length === 0 ? (
-                <p className="text-sm text-slate-400 text-center py-8">
-                  Tidak ada data yang cocok dengan pencarian.
+                <p className="text-sm text-[#6E7B77] text-center py-8">
+                  {t('laporan:common.noSearchResults')}
                 </p>
               ) : (
                 <div className="overflow-auto custom-scrollbar max-h-[65vh]">
-                  <table className="w-full text-[12px] min-w-[900px] border-collapse">
-                    <thead className="sticky top-0 z-10 shadow-sm ring-1 ring-slate-100">
-                      <tr className="border-b border-slate-200">
+                  <table className="w-full text-xs min-w-[900px] border-collapse">
+                    <thead className="sticky top-0 z-10 ring-1 ring-[#E2DDD3]">
+                      <tr className="border-b border-[#E2DDD3]">
                         <th
                           rowSpan={2}
-                          className="text-left py-3 px-4 font-bold text-slate-500 text-[10px] uppercase tracking-wider bg-slate-50/95 border-r border-slate-100"
+                          className="text-left py-3 px-4 font-bold text-[#52605C] text-[10px] uppercase tracking-wider bg-[#EFECE5]/95 border-r border-[#E2DDD3]"
                         >
-                          Nama
-                        </th>
-                        <th
-                          rowSpan={2}
-                          className="text-left py-3 px-4 font-bold text-slate-500 text-[10px] uppercase tracking-wider bg-slate-50/95 border-r border-slate-100"
-                        >
-                          Blok
+                          {t('laporan:biayaProyek.name')}
                         </th>
                         <th
                           rowSpan={2}
-                          className="text-center py-3 px-3 font-bold text-[10px] uppercase tracking-wider bg-emerald-50/90 text-emerald-800 border-r border-slate-100 min-w-[72px]"
+                          className="text-left py-3 px-4 font-bold text-[#52605C] text-[10px] uppercase tracking-wider bg-[#EFECE5]/95 border-r border-[#E2DDD3]"
                         >
-                          Booking
+                          {t('laporan:common.block')}
                         </th>
                         <th
                           rowSpan={2}
-                          className="text-right py-3 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider bg-slate-50/95 border-r border-slate-200 min-w-[100px]"
+                          className="text-center py-3 px-3 font-bold text-[10px] uppercase tracking-wider bg-[#E8F5EE] text-[#1B6B4F] border-r border-[#E2DDD3] min-w-[72px]"
                         >
-                          Harga Jual
-                        </th>
-                        <th
-                          colSpan={DP_SUB_COLUMNS.length}
-                          className="text-center py-2 px-3 font-bold text-[10px] uppercase tracking-wider bg-blue-50/90 text-blue-900 border-r border-slate-200"
-                        >
-                          DP
-                        </th>
-                        <th
-                          colSpan={CICILAN_SUB_COLUMNS.length}
-                          className="text-center py-2 px-3 font-bold text-[10px] uppercase tracking-wider bg-violet-50/90 text-violet-900 border-r border-slate-200"
-                        >
-                          Nominal
+                          {t('laporan:penjualan.booking')}
                         </th>
                         <th
                           rowSpan={2}
-                          className="text-right py-3 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider bg-red-50/90 text-red-800 border-r border-slate-200 min-w-[100px]"
+                          className="text-right py-3 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider bg-[#EFECE5]/95 border-r border-[#E2DDD3] min-w-[100px]"
                         >
-                          Sisa
+                          {t('laporan:common.sellingPrice')}
+                        </th>
+                        <th
+                          colSpan={dpSubColumns.length}
+                          className="text-center py-2 px-3 font-bold text-[10px] uppercase tracking-wider bg-[#EAF2F8] text-[#23537D] border-r border-[#E2DDD3]"
+                        >
+                          {t('laporan:common.dp')}
+                        </th>
+                        <th
+                          colSpan={cicilanSubColumns.length}
+                          className="text-center py-2 px-3 font-bold text-[10px] uppercase tracking-wider bg-[#FBF0E4] text-[#9E5810] border-r border-[#E2DDD3]"
+                        >
+                          {t('laporan:common.amount')}
+                        </th>
+                        <th
+                          rowSpan={2}
+                          className="text-right py-3 px-3 font-bold text-[10px] uppercase tracking-wider bg-[#FCECEB] text-[#B43C32] border-r border-[#E2DDD3] min-w-[100px]"
+                        >
+                          {t('laporan:biayaProyek.remaining')}
                         </th>
                       </tr>
-                      <tr className="border-b border-slate-100 bg-slate-50/95">
-                        {DP_SUB_COLUMNS.map((label, colIdx) => (
+                      <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/95">
+                        {dpSubColumns.map((label, colIdx) => (
                           <th
                             key={`dp-${label}`}
-                            className={`text-right py-2 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider min-w-[110px] bg-blue-50/90 ${
-                              colIdx === DP_SUB_COLUMNS.length - 1
-                                ? 'border-r border-slate-200'
+                            className={`text-right py-2 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider min-w-[110px] bg-[#EAF2F8] ${
+                              colIdx === dpSubColumns.length - 1
+                                ? 'border-r border-[#E2DDD3]'
                                 : ''
                             }`}
                           >
                             {label}
                           </th>
                         ))}
-                        {CICILAN_SUB_COLUMNS.map((label, colIdx) => (
+                        {cicilanSubColumns.map((label, colIdx) => (
                           <th
                             key={`cicilan-${label}`}
-                            className={`text-right py-2 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider min-w-[110px] bg-violet-50/90 ${
-                              colIdx === CICILAN_SUB_COLUMNS.length - 1
-                                ? 'border-r border-slate-200'
+                            className={`text-right py-2 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider min-w-[110px] bg-[#FBF0E4] ${
+                              colIdx === cicilanSubColumns.length - 1
+                                ? 'border-r border-[#E2DDD3]'
                                 : ''
                             }`}
                           >
@@ -478,97 +544,93 @@ const LaporanPemasukanPenjualan = () => {
                       {items.map((item) => {
                         const sisaPembayaran = calcSisaPembayaran(item);
                         return (
-                        <tr
-                          key={item.penjualanId}
-                          className={`border-b border-slate-50 align-top transition-colors ${getRowSchemeClass(item.cicilan.skemaPembayaran)}`}
-                        >
-                          <CustomerNameActionTd customerNama={item.customerNama} />
-                          <td className="py-3 px-4 text-slate-600 border-r border-slate-100">
-                            <p className="font-medium">{item.kavlingLabel}</p>
-                          
-                          </td>
+                          <tr
+                            key={item.penjualanId}
+                            className={`border-b border-[#EFECE5] align-top transition-colors ${getRowSchemeClass(item.cicilan.skemaPembayaran)}`}
+                          >
+                            <CustomerNameActionTd customerNama={item.customerNama} />
+                            <td className="py-3 px-4 text-[#52605C] border-r border-[#E2DDD3]">
+                              <p className="font-medium">{item.kavlingLabel}</p>
+                            </td>
 
-                          <td className="py-3 px-3 text-center border-r border-slate-100">
-                            {item.bookingLunas === null ? (
-                              <span className="text-slate-400 text-[11px]">-</span>
-                            ) : item.bookingLunas ? (
-                              <CheckCircle2
-                                size={18}
-                                className="inline text-emerald-600"
-                                aria-label="Booking fee lunas"
-                              />
-                            ) : (
-                              <XCircle
-                                size={18}
-                                className="inline text-red-500"
-                                aria-label="Booking fee belum lunas"
-                              />
-                            )}
-                          </td>
+                            <td className="py-3 px-3 text-center border-r border-[#E2DDD3]">
+                              {item.bookingLunas === null ? (
+                                <span className="text-[#6E7B77] text-[11px]">-</span>
+                              ) : item.bookingLunas ? (
+                                <CheckCircle2
+                                  size={18}
+                                  className="inline text-[#1B6B4F]"
+                                  aria-label={t('laporan:pemasukanPenjualan.bookingPaid')}
+                                />
+                              ) : (
+                                <XCircle
+                                  size={18}
+                                  className="inline text-[#B43C32]"
+                                  aria-label={t('laporan:pemasukanPenjualan.bookingUnpaid')}
+                                />
+                              )}
+                            </td>
 
-                          <td className="py-3 px-3 text-right font-semibold text-slate-800 border-r border-slate-200 tabular-nums">
-                            {formatTanpaDesimal(item.hargaJual)}
-                          </td>
+                            <td className="py-3 px-3 text-right font-semibold text-[#16221F] border-r border-[#E2DDD3] tabular-nums">
+                              {formatTanpaDesimal(item.hargaJual)}
+                            </td>
 
-                          <td className="py-3 px-3 text-right border-r border-slate-50">
-                            <PemasukanNominalCell nominal={item.dp.nominal} />
-                          </td>
-                          <PemasukanTerbayarTd
-                            bucket={item.dp}
-                            variant="dp"
-                            className="border-r border-slate-100"
-                            onOpen={() =>
-                              handleTerbayarTdOpen(
-                                item.dp.terbayar,
-                                item.customerNama,
-                                item.kavlingLabel,
-                                'DP',
-                              )
-                            }
-                          />
-
-                          <td className="py-3 px-3 text-right border-r border-slate-50">
-                            {item.cicilan.skemaPembayaran ? (
-                              <PemasukanNominalCell nominal={item.cicilan.nominal} />
-                            ) : (
-                              <span className="text-slate-400 text-[11px]">-</span>
-                            )}
-                          </td>
-                          {item.cicilan.skemaPembayaran ? (
+                            <td className="py-3 px-3 text-right border-r border-[#EFECE5]">
+                              <PemasukanNominalCell nominal={item.dp.nominal} />
+                            </td>
                             <PemasukanTerbayarTd
-                              bucket={item.cicilan}
-                              variant={
-                                item.cicilan.skemaPembayaran === 'KPR' ? 'kpr' : 'bertahap'
-                              }
-                              className="border-r border-slate-100"
+                              bucket={item.dp}
+                              variant="dp"
+                              className="border-r border-[#E2DDD3]"
                               onOpen={() =>
                                 handleTerbayarTdOpen(
-                                  item.cicilan.terbayar,
+                                  item.dp.terbayar,
                                   item.customerNama,
                                   item.kavlingLabel,
-                                  `Cicilan ${item.cicilan.skemaPembayaran}`,
+                                  t('laporan:common.dp'),
                                 )
                               }
                             />
-                          ) : (
-                            <td className="py-3 px-3 border-r border-slate-100">
-                              <span className="text-right block text-slate-400 text-[11px]">-</span>
+
+                            <td className="py-3 px-3 text-right border-r border-[#EFECE5]">
+                              {item.cicilan.skemaPembayaran ? (
+                                <PemasukanNominalCell nominal={item.cicilan.nominal} />
+                              ) : (
+                                <span className="text-[#6E7B77] text-[11px]">-</span>
+                              )}
                             </td>
-                          )}
-                          <td
-                            className="py-3 px-3 text-right border-r border-slate-100"
-                            title="(Nominal DP + Nominal Cicilan) − Total Bayar DP − Total Bayar Cicilan"
-                          >
-                            <p
-                              className={`font-bold tabular-nums ${
-                                sisaPembayaran > 0 ? 'text-red-600' : 'text-slate-400'
-                              }`}
-                            >
-                              {formatTanpaDesimal(sisaPembayaran)}
-                            </p>
-                          </td>
-                        </tr>
-                      );
+                            {item.cicilan.skemaPembayaran ? (
+                              <PemasukanTerbayarTd
+                                bucket={item.cicilan}
+                                variant={
+                                  item.cicilan.skemaPembayaran === 'KPR' ? 'kpr' : 'bertahap'
+                                }
+                                className="border-r border-[#E2DDD3]"
+                                onOpen={() =>
+                                  handleTerbayarTdOpen(
+                                    item.cicilan.terbayar,
+                                    item.customerNama,
+                                    item.kavlingLabel,
+                                    `${t('laporan:pemasukanPenjualan.installment')} ${item.cicilan.skemaPembayaran}`,
+                                  )
+                                }
+                              />
+                            ) : (
+                              <td className="py-3 px-3 border-r border-[#E2DDD3]">
+                                <span className="text-right block text-[#6E7B77] text-[11px]">-</span>
+                              </td>
+                            )}
+                            <td className="py-3 px-3 text-right border-r border-[#E2DDD3]">
+                              <p
+                                className={`font-bold tabular-nums ${
+                                  sisaPembayaran > 0 ? 'text-[#B43C32]' : 'text-[#6E7B77]'
+                                }`}
+                              >
+                                {formatTanpaDesimal(sisaPembayaran)}
+                              </p>
+                            </td>
+                          </tr>
+                        );
                       })}
                     </tbody>
                   </table>
@@ -576,24 +638,22 @@ const LaporanPemasukanPenjualan = () => {
               )}
 
               {totalItems > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3 border-t border-slate-100 bg-white">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3 border-t border-[#E2DDD3] bg-white no-print">
                   <div className="flex flex-wrap items-center gap-4">
-                    <span className="text-xs font-semibold text-slate-500">
-                      Halaman {currentPage} dari {totalPages}
-                      {totalItems > 0 && (
-                        <span className="text-slate-400 font-normal">
-                          {' '}
-                          · {totalItems} customer
-                        </span>
-                      )}
+                    <span className="text-xs font-semibold text-[#52605C] tabular-nums">
+                      {t('common:table.pageOf', { page: currentPage, totalPages })}
+                      <span className="text-[#6E7B77] font-normal">
+                        {' '}
+                        · {totalItems} {t('laporan:common.customer').toLowerCase()}
+                      </span>
                     </span>
-                    <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                      <span className="whitespace-nowrap">Per halaman</span>
+                    <label className="flex items-center gap-2 text-xs font-medium text-[#52605C]">
+                      <span className="whitespace-nowrap">{t('common:table.rowsPerPage')}</span>
                       <select
                         value={limit}
                         onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                        className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-sm"
-                        aria-label="Jumlah data per halaman"
+                        className="px-2.5 py-1.5 bg-white border border-[#C9C2B4] rounded-lg text-xs font-semibold text-[#16221F] focus:outline-none focus:border-[#14332D] cursor-pointer"
+                        aria-label={t('common:table.rowsPerPage')}
                       >
                         {PAGE_SIZE_OPTIONS.map((size) => (
                           <option key={size} value={size}>
@@ -609,8 +669,8 @@ const LaporanPemasukanPenjualan = () => {
                         type="button"
                         onClick={() => handlePageChange(currentPage - 1)}
                         disabled={currentPage === 1}
-                        className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        aria-label="Halaman sebelumnya"
+                        className="p-1.5 rounded-lg border border-[#C9C2B4] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        aria-label={t('common:actions.previous')}
                       >
                         <ChevronLeft size={16} />
                       </button>
@@ -618,7 +678,7 @@ const LaporanPemasukanPenjualan = () => {
                         num === '...' ? (
                           <span
                             key={`ellipsis-${idx}`}
-                            className="px-2 text-slate-400 font-bold"
+                            className="px-2 text-[#6E7B77] font-bold"
                           >
                             ...
                           </span>
@@ -627,10 +687,10 @@ const LaporanPemasukanPenjualan = () => {
                             key={num}
                             type="button"
                             onClick={() => handlePageChange(num as number)}
-                            className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                            className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
                               currentPage === num
-                                ? 'bg-slate-900 text-white shadow-sm'
-                                : 'text-slate-600 hover:bg-slate-100'
+                                ? 'bg-[#14332D] text-white'
+                                : 'text-[#52605C] hover:bg-[#EFECE5]'
                             }`}
                           >
                             {num}
@@ -641,8 +701,8 @@ const LaporanPemasukanPenjualan = () => {
                         type="button"
                         onClick={() => handlePageChange(currentPage + 1)}
                         disabled={currentPage === totalPages}
-                        className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        aria-label="Halaman berikutnya"
+                        className="p-1.5 rounded-lg border border-[#C9C2B4] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        aria-label={t('common:actions.next')}
                       >
                         <ChevronRight size={16} />
                       </button>
@@ -663,7 +723,7 @@ const LaporanPemasukanPenjualan = () => {
         kavlingLabel={modalContext?.kavlingLabel}
         jenisPembayaran={modalContext?.jenisPembayaran}
       />
-    </div>
+    </ReportPageLayout>
   );
 };
 

@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import Modal from '../shared/Modal';
-import BuktiFileThumbnail, { isBuktiPdfUrl } from '../shared/BuktiFileThumbnail';
+import FilePreviewModal from '../shared/FilePreviewModal';
+import BuktiFileThumbnail from '../shared/BuktiFileThumbnail';
 import type { PemasukanTerbayarDetail } from '../../services/report.service';
 import { formatDate, formatTanpaDesimal } from '../../utils/formatters';
 import { getTagihanFileBuktiList } from '../../utils/tagihanBukti';
@@ -31,6 +33,7 @@ const PembayaranTerbayarModal = ({
   jenisPembayaran,
   showCustomerPerItem = false,
 }: PembayaranTerbayarModalProps) => {
+  const { t } = useTranslation('laporan');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
   if (!isOpen || details.length === 0) return null;
@@ -47,46 +50,46 @@ const PembayaranTerbayarModal = ({
       <Modal
         isOpen={isOpen}
         onClose={handleClose}
-        title={`Detail Pembayaran${jenisPembayaran ? ` — ${jenisPembayaran}` : ''}`}
+        title={`${t('modal.paymentDetailTitle')}${jenisPembayaran ? ` — ${jenisPembayaran}` : ''}`}
         size="lg"
       >
         <div className="space-y-3">
           {!showCustomerPerItem && (customerNama || kavlingLabel) && (
-            <p className="text-[12px] text-slate-600">
-              {customerNama && <span className="font-bold text-slate-800">{customerNama}</span>}
+            <p className="text-xs text-[#52605C]">
+              {customerNama && <span className="font-bold text-[#16221F]">{customerNama}</span>}
               {customerNama && kavlingLabel && ' · '}
-              {kavlingLabel && <span>Kavling {kavlingLabel}</span>}
+              {kavlingLabel && <span>{t('common.plot')} {kavlingLabel}</span>}
             </p>
           )}
 
-          <div className="overflow-auto custom-scrollbar max-h-[65vh] rounded-xl border border-slate-100">
-            <table className="w-full text-[12px] border-collapse min-w-[640px]">
+          <div className="overflow-auto custom-scrollbar max-h-[65vh] rounded-[12px] border border-[#E2DDD3]">
+            <table className="w-full text-xs border-collapse min-w-[640px]">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/95">
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
                   {showCustomerPerItem && (
                     <>
-                      <th className="py-2 px-3 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                        Customer
+                      <th className="py-2.5 px-3 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                        {t('common.customer')}
                       </th>
-                      <th className="py-2 px-3 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                        Kavling
+                      <th className="py-2.5 px-3 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                        {t('common.plot')}
                       </th>
                     </>
                   )}
-                  <th className="py-2 px-3 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Pembayaran
+                  <th className="py-2.5 px-3 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('modal.payment')}
                   </th>
-                  <th className="py-2 px-3 text-right font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Nominal
+                  <th className="py-2.5 px-3 text-right font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('common.amount')}
                   </th>
-                  <th className="py-2 px-3 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Jatuh Tempo
+                  <th className="py-2.5 px-3 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('modal.dueDate')}
                   </th>
-                  <th className="py-2 px-3 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Tgl Bayar
+                  <th className="py-2.5 px-3 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('modal.paidDate')}
                   </th>
-                  <th className="py-2 px-3 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Bukti
+                  <th className="py-2.5 px-3 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('modal.proof')}
                   </th>
                 </tr>
               </thead>
@@ -142,14 +145,14 @@ const PembayaranTerbayarModal = ({
                 })}
               </tbody>
               <tfoot>
-                <tr className="bg-emerald-50/80 border-t border-emerald-200">
+                <tr className="bg-[#E8F5EE] border-t border-[#B8DFCA]">
                   <td
                     colSpan={showCustomerPerItem ? 3 : 1}
-                    className="py-2 px-3 text-[11px] font-bold text-emerald-800 uppercase tracking-wide"
+                    className="py-2.5 px-3 text-[11px] font-bold text-[#1B6B4F] uppercase tracking-wide"
                   >
-                    Total ({details.length} pembayaran)
+                    {t('modal.totalPayments', { count: details.length })}
                   </td>
-                  <td className="py-2 px-3 text-right font-black text-emerald-900 tabular-nums">
+                  <td className="py-2.5 px-3 text-right font-black text-[#14332D] tabular-nums">
                     {formatTanpaDesimal(totalNominal)}
                   </td>
                   <td colSpan={3} />
@@ -160,48 +163,12 @@ const PembayaranTerbayarModal = ({
         </div>
       </Modal>
 
-      <Modal
+      <FilePreviewModal
         isOpen={!!previewImage}
+        url={previewImage}
         onClose={() => setPreviewImage(null)}
-        title="Bukti Pembayaran"
-      >
-        <div className="flex flex-col items-center">
-          {previewImage && (
-            <div className="relative w-full flex justify-center bg-slate-100 rounded-2xl p-2 border border-slate-200 shadow-inner">
-              {isBuktiPdfUrl(previewImage) ? (
-                <iframe
-                  src={previewImage}
-                  className="w-full h-[60vh] rounded-lg border-none"
-                  title="PDF Preview"
-                />
-              ) : (
-                <img
-                  src={previewImage}
-                  alt="Preview Bukti"
-                  className="max-w-full max-h-[60vh] rounded-lg shadow-xl object-contain"
-                />
-              )}
-            </div>
-          )}
-          <div className="mt-6 flex gap-3">
-            <a
-              href={previewImage || '#'}
-              target="_blank"
-              rel="noreferrer"
-              className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-all cursor-pointer"
-            >
-              Buka Layar Penuh
-            </a>
-            <button
-              type="button"
-              onClick={() => setPreviewImage(null)}
-              className="px-10 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer shadow-md"
-            >
-              Tutup
-            </button>
-          </div>
-        </div>
-      </Modal>
+        title={t('modal.proofTitle')}
+      />
     </>
   );
 };

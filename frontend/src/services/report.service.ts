@@ -555,33 +555,83 @@ export const reportService = {
     return response.data.data;
   },
 
-  exportMarketingExcel: async (
-    params: MarketingReportParams = {},
-  ): Promise<void> => {
-    const response = await api.get("/reports/marketing/export/excel", {
+  exportPenjualanExcel: (params: PenjualanReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/penjualan/export/excel",
       params,
-      responseType: "blob",
-    });
-    const blob = new Blob([response.data], {
-      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
-    const fallback = `Laporan_Marketing_${getTodayWibString()}.xlsx`;
-    const disposition = response.headers["content-disposition"] as
-      | string
-      | undefined;
-    const utf8Match = disposition?.match(/filename\*=UTF-8''([^;]+)/i);
-    const plainMatch = disposition?.match(/filename="?([^";]+)"?/i);
-    const filename = utf8Match?.[1]
-      ? decodeURIComponent(utf8Match[1].replace(/"/g, ""))
-      : plainMatch?.[1]?.trim() || fallback;
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  },
+      `Laporan_Penjualan_${getTodayWibString()}.xlsx`,
+    ),
+
+  exportRekapPembayaranExcel: (params: RekapPembayaranReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/rekap-pembayaran/export/excel",
+      params,
+      `Laporan_Rekap_Pembayaran_${getTodayWibString()}.xlsx`,
+    ),
+
+  exportPemasukanPenjualanExcel: (params: PemasukanPenjualanReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/pemasukan-penjualan/export/excel",
+      params,
+      `Laporan_Pemasukan_Penjualan_${getTodayWibString()}.xlsx`,
+    ),
+
+  exportRekapPemasukanExcel: (params: RekapPemasukanReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/rekap-pemasukan/export/excel",
+      params,
+      `Laporan_Rekap_Pemasukan_${getTodayWibString()}.xlsx`,
+    ),
+
+  exportKeuanganExcel: (params: KeuanganReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/keuangan/export/excel",
+      params,
+      `Laporan_Keuangan_${getTodayWibString()}.xlsx`,
+    ),
+
+  exportProgressProyekExcel: (params: ProgressProyekReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/progress-proyek/export/excel",
+      params,
+      `Laporan_Progress_Proyek_${getTodayWibString()}.xlsx`,
+    ),
+
+  exportMarketingExcel: (params: MarketingReportParams = {}) =>
+    downloadReportExcel(
+      "/reports/marketing/export/excel",
+      params,
+      `Laporan_Marketing_${getTodayWibString()}.xlsx`,
+    ),
 };
+
+async function downloadReportExcel(
+  endpoint: string,
+  params: object,
+  fallbackFilename: string,
+): Promise<void> {
+  const response = await api.get(endpoint, {
+    params,
+    responseType: "blob",
+  });
+  const blob = new Blob([response.data], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const disposition = response.headers["content-disposition"] as
+    | string
+    | undefined;
+  const utf8Match = disposition?.match(/filename\*=UTF-8''([^;]+)/i);
+  const plainMatch = disposition?.match(/filename="?([^";]+)"?/i);
+  const filename = utf8Match?.[1]
+    ? decodeURIComponent(utf8Match[1].replace(/"/g, ""))
+    : plainMatch?.[1]?.trim() || fallbackFilename;
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
 
 export interface MarketingReportParams {
   startDate?: string;

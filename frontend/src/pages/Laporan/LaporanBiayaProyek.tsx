@@ -1,39 +1,38 @@
 import { Fragment, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Receipt,
-  Download,
-  Loader2,
   ChevronDown,
   ChevronUp,
   Filter,
 } from 'lucide-react';
 import ReportPageLayout, { ReportSectionLabel } from '../../components/laporan/ReportPageLayout';
 import ReportMetricCard from '../../components/laporan/ReportMetricCard';
-import PageLoader from '../PageLoader';
 import Select from '../../components/shared/Select';
 import { useGetBiayaProyekReport } from '../../hooks/queries/useBiayaProyekReport';
 import type { BiayaProyekReportParams } from '../../services/report.service';
 import { useGetSpk } from '../../hooks/queries/useSpk';
 import { useDefaultPerumahanId } from '../../hooks/useDefaultPerumahanId';
-import { DEFAULT_PERUMAHAN_NAME } from '../../constants/perumahan';
 import { kavlingService } from '../../services/kavling.service';
 import { handleApiError } from '../../utils/errorHandler';
 import { formatRupiah, formatDate } from '../../utils/formatters';
 import { SPK_PEMBAYARAN_JENIS_LABEL } from '../../utils/spkPembayaran';
+import { DashboardSkeleton } from '../../components/shared/Skeleton';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { DEFAULT_PERUMAHAN_NAME } from '../../constants/perumahan';
+import { useEnumLabel } from '../../utils/enumLabels';
 
 function jenisLabel(jenis: string): string {
   return SPK_PEMBAYARAN_JENIS_LABEL[jenis as keyof typeof SPK_PEMBAYARAN_JENIS_LABEL] ?? jenis;
 }
 
-const STATUS_OPTIONS = [
-  { value: 'ALL', label: 'Semua Status (non draft)' },
-  { value: 'SUDAH_DIBAYAR', label: 'Sudah Dibayar' },
-  { value: 'MENUNGGU_PEMBAYARAN', label: 'Menunggu Pembayaran' },
-  { value: 'MENUNGGU_PERSETUJUAN', label: 'Menunggu Persetujuan Pengawas' },
-  { value: 'MENUNGGU_APPROVAL_ADMIN', label: 'Menunggu Persetujuan Admin' },
-];
-
 const LaporanBiayaProyek = () => {
+  const { t } = useTranslation(['laporan', 'common']);
+  const enumLabel = useEnumLabel();
+  const toast = useToast();
+
   const [filters, setFilters] = useState<BiayaProyekReportParams>({
     pembayaranStatus: 'ALL',
   });
@@ -44,8 +43,24 @@ const LaporanBiayaProyek = () => {
   const [isExporting, setIsExporting] = useState(false);
   const [isFilterOpen, setIsFilterOpen] = useState(true);
 
-  const { perumahanId: defaultPerumahanId, isLoading: loadingPerumahan } =
-    useDefaultPerumahanId();
+  const statusOptions = useMemo(
+    () => [
+      { value: 'ALL', label: t('laporan:biayaProyek.statusAllNonDraft') },
+      { value: 'SUDAH_DIBAYAR', label: enumLabel('spkStatus', 'SUDAH_DIBAYAR') },
+      { value: 'MENUNGGU_PEMBAYARAN', label: t('laporan:keuangan.statusWaitingPayment') },
+      { value: 'MENUNGGU_PERSETUJUAN', label: enumLabel('spkStatus', 'MENUNGGU_PERSETUJUAN') },
+      { value: 'MENUNGGU_APPROVAL_ADMIN', label: enumLabel('spkStatus', 'MENUNGGU_APPROVAL_ADMIN') },
+    ],
+    [t, enumLabel],
+  );
+
+  const {
+    perumahanId: defaultPerumahanId,
+    isLoading: loadingPerumahan,
+  } = useDefaultPerumahanId();
+  const { selectedPerumahan } = useAuth();
+  const perumahanName = selectedPerumahan?.nama || DEFAULT_PERUMAHAN_NAME;
+
   const effectiveFilters = useMemo(
     () =>
       defaultPerumahanId
@@ -55,10 +70,14 @@ const LaporanBiayaProyek = () => {
   );
 
   const { data: spkList = [] } = useGetSpk({ limit: 500 });
-  const { data: report, isLoading, isFetching } = useGetBiayaProyekReport(
-    effectiveFilters,
-    !!defaultPerumahanId,
-  );
+  const {
+    data: report,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetBiayaProyekReport(effectiveFilters, !!defaultPerumahanId);
 
   const spkOptions = useMemo(
     () =>
@@ -80,54 +99,51 @@ const LaporanBiayaProyek = () => {
         perumahanId: defaultPerumahanId,
         search: appliedFilters.blok ? appliedFilters.blok : undefined,
       });
-    } catch (error: unknown) {
-      const { message } = handleApiError(error);
-      alert(message);
+    } catch (err: unknown) {
+      toast.error(handleApiError(err).message || t('common:errors.unexpected'));
     } finally {
       setIsExporting(false);
     }
   };
 
-  if (loadingPerumahan || (isLoading && !report)) return <PageLoader />;
+  if (loadingPerumahan || (isLoading && !report)) {
+    return (
+      <div className="max-w-[1600px] mx-auto">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <QueryErrorState error={error} onRetry={() => refetch()} />;
+  }
 
   const summary = report?.summary;
 
   return (
     <ReportPageLayout
-      title="Laporan Biaya Proyek"
-      subtitle="Pengeluaran material (kasbon), upah tukang, dan pembayaran SPK per unit"
+      title={t('laporan:biayaProyek.title')}
+      subtitle={t('laporan:biayaProyek.subtitle')}
       icon={Receipt}
-      actions={
-        <button
-          type="button"
-          onClick={handleExportPengeluaran}
-          disabled={isExporting}
-          className="flex items-center gap-2 px-4 py-2 text-[12px] font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl transition-colors"
-        >
-          {isExporting ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : (
-            <Download size={14} />
-          )}
-          Export Pengeluaran Kavling
-        </button>
-      }
+      onExportExcel={handleExportPengeluaran}
+      isExporting={isExporting}
     >
-      <section>
+      <section className="no-print">
         <button
           type="button"
           onClick={() => setIsFilterOpen((v) => !v)}
-          className="flex items-center gap-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 mb-3"
+          className="flex items-center gap-2 text-xs font-bold text-[#52605C] hover:text-[#16221F] mb-3 cursor-pointer"
         >
-          <Filter size={14} />
-          Filter Laporan
+          <Filter size={14} aria-hidden="true" />
+          {t('laporan:common.filterReport')}
           {isFilterOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
 
         {isFilterOpen && (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-4">
-            <p className="text-[11px] text-slate-500 mb-3">
-              Perumahan: <span className="font-bold text-slate-700">{DEFAULT_PERUMAHAN_NAME}</span>
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] p-5 mb-4">
+            <p className="text-xs text-[#52605C] mb-3">
+              {t('laporan:common.clusterLabel')}:{' '}
+              <span className="font-bold text-[#16221F]">{perumahanName || '-'}</span>
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Select
@@ -142,8 +158,8 @@ const LaporanBiayaProyek = () => {
                 options={spkOptions}
               />
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Blok
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:common.block')}
                 </label>
                 <input
                   type="text"
@@ -154,13 +170,13 @@ const LaporanBiayaProyek = () => {
                       blok: e.target.value || undefined,
                     }))
                   }
-                  placeholder="Contoh: A"
-                  className="w-full px-3 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  placeholder={t('laporan:common.blockPlaceholder')}
+                  className="w-full px-3 py-2 text-xs border border-[#C9C2B4] rounded-[10px] bg-white text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Dari Tanggal
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:common.startDate')}
                 </label>
                 <input
                   type="date"
@@ -171,12 +187,12 @@ const LaporanBiayaProyek = () => {
                       startDate: e.target.value || undefined,
                     }))
                   }
-                  className="w-full px-3 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  className="w-full px-3 py-2 text-xs border border-[#C9C2B4] rounded-[10px] bg-white text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Sampai Tanggal
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:common.endDate')}
                 </label>
                 <input
                   type="date"
@@ -187,11 +203,11 @@ const LaporanBiayaProyek = () => {
                       endDate: e.target.value || undefined,
                     }))
                   }
-                  className="w-full px-3 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  className="w-full px-3 py-2 text-xs border border-[#C9C2B4] rounded-[10px] bg-white text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
               <Select
-                label="Status Pembayaran"
+                label={t('laporan:keuangan.paymentStatus')}
                 value={filters.pembayaranStatus ?? 'ALL'}
                 onChange={(e) =>
                   setFilters((prev) => ({
@@ -199,7 +215,7 @@ const LaporanBiayaProyek = () => {
                     pembayaranStatus: e.target.value as BiayaProyekReportParams['pembayaranStatus'],
                   }))
                 }
-                options={STATUS_OPTIONS}
+                options={statusOptions}
               />
             </div>
             <div className="flex justify-end mt-4">
@@ -207,9 +223,9 @@ const LaporanBiayaProyek = () => {
                 type="button"
                 onClick={handleApplyFilter}
                 disabled={isFetching}
-                className="px-5 py-2.5 text-[12px] font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl transition-colors"
+                className="px-5 py-2 text-xs font-semibold text-white bg-[#14332D] hover:bg-[#1D473F] disabled:opacity-60 rounded-[10px] transition-colors cursor-pointer"
               >
-                {isFetching ? 'Memuat...' : 'Terapkan Filter'}
+                {isFetching ? t('common:status.loading') : t('laporan:common.applyFilter')}
               </button>
             </div>
           </div>
@@ -218,31 +234,33 @@ const LaporanBiayaProyek = () => {
 
       {summary && (
         <section>
-          <ReportSectionLabel>Ringkasan</ReportSectionLabel>
+          <ReportSectionLabel>{t('laporan:common.summary')}</ReportSectionLabel>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <ReportMetricCard
-              label="Jumlah SPK"
+              label={t('laporan:biayaProyek.spkCount')}
               value={summary.jumlahSpk}
-              hint="SPK sesuai filter"
-              valueClassName="text-slate-900 text-2xl"
+              hint={t('laporan:biayaProyek.spkCountHint')}
+              valueClassName="text-[#16221F] text-2xl"
             />
             <ReportMetricCard
-              label="Nilai Kontrak"
+              label={t('laporan:biayaProyek.contractValue')}
               value={formatRupiah(summary.totalNilaiKontrak)}
-              hint="Total nilai kontrak semua SPK"
-              valueClassName="text-slate-900 text-xl"
+              hint={t('laporan:biayaProyek.contractValueHint')}
+              valueClassName="text-[#16221F] text-xl"
             />
             <ReportMetricCard
-              label="Sudah Dibayar"
+              label={t('laporan:keuangan.paid')}
               value={formatRupiah(summary.totalSudahDibayar)}
-              hint="Pembayaran SPK status sudah dibayar"
-              valueClassName="text-emerald-600 text-xl"
+              hint={t('laporan:biayaProyek.paidHint')}
+              valueClassName="text-[#1B6B4F] text-xl"
+              tone="success"
             />
             <ReportMetricCard
-              label="Sisa Kontrak"
+              label={t('laporan:biayaProyek.remainingContract')}
               value={formatRupiah(summary.totalSisa)}
-              hint="Kontrak dikurangi yang sudah dibayar"
-              valueClassName="text-amber-600 text-xl"
+              hint={t('laporan:biayaProyek.remainingContractHint')}
+              valueClassName="text-[#9E5810] text-xl"
+              tone="warning"
             />
           </div>
 
@@ -254,7 +272,7 @@ const LaporanBiayaProyek = () => {
                 className="bg-white"
                 label={jenisLabel(jenis)}
                 value={formatRupiah(nominal)}
-                hint="Total per jenis pembayaran"
+                hint={t('laporan:biayaProyek.byTypeHint')}
               />
             ))}
           </div>
@@ -263,28 +281,28 @@ const LaporanBiayaProyek = () => {
 
       {report && report.bySupplier.length > 0 && (
         <section>
-          <ReportSectionLabel>Kasbon per Supplier</ReportSectionLabel>
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <ReportSectionLabel>{t('laporan:biayaProyek.kasbonBySupplier')}</ReportSectionLabel>
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden print-break-avoid">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
-                  <th className="text-left py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Supplier
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
+                  <th className="text-left py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.supplier')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Transaksi
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.transactions')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Total
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:common.total')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {report.bySupplier.map((row) => (
-                  <tr key={row.namaSupplier} className="border-b border-slate-50">
-                    <td className="py-3 px-5 font-semibold text-slate-800">{row.namaSupplier}</td>
-                    <td className="py-3 px-5 text-right text-slate-500">{row.jumlahTransaksi}</td>
-                    <td className="py-3 px-5 text-right font-bold text-blue-600">
+                  <tr key={row.namaSupplier} className="border-b border-[#EFECE5]">
+                    <td className="py-3 px-5 font-semibold text-[#16221F]">{row.namaSupplier}</td>
+                    <td className="py-3 px-5 text-right text-[#52605C] tabular-nums">{row.jumlahTransaksi}</td>
+                    <td className="py-3 px-5 text-right font-bold text-[#14332D] tabular-nums">
                       {formatRupiah(row.totalNominal)}
                     </td>
                   </tr>
@@ -297,32 +315,32 @@ const LaporanBiayaProyek = () => {
 
       {report && report.byTukang.length > 0 && (
         <section>
-          <ReportSectionLabel>Upah per Tukang</ReportSectionLabel>
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <ReportSectionLabel>{t('laporan:biayaProyek.wagesByWorker')}</ReportSectionLabel>
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden print-break-avoid">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
-                  <th className="text-left py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Nama
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
+                  <th className="text-left py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.name')}
                   </th>
-                  <th className="text-left py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
+                  <th className="text-left py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
                     NIK
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Transaksi
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.transactions')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Total Upah
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.totalWage')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {report.byTukang.map((row) => (
-                  <tr key={`${row.nik}-${row.nama}`} className="border-b border-slate-50">
-                    <td className="py-3 px-5 font-semibold text-slate-800">{row.nama}</td>
-                    <td className="py-3 px-5 text-slate-500">{row.nik}</td>
-                    <td className="py-3 px-5 text-right text-slate-500">{row.jumlahTransaksi}</td>
-                    <td className="py-3 px-5 text-right font-bold text-emerald-600">
+                  <tr key={`${row.nik}-${row.nama}`} className="border-b border-[#EFECE5]">
+                    <td className="py-3 px-5 font-semibold text-[#16221F]">{row.nama}</td>
+                    <td className="py-3 px-5 font-mono text-[#52605C]">{row.nik}</td>
+                    <td className="py-3 px-5 text-right text-[#52605C] tabular-nums">{row.jumlahTransaksi}</td>
+                    <td className="py-3 px-5 text-right font-bold text-[#1B6B4F] tabular-nums">
                       {formatRupiah(row.totalNominal)}
                     </td>
                   </tr>
@@ -334,43 +352,43 @@ const LaporanBiayaProyek = () => {
       )}
 
       <section>
-        <ReportSectionLabel>Detail per SPK</ReportSectionLabel>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
+        <ReportSectionLabel>{t('laporan:biayaProyek.detailBySpk')}</ReportSectionLabel>
+        <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-x-auto">
           {!report || report.items.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-8">
-              Tidak ada data SPK untuk filter yang dipilih.
+            <p className="text-sm text-[#6E7B77] text-center py-8">
+              {t('laporan:biayaProyek.emptySpk')}
             </p>
           ) : (
-            <table className="w-full text-[12px] min-w-[960px]">
+            <table className="w-full text-xs min-w-[960px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
                   <th className="w-8 py-2.5 px-3" />
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    No. SPK
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.spkNo')}
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Pekerjaan
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.job')}
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     Mandor
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Unit
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.unit')}
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Kontrak
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.contract')}
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Dibayar
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:common.paid')}
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Sisa
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.remaining')}
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     Kasbon
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Upah
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.wage')}
                   </th>
                 </tr>
               </thead>
@@ -384,80 +402,92 @@ const LaporanBiayaProyek = () => {
                   return (
                     <Fragment key={spk.spkId}>
                       <tr
-                        className="border-b border-slate-50 hover:bg-slate-50/60 cursor-pointer"
+                        className="border-b border-[#EFECE5] hover:bg-[#EFECE5]/40 cursor-pointer"
                         onClick={() => setExpandedSpk(isExpanded ? null : spk.spkId)}
                       >
-                        <td className="py-2 px-3 text-slate-400">
+                        <td className="py-2.5 px-3 text-[#6E7B77]">
                           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </td>
-                        <td className="py-2 px-3 font-semibold text-slate-800 whitespace-nowrap">
+                        <td className="py-2.5 px-3 font-mono font-semibold text-[#16221F] whitespace-nowrap">
                           {spk.noSpk}
                         </td>
-                        <td className="py-2 px-3 text-slate-600 max-w-[200px] truncate">
+                        <td className="py-2.5 px-3 text-[#52605C] max-w-[200px] truncate">
                           {spk.judulPekerjaan}
                         </td>
-                        <td className="py-2 px-3 text-slate-500">{spk.mandor.username}</td>
-                        <td className="py-2 px-3 text-slate-500 max-w-[140px] truncate">
+                        <td className="py-2.5 px-3 text-[#52605C]">{spk.mandor.username}</td>
+                        <td className="py-2.5 px-3 text-[#52605C] max-w-[140px] truncate">
                           {unitsLabel || '—'}
                         </td>
-                        <td className="py-2 px-3 text-right font-semibold text-slate-800">
+                        <td className="py-2.5 px-3 text-right font-semibold text-[#16221F] tabular-nums">
                           {formatRupiah(spk.nilaiKontrak)}
                         </td>
-                        <td className="py-2 px-3 text-right text-emerald-600">
+                        <td className="py-2.5 px-3 text-right text-[#1B6B4F] font-semibold tabular-nums">
                           {formatRupiah(spk.nilaiSudahDibayarkan)}
                         </td>
-                        <td className="py-2 px-3 text-right text-amber-600">
+                        <td className="py-2.5 px-3 text-right text-[#9E5810] font-semibold tabular-nums">
                           {formatRupiah(spk.sisaNilaiKontrak)}
                         </td>
-                        <td className="py-2 px-3 text-right text-blue-600">
+                        <td className="py-2.5 px-3 text-right text-[#23537D] tabular-nums">
                           {formatRupiah(spk.totalKasbon)}
                         </td>
-                        <td className="py-2 px-3 text-right text-slate-600">
+                        <td className="py-2.5 px-3 text-right text-[#52605C] tabular-nums">
                           {formatRupiah(spk.totalUpah)}
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr key={`${spk.spkId}-detail`} className="bg-slate-50/40">
-                          <td colSpan={10} className="py-2 px-4">
+                        <tr key={`${spk.spkId}-detail`} className="bg-[#EFECE5]/30">
+                          <td colSpan={10} className="py-3 px-4">
                             {spk.pembayaran.length === 0 ? (
-                              <p className="text-[11px] text-slate-400 py-1">Belum ada pembayaran.</p>
+                              <p className="text-[11px] text-[#6E7B77] py-1">
+                                {t('laporan:biayaProyek.noPayments')}
+                              </p>
                             ) : (
-                              <table className="w-full text-[11px] border border-slate-100 rounded-lg overflow-hidden bg-white">
+                              <table className="w-full text-[11px] border border-[#E2DDD3] rounded-[10px] overflow-hidden bg-white">
                                 <thead>
-                                  <tr className="bg-slate-50 text-slate-400">
-                                    <th className="text-left py-1.5 px-3 font-semibold">Jenis</th>
-                                    <th className="text-left py-1.5 px-3 font-semibold">Status</th>
-                                    <th className="text-left py-1.5 px-3 font-semibold">Tgl Bayar</th>
-                                    <th className="text-right py-1.5 px-3 font-semibold">Nominal</th>
-                                    <th className="text-left py-1.5 px-3 font-semibold">Rincian</th>
+                                  <tr className="bg-[#EFECE5]/60 text-[#52605C]">
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:biayaProyek.type')}
+                                    </th>
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:common.status')}
+                                    </th>
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:modal.paidDate')}
+                                    </th>
+                                    <th className="text-right py-1.5 px-3 font-semibold">
+                                      {t('laporan:common.amount')}
+                                    </th>
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:biayaProyek.breakdown')}
+                                    </th>
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {spk.pembayaran.map((p) => (
-                                    <tr key={p.id} className="border-t border-slate-50 align-top">
-                                      <td className="py-1.5 px-3 font-semibold text-slate-800">
+                                    <tr key={p.id} className="border-t border-[#EFECE5] align-top">
+                                      <td className="py-1.5 px-3 font-semibold text-[#16221F]">
                                         {p.jenisLabel}
                                       </td>
-                                      <td className="py-1.5 px-3 text-slate-500">
-                                        {p.status.replace(/_/g, ' ')}
+                                      <td className="py-1.5 px-3 text-[#52605C]">
+                                        {enumLabel('spkStatus', p.status)}
                                       </td>
-                                      <td className="py-1.5 px-3 text-slate-500 whitespace-nowrap">
+                                      <td className="py-1.5 px-3 text-[#52605C] whitespace-nowrap tabular-nums">
                                         {p.tanggalPembayaran ? formatDate(p.tanggalPembayaran) : '—'}
                                       </td>
-                                      <td className="py-1.5 px-3 text-right font-semibold">
+                                      <td className="py-1.5 px-3 text-right font-semibold tabular-nums">
                                         {formatRupiah(p.nominal)}
                                       </td>
-                                      <td className="py-1.5 px-3 text-slate-500">
+                                      <td className="py-1.5 px-3 text-[#52605C]">
                                         {p.kasbonBaris.length > 0 &&
                                           p.kasbonBaris.map((b) => (
-                                            <div key={b.id} className="leading-snug">
+                                            <div key={b.id} className="leading-snug tabular-nums">
                                               {b.namaSupplier} · {formatRupiah(b.nominal)}
                                               {b.keterangan ? ` · ${b.keterangan}` : ''}
                                             </div>
                                           ))}
                                         {p.upahBaris.length > 0 &&
                                           p.upahBaris.map((b) => (
-                                            <div key={b.id} className="leading-snug">
+                                            <div key={b.id} className="leading-snug tabular-nums">
                                               {b.nama} ({b.nik}) ·{' '}
                                               {b.nominal > 0 ? formatRupiah(b.nominal) : '—'}
                                             </div>

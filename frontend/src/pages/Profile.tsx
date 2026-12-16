@@ -1,13 +1,17 @@
-import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Plus, Trash2, User as UserIcon } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../context/AuthContext";
 import Input from "../components/shared/Input";
-import PageLoader from "./PageLoader";
 import { useGetProfile, useUpdateProfile } from "../hooks/queries/useProfile";
 import { handleApiError } from "../utils/errorHandler";
 import { storage } from "../utils/storage";
 import type { User } from "../types/models/user";
 import type { MandorRekeningFormRow } from "../utils/mandorRekening";
+import { DashboardSkeleton } from "../components/shared/Skeleton";
+import QueryErrorState from "../components/shared/QueryErrorState";
+import { useToast } from "../context/ToastContext";
+import { useEnumLabel } from "../utils/enumLabels";
 
 const newRekeningRow = (isDefault = false): MandorRekeningFormRow => ({
   key: `${Date.now()}-${Math.random()}`,
@@ -19,13 +23,17 @@ const newRekeningRow = (isDefault = false): MandorRekeningFormRow => ({
 });
 
 const Profile = () => {
+  const { t } = useTranslation(["profile", "common"]);
+  const enumLabel = useEnumLabel();
+  const toast = useToast();
   const { user, setUser } = useAuth();
-  const { data: profile, isLoading } = useGetProfile();
+  const { data: profile, isLoading, isError, error, refetch } = useGetProfile();
   const updateMutation = useUpdateProfile();
 
   const [formData, setFormData] = useState({
     username: "",
     email: "",
+    currentPassword: "",
     password: "",
     confirmPassword: "",
   });
@@ -35,12 +43,14 @@ const Profile = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const isMandor = (profile?.role ?? user?.role) === "MANDOR";
+  const [syncedProfileId, setSyncedProfileId] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!profile) return;
+  if (profile && syncedProfileId !== profile.id) {
+    setSyncedProfileId(profile.id);
     setFormData({
       username: profile.username,
       email: profile.email,
+      currentPassword: "",
       password: "",
       confirmPassword: "",
     });
@@ -62,7 +72,7 @@ const Profile = () => {
       setRekeningRows([
         {
           key: "rek-default",
-          label: "Utama",
+          label: t("profile:mandor.primary"),
           namaBank: profile.mandor.namaBank,
           noRekening: profile.mandor.noRekening,
           atasNamaRekening: profile.mandor.atasNamaRekening,
@@ -70,7 +80,7 @@ const Profile = () => {
         },
       ]);
     }
-  }, [profile]);
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -116,23 +126,28 @@ const Profile = () => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.username.trim()) newErrors.username = "Username wajib diisi";
-    if (!formData.email.trim()) newErrors.email = "Email wajib diisi";
-    if (formData.password && formData.password.length < 6) {
-      newErrors.password = "Password minimal 6 karakter";
-    }
-    if (formData.password && formData.password !== formData.confirmPassword) {
-      newErrors.confirmPassword = "Konfirmasi password tidak cocok";
+    if (!formData.username.trim()) newErrors.username = t("profile:validation.usernameRequired");
+    if (!formData.email.trim()) newErrors.email = t("profile:validation.emailRequired");
+    if (formData.password) {
+      if (!formData.currentPassword) {
+        newErrors.currentPassword = t("profile:validation.currentPasswordRequired");
+      }
+      if (formData.password.length < 6) {
+        newErrors.password = t("profile:validation.passwordMinLength");
+      }
+      if (formData.password !== formData.confirmPassword) {
+        newErrors.confirmPassword = t("profile:validation.passwordMismatch");
+      }
     }
     if (isMandor) {
       rekeningRows.forEach((row, index) => {
         const prefix = `rekening.${index}`;
-        if (!row.namaBank.trim()) newErrors[`${prefix}.namaBank`] = "Nama bank wajib diisi";
+        if (!row.namaBank.trim()) newErrors[`${prefix}.namaBank`] = t("profile:validation.bankNameRequired");
         if (!row.noRekening.trim()) {
-          newErrors[`${prefix}.noRekening`] = "Nomor rekening wajib diisi";
+          newErrors[`${prefix}.noRekening`] = t("profile:validation.accountNumberRequired");
         }
         if (!row.atasNamaRekening.trim()) {
-          newErrors[`${prefix}.atasNamaRekening`] = "Atas nama rekening wajib diisi";
+          newErrors[`${prefix}.atasNamaRekening`] = t("profile:validation.accountHolderRequired");
         }
       });
     }
@@ -147,6 +162,7 @@ const Profile = () => {
     const payload: {
       username?: string;
       email?: string;
+      currentPassword?: string;
       password?: string;
       mandorRekeningList?: Array<{
         id?: number;
@@ -165,13 +181,14 @@ const Profile = () => {
       payload.email = formData.email.trim();
     }
     if (formData.password) {
+      payload.currentPassword = formData.currentPassword;
       payload.password = formData.password;
     }
 
     if (isMandor) {
       const nextList = rekeningRows.map((row, index) => ({
         id: row.id,
-        label: row.label.trim() || (index === 0 ? "Utama" : `Rekening ${index + 1}`),
+        label: row.label.trim() || (index === 0 ? t("profile:mandor.primary") : `${t("profile:mandor.accountLabel")} ${index + 1}`),
         namaBank: row.namaBank.trim(),
         noRekening: row.noRekening.trim(),
         atasNamaRekening: row.atasNamaRekening.trim(),
@@ -205,7 +222,7 @@ const Profile = () => {
     }
 
     if (Object.keys(payload).length === 0) {
-      alert("Tidak ada perubahan data.");
+      toast.info(t("profile:toast.noChanges"));
       return;
     }
 
@@ -232,149 +249,188 @@ const Profile = () => {
       };
       storage.setUser(nextUser);
       setUser(nextUser);
+      setFormData((prev) => ({
+        ...prev,
+        currentPassword: "",
+        password: "",
+        confirmPassword: "",
+      }));
 
       if (payload.password || payload.email) {
-        alert("Data berhasil diperbarui. Silakan login kembali jika email/password diubah.");
+        toast.success(t("profile:toast.updatedRelogin"));
         return;
       }
 
-      alert("Profil berhasil diperbarui.");
-      setFormData((prev) => ({ ...prev, password: "", confirmPassword: "" }));
-    } catch (error: unknown) {
-      const { message, errors: backendErrors } = handleApiError(error);
+      toast.success(t("profile:toast.updated"));
+    } catch (err: unknown) {
+      const { message, errors: backendErrors } = handleApiError(err);
       if (backendErrors && Array.isArray(backendErrors)) {
         const fieldErrors: Record<string, string> = {};
-        backendErrors.forEach((err: { field: string; message: string }) => {
-          fieldErrors[err.field] = err.message;
+        backendErrors.forEach((item: { field: string; message: string }) => {
+          fieldErrors[item.field] = item.message;
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t("common:errors.unexpected"));
       }
     }
   };
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) {
+    return (
+      <div className="max-w-2xl mx-auto">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <QueryErrorState error={error} onRetry={() => refetch()} />;
+  }
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Profil Saya</h1>
-        <p className="text-sm text-slate-500 mt-1">
-          Perbarui data akun Anda. Role:{" "}
-          <span className="font-semibold text-slate-700">{profile?.role ?? user?.role}</span>
-        </p>
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] px-6 py-5 flex items-center gap-3.5">
+        <div className="w-11 h-11 rounded-[10px] bg-[#14332D] flex items-center justify-center text-white shrink-0">
+          <UserIcon size={20} aria-hidden="true" />
+        </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-[#16221F] tracking-tight">
+            {t("profile:title")}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#52605C] mt-0.5">
+            {t("profile:subtitle")} ·{" "}
+            <span className="font-semibold text-[#14332D]">
+              {enumLabel("role", profile?.role ?? user?.role)}
+            </span>
+          </p>
+        </div>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4"
+        className="bg-white p-6 rounded-[14px] border border-[#E2DDD3] space-y-4"
       >
         <Input
-          label="Username"
+          label={t("profile:fields.username")}
           name="username"
           value={formData.username}
           onChange={handleChange}
           error={errors.username}
         />
         <Input
-          label="Email"
+          label={t("profile:fields.email")}
           name="email"
           type="email"
           value={formData.email}
           onChange={handleChange}
           error={errors.email}
         />
-        <Input
-          label="Password Baru (Opsional)"
-          name="password"
-          type="password"
-          value={formData.password}
-          onChange={handleChange}
-          error={errors.password}
-          placeholder="Kosongkan jika tidak ingin mengubah"
-        />
-        <Input
-          label="Konfirmasi Password Baru"
-          name="confirmPassword"
-          type="password"
-          value={formData.confirmPassword}
-          onChange={handleChange}
-          error={errors.confirmPassword}
-          placeholder="Ulangi password baru"
-        />
+
+        <div className="pt-2 border-t border-[#EFECE5] space-y-4">
+          <Input
+            label={t("profile:fields.currentPassword")}
+            name="currentPassword"
+            type="password"
+            value={formData.currentPassword}
+            onChange={handleChange}
+            error={errors.currentPassword}
+            placeholder={t("profile:fields.currentPasswordPlaceholder")}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label={t("profile:fields.newPassword")}
+              name="password"
+              type="password"
+              value={formData.password}
+              onChange={handleChange}
+              error={errors.password}
+              placeholder={t("profile:fields.newPasswordPlaceholder")}
+            />
+            <Input
+              label={t("profile:fields.confirmPassword")}
+              name="confirmPassword"
+              type="password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              error={errors.confirmPassword}
+              placeholder={t("profile:fields.confirmPasswordPlaceholder")}
+            />
+          </div>
+        </div>
 
         {isMandor && (
-          <div className="pt-4 border-t border-slate-100 space-y-4">
+          <div className="pt-4 border-t border-[#EFECE5] space-y-4">
             <div className="flex items-center justify-between gap-3">
-              <h2 className="text-sm font-bold text-slate-700 uppercase tracking-wide">
-                Rekening Mandor
+              <h2 className="text-xs font-bold text-[#52605C] uppercase tracking-wider">
+                {t("profile:mandor.sectionTitle")}
               </h2>
               <button
                 type="button"
                 onClick={addRekeningRow}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 border border-slate-200 rounded-lg hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#14332D] border border-[#C9C2B4] rounded-[10px] hover:bg-[#EFECE5] transition-colors cursor-pointer"
               >
-                <Plus size={14} />
-                Tambah Rekening
+                <Plus size={14} aria-hidden="true" />
+                {t("profile:mandor.addAccount")}
               </button>
             </div>
 
             {rekeningRows.map((row, index) => (
               <div
                 key={row.key}
-                className="rounded-xl border border-slate-200 p-4 space-y-3 bg-slate-50/50"
+                className="rounded-[12px] border border-[#E2DDD3] p-4 space-y-3 bg-[#F6F4EF]/60"
               >
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-bold text-slate-600 uppercase tracking-wide">
-                    Rekening {index + 1}
+                  <p className="text-xs font-bold text-[#16221F] uppercase tracking-wider">
+                    {t("profile:mandor.accountLabel")} {index + 1}
                   </p>
                   <div className="flex items-center gap-2">
-                    <label className="inline-flex items-center gap-2 text-xs text-slate-600">
+                    <label className="inline-flex items-center gap-2 text-xs text-[#52605C] cursor-pointer">
                       <input
                         type="radio"
                         name="defaultRekening"
                         checked={row.isDefault}
                         onChange={() => setDefaultRekening(row.key)}
-                        className="text-blue-600"
+                        className="accent-[#14332D]"
                       />
-                      Utama
+                      {t("profile:mandor.primary")}
                     </label>
                     {rekeningRows.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeRekeningRow(row.key)}
-                        className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
-                        title="Hapus rekening"
+                        className="p-1.5 text-[#B43C32] hover:bg-[#FCECEB] rounded-lg cursor-pointer"
+                        title={t("profile:mandor.removeAccount")}
+                        aria-label={t("profile:mandor.removeAccount")}
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={14} aria-hidden="true" />
                       </button>
                     )}
                   </div>
                 </div>
                 <Input
-                  label="Label (Opsional)"
+                  label={t("profile:mandor.labelOptional")}
                   name={`label-${row.key}`}
                   value={row.label}
                   onChange={(e) => updateRekeningRow(row.key, { label: e.target.value })}
-                  placeholder="Contoh: Rekening pribadi"
+                  placeholder={t("profile:mandor.labelPlaceholder")}
                 />
                 <Input
-                  label="Nama Bank"
+                  label={t("profile:mandor.bankName")}
                   name={`namaBank-${row.key}`}
                   value={row.namaBank}
                   onChange={(e) => updateRekeningRow(row.key, { namaBank: e.target.value })}
                   error={errors[`rekening.${index}.namaBank`]}
                 />
                 <Input
-                  label="Nomor Rekening"
+                  label={t("profile:mandor.accountNumber")}
                   name={`noRekening-${row.key}`}
                   value={row.noRekening}
                   onChange={(e) => updateRekeningRow(row.key, { noRekening: e.target.value })}
                   error={errors[`rekening.${index}.noRekening`]}
                 />
                 <Input
-                  label="Atas Nama Rekening"
+                  label={t("profile:mandor.accountHolder")}
                   name={`atasNamaRekening-${row.key}`}
                   value={row.atasNamaRekening}
                   onChange={(e) =>
@@ -391,9 +447,11 @@ const Profile = () => {
           <button
             type="submit"
             disabled={updateMutation.isPending}
-            className="px-6 py-2.5 text-sm font-bold text-white bg-black rounded-xl hover:bg-slate-800 disabled:opacity-50 transition-colors"
+            className="px-6 py-2.5 text-xs font-semibold text-white bg-[#14332D] rounded-[10px] hover:bg-[#1D473F] disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {updateMutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
+            {updateMutation.isPending
+              ? t("common:status.loading")
+              : t("profile:saveChanges")}
           </button>
         </div>
       </form>

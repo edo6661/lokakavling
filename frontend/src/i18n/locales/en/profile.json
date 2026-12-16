@@ -1,4 +1,42 @@
 {
   "title": "User Profile",
-  "subtitle": "Manage your account information and password security"
+  "subtitle": "Manage your account information and password security",
+  "saveChanges": "Save Changes",
+  "fields": {
+    "username": "Username",
+    "email": "Email",
+    "currentPassword": "Current Password",
+    "currentPasswordPlaceholder": "Required when changing password",
+    "newPassword": "New Password (Optional)",
+    "newPasswordPlaceholder": "Leave blank if unchanged",
+    "confirmPassword": "Confirm New Password",
+    "confirmPasswordPlaceholder": "Retype new password"
+  },
+  "mandor": {
+    "sectionTitle": "Foreman Bank Accounts",
+    "addAccount": "Add Account",
+    "accountLabel": "Account",
+    "primary": "Primary",
+    "removeAccount": "Remove account",
+    "labelOptional": "Label (Optional)",
+    "labelPlaceholder": "Example: Personal account",
+    "bankName": "Bank Name",
+    "accountNumber": "Account Number",
+    "accountHolder": "Account Holder Name"
+  },
+  "validation": {
+    "usernameRequired": "Username is required",
+    "emailRequired": "Email is required",
+    "currentPasswordRequired": "Current password is required to change password",
+    "passwordMinLength": "Password must be at least 6 characters",
+    "passwordMismatch": "Confirm password does not match",
+    "bankNameRequired": "Bank name is required",
+    "accountNumberRequired": "Account number is required",
+    "accountHolderRequired": "Account holder name is required"
+  },
+  "toast": {
+    "noChanges": "No changes detected.",
+    "updated": "Profile updated successfully.",
+    "updatedRelogin": "Data updated. Please sign in again if email or password was changed."
+  }
 }

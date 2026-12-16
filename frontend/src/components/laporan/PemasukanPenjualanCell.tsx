@@ -1,4 +1,5 @@
 import { useState, type MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { PemasukanPenjualanBucket } from '../../services/report.service';
 import { formatTanpaDesimal } from '../../utils/formatters';
 
@@ -6,9 +7,9 @@ import { formatTanpaDesimal } from '../../utils/formatters';
 export type PemasukanTerbayarVariant = 'dp' | 'bertahap' | 'kpr';
 
 const PAYMENT_COLORS = {
-  terbayar: 'text-emerald-600',
-  totalTerbayar: 'text-emerald-900 font-black',
-  sisa: 'text-orange-600 font-bold',
+  terbayar: 'text-[#1B6B4F]',
+  totalTerbayar: 'text-[#14332D] font-black',
+  sisa: 'text-[#C87D32] font-bold',
 } as const;
 
 type PemasukanPenjualanCellProps = {
@@ -17,10 +18,11 @@ type PemasukanPenjualanCellProps = {
 };
 
 export const PemasukanNominalCell = ({ nominal }: { nominal: number }) => (
-  <p className="font-semibold text-slate-800 tabular-nums">{formatTanpaDesimal(nominal)}</p>
+  <p className="font-semibold text-[#16221F] tabular-nums">{formatTanpaDesimal(nominal)}</p>
 );
 
 const PemasukanPenjualanCell = ({ bucket }: PemasukanPenjualanCellProps) => {
+  const { t } = useTranslation('laporan');
   const [expanded, setExpanded] = useState(false);
 
   const showTotalTerbayar = bucket.terbayar.length > 1;
@@ -55,9 +57,9 @@ const PemasukanPenjualanCell = ({ bucket }: PemasukanPenjualanCellProps) => {
             stopRowClick(e);
             setExpanded(true);
           }}
-          className="pointer-events-auto text-[10px] font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-2 cursor-pointer"
+          className="pointer-events-auto text-[10px] font-semibold text-[#52605C] hover:text-[#16221F] underline underline-offset-2 cursor-pointer"
         >
-          Selengkapnya
+          {t('common.showMore')}
         </button>
       )}
 
@@ -68,16 +70,16 @@ const PemasukanPenjualanCell = ({ bucket }: PemasukanPenjualanCellProps) => {
             stopRowClick(e);
             setExpanded(false);
           }}
-          className="pointer-events-auto text-[10px] font-semibold text-slate-500 hover:text-slate-800 underline underline-offset-2 cursor-pointer"
+          className="pointer-events-auto text-[10px] font-semibold text-[#52605C] hover:text-[#16221F] underline underline-offset-2 cursor-pointer"
         >
-          Sembunyikan
+          {t('common.hide')}
         </button>
       )}
 
       {showTotalTerbayar && expanded && (
         <p
-          className={`text-[11px] pt-1 border-t border-slate-200/80 tabular-nums ${PAYMENT_COLORS.totalTerbayar}`}
-          title="Total dibayar"
+          className={`text-[11px] pt-1 border-t border-[#E2DDD3] tabular-nums ${PAYMENT_COLORS.totalTerbayar}`}
+          title={t('common.totalPaid')}
         >
           {formatTanpaDesimal(bucket.totalTerbayar)}
         </p>
@@ -85,8 +87,8 @@ const PemasukanPenjualanCell = ({ bucket }: PemasukanPenjualanCellProps) => {
 
       {showSisa && expanded && (
         <p
-          className={`text-[11px] tabular-nums pt-1 border-t border-slate-200/80 ${PAYMENT_COLORS.sisa}`}
-          title="Sisa yang harus dibayar"
+          className={`text-[11px] tabular-nums pt-1 border-t border-[#E2DDD3] ${PAYMENT_COLORS.sisa}`}
+          title={t('common.remainingDue')}
         >
           {formatTanpaDesimal(bucket.sisa)}
         </p>

@@ -49,8 +49,12 @@ export const useUploadMyBuktiTagihan = () => {
 export const useUpdateMyAccount = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { email?: string; password?: string }) =>
-      authService.updateSelf(data),
+    mutationFn: (data: {
+      username?: string;
+      email?: string;
+      currentPassword?: string;
+      password?: string;
+    }) => authService.updateSelf(data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: CUSTOMER_PORTAL_KEYS.dashboard,

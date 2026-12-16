@@ -1,22 +1,35 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { HardHat, ChevronDown, ChevronUp, Filter, CheckCircle2, AlertCircle, BarChart3 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import {
+  HardHat,
+  ChevronDown,
+  ChevronUp,
+  Filter,
+  CheckCircle2,
+  AlertCircle,
+  BarChart3,
+} from 'lucide-react';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
-import PageLoader from '../PageLoader';
 import Select from '../../components/shared/Select';
 import ReportPageLayout, { ReportSectionLabel } from '../../components/laporan/ReportPageLayout';
 import ReportMetricCard from '../../components/laporan/ReportMetricCard';
 import { ProgressBreakdownChart } from '../../components/dashboard/DashboardCharts';
 import { useGetProgressProyekReport } from '../../hooks/queries/useProgressProyekReport';
-import type { ProgressProyekReportParams } from '../../services/report.service';
+import { reportService, type ProgressProyekReportParams } from '../../services/report.service';
 import { useGetSpk } from '../../hooks/queries/useSpk';
 import { useDefaultPerumahanId } from '../../hooks/useDefaultPerumahanId';
-import { DEFAULT_PERUMAHAN_NAME } from '../../constants/perumahan';
 import { formatDate } from '../../utils/formatters';
 import {
   groupByKategori,
   type PekerjaanInfraKategori,
 } from '../../constants/pekerjaanInfra';
+import { DashboardSkeleton } from '../../components/shared/Skeleton';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { useToast } from '../../context/ToastContext';
+import { useAuth } from '../../context/AuthContext';
+import { DEFAULT_PERUMAHAN_NAME } from '../../constants/perumahan';
+import { handleApiError } from '../../utils/errorHandler';
 
 function progressToRange(progress: number): string {
   if (progress >= 100) return '100%';
@@ -27,15 +40,24 @@ function progressToRange(progress: number): string {
 }
 
 const LaporanProgressProyek = () => {
+  const { t } = useTranslation(['laporan', 'common']);
+  const toast = useToast();
   const navigate = useNavigate();
+
   const [filters, setFilters] = useState<ProgressProyekReportParams>({});
   const [appliedFilters, setAppliedFilters] = useState<ProgressProyekReportParams>({});
   const [expandedUnit, setExpandedUnit] = useState<number | null>(null);
   const [expandedInfraSpk, setExpandedInfraSpk] = useState<number | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
 
-  const { perumahanId: defaultPerumahanId, isLoading: loadingPerumahan } =
-    useDefaultPerumahanId();
+  const {
+    perumahanId: defaultPerumahanId,
+    isLoading: loadingPerumahan,
+  } = useDefaultPerumahanId();
+  const { selectedPerumahan } = useAuth();
+  const perumahanName = selectedPerumahan?.nama || DEFAULT_PERUMAHAN_NAME;
+
   const effectiveFilters = useMemo(
     () =>
       defaultPerumahanId
@@ -45,10 +67,14 @@ const LaporanProgressProyek = () => {
   );
 
   const { data: spkList = [] } = useGetSpk({ limit: 500 });
-  const { data: report, isLoading, isFetching } = useGetProgressProyekReport(
-    effectiveFilters,
-    !!defaultPerumahanId,
-  );
+  const {
+    data: report,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetProgressProyekReport(effectiveFilters, !!defaultPerumahanId);
 
   const spkOptions = useMemo(
     () =>
@@ -72,40 +98,64 @@ const LaporanProgressProyek = () => {
       .map((range) => ({ range, count: map.get(range)! }));
   }, [report?.items]);
 
-  if (loadingPerumahan || (isLoading && !report)) return <PageLoader />;
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await reportService.exportProgressProyekExcel(effectiveFilters);
+    } catch (err) {
+      toast.error(handleApiError(err).message || t('common:errors.unexpected'));
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  if (loadingPerumahan || (isLoading && !report)) {
+    return (
+      <div className="max-w-[1600px] mx-auto">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <QueryErrorState error={error} onRetry={() => refetch()} />;
+  }
 
   const summary = report?.summary;
 
   return (
     <ReportPageLayout
-      title="Laporan Progress Proyek"
-      subtitle="Monitoring penyelesaian pembangunan per unit, blok, SPK, dan tahapan pekerjaan"
+      title={t('laporan:progressProyek.title')}
+      subtitle={t('laporan:progressProyek.subtitle')}
       icon={HardHat}
+      onExportExcel={handleExportExcel}
+      isExporting={isExporting}
       actions={
         <button
           type="button"
           onClick={() => navigate('/proyek/progress')}
-          className="px-4 py-2 text-[12px] font-bold text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl transition-colors"
+          className="px-3.5 py-2 text-xs font-semibold text-[#14332D] bg-[#E6EFEA] hover:bg-[#D5E6DD] rounded-[10px] transition-colors cursor-pointer"
         >
-          Buka Progress Lapangan
+          {t('laporan:progressProyek.openFieldProgress')}
         </button>
       }
     >
-      <section>
+      <section className="no-print">
         <button
           type="button"
           onClick={() => setIsFilterOpen((v) => !v)}
-          className="flex items-center gap-2 text-[12px] font-bold text-slate-500 hover:text-slate-700 mb-3"
+          className="flex items-center gap-2 text-xs font-bold text-[#52605C] hover:text-[#16221F] mb-3 cursor-pointer"
         >
-          <Filter size={14} />
-          Filter Laporan
+          <Filter size={14} aria-hidden="true" />
+          {t('laporan:common.filterReport')}
           {isFilterOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
         </button>
 
         {isFilterOpen && (
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-4">
-            <p className="text-[11px] text-slate-500 mb-3">
-              Perumahan: <span className="font-bold text-slate-700">{DEFAULT_PERUMAHAN_NAME}</span>
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] p-5 mb-4">
+            <p className="text-xs text-[#52605C] mb-3">
+              {t('laporan:common.clusterLabel')}:{' '}
+              <span className="font-bold text-[#16221F]">{perumahanName || '-'}</span>
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <Select
@@ -118,11 +168,11 @@ const LaporanProgressProyek = () => {
                     mandorId: undefined,
                   }))
                 }
-                options={[{ value: '', label: 'Semua SPK' }, ...spkOptions]}
+                options={[{ value: '', label: t('laporan:progressProyek.allSpk') }, ...spkOptions]}
               />
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Blok
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:common.block')}
                 </label>
                 <input
                   type="text"
@@ -133,13 +183,13 @@ const LaporanProgressProyek = () => {
                       blok: e.target.value || undefined,
                     }))
                   }
-                  placeholder="Contoh: A"
-                  className="w-full px-3 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  placeholder={t('laporan:common.blockPlaceholder')}
+                  className="w-full px-3 py-2 text-xs border border-[#C9C2B4] rounded-[10px] bg-white text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Laporan Dari
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:progressProyek.reportFrom')}
                 </label>
                 <input
                   type="date"
@@ -150,12 +200,12 @@ const LaporanProgressProyek = () => {
                       startDate: e.target.value || undefined,
                     }))
                   }
-                  className="w-full px-3 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  className="w-full px-3 py-2 text-xs border border-[#C9C2B4] rounded-[10px] bg-white text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
-                  Laporan Sampai
+                <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                  {t('laporan:progressProyek.reportTo')}
                 </label>
                 <input
                   type="date"
@@ -166,24 +216,25 @@ const LaporanProgressProyek = () => {
                       endDate: e.target.value || undefined,
                     }))
                   }
-                  className="w-full px-3 py-2.5 text-[13px] border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
+                  className="w-full px-3 py-2 text-xs border border-[#C9C2B4] rounded-[10px] bg-white text-[#16221F] focus:outline-none focus:border-[#14332D]"
                 />
               </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
-              Filter tanggal menampilkan unit yang memiliki laporan tahapan dalam periode tersebut.
+            <p className="text-[11px] text-[#6E7B77] mt-2">
+              {t('laporan:progressProyek.dateFilterHint')}
             </p>
             <div className="flex justify-end mt-4">
               <button
                 type="button"
                 onClick={() => {
-                  const { mandorId: _, ...next } = filters;
+                  const next = { ...filters };
+                  delete next.mandorId;
                   setAppliedFilters(next);
                 }}
                 disabled={isFetching}
-                className="px-5 py-2.5 text-[12px] font-bold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl transition-colors"
+                className="px-5 py-2 text-xs font-semibold text-white bg-[#14332D] hover:bg-[#1D473F] disabled:opacity-60 rounded-[10px] transition-colors cursor-pointer"
               >
-                {isFetching ? 'Memuat...' : 'Terapkan Filter'}
+                {isFetching ? t('common:status.loading') : t('laporan:common.applyFilter')}
               </button>
             </div>
           </div>
@@ -192,58 +243,40 @@ const LaporanProgressProyek = () => {
 
       {summary && (
         <PageSummaryCard
-          title="Ringkasan Proyek"
-          subtitle="Monitoring penyelesaian pembangunan per unit"
+          title={t('laporan:progressProyek.summaryTitle')}
+          subtitle={t('laporan:progressProyek.summarySubtitle')}
           headerIcon={HardHat}
           columnsClassName="grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
           items={[
             {
               value: summary.totalUnit,
-              label: 'Total Unit',
+              label: t('laporan:progressProyek.totalUnits'),
               icon: BarChart3,
             },
             {
               value: `${summary.rataRataProgress}%`,
-              label: 'Rata-rata',
+              label: t('laporan:progressProyek.average'),
               icon: HardHat,
-              iconBgClassName: 'bg-blue-50',
-              iconClassName: 'text-blue-600',
-              valueClassName: 'text-blue-600',
-              borderHoverClassName: 'hover:border-blue-300',
             },
             {
               value: summary.unitSelesai,
-              label: 'Selesai',
+              label: t('laporan:progressProyek.completed'),
               icon: CheckCircle2,
-              iconBgClassName: 'bg-emerald-50',
-              iconClassName: 'text-emerald-600',
-              valueClassName: 'text-emerald-600',
-              borderHoverClassName: 'hover:border-emerald-300',
             },
             {
               value: summary.unitProses,
-              label: 'Proses',
+              label: t('laporan:progressProyek.inProgress'),
               icon: HardHat,
-              iconBgClassName: 'bg-blue-50',
-              iconClassName: 'text-blue-600',
-              valueClassName: 'text-blue-600',
             },
             {
               value: summary.unitBelumMulai,
-              label: 'Belum Mulai',
+              label: t('laporan:progressProyek.notStarted'),
               icon: BarChart3,
-              iconBgClassName: 'bg-slate-100',
-              iconClassName: 'text-slate-500',
-              valueClassName: 'text-slate-500',
             },
             {
               value: summary.unitTerlambat,
-              label: 'Terlambat',
+              label: t('laporan:progressProyek.late'),
               icon: AlertCircle,
-              iconBgClassName: 'bg-amber-50',
-              iconClassName: 'text-amber-600',
-              valueClassName: 'text-amber-600',
-              borderHoverClassName: 'hover:border-amber-300',
             },
           ]}
         />
@@ -251,49 +284,51 @@ const LaporanProgressProyek = () => {
 
       {progressBreakdown.length > 0 && (
         <section>
-          <ReportSectionLabel>Distribusi Progress</ReportSectionLabel>
+          <ReportSectionLabel>{t('laporan:progressProyek.distribution')}</ReportSectionLabel>
           <ProgressBreakdownChart data={progressBreakdown} />
         </section>
       )}
 
       {report && report.byBlok.length > 0 && (
         <section>
-          <ReportSectionLabel>Progress per Blok</ReportSectionLabel>
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <ReportSectionLabel>{t('laporan:progressProyek.byBlock')}</ReportSectionLabel>
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden print-break-avoid">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
-                  <th className="text-left py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Blok
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
+                  <th className="text-left py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:common.block')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Unit
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.unit')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Rata-rata
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.average')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Selesai
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.completed')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Proses
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.inProgress')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Belum
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.notStartedShort')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {report.byBlok.map((row) => (
-                  <tr key={row.blok} className="border-b border-slate-50 hover:bg-slate-50/80">
-                    <td className="py-3 px-5 font-bold text-slate-800">Blok {row.blok}</td>
-                    <td className="py-3 px-5 text-right text-slate-600">{row.totalUnit}</td>
-                    <td className="py-3 px-5 text-right font-bold text-blue-600">
+                  <tr key={row.blok} className="border-b border-[#EFECE5] hover:bg-[#EFECE5]/40">
+                    <td className="py-3 px-5 font-bold text-[#16221F]">
+                      {t('laporan:common.block')} {row.blok}
+                    </td>
+                    <td className="py-3 px-5 text-right text-[#52605C] tabular-nums">{row.totalUnit}</td>
+                    <td className="py-3 px-5 text-right font-bold text-[#14332D] tabular-nums">
                       {row.rataRataProgress}%
                     </td>
-                    <td className="py-3 px-5 text-right text-emerald-600">{row.selesai}</td>
-                    <td className="py-3 px-5 text-right text-blue-600">{row.proses}</td>
-                    <td className="py-3 px-5 text-right text-slate-400">{row.belumMulai}</td>
+                    <td className="py-3 px-5 text-right text-[#1B6B4F] font-semibold tabular-nums">{row.selesai}</td>
+                    <td className="py-3 px-5 text-right text-[#23537D] tabular-nums">{row.proses}</td>
+                    <td className="py-3 px-5 text-right text-[#6E7B77] tabular-nums">{row.belumMulai}</td>
                   </tr>
                 ))}
               </tbody>
@@ -304,47 +339,47 @@ const LaporanProgressProyek = () => {
 
       {report && report.bySpk.length > 0 && (
         <section>
-          <ReportSectionLabel>Progress per SPK</ReportSectionLabel>
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <ReportSectionLabel>{t('laporan:progressProyek.bySpk')}</ReportSectionLabel>
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden print-break-avoid">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
-                  <th className="text-left py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
+                  <th className="text-left py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
                     SPK
                   </th>
-                  <th className="text-left py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
+                  <th className="text-left py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
                     Mandor
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Unit
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.unit')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Rata-rata
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.average')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Selesai
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.completed')}
                   </th>
-                  <th className="text-right py-3 px-5 font-bold text-slate-500 text-[11px] uppercase tracking-wider">
-                    Proses
+                  <th className="text-right py-3 px-5 font-bold text-[#52605C] text-[11px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.inProgress')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {report.bySpk.map((row) => (
-                  <tr key={row.spkId} className="border-b border-slate-50 hover:bg-slate-50/80">
+                  <tr key={row.spkId} className="border-b border-[#EFECE5] hover:bg-[#EFECE5]/40">
                     <td className="py-3 px-5">
-                      <p className="font-bold text-slate-800">{row.noSpk}</p>
-                      <p className="text-[11px] text-slate-400 truncate max-w-[200px]">
+                      <p className="font-mono font-bold text-[#16221F]">{row.noSpk}</p>
+                      <p className="text-[11px] text-[#6E7B77] truncate max-w-[200px]">
                         {row.judulPekerjaan}
                       </p>
                     </td>
-                    <td className="py-3 px-5 text-slate-600">{row.mandor.username}</td>
-                    <td className="py-3 px-5 text-right text-slate-600">{row.totalUnit}</td>
-                    <td className="py-3 px-5 text-right font-bold text-blue-600">
+                    <td className="py-3 px-5 text-[#52605C]">{row.mandor.username}</td>
+                    <td className="py-3 px-5 text-right text-[#52605C] tabular-nums">{row.totalUnit}</td>
+                    <td className="py-3 px-5 text-right font-bold text-[#14332D] tabular-nums">
                       {row.rataRataProgress}%
                     </td>
-                    <td className="py-3 px-5 text-right text-emerald-600">{row.selesai}</td>
-                    <td className="py-3 px-5 text-right text-blue-600">{row.proses}</td>
+                    <td className="py-3 px-5 text-right text-[#1B6B4F] font-semibold tabular-nums">{row.selesai}</td>
+                    <td className="py-3 px-5 text-right text-[#23537D] tabular-nums">{row.proses}</td>
                   </tr>
                 ))}
               </tbody>
@@ -354,115 +389,123 @@ const LaporanProgressProyek = () => {
       )}
 
       <section>
-        <ReportSectionLabel>Detail per Unit</ReportSectionLabel>
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-x-auto">
+        <ReportSectionLabel>{t('laporan:progressProyek.detailByUnit')}</ReportSectionLabel>
+        <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-x-auto">
           {!report || report.items.length === 0 ? (
-            <p className="text-sm text-slate-400 text-center py-8">
-              Tidak ada data progress untuk filter yang dipilih.
+            <p className="text-sm text-[#6E7B77] text-center py-8">
+              {t('laporan:progressProyek.emptyUnit')}
             </p>
           ) : (
-            <table className="w-full text-[12px] min-w-[900px]">
+            <table className="w-full text-xs min-w-[900px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
                   <th className="w-8 py-2.5 px-3" />
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Unit
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:biayaProyek.unit')}
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Customer
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:common.customer')}
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Perumahan
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:common.clusterLabel')}
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     SPK
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     Mandor
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Tahap Terakhir
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.lastStage')}
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     Progress
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Tahapan
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.stages')}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {report.items.map((unit) => {
                   const isExpanded = expandedUnit === unit.kavlingId;
-                  const kavlingLabel = `Blok ${unit.blok} No. ${unit.nomorUnit}`;
+                  const kavlingLabel = `${t('laporan:common.block')} ${unit.blok} No. ${unit.nomorUnit}`;
 
                   return (
                     <Fragment key={unit.kavlingId}>
                       <tr
-                        className={`border-b border-slate-50 hover:bg-slate-50/60 cursor-pointer ${
-                          unit.isLate ? 'bg-amber-50/20' : ''
+                        className={`border-b border-[#EFECE5] hover:bg-[#EFECE5]/40 cursor-pointer ${
+                          unit.isLate ? 'bg-[#FEF4E6]/40' : ''
                         }`}
                         onClick={() =>
                           setExpandedUnit(isExpanded ? null : unit.kavlingId)
                         }
                       >
-                        <td className="py-2 px-3 text-slate-400">
+                        <td className="py-2.5 px-3 text-[#6E7B77]">
                           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </td>
-                        <td className="py-2 px-3 font-semibold text-slate-800">{kavlingLabel}</td>
-                        <td className="py-2 px-3 text-slate-600">{unit.customerNama}</td>
-                        <td className="py-2 px-3 text-slate-500">{unit.perumahanNama}</td>
-                        <td className="py-2 px-3 text-slate-500">{unit.noSpk ?? '—'}</td>
-                        <td className="py-2 px-3 text-slate-500">
+                        <td className="py-2.5 px-3 font-semibold text-[#16221F]">{kavlingLabel}</td>
+                        <td className="py-2.5 px-3 text-[#52605C]">{unit.customerNama}</td>
+                        <td className="py-2.5 px-3 text-[#52605C]">{unit.perumahanNama}</td>
+                        <td className="py-2.5 px-3 font-mono text-[#52605C]">{unit.noSpk ?? '—'}</td>
+                        <td className="py-2.5 px-3 text-[#52605C]">
                           {unit.mandor?.username ?? '—'}
                         </td>
-                        <td className="py-2 px-3 text-slate-500">{unit.tahapTerakhir}</td>
+                        <td className="py-2.5 px-3 text-[#52605C]">{unit.tahapTerakhir}</td>
                         <td
-                          className={`py-2 px-3 text-right font-bold ${
-                            unit.isLate ? 'text-amber-600' : 'text-blue-600'
+                          className={`py-2.5 px-3 text-right font-bold tabular-nums ${
+                            unit.isLate ? 'text-[#9E5810]' : 'text-[#14332D]'
                           }`}
                         >
                           {unit.progress}%
                         </td>
-                        <td className="py-2 px-3 text-right text-slate-500">
+                        <td className="py-2.5 px-3 text-right text-[#52605C] tabular-nums">
                           {unit.jumlahTahapan}
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr key={`${unit.kavlingId}-detail`} className="bg-slate-50/40">
-                          <td colSpan={9} className="py-2 px-4">
+                        <tr key={`${unit.kavlingId}-detail`} className="bg-[#EFECE5]/30">
+                          <td colSpan={9} className="py-3 px-4">
                             {unit.tahapan.length === 0 ? (
-                              <p className="text-[11px] text-slate-400 py-1">
-                                Belum ada laporan tahapan.
+                              <p className="text-[11px] text-[#6E7B77] py-1">
+                                {t('laporan:progressProyek.noStageReports')}
                               </p>
                             ) : (
-                              <table className="w-full text-[11px] border border-slate-100 rounded-lg overflow-hidden bg-white">
+                              <table className="w-full text-[11px] border border-[#E2DDD3] rounded-[10px] overflow-hidden bg-white">
                                 <thead>
-                                  <tr className="bg-slate-50 text-slate-400">
-                                    <th className="text-left py-1.5 px-3 font-semibold">Tahapan</th>
+                                  <tr className="bg-[#EFECE5]/60 text-[#52605C]">
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:progressProyek.stage')}
+                                    </th>
                                     <th className="text-right py-1.5 px-3 font-semibold">%</th>
-                                    <th className="text-left py-1.5 px-3 font-semibold">Tanggal</th>
-                                    <th className="text-left py-1.5 px-3 font-semibold">Pelapor</th>
-                                    <th className="text-left py-1.5 px-3 font-semibold">Deskripsi</th>
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:common.date')}
+                                    </th>
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:progressProyek.reporter')}
+                                    </th>
+                                    <th className="text-left py-1.5 px-3 font-semibold">
+                                      {t('laporan:progressProyek.description')}
+                                    </th>
                                   </tr>
                                 </thead>
                                 <tbody>
-                                  {unit.tahapan.map((t) => (
-                                    <tr key={t.id} className="border-t border-slate-50">
-                                      <td className="py-1.5 px-3 font-semibold text-slate-800">
-                                        {t.namaTahapan}
+                                  {unit.tahapan.map((stage) => (
+                                    <tr key={stage.id} className="border-t border-[#EFECE5]">
+                                      <td className="py-1.5 px-3 font-semibold text-[#16221F]">
+                                        {stage.namaTahapan}
                                       </td>
-                                      <td className="py-1.5 px-3 text-right text-blue-600">
-                                        {t.persentase}%
+                                      <td className="py-1.5 px-3 text-right text-[#14332D] font-semibold tabular-nums">
+                                        {stage.persentase}%
                                       </td>
-                                      <td className="py-1.5 px-3 text-slate-500 whitespace-nowrap">
-                                        {formatDate(t.tanggal)}
+                                      <td className="py-1.5 px-3 text-[#52605C] whitespace-nowrap tabular-nums">
+                                        {formatDate(stage.tanggal)}
                                       </td>
-                                      <td className="py-1.5 px-3 text-slate-500">
-                                        {t.reportedBy ?? '—'}
+                                      <td className="py-1.5 px-3 text-[#52605C]">
+                                        {stage.reportedBy ?? '—'}
                                       </td>
-                                      <td className="py-1.5 px-3 text-slate-500">
-                                        {t.deskripsi ?? '—'}
+                                      <td className="py-1.5 px-3 text-[#52605C]">
+                                        {stage.deskripsi ?? '—'}
                                       </td>
                                     </tr>
                                   ))}
@@ -483,61 +526,63 @@ const LaporanProgressProyek = () => {
 
       {report?.infraSummary && report.infraItems && report.infraItems.length > 0 && (
         <section>
-          <ReportSectionLabel>Progress Infrastruktur (SPK)</ReportSectionLabel>
+          <ReportSectionLabel>{t('laporan:progressProyek.infraSection')}</ReportSectionLabel>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
             <ReportMetricCard
-              label="Total SPK Infra"
+              label={t('laporan:progressProyek.totalInfraSpk')}
               value={report.infraSummary.totalSpk}
-              hint="SPK infrastruktur aktif"
-              valueClassName="text-slate-900 text-xl"
+              hint={t('laporan:progressProyek.activeInfraSpk')}
+              valueClassName="text-[#16221F] text-xl"
             />
             <ReportMetricCard
-              label="Rata-rata"
+              label={t('laporan:progressProyek.average')}
               value={`${report.infraSummary.rataRataProgress}%`}
-              hint="Rata-rata progress SPK infra"
-              valueClassName="text-violet-600 text-xl"
+              hint={t('laporan:progressProyek.avgInfraHint')}
+              valueClassName="text-[#14332D] text-xl"
             />
             <ReportMetricCard
-              label="Selesai"
+              label={t('laporan:progressProyek.completed')}
               value={report.infraSummary.spkSelesai}
-              hint="Progress 100%"
-              valueClassName="text-emerald-600 text-xl"
+              hint="100%"
+              valueClassName="text-[#1B6B4F] text-xl"
+              tone="success"
             />
             <ReportMetricCard
-              label="Proses"
+              label={t('laporan:progressProyek.inProgress')}
               value={report.infraSummary.spkProses}
-              valueClassName="text-blue-600 text-xl"
+              valueClassName="text-[#23537D] text-xl"
             />
             <ReportMetricCard
-              label="Belum Mulai"
+              label={t('laporan:progressProyek.notStarted')}
               value={report.infraSummary.spkBelumMulai}
-              valueClassName="text-slate-500 text-xl"
+              valueClassName="text-[#6E7B77] text-xl"
             />
             <ReportMetricCard
-              label="Terlambat"
+              label={t('laporan:progressProyek.late')}
               value={report.infraSummary.spkTerlambat}
-              valueClassName="text-amber-600 text-xl"
+              valueClassName="text-[#9E5810] text-xl"
+              tone="warning"
             />
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-            <table className="w-full text-[13px]">
+          <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-x-auto">
+            <table className="w-full text-[13px] min-w-[700px]">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/50">
+                <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
                   <th className="w-8" />
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     SPK
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Zona
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.zone')}
                   </th>
-                  <th className="text-left py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-left py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     Mandor
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                    Item Selesai
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                    {t('laporan:progressProyek.itemsDone')}
                   </th>
-                  <th className="text-right py-2.5 px-3 font-bold text-slate-500 text-[10px] uppercase tracking-wider">
+                  <th className="text-right py-2.5 px-3 font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
                     Progress
                   </th>
                 </tr>
@@ -548,87 +593,87 @@ const LaporanProgressProyek = () => {
                   return (
                     <Fragment key={item.spkId}>
                       <tr
-                        className={`border-b border-slate-50 hover:bg-slate-50/60 cursor-pointer ${
-                          item.isLate ? 'bg-amber-50/20' : ''
+                        className={`border-b border-[#EFECE5] hover:bg-[#EFECE5]/40 cursor-pointer ${
+                          item.isLate ? 'bg-[#FEF4E6]/40' : ''
                         }`}
                         onClick={() =>
                           setExpandedInfraSpk(isExpanded ? null : item.spkId)
                         }
                       >
-                        <td className="py-2 px-3 text-slate-400">
+                        <td className="py-2.5 px-3 text-[#6E7B77]">
                           {isExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                         </td>
-                        <td className="py-2 px-3">
-                          <span className="font-semibold text-slate-800 block">{item.noSpk}</span>
-                          <span className="text-[11px] text-slate-500">{item.judulPekerjaan}</span>
+                        <td className="py-2.5 px-3">
+                          <span className="font-mono font-semibold text-[#16221F] block">{item.noSpk}</span>
+                          <span className="text-[11px] text-[#52605C]">{item.judulPekerjaan}</span>
                         </td>
-                        <td className="py-2 px-3 text-slate-500">{item.zonaNama ?? '—'}</td>
-                        <td className="py-2 px-3 text-slate-500">{item.mandor.username}</td>
-                        <td className="py-2 px-3 text-right text-slate-600">
+                        <td className="py-2.5 px-3 text-[#52605C]">{item.zonaNama ?? '—'}</td>
+                        <td className="py-2.5 px-3 text-[#52605C]">{item.mandor.username}</td>
+                        <td className="py-2.5 px-3 text-right text-[#52605C] tabular-nums">
                           {item.pekerjaanSelesai}/{item.jumlahPekerjaan}
                         </td>
                         <td
-                          className={`py-2 px-3 text-right font-bold ${
-                            item.isLate ? 'text-amber-600' : 'text-violet-600'
+                          className={`py-2.5 px-3 text-right font-bold tabular-nums ${
+                            item.isLate ? 'text-[#9E5810]' : 'text-[#14332D]'
                           }`}
                         >
                           {item.progress}%
                         </td>
                       </tr>
                       {isExpanded && (
-                        <tr className="bg-slate-50/40">
-                          <td colSpan={6} className="py-2 px-4">
+                        <tr className="bg-[#EFECE5]/30">
+                          <td colSpan={6} className="py-3 px-4">
                             {item.tahapan.length === 0 ? (
-                              <p className="text-[11px] text-slate-400 py-1">
-                                Belum ada laporan pekerjaan.
+                              <p className="text-[11px] text-[#6E7B77] py-1">
+                                {t('laporan:progressProyek.noWorkReports')}
                               </p>
                             ) : (
                               <div className="space-y-3">
                                 {groupByKategori(
                                   item.tahapan,
-                                  (t) => (t.kategori as PekerjaanInfraKategori) ?? 'LAINNYA',
+                                  (th) => (th.kategori as PekerjaanInfraKategori) ?? 'LAINNYA',
                                   (a, b) => a.namaTahapan.localeCompare(b.namaTahapan),
                                 ).map((group) => (
                                   <div
                                     key={group.kategori}
-                                    className="border border-slate-100 rounded-lg overflow-hidden bg-white"
+                                    className="border border-[#E2DDD3] rounded-[10px] overflow-hidden bg-white"
                                   >
-                                    <div className="px-3 py-1.5 bg-slate-50 border-b border-slate-100">
-                                      <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <div className="px-3 py-1.5 bg-[#EFECE5]/60 border-b border-[#E2DDD3]">
+                                      <p className="text-[10px] font-bold text-[#52605C] uppercase tracking-wider">
                                         {group.label}
                                       </p>
                                     </div>
                                     <table className="w-full text-[11px]">
                                       <thead>
-                                        <tr className="bg-slate-50/80 text-slate-400">
+                                        <tr className="bg-[#EFECE5]/30 text-[#52605C]">
                                           <th className="text-left py-1.5 px-3 font-semibold">
-                                            Pekerjaan
+                                            {t('laporan:biayaProyek.job')}
                                           </th>
                                           <th className="text-right py-1.5 px-3 font-semibold">
                                             %
                                           </th>
                                           <th className="text-left py-1.5 px-3 font-semibold">
-                                            Tanggal
+                                            {t('laporan:common.date')}
                                           </th>
                                           <th className="text-left py-1.5 px-3 font-semibold">
-                                            Pelapor
+                                            {t('laporan:progressProyek.reporter')}
                                           </th>
                                         </tr>
                                       </thead>
                                       <tbody>
-                                        {group.items.map((t) => (
-                                          <tr key={t.id} className="border-t border-slate-50">
-                                            <td className="py-1.5 px-3 font-semibold text-slate-800">
-                                              {t.namaTahapan}
+                                        {group.items.map((th) => (
+                                          <tr key={th.id} className="border-t border-[#EFECE5]">
+                                            <td className="py-1.5 px-3 font-semibold text-[#16221F]">
+                                              {th.namaTahapan}
                                             </td>
-                                            <td className="py-1.5 px-3 text-right text-violet-600">
-                                              {t.persentase}%
+                                            <td className="py-1.5 px-3 text-right text-[#14332D] font-semibold tabular-nums">
+                                              {th.persentase}%
                                             </td>
-                                            <td className="py-1.5 px-3 text-slate-500 whitespace-nowrap">
-                                              {formatDate(t.tanggal)}
+                                            <td className="py-1.5 px-3 text-[#52605C] whitespace-nowrap tabular-nums">
+                                              {formatDate(th.tanggal)}
                                             </td>
-                                            <td className="py-1.5 px-3 text-slate-500">
-                                              {t.reportedBy ?? '—'}
+                                            <td className="py-1.5 px-3 text-[#52605C]">
+                                              {th.reportedBy ?? '—'}
                                             </td>
                                           </tr>
                                         ))}

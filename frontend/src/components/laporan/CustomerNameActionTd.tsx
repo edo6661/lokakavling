@@ -1,5 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Receipt, ShoppingCart } from 'lucide-react';
 import { goToTransaksiTab } from '../../utils/customerNavigation';
 
@@ -9,6 +10,7 @@ type CustomerNameActionTdProps = {
 };
 
 const CustomerNameActionTd = ({ customerNama, className = '' }: CustomerNameActionTdProps) => {
+  const { t } = useTranslation('laporan');
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [, setSearchParams] = useSearchParams();
@@ -53,11 +55,11 @@ const CustomerNameActionTd = ({ customerNama, className = '' }: CustomerNameActi
 
   return (
     <td
-      className={`py-3 px-4 font-semibold text-slate-800 border-r border-slate-50 cursor-pointer hover:bg-slate-100/80 active:bg-slate-100 transition-colors ${className}`}
+      className={`py-3 px-4 font-semibold text-[#16221F] border-r border-[#EFECE5] cursor-pointer hover:bg-[#EFECE5]/60 transition-colors ${className}`}
       onClick={handleTdClick}
-      title="Klik untuk buka penjualan atau tagihan customer"
+      title={t('common.clickCustomerAction')}
     >
-      <span className="hover:text-blue-700 transition-colors underline decoration-dotted decoration-slate-300 underline-offset-2">
+      <span className="hover:text-[#14332D] transition-colors underline decoration-dotted decoration-[#C9C2B4] underline-offset-2">
         {customerNama}
       </span>
 
@@ -71,7 +73,7 @@ const CustomerNameActionTd = ({ customerNama, className = '' }: CustomerNameActi
             }}
           />
           <div
-            className="fixed min-w-[200px] bg-white rounded-xl shadow-xl border border-slate-200 py-1 z-[100] animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
+            className="fixed min-w-[200px] bg-white rounded-[12px] shadow-xl border border-[#E2DDD3] py-1 z-[100] overflow-hidden"
             style={{
               top: menuPos.dropUp ? 'auto' : `${menuPos.top + 6}px`,
               bottom: menuPos.dropUp ? `${window.innerHeight - menuPos.top + 6}px` : 'auto',
@@ -82,19 +84,19 @@ const CustomerNameActionTd = ({ customerNama, className = '' }: CustomerNameActi
             <button
               type="button"
               onClick={goToPenjualan}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[12px] font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-[#16221F] hover:bg-[#E6EFEA] hover:text-[#14332D] transition-colors cursor-pointer text-left"
             >
-              <ShoppingCart size={14} className="shrink-0 text-blue-600" />
-              Lihat Penjualan
+              <ShoppingCart size={14} className="shrink-0 text-[#14332D]" />
+              {t('common.viewSales')}
             </button>
-            <div className="h-px bg-slate-100 mx-2" />
+            <div className="h-px bg-[#EFECE5] mx-2" />
             <button
               type="button"
               onClick={goToTagihan}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-[12px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 text-xs font-semibold text-[#16221F] hover:bg-[#E8F5EE] hover:text-[#1B6B4F] transition-colors cursor-pointer text-left"
             >
-              <Receipt size={14} className="shrink-0 text-emerald-600" />
-              Lihat Tagihan
+              <Receipt size={14} className="shrink-0 text-[#1B6B4F]" />
+              {t('common.viewInvoices')}
             </button>
           </div>
         </>

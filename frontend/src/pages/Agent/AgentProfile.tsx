@@ -17,6 +17,9 @@ import { handleApiError } from '../../utils/errorHandler';
 import { isAgentPerusahaan } from '../../utils/agentCommercialProfile';
 import { getNikValidationError, sanitizeNikInput } from '../../utils/nik';
 import type { AgentData } from '../../types/models/agent';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
+import { useToast } from '../../context/ToastContext';
+import { useTranslation } from 'react-i18next';
 
 const AgentProfile = () => {
   const { data: agentData, isLoading } = useGetMyAgentProfile();
@@ -24,11 +27,18 @@ const AgentProfile = () => {
   const updateAccountMutation = useUpdateMyAgentAccount();
   const updateProfileMutation = useUpdateMyAgentProfile();
   const { logout } = useAuth();
+  const toast = useToast();
+  const { t } = useTranslation(['profile', 'common']);
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const [isAccountModalOpen, setIsAccountModalOpen] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const [accountForm, setAccountForm] = useState({ email: '', password: '', confirmPassword: '' });
+  const [accountForm, setAccountForm] = useState({
+    email: '',
+    currentPassword: '',
+    password: '',
+    confirmPassword: '',
+  });
   const [accountErrors, setAccountErrors] = useState<Record<string, string | undefined>>({});
   const [profileForm, setProfileForm] = useState({
     nik: '',
@@ -65,24 +75,28 @@ const AgentProfile = () => {
     if (!file) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert('Hanya format gambar dan PDF yang diperbolehkan!');
+      toast.warning('Hanya format gambar dan PDF yang diperbolehkan!');
       e.target.value = '';
       return;
     }
 
     try {
       await uploadDocMutation.mutateAsync({ docType, file });
-      alert('Dokumen berhasil diunggah!');
+      toast.success('Dokumen berhasil diunggah!');
     } catch (error: any) {
-      const { message } = handleApiError(error);
-      alert(message);
+      toast.error(handleApiError(error).message || t('common:errors.unexpected'));
     } finally {
       e.target.value = '';
     }
   };
 
   const openAccountModal = () => {
-    setAccountForm({ email: agentData.email || '', password: '', confirmPassword: '' });
+    setAccountForm({
+      email: agentData.email || '',
+      currentPassword: '',
+      password: '',
+      confirmPassword: '',
+    });
     setAccountErrors({});
     setIsAccountModalOpen(true);
   };
@@ -146,14 +160,14 @@ const AgentProfile = () => {
     }
 
     if (Object.keys(payload).length === 0) {
-      alert('Tidak ada perubahan data.');
+      toast.info(t('profile:toast.noChanges'));
       setIsProfileModalOpen(false);
       return;
     }
 
     try {
       await updateProfileMutation.mutateAsync(payload);
-      alert('Data profil berhasil diperbarui!');
+      toast.success(t('profile:toast.updated'));
       setIsProfileModalOpen(false);
     } catch (error: any) {
       const { message, errors: backendErrors } = handleApiError(error);
@@ -164,35 +178,53 @@ const AgentProfile = () => {
         });
         setProfileErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('common:errors.unexpected'));
       }
     }
   };
 
   const handleAccountSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (accountForm.password && accountForm.password.length < 6) {
-      alert('Password minimal 6 karakter!');
-      return;
-    }
-    if (accountForm.password !== accountForm.confirmPassword) {
-      alert('Password dan Konfirmasi Password tidak cocok!');
-      return;
+    if (accountForm.password) {
+      if (!accountForm.currentPassword) {
+        setAccountErrors((prev) => ({
+          ...prev,
+          currentPassword: t('profile:validation.currentPasswordRequired'),
+        }));
+        return;
+      }
+      if (accountForm.password.length < 6) {
+        toast.warning(t('profile:validation.passwordMinLength'));
+        return;
+      }
+      if (accountForm.password !== accountForm.confirmPassword) {
+        toast.warning(t('profile:validation.passwordMismatch'));
+        return;
+      }
     }
 
     try {
-      const payload: { email?: string; password?: string } = {};
+      const payload: { email?: string; currentPassword?: string; password?: string } = {};
       if (accountForm.email && accountForm.email !== agentData.email) payload.email = accountForm.email;
-      if (accountForm.password) payload.password = accountForm.password;
+      if (accountForm.password) {
+        payload.currentPassword = accountForm.currentPassword;
+        payload.password = accountForm.password;
+      }
 
       if (Object.keys(payload).length === 0) {
-        alert('Tidak ada perubahan data.');
+        toast.info(t('profile:toast.noChanges'));
         setIsAccountModalOpen(false);
         return;
       }
 
       await updateAccountMutation.mutateAsync(payload);
-      alert('Data akun berhasil diperbarui! Jika Anda mengubah email atau password, silakan login kembali.');
+      setAccountForm((prev) => ({
+        ...prev,
+        currentPassword: '',
+        password: '',
+        confirmPassword: '',
+      }));
+      toast.success(t('profile:toast.updatedRelogin'));
       setIsAccountModalOpen(false);
       logout();
     } catch (error: any) {
@@ -204,7 +236,7 @@ const AgentProfile = () => {
         });
         setAccountErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('common:errors.unexpected'));
       }
     }
   };
@@ -638,7 +670,7 @@ const AgentProfile = () => {
             </p>
           </div>
           <Input
-            label="Email Login Baru"
+            label={t('profile:fields.email')}
             name="email"
             type="email"
             error={accountErrors.email}
@@ -647,11 +679,25 @@ const AgentProfile = () => {
               setAccountForm({ ...accountForm, email: e.target.value });
               if (accountErrors.email) setAccountErrors((prev) => ({ ...prev, email: undefined }));
             }}
-            placeholder="Masukkan email baru..."
+            placeholder="nama@email.com"
           />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <Input
+            label={t('profile:fields.currentPassword')}
+            name="currentPassword"
+            type="password"
+            error={accountErrors.currentPassword}
+            value={accountForm.currentPassword}
+            onChange={(e) => {
+              setAccountForm({ ...accountForm, currentPassword: e.target.value });
+              if (accountErrors.currentPassword) {
+                setAccountErrors((prev) => ({ ...prev, currentPassword: undefined }));
+              }
+            }}
+            placeholder={t('profile:fields.currentPasswordPlaceholder')}
+          />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             <Input
-              label="Password Baru"
+              label={t('profile:fields.newPassword')}
               name="password"
               type="password"
               error={accountErrors.password}
@@ -660,71 +706,43 @@ const AgentProfile = () => {
                 setAccountForm({ ...accountForm, password: e.target.value });
                 if (accountErrors.password) setAccountErrors((prev) => ({ ...prev, password: undefined }));
               }}
-              placeholder="Minimal 6 karakter"
+              placeholder={t('profile:fields.newPasswordPlaceholder')}
             />
             <Input
-              label="Konfirmasi Password Baru"
+              label={t('profile:fields.confirmPassword')}
               name="confirmPassword"
               type="password"
               value={accountForm.confirmPassword}
               onChange={(e) => setAccountForm({ ...accountForm, confirmPassword: e.target.value })}
-              placeholder="Ketik ulang password"
+              placeholder={t('profile:fields.confirmPasswordPlaceholder')}
             />
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 mt-6">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#E2DDD3] mt-6">
             <button
               type="button"
               onClick={() => setIsAccountModalOpen(false)}
-              className="px-6 py-2.5 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
+              className="px-5 py-2 text-xs font-semibold text-[#16221F] bg-white border border-[#C9C2B4] rounded-[10px] hover:bg-[#EFECE5] transition cursor-pointer"
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={updateAccountMutation.isPending}
-              className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-md transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2 text-xs font-semibold text-white bg-[#14332D] rounded-[10px] hover:bg-[#1D473F] transition cursor-pointer disabled:opacity-50"
             >
-              {updateAccountMutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
+              {updateAccountMutation.isPending ? t('common:status.loading') : t('profile:saveChanges')}
             </button>
           </div>
         </form>
       </Modal>
 
-      <Modal isOpen={!!previewImage} onClose={() => setPreviewImage(null)} title="Pratinjau Dokumen">
-        <div className="flex flex-col items-center">
-          {previewImage && (
-            <div className="relative w-full flex justify-center bg-slate-100 rounded-2xl p-2 border border-slate-200 shadow-inner">
-              {previewImage.split('?')[0].toLowerCase().endsWith('.pdf') ||
-              previewImage.includes('application/pdf') ? (
-                <iframe src={previewImage} className="w-full h-[70vh] rounded-lg border-none" title="PDF Preview" />
-              ) : (
-                <img
-                  src={previewImage}
-                  alt="Preview Full"
-                  className="max-w-full max-h-[70vh] rounded-lg shadow-2xl object-contain"
-                />
-              )}
-            </div>
-          )}
-          <div className="mt-6 flex gap-3">
-            <a
-              href={previewImage || '#'}
-              target="_blank"
-              rel="noreferrer"
-              className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm"
-            >
-              Buka Tab Baru
-            </a>
-            <button
-              onClick={() => setPreviewImage(null)}
-              className="px-10 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer shadow-lg shadow-black/20"
-            >
-              Tutup
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <FilePreviewModal
+        isOpen={!!previewImage}
+        url={previewImage}
+        onClose={() => setPreviewImage(null)}
+        title={t('common:actions.preview')}
+      />
     </div>
   );
 };

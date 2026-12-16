@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   AlertCircle,
   BarChart3,
@@ -15,14 +16,14 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useGetRekapPemasukanReport } from '../../hooks/queries/useRekapPemasukanReport';
-import type {
-  PemasukanTerbayarDetail,
-  RekapPemasukanDetailItem,
-  RekapPemasukanKategori,
-  RekapPemasukanKategoriKey,
-  RekapPemasukanTerbayarDetail,
+import {
+  reportService,
+  type PemasukanTerbayarDetail,
+  type RekapPemasukanDetailItem,
+  type RekapPemasukanKategori,
+  type RekapPemasukanKategoriKey,
+  type RekapPemasukanTerbayarDetail,
 } from '../../services/report.service';
-import PageLoader from '../PageLoader';
 import Select from '../../components/shared/Select';
 import ReportPageLayout, { ReportSectionLabel } from '../../components/laporan/ReportPageLayout';
 import ReportMetricCard from '../../components/laporan/ReportMetricCard';
@@ -30,13 +31,11 @@ import PembayaranTerbayarModal from '../../components/laporan/PembayaranTerbayar
 import { formatRupiah, formatTanpaDesimal } from '../../utils/formatters';
 import { useDefaultPerumahanId } from '../../hooks/useDefaultPerumahanId';
 import CustomerNameActionTd from '../../components/laporan/CustomerNameActionTd';
-
-const CARA_BAYAR_OPTIONS = [
-  { value: '', label: 'Semua' },
-  { value: 'CASH_KERAS', label: 'Cash Keras' },
-  { value: 'CASH_BERTAHAP', label: 'Cash Bertahap' },
-  { value: 'KPR', label: 'KPR' },
-];
+import { DashboardSkeleton } from '../../components/shared/Skeleton';
+import QueryErrorState from '../../components/shared/QueryErrorState';
+import { useToast } from '../../context/ToastContext';
+import { handleApiError } from '../../utils/errorHandler';
+import { useEnumLabel } from '../../utils/enumLabels';
 
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 25;
@@ -148,20 +147,26 @@ function ReportAccordionTrigger({
 }
 
 function getRowSchemeClass(caraPembayaran: string | null | undefined): string {
-  if (caraPembayaran === 'KPR') return 'bg-pink-100/90 hover:bg-pink-100';
-  if (caraPembayaran === 'CASH_BERTAHAP') return 'bg-purple-100/90 hover:bg-purple-100';
-  return 'hover:bg-slate-50/60';
+  if (caraPembayaran === 'KPR') return 'bg-[#EAF2F8]/50 hover:bg-[#EAF2F8]';
+  if (caraPembayaran === 'CASH_BERTAHAP') return 'bg-[#FBF0E4]/60 hover:bg-[#FBF0E4]';
+  return 'hover:bg-[#EFECE5]/40';
 }
 
-function KategoriValue({ item }: { item: RekapPemasukanKategori }) {
+function KategoriValue({
+  item,
+  unavailableLabel,
+}: {
+  item: RekapPemasukanKategori;
+  unavailableLabel: string;
+}) {
   if (!item.calculable) {
     return (
       <div className="flex items-start gap-1.5">
-        <AlertCircle size={14} className="text-amber-500 shrink-0 mt-0.5" />
+        <AlertCircle size={14} className="text-[#9E5810] shrink-0 mt-0.5" aria-hidden="true" />
         <div>
-          <p className="text-[13px] font-semibold text-slate-400 italic">Belum dihitung</p>
+          <p className="text-[13px] font-semibold text-[#6E7B77]">{unavailableLabel}</p>
           {item.note && (
-            <p className="text-[10px] text-amber-600/90 mt-0.5 leading-snug">{item.note}</p>
+            <p className="text-[10px] text-[#9E5810] mt-0.5 leading-snug">{item.note}</p>
           )}
         </div>
       </div>
@@ -169,7 +174,7 @@ function KategoriValue({ item }: { item: RekapPemasukanKategori }) {
   }
 
   return (
-    <p className="text-[15px] font-black text-emerald-700 tabular-nums text-right">
+    <p className="text-[15px] font-black text-[#1B6B4F] tabular-nums text-right">
       {formatRupiah(item.terbayar ?? 0)}
     </p>
   );
@@ -188,6 +193,7 @@ function SkemaTable({
   onItemClick?: (item: RekapPemasukanKategori) => void;
   defaultOpen?: boolean;
 }) {
+  const { t } = useTranslation('laporan');
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const calculableTotal = items.reduce(
     (sum, item) => sum + (item.calculable ? (item.terbayar ?? 0) : 0),
@@ -195,39 +201,39 @@ function SkemaTable({
   );
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
       <div className={`h-1 ${accentClass}`} />
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-100 text-left hover:bg-slate-50/60 transition-colors"
+        className="w-full flex items-center justify-between gap-3 px-5 py-3 border-b border-[#E2DDD3] text-left hover:bg-[#EFECE5]/40 transition-colors cursor-pointer"
         aria-expanded={isOpen}
       >
         <div className="min-w-0">
-          <h3 className="text-[13px] font-black text-slate-800 uppercase tracking-wide">
+          <h3 className="text-[13px] font-black text-[#16221F] uppercase tracking-wide">
             {title}
           </h3>
           {!isOpen && calculableTotal > 0 && (
-            <p className="text-[11px] font-semibold text-emerald-700 tabular-nums mt-0.5">
+            <p className="text-[11px] font-semibold text-[#1B6B4F] tabular-nums mt-0.5">
               {formatRupiah(calculableTotal)}
             </p>
           )}
         </div>
         {isOpen ? (
-          <ChevronUp size={16} className="shrink-0 text-slate-400" />
+          <ChevronUp size={16} className="shrink-0 text-[#6E7B77]" />
         ) : (
-          <ChevronDown size={16} className="shrink-0 text-slate-400" />
+          <ChevronDown size={16} className="shrink-0 text-[#6E7B77]" />
         )}
       </button>
       {isOpen && (
         <table className="w-full text-[12px]">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/60">
-              <th className="py-2 px-5 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                Kategori
+            <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
+              <th className="py-2 px-5 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                {t('common.category')}
               </th>
-              <th className="py-2 px-5 text-right font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                Terbayar
+              <th className="py-2 px-5 text-right font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                {t('common.paid')}
               </th>
             </tr>
           </thead>
@@ -239,19 +245,19 @@ function SkemaTable({
                 <tr
                   key={item.key}
                   onClick={clickable ? () => onItemClick(item) : undefined}
-                  className={`border-b border-slate-50 last:border-b-0 ${
-                    clickable ? 'cursor-pointer hover:bg-slate-50/80' : ''
+                  className={`border-b border-[#EFECE5] last:border-b-0 ${
+                    clickable ? 'cursor-pointer hover:bg-[#EFECE5]/40' : ''
                   }`}
-                  title={clickable ? 'Klik untuk lihat detail pembayaran' : undefined}
+                  title={clickable ? t('rekapPemasukan.clickForDetail') : undefined}
                 >
                   <td className="py-2.5 px-5">
-                    <p className="font-bold text-slate-700">{item.label}</p>
+                    <p className="font-bold text-[#16221F]">{item.label}</p>
                     {!item.calculable && item.note && (
-                      <p className="text-[10px] text-amber-600/90 mt-0.5">{item.note}</p>
+                      <p className="text-[10px] text-[#9E5810] mt-0.5">{item.note}</p>
                     )}
                   </td>
                   <td className="py-2.5 px-5">
-                    <KategoriValue item={item} />
+                    <KategoriValue item={item} unavailableLabel={t('rekapPemasukan.notAvailable')} />
                   </td>
                 </tr>
               );
@@ -442,10 +448,39 @@ const LaporanRekapPemasukan = () => {
     [defaultPerumahanId, caraPembayaran, blok, startDate, endDate, search, page, limit],
   );
 
-  const { data: report, isLoading, isFetching } = useGetRekapPemasukanReport(
-    queryParams,
-    !!defaultPerumahanId,
+  const {
+    data: report,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+  } = useGetRekapPemasukanReport(queryParams, !!defaultPerumahanId);
+  const { t } = useTranslation(['laporan', 'common']);
+  const enumLabel = useEnumLabel();
+  const toast = useToast();
+  const [isExporting, setIsExporting] = useState(false);
+
+  const caraBayarOptions = useMemo(
+    () => [
+      { value: '', label: t('laporan:common.all') },
+      { value: 'CASH_KERAS', label: enumLabel('metodeBayar', 'CASH_KERAS') },
+      { value: 'CASH_BERTAHAP', label: enumLabel('metodeBayar', 'CASH_BERTAHAP') },
+      { value: 'KPR', label: enumLabel('metodeBayar', 'KPR') },
+    ],
+    [t, enumLabel],
   );
+
+  const handleExportExcel = async () => {
+    try {
+      setIsExporting(true);
+      await reportService.exportRekapPemasukanExcel(queryParams);
+    } catch (err) {
+      toast.error(handleApiError(err).message || t('common:errors.unexpected'));
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const meta = report?.meta;
   const totalPages = meta?.totalPages ?? 1;
@@ -515,7 +550,15 @@ const LaporanRekapPemasukan = () => {
   };
 
   if (loadingPerumahan || (isLoading && !report)) {
-    return <PageLoader />;
+    return (
+      <div className="max-w-[1600px] mx-auto">
+        <DashboardSkeleton />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return <QueryErrorState error={error} onRetry={() => refetch()} />;
   }
 
   const cashBertahapItems = report
@@ -536,16 +579,18 @@ const LaporanRekapPemasukan = () => {
 
   return (
     <ReportPageLayout
-      title="Rekap Pemasukan"
-      subtitle="Catat uang riil yang diterima dari penjualan kavling, dikelompokkan per kategori dan skema pembayaran"
+      title={t('laporan:rekapPemasukan.title')}
+      subtitle={t('laporan:rekapPemasukan.subtitle')}
       icon={Wallet}
+      onExportExcel={handleExportExcel}
+      isExporting={isExporting}
     >
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-100/80 overflow-hidden">
+      <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
         {/* ── Filter ── */}
-        <div className={report ? 'border-b border-slate-100' : undefined}>
+        <div className={report ? 'border-b border-[#E2DDD3] no-print' : 'no-print'}>
           <ReportAccordionTrigger
             icon={Filter}
-            label="Filter Laporan"
+            label={t('laporan:common.filterReport')}
             isOpen={isFilterOpen}
             onClick={() => setIsFilterOpen((v) => !v)}
           />
@@ -553,30 +598,32 @@ const LaporanRekapPemasukan = () => {
           {isFilterOpen && (
             <form
               onSubmit={handleFilterSubmit}
-              className="px-5 pb-5 pt-1 border-t border-slate-100 bg-slate-50/30"
+              className="px-5 pb-5 pt-2 border-t border-[#E2DDD3] bg-[#EFECE5]/30"
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
                 <Select
-                  label="Cara Pembayaran"
+                  label={t('laporan:common.paymentMethod')}
                   value={filterDraft.caraPembayaran}
                   onChange={(e) =>
                     setFilterDraft((p) => ({ ...p, caraPembayaran: e.target.value }))
                   }
-                  options={CARA_BAYAR_OPTIONS}
+                  options={caraBayarOptions}
                 />
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 mb-1.5">Blok</label>
+                  <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                    {t('laporan:common.block')}
+                  </label>
                   <input
                     type="text"
                     value={filterDraft.blok}
                     onChange={(e) => setFilterDraft((p) => ({ ...p, blok: e.target.value }))}
-                    placeholder="Contoh: AA18"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    placeholder={t('laporan:common.blockPlaceholder')}
+                    className="w-full rounded-[10px] border border-[#C9C2B4] bg-white px-3 py-2 text-xs text-[#16221F] focus:outline-none focus:border-[#14332D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 mb-1.5">
-                    Tanggal Mulai
+                  <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                    {t('laporan:common.startDate')}
                   </label>
                   <input
                     type="date"
@@ -584,12 +631,12 @@ const LaporanRekapPemasukan = () => {
                     onChange={(e) =>
                       setFilterDraft((p) => ({ ...p, startDate: e.target.value }))
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full rounded-[10px] border border-[#C9C2B4] bg-white px-3 py-2 text-xs text-[#16221F] focus:outline-none focus:border-[#14332D]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-500 mb-1.5">
-                    Tanggal Akhir
+                  <label className="block text-[11px] font-bold text-[#52605C] uppercase tracking-wider mb-1.5">
+                    {t('laporan:common.endDate')}
                   </label>
                   <input
                     type="date"
@@ -597,16 +644,16 @@ const LaporanRekapPemasukan = () => {
                     onChange={(e) =>
                       setFilterDraft((p) => ({ ...p, endDate: e.target.value }))
                     }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[13px] text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                    className="w-full rounded-[10px] border border-[#C9C2B4] bg-white px-3 py-2 text-xs text-[#16221F] focus:outline-none focus:border-[#14332D]"
                   />
                 </div>
                 <div className="flex items-end">
                   <button
                     type="submit"
                     disabled={isFetching}
-                    className="w-full rounded-xl bg-blue-600 text-white text-[13px] font-bold py-2.5 hover:bg-blue-700 disabled:opacity-60"
+                    className="w-full rounded-[10px] bg-[#14332D] text-white text-xs font-semibold py-2.5 hover:bg-[#1D473F] disabled:opacity-60 transition-colors cursor-pointer"
                   >
-                    {isFetching ? 'Memuat...' : 'Terapkan Filter'}
+                    {isFetching ? t('common:status.loading') : t('laporan:common.applyFilter')}
                   </button>
                 </div>
               </div>
@@ -620,12 +667,12 @@ const LaporanRekapPemasukan = () => {
             <div className="border-b border-slate-100">
               <ReportAccordionTrigger
                 icon={BarChart3}
-                label="Ringkasan Utama"
+                label={t('laporan:rekapPemasukan.mainSummary')}
                 isOpen={isRingkasanOpen}
                 onClick={() => setIsRingkasanOpen((v) => !v)}
                 trailing={
                   !isRingkasanOpen ? (
-                    <span className="text-[11px] font-semibold text-emerald-700 tabular-nums">
+                    <span className="text-[11px] font-semibold text-[#1B6B4F] tabular-nums">
                       · {formatRupiah(report.totalTerima)}
                     </span>
                   ) : undefined
@@ -633,33 +680,33 @@ const LaporanRekapPemasukan = () => {
               />
 
               {isRingkasanOpen && (
-                <div className="px-5 pb-5 pt-1 border-t border-slate-100 bg-slate-50/30">
+                <div className="px-5 pb-5 pt-2 border-t border-[#E2DDD3] bg-[#EFECE5]/30">
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <ReportMetricCard
-                      label="Total Uang Diterima"
+                      label={t('laporan:rekapPemasukan.totalReceived')}
                       value={formatRupiah(report.totalTerima)}
-                      hint="Dari kategori yang sudah bisa dihitung"
-                      valueClassName="text-emerald-600"
+                      hint={t('laporan:rekapPemasukan.totalReceivedHint')}
+                      valueClassName="text-[#1B6B4F]"
                       tone="success"
                     />
                     <ReportMetricCard
-                      label="Jumlah Transaksi"
+                      label={t('laporan:rekapPemasukan.txCount')}
                       value={String(report.jumlahPenjualan)}
-                      hint="Penjualan aktif (non batal)"
+                      hint={t('laporan:rekapPemasukan.txCountHint')}
                     />
                     <ReportMetricCard
                       label="Booking Fee"
                       value={formatRupiah(
                         report.ringkasan.find((r) => r.key === 'bookingFee')?.terbayar ?? 0,
                       )}
-                      valueClassName="text-blue-600"
+                      valueClassName="text-[#23537D]"
                     />
                     <ReportMetricCard
-                      label="DP"
+                      label={t('laporan:common.dp')}
                       value={formatRupiah(
                         report.ringkasan.find((r) => r.key === 'dp')?.terbayar ?? 0,
                       )}
-                      valueClassName="text-indigo-600"
+                      valueClassName="text-[#14332D]"
                     />
                   </div>
                 </div>
@@ -667,15 +714,15 @@ const LaporanRekapPemasukan = () => {
             </div>
 
             {/* ── Semua Kategori Pemasukan ── */}
-            <div className="border-b border-slate-100">
+            <div className="border-b border-[#E2DDD3]">
               <ReportAccordionTrigger
                 icon={Wallet}
-                label="Semua Kategori Pemasukan"
+                label={t('laporan:rekapPemasukan.allCategories')}
                 isOpen={isKategoriOpen}
                 onClick={() => setIsKategoriOpen((v) => !v)}
                 trailing={
                   !isKategoriOpen ? (
-                    <span className="text-[11px] font-semibold text-emerald-700 tabular-nums">
+                    <span className="text-[11px] font-semibold text-[#1B6B4F] tabular-nums">
                       · {formatRupiah(report.totalTerima)}
                     </span>
                   ) : undefined
@@ -683,16 +730,16 @@ const LaporanRekapPemasukan = () => {
               />
 
               {isKategoriOpen && (
-                <div className="px-5 pb-5 pt-1 border-t border-slate-100 bg-slate-50/30">
-                  <div className="rounded-xl border border-slate-100 overflow-hidden bg-white">
+                <div className="px-5 pb-5 pt-2 border-t border-[#E2DDD3] bg-[#EFECE5]/30">
+                  <div className="rounded-[12px] border border-[#E2DDD3] overflow-hidden bg-white">
                     <table className="w-full text-[12px]">
                       <thead>
-                        <tr className="border-b border-slate-100 bg-slate-50/40">
-                          <th className="py-2 px-5 text-left font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                            Kategori
+                        <tr className="border-b border-[#E2DDD3] bg-[#EFECE5]/60">
+                          <th className="py-2 px-5 text-left font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                            {t('laporan:common.category')}
                           </th>
-                          <th className="py-2 px-5 text-right font-bold text-slate-500 text-[10px] uppercase tracking-wider">
-                            Terbayar
+                          <th className="py-2 px-5 text-right font-bold text-[#52605C] text-[10px] uppercase tracking-wider">
+                            {t('laporan:common.paid')}
                           </th>
                         </tr>
                       </thead>
@@ -713,21 +760,21 @@ const LaporanRekapPemasukan = () => {
                                       handleOpenKategoriModal(item, report.kategoriTerbayar ?? {})
                                   : undefined
                               }
-                              className={`border-b border-slate-50 last:border-b-0 ${
-                                clickable ? 'cursor-pointer hover:bg-slate-50/80' : ''
+                              className={`border-b border-[#EFECE5] last:border-b-0 ${
+                                clickable ? 'cursor-pointer hover:bg-[#EFECE5]/40' : ''
                               }`}
-                              title={clickable ? 'Klik untuk lihat detail pembayaran' : undefined}
+                              title={clickable ? t('laporan:rekapPemasukan.clickForDetail') : undefined}
                             >
                               <td className="py-2.5 px-5">
-                                <p className="font-bold text-slate-700">{item.label}</p>
+                                <p className="font-bold text-[#16221F]">{item.label}</p>
                                 {!item.calculable && item.note && (
-                                  <p className="text-[10px] text-amber-600/90 mt-0.5">
+                                  <p className="text-[10px] text-[#9E5810] mt-0.5">
                                     {item.note}
                                   </p>
                                 )}
                               </td>
                               <td className="py-2.5 px-5">
-                                <KategoriValue item={item} />
+                                <KategoriValue item={item} unavailableLabel={t('laporan:rekapPemasukan.notAvailable')} />
                               </td>
                             </tr>
                           );
@@ -743,7 +790,7 @@ const LaporanRekapPemasukan = () => {
             <div>
               <ReportAccordionTrigger
                 icon={Landmark}
-                label="Rekap per Skema Pembayaran"
+                label={t('laporan:rekapPemasukan.byScheme')}
                 isOpen={isSkemaOpen}
                 onClick={() => setIsSkemaOpen((v) => !v)}
               />
@@ -788,39 +835,38 @@ const LaporanRekapPemasukan = () => {
         <>
           {/* ── Detail per Transaksi ── */}
           <section>
-            <ReportSectionLabel>Detail per Transaksi</ReportSectionLabel>
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+            <ReportSectionLabel>{t('laporan:rekapPemasukan.detailByTx')}</ReportSectionLabel>
+            <div className="bg-white rounded-[14px] border border-[#E2DDD3] overflow-hidden">
 
               {/* Toolbar: search + legend */}
-              <div className="p-4 border-b border-slate-100">
+              <div className="p-4 border-b border-[#E2DDD3] no-print">
                 <div className="relative max-w-md group">
                   <Search
                     size={16}
-                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-slate-700 transition-colors"
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E7B77] group-focus-within:text-[#14332D] transition-colors"
+                    aria-hidden="true"
                   />
                   <input
                     type="text"
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
-                    placeholder="Cari customer, blok, atau no transaksi..."
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all text-slate-900 placeholder:text-slate-400 shadow-sm"
+                    placeholder={t('laporan:rekapPemasukan.searchPlaceholder')}
+                    className="w-full pl-10 pr-4 py-2 bg-white border border-[#C9C2B4] rounded-[10px] text-xs focus:outline-none focus:border-[#14332D] transition-all text-[#16221F] placeholder:text-[#6E7B77]"
                   />
                 </div>
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2">
-                  <p className="text-[10px] text-slate-400 flex items-center gap-1.5">
-                    <Landmark size={12} />
-                    Nilai di bawah = total tagihan lunas per kategori (uang riil diterima). Klik
-                    nominal atau total untuk detail pembayaran. Klik nama customer untuk navigasi
-                    ke penjualan atau tagihan.
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 mt-2.5">
+                  <p className="text-[11px] text-[#6E7B77] flex items-center gap-1.5">
+                    <Landmark size={12} aria-hidden="true" />
+                    {t('laporan:rekapPemasukan.tableHint')}
                   </p>
-                  <div className="flex flex-wrap items-center gap-4 text-[10px] text-slate-600">
+                  <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#52605C]">
                     <span className="inline-flex items-center gap-1.5 font-medium">
-                      <span className="w-3 h-3 rounded-sm bg-pink-200 border border-pink-400 shrink-0" />
-                      Pink = KPR
+                      <span className="w-3 h-3 rounded-sm bg-[#EAF2F8] border border-[#BDD6EA] shrink-0" />
+                      {t('laporan:pemasukanPenjualan.legendKpr')}
                     </span>
                     <span className="inline-flex items-center gap-1.5 font-medium">
-                      <span className="w-3 h-3 rounded-sm bg-purple-200 border border-purple-400 shrink-0" />
-                      Ungu = Bertahap
+                      <span className="w-3 h-3 rounded-sm bg-[#FBF0E4] border border-[#F3D4A8] shrink-0" />
+                      {t('laporan:pemasukanPenjualan.legendInstallment')}
                     </span>
                   </div>
                 </div>
@@ -907,24 +953,22 @@ const LaporanRekapPemasukan = () => {
 
               {/* ── Pagination ── */}
               {totalItems > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3 border-t border-slate-100 bg-white">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3 border-t border-[#E2DDD3] bg-white no-print">
                   <div className="flex flex-wrap items-center gap-4">
-                    <span className="text-xs font-semibold text-slate-500">
-                      Halaman {currentPage} dari {totalPages}
-                      {totalItems > 0 && (
-                        <span className="text-slate-400 font-normal">
-                          {' '}
-                          · {totalItems} transaksi
-                        </span>
-                      )}
+                    <span className="text-xs font-semibold text-[#52605C] tabular-nums">
+                      {t('common:table.pageOf', { page: currentPage, totalPages })}
+                      <span className="text-[#6E7B77] font-normal">
+                        {' '}
+                        · {totalItems} {t('laporan:rekapPemasukan.txLabel')}
+                      </span>
                     </span>
-                    <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                      <span className="whitespace-nowrap">Per halaman</span>
+                    <label className="flex items-center gap-2 text-xs font-medium text-[#52605C]">
+                      <span className="whitespace-nowrap">{t('common:table.rowsPerPage')}</span>
                       <select
                         value={limit}
                         onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                        className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-sm"
-                        aria-label="Jumlah data per halaman"
+                        className="px-2.5 py-1.5 bg-white border border-[#C9C2B4] rounded-lg text-xs font-semibold text-[#16221F] focus:outline-none focus:border-[#14332D] cursor-pointer"
+                        aria-label={t('common:table.rowsPerPage')}
                       >
                         {PAGE_SIZE_OPTIONS.map((size) => (
                           <option key={size} value={size}>
@@ -940,8 +984,8 @@ const LaporanRekapPemasukan = () => {
                         type="button"
                         onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
                         disabled={currentPage === 1}
-                        className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        aria-label="Halaman sebelumnya"
+                        className="p-1.5 rounded-lg border border-[#C9C2B4] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        aria-label={t('common:actions.previous')}
                       >
                         <ChevronLeft size={16} />
                       </button>
@@ -949,7 +993,7 @@ const LaporanRekapPemasukan = () => {
                         num === '...' ? (
                           <span
                             key={`ellipsis-${idx}`}
-                            className="px-2 text-slate-400 font-bold"
+                            className="px-2 text-[#6E7B77] font-bold"
                           >
                             ...
                           </span>
@@ -958,10 +1002,10 @@ const LaporanRekapPemasukan = () => {
                             key={num}
                             type="button"
                             onClick={() => handlePageChange(num as number)}
-                            className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                            className={`min-w-[32px] h-8 flex items-center justify-center rounded-lg text-xs font-semibold transition-all cursor-pointer tabular-nums ${
                               currentPage === num
-                                ? 'bg-slate-900 text-white shadow-sm'
-                                : 'text-slate-600 hover:bg-slate-100'
+                                ? 'bg-[#14332D] text-white'
+                                : 'text-[#52605C] hover:bg-[#EFECE5]'
                             }`}
                           >
                             {num}
@@ -972,8 +1016,8 @@ const LaporanRekapPemasukan = () => {
                         type="button"
                         onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
                         disabled={currentPage === totalPages}
-                        className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                        aria-label="Halaman berikutnya"
+                        className="p-1.5 rounded-lg border border-[#C9C2B4] text-[#52605C] hover:bg-[#EFECE5] hover:text-[#16221F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                        aria-label={t('common:actions.next')}
                       >
                         <ChevronRight size={16} />
                       </button>

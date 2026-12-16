@@ -1,4 +1,73 @@
 {
   "title": "Portal Customer",
-  "subtitle": "Pantau status kavling, jadwal tagihan, dan progres pembangunan unit Anda"
+  "subtitle": "Pantau status kavling, jadwal tagihan, dan progres pembangunan unit Anda",
+  "logout": "Keluar",
+  "profileSectionTitle": "Profil & Dokumen Anda",
+  "accountSettings": "Pengaturan Akun",
+  "biodataTitle": "Informasi Biodata",
+  "docsTitle": "Kelengkapan Administrasi",
+  "unitsAndInvoices": "Unit & Tagihan Saya",
+  "emptyTransactions": "Belum ada riwayat pembelian unit.",
+  "salesStatus": "Status Penjualan",
+  "docPreviewTitle": "Pratinjau Dokumen",
+  "fields": {
+    "fullName": "Nama Lengkap",
+    "nik": "NIK KTP",
+    "phone": "No. Telepon",
+    "email": "Email",
+    "occupation": "Pekerjaan",
+    "address": "Alamat KTP"
+  },
+  "docs": {
+    "kk": "Kartu Keluarga (KK)",
+    "nameCol": "Nama Dokumen",
+    "statusCol": "Status / Pratinjau",
+    "missing": "Belum Ada",
+    "replace": "Ganti",
+    "uploaded": "Terupload",
+    "extraPlaceholder": "Nama Dokumen (cth: Slip Gaji)",
+    "addAndUpload": "Tambah & Unggah"
+  },
+  "progress": {
+    "title": "Progress Pembangunan Unit",
+    "empty": "Belum ada laporan progres pembangunan untuk unit ini."
+  },
+  "invoices": {
+    "descCol": "Keterangan Tagihan",
+    "dueCol": "Jatuh Tempo",
+    "amountCol": "Nominal",
+    "docsCol": "Aksi & Bukti",
+    "receipt": "Kwitansi",
+    "invoice": "Invoice",
+    "addProof": "Tambah Bukti",
+    "uploadProof": "Unggah Bukti",
+    "empty": "Belum ada rincian tagihan."
+  },
+  "account": {
+    "modalTitle": "Pengaturan Akun Portal",
+    "helper": "Anda dapat memperbarui Username (Login), Email, dan Password Anda di sini. Kosongkan kolom yang tidak ingin diubah.",
+    "newUsername": "Username Baru (Opsional)",
+    "newUsernamePlaceholder": "Masukkan username baru...",
+    "newEmail": "Email Baru (Opsional)",
+    "currentPassword": "Password Saat Ini",
+    "currentPasswordPlaceholder": "Wajib diisi jika mengubah password",
+    "currentPasswordRequired": "Password saat ini wajib diisi untuk mengubah password",
+    "newPassword": "Password Baru",
+    "minChars": "Minimal 6 karakter",
+    "confirmPassword": "Konfirmasi Password Baru",
+    "retypePassword": "Ketik ulang password",
+    "saveChanges": "Simpan Perubahan"
+  },
+  "toast": {
+    "docUploaded": "Dokumen berhasil diunggah!",
+    "proofUploadedOne": "Bukti pembayaran berhasil diunggah, menunggu verifikasi Admin.",
+    "proofUploadedMany": "{{count}} bukti pembayaran berhasil diunggah, menunggu verifikasi Admin.",
+    "docNameRequired": "Tuliskan nama dokumen terlebih dahulu (contoh: Slip Gaji).",
+    "invalidFileType": "Hanya file gambar dan PDF yang diperbolehkan.",
+    "extraDocUploaded": "Dokumen tambahan berhasil diunggah!",
+    "passwordMinLength": "Password minimal 6 karakter.",
+    "passwordMismatch": "Password dan Konfirmasi Password tidak cocok.",
+    "noChanges": "Tidak ada perubahan data.",
+    "accountUpdated": "Data akun berhasil diperbarui! Silakan login kembali dengan data baru Anda."
+  }
 }

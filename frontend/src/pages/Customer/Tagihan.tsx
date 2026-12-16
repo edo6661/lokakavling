@@ -60,6 +60,9 @@ import { getTagihanFileBuktiList } from '../../utils/tagihanBukti';
 import {
   goToTransaksiTab,
 } from '../../utils/customerNavigation';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
+import { useTranslation } from 'react-i18next';
 
 interface TagihanFormState {
   id: number | '';
@@ -124,6 +127,9 @@ const Tagihan = () => {
   const penjualanFullList = penjualanFullResponse?.items || [];
   const { data: bankList = [] } = useGetBankRekening();
   const { selectedPerumahan, user } = useAuth();
+  const toast = useToast();
+  const confirm = useConfirm();
+  const { t } = useTranslation('common');
   const isSuperAdmin = user?.role === 'SUPERADMIN';
   const canApprovePayment = isSuperAdmin || user?.role === 'FINANCE';
 
@@ -561,11 +567,11 @@ const Tagihan = () => {
 
   const saveSignature = async () => {
     if (sigCanvas.current?.isEmpty()) {
-      alert("Tanda tangan tidak boleh kosong!");
+      toast.warning("Tanda tangan tidak boleh kosong!");
       return;
     }
     if (!ttdData.nama.trim()) {
-      alert("Nama penandatangan wajib diisi!");
+      toast.warning("Nama penandatangan wajib diisi!");
       return;
     }
     const canvas = sigCanvas.current?.getCanvas();
@@ -581,7 +587,7 @@ const Tagihan = () => {
         tanggal: ttdData.tanggal,
       });
 
-      alert(`Tanda tangan berhasil disimpan!`);
+      toast.success("Tanda tangan berhasil disimpan!");
 
       setPrintData((prev: any) => ({
         ...prev,
@@ -593,7 +599,7 @@ const Tagihan = () => {
       setIsTtdModalOpen(false);
     } catch (error) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message || t('errors.unexpected'));
     }
   };
   const handleApproveBukti = async (id: number, isApproved: boolean, tanpaBukti = false) => {
@@ -603,18 +609,23 @@ const Tagihan = () => {
         : 'Apakah Anda yakin ingin menyetujui pembayaran ini?'
       : 'Apakah Anda yakin ingin menolak bukti pembayaran ini?';
 
-    if (!window.confirm(confirmMsg)) return;
+    const ok = await confirm({
+      title: isApproved ? t('actions.approve') : t('actions.reject'),
+      message: confirmMsg,
+      variant: isApproved ? 'default' : 'danger',
+    });
+    if (!ok) return;
 
     try {
       await approveMutation.mutateAsync({ id, isApproved });
-      alert(
+      toast.success(
         isApproved
           ? 'Pembayaran disetujui! Status menjadi LUNAS.'
           : 'Bukti ditolak! Status dikembalikan ke BELUM BAYAR.',
       );
     } catch (error) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message || t('errors.unexpected'));
     }
   };
 
@@ -625,7 +636,7 @@ const Tagihan = () => {
     const phone = (printData.noTelepon || targetCustomer?.noHp || '').replace(/[^0-9]/g, '');
 
     if (!phone) {
-      alert('Nomor telepon customer tidak ditemukan.');
+      toast.warning('Nomor telepon customer tidak ditemukan.');
       return;
     }
     const waPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
@@ -700,7 +711,12 @@ const Tagihan = () => {
 
   const handleRemoveExistingBukti = async (buktiUrl: string) => {
     if (!formData.id) return;
-    if (!window.confirm('Hapus bukti pembayaran ini?')) return;
+    const ok = await confirm({
+      title: t('confirm.deleteTitle'),
+      message: 'Hapus bukti pembayaran ini?',
+      variant: 'danger',
+    });
+    if (!ok) return;
     try {
       await removeBuktiMutation.mutateAsync({
         id: Number(formData.id),
@@ -709,7 +725,7 @@ const Tagihan = () => {
       setExistingBuktiUrls((prev) => prev.filter((url) => url !== buktiUrl));
     } catch (error: unknown) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message || t('errors.unexpected'));
     }
   };
 
@@ -721,14 +737,14 @@ const Tagihan = () => {
     if (!selected.length) return;
     try {
       await uploadBuktiMutation.mutateAsync({ id: tagihanId, files: selected });
-      alert(
+      toast.success(
         selected.length > 1
           ? `${selected.length} bukti berhasil diunggah.`
           : 'Bukti pembayaran berhasil diunggah.',
       );
     } catch (error: unknown) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message || t('errors.unexpected'));
     } finally {
       e.target.value = '';
     }
@@ -754,9 +770,10 @@ const Tagihan = () => {
         formData.status === 'LUNAS'
           ? ' Tagihan ini sudah LUNAS — nominal akan dipindahkan ke bucket pembayaran yang baru.'
           : '';
-      const confirmed = window.confirm(
-        `Mengubah tujuan pembayaran dari "${tagihanTujuanShortLabel[initialTujuan!]}" ke "${tagihanTujuanShortLabel[formData.tujuan]}" akan mempengaruhi perhitungan sisa DP, booking, dan cicilan harga jual.${statusNote}\n\nLanjutkan?`,
-      );
+      const confirmed = await confirm({
+        title: t('confirm.defaultTitle'),
+        message: `Mengubah tujuan pembayaran dari "${tagihanTujuanShortLabel[initialTujuan!]}" ke "${tagihanTujuanShortLabel[formData.tujuan]}" akan mempengaruhi perhitungan sisa DP, booking, dan cicilan harga jual.${statusNote}`,
+      });
       if (!confirmed) return;
     }
 
@@ -808,18 +825,23 @@ const Tagihan = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message || t('errors.unexpected'));
       }
     }
   };
 
   const handleDelete = async (item: TagihanData) => {
-    if (window.confirm(`Hapus data tagihan ${item.pembayaran} untuk ${item.namaCustomer}?`)) {
+    const ok = await confirm({
+      title: t('confirm.deleteTitle'),
+      message: `Hapus data tagihan ${item.pembayaran} untuk ${item.namaCustomer}?`,
+      variant: 'danger',
+    });
+    if (ok) {
       try {
         await deleteMutation.mutateAsync(item.id);
       } catch (error) {
         const { message } = handleApiError(error);
-        alert(message);
+        toast.error(message || t('errors.unexpected'));
       }
     }
   };
@@ -1248,7 +1270,7 @@ const Tagihan = () => {
       pdf.save(fileName);
     } catch (error) {
       console.error('Gagal membuat PDF:', error);
-      alert('Terjadi kesalahan saat memproses PDF.');
+      toast.error('Terjadi kesalahan saat memproses PDF.');
     } finally {
       element.style.width = originalWidth;
       element.style.maxWidth = originalMaxWidth;
