@@ -1,8 +1,112 @@
 {
   "title": "Customers & Administration",
+  "tabs": {
+    "administrasi": "Customer Administration",
+    "progressPenjualan": "Sales Progress",
+    "noPermission": "Sorry, your role does not have permission to view Administration or Sales Progress."
+  },
   "administrasi": {
     "title": "Sales Administration & Progress",
-    "subtitle": "Manage customer document completeness, deeds, and sales progress"
+    "subtitle": "Manage customer document completeness, deeds, and sales progress",
+    "filterLabel": "Filter completeness",
+    "filterAll": "All Customers",
+    "filterIncomplete": "Incomplete Data",
+    "filterPlaceholderNik": "Dummy / Imported NIK",
+    "filterMissingDocs": "Missing Documents",
+    "sortLabel": "Sort data",
+    "sortNewest": "Newest Customers",
+    "sortNameAsc": "Customer Name (A-Z)",
+    "sortBlokAsc": "Block & Unit No (A-Z)",
+    "cols": {
+      "fullName": "Full Name",
+      "blok": "Block",
+      "unit": "Unit",
+      "docStatus": "Document Status"
+    },
+    "status": {
+      "verified": "Verified",
+      "partial": "Pending Completeness",
+      "unverified": "Not Uploaded"
+    },
+    "validation": {
+      "signatureRequired": "Signature cannot be empty!",
+      "signerNameRequired": "Signer name is required!",
+      "invalidPhone": "Customer phone number is invalid or empty.",
+      "passwordMin": "Password must be at least 6 characters!",
+      "invalidFileType": "Only image files (JPG/JPEG/PNG) and PDF are allowed!",
+      "docNameRequired": "Please enter a document name before uploading additional files!"
+    },
+    "messages": {
+      "signatureSuccess": "{{role}} signature saved and SPR updated!",
+      "signatureError": "Failed to save signature",
+      "deleteConfirm": "Are you sure you want to delete {{name}}?",
+      "deleteSuccess": "Customer data deleted successfully",
+      "accountCreated": "Portal credentials for {{name}} ({{phone}}) have been configured.",
+      "uploadSuccess": "Document uploaded successfully",
+      "bankLinkCopied": "Bank access link copied! Please paste (Ctrl+V) in WhatsApp."
+    },
+    "accountModal": {
+      "createTitle": "Create Customer Portal Account",
+      "resetTitle": "Reset Customer Portal Password",
+      "usernameLabel": "Username (Phone)",
+      "passwordLabel": "New Password (Optional)",
+      "passwordPlaceholder": "Leave blank to use NIK as default password",
+      "savingBtn": "Saving...",
+      "submitBtn": "Save Credentials"
+    }
+  },
+  "progress": {
+    "cols": {
+      "customer": "Customer",
+      "blok": "Block",
+      "unit": "Unit",
+      "payment": "Payment",
+      "nilaiAjb": "AJB Value"
+    },
+    "validation": {
+      "invalidFileType": "Only image and PDF formats are allowed!",
+      "docNameRequired": "Please enter a document name before uploading additional files!",
+      "kodeBillingPdfOnly": "PPh Billing Code can only be uploaded in PDF format.",
+      "kodeBillingSingle": "Upload one PPh Billing Code PDF file at a time.",
+      "suketInvalidType": "PPh Exemption Letter must be an image or PDF.",
+      "suketSingle": "Upload one PPh Exemption Letter per plot at a time.",
+      "fakturInvalidType": "VAT Tax Invoice must be an image or PDF.",
+      "fakturSingle": "Upload one VAT Tax Invoice per plot at a time."
+    },
+    "messages": {
+      "notarisSaved": "Notary data saved!",
+      "kavlingDocUploaded": "Plot document uploaded!",
+      "kavlingDocDeleted": "Plot document deleted!",
+      "deleteConfirmItem": "Are you sure you want to delete {{item}}?",
+      "deleteSuccessItem": "{{item}} deleted successfully!",
+      "deleteGroupConfirm": "Are you sure you want to delete this entire document group?",
+      "deleteGroupSuccess": "Document group deleted!",
+      "deleteFileConfirm": "Are you sure you want to delete this file?",
+      "deleteFileSuccess": "File deleted!",
+      "docUploaded": "Document uploaded!",
+      "supportDocUploaded": "Supporting document uploaded!",
+      "bastSaved": "BAST checklist saved!"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "Data Not Found",
+    "notFoundDesc": "Customer data may have been deleted or the ID is invalid.",
+    "noDocsToDownload": "No documents available to download.",
+    "nikLabel": "NIK: {{nik}}",
+    "downloadAllBtn": "Download All Documents",
+    "personalInfo": "Personal Information",
+    "phone": "Phone Number",
+    "email": "Email",
+    "job": "Occupation",
+    "company": "Company",
+    "addressKtp": "KTP Address",
+    "kprDocsTitle": "KPR Administration Documents",
+    "docKtp": "ID Card (KTP)",
+    "docKk": "Family Card (KK)",
+    "docNpwp": "Tax ID (NPWP)",
+    "notUploaded": "Not Uploaded",
+    "downloadFile": "Download File",
+    "previewTitle": "Document Preview"
   },
   "tagihan": {
     "title": "Customer Billing",

@@ -115,9 +115,223 @@
       "editUnit": "Ubah Data Unit"
     }
   },
+  "transaksi": {
+    "title": "Transaksi",
+    "activeFilter": "Filter Aktif: Customer",
+    "clearFilter": "Hapus Filter",
+    "tabs": {
+      "penjualan": "Penjualan",
+      "tagihan": "Tagihan",
+      "laporan": "Pemasukan"
+    }
+  },
   "penjualan": {
     "title": "Data Penjualan",
-    "subtitle": "Kelola transaksi penjualan dan dokumen terkait"
+    "subtitle": "Kelola transaksi penjualan dan dokumen terkait",
+    "summary": {
+      "title": "Ringkasan Penjualan",
+      "subtitle": "Statistik transaksi keseluruhan",
+      "total": "Total Transaksi",
+      "bookedProcess": "Booked / Proses",
+      "lunas": "Lunas / Selesai",
+      "batal": "Batal"
+    },
+    "filter": {
+      "title": "Filter & Urutkan",
+      "statusLabel": "Status Transaksi",
+      "allStatus": "Semua Status",
+      "sortLabel": "Urutkan Berdasarkan",
+      "sortNewest": "Terbaru (Default)",
+      "sortPriceAsc": "Harga Jual: Rendah ke Tinggi",
+      "sortPriceDesc": "Harga Jual: Tinggi ke Rendah",
+      "sortNameAsc": "Nama Customer: A - Z"
+    },
+    "confirmBookingPaidTitle": "Tandai Booking Fee Lunas",
+    "confirmBookingPaidMsg": "Tandai booking fee sebagai LUNAS? Ini akan memperbarui tagihan booking fee dan mengaktifkan alur pencairan agent (jika syarat lain terpenuhi).",
+    "validation": {
+      "signatureRequired": "Tanda tangan tidak boleh kosong!",
+      "signerNameRequired": "Nama penandatangan wajib diisi!",
+      "formInvalid": "Gagal menyimpan: Periksa kembali kolom yang bertanda merah (Contoh: Nama, Agent wajib diisi).",
+      "backendErrors": "Gagal menyimpan: Ada data yang tidak valid. Silakan periksa pesan error merah pada form.",
+      "cancelReasonMin": "Alasan pembatalan minimal 5 karakter.",
+      "invalidPhone": "Nomor telepon customer tidak valid / kosong."
+    },
+    "messages": {
+      "bankSaved": "Data Bank KPR berhasil disimpan!",
+      "signatureSprUpdated": "Tanda tangan {{role}} berhasil disimpan dan SPR telah diperbarui!",
+      "signatureSaved": "Tanda tangan berhasil disimpan!",
+      "signatureError": "Gagal menyimpan tanda tangan",
+      "schemeSaved": "Skema pembayaran berhasil disimpan dan dokumen SPR siap dicetak!",
+      "saveError": "Terjadi kesalahan saat menyimpan data",
+      "cancelSubmitted": "Pengajuan pembatalan berhasil dikirim ke Admin.",
+      "bookingProofUploaded": "Bukti booking fee berhasil diunggah dan menunggu konfirmasi finance/admin.",
+      "dpProofUploaded": "Bukti DP berhasil diunggah!",
+      "bookingPaidSuccess": "Booking fee berhasil dilunaskan.",
+      "pdfError": "Terjadi kesalahan saat memproses PDF."
+    }
+  },
+  "gantiKavling": {
+    "selectTableTitle": "Pilih Transaksi Untuk Ganti Kavling",
+    "historyTableTitle": "Daftar Pengajuan Ganti Kavling",
+    "modalTitle": "Formulir Pengajuan Ganti Kavling",
+    "requestBtn": "Ajukan Ganti",
+    "blockPrefix": "Blok {{code}}",
+    "byUser": "Oleh: {{name}}",
+    "approveTitle": "Setujui Ganti",
+    "rejectTitle": "Tolak Pengajuan",
+    "confirmApproveTitle": "Setujui Ganti Kavling",
+    "confirmApproveMsg": "Apakah Anda yakin ingin menyetujui ganti kavling ini?",
+    "confirmRejectTitle": "Tolak Ganti Kavling",
+    "confirmRejectMsg": "Apakah Anda yakin ingin menolak ganti kavling ini?",
+    "cols": {
+      "customer": "Customer",
+      "blokUnit": "Blok - No",
+      "date": "Tanggal",
+      "fromKavling": "Dari Kavling",
+      "toKavling": "Ke Kavling",
+      "requestDate": "Tgl Pengajuan",
+      "reason": "Alasan",
+      "requestedBy": "Diajukan Oleh",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Menunggu",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "form": {
+      "currentSection": "Detail Transaksi Saat Ini",
+      "oldKavling": "Kavling Lama",
+      "oldPrice": "Harga Jual Lama",
+      "newSection": "Pilih Unit Kavling Baru",
+      "selectBlok": "Pilih Blok",
+      "blokPlaceholder": "-- Pilih Blok --",
+      "selectUnit": "Pilih Nomor Unit",
+      "unitPlaceholder": "-- Pilih Nomor Unit --",
+      "perumahan": "Perumahan",
+      "type": "Tipe Kavling",
+      "landArea": "Luas Tanah",
+      "buildingArea": "Luas Bangunan",
+      "basePrice": "Harga Dasar",
+      "bankAccount": "Rekening Bank PT",
+      "bankUnset": "Belum Diatur",
+      "reasonLabel": "Alasan Pindah / Ganti Kavling",
+      "reasonPlaceholder": "Contoh: Customer ingin upgrade ke tipe yang lebih besar...",
+      "submitBtn": "Ajukan Ganti Kavling",
+      "submittingBtn": "Memproses..."
+    },
+    "validation": {
+      "unitRequired": "Pilih unit terlebih dahulu",
+      "reasonRequired": "Alasan wajib diisi (min. 5 karakter)"
+    },
+    "messages": {
+      "submitSuccess": "Pengajuan Ganti Kavling berhasil dikirim ke Admin!",
+      "approvedSuccess": "Pengajuan berhasil disetujui.",
+      "rejectedSuccess": "Pengajuan berhasil ditolak."
+    }
+  },
+  "batal": {
+    "tabs": {
+      "refund": "Proses Pengembalian Dana (Refund)",
+      "approval": "Antrean Persetujuan Pembatalan"
+    },
+    "approvalTableTitle": "Daftar Pengajuan Pembatalan Transaksi",
+    "refundTableTitle": "Daftar Transaksi Batal",
+    "addBtn": "Tambah Penjualan Batal",
+    "editTitle": "Edit data penjualan batal",
+    "bookingPaid": "Sudah Bayar",
+    "bookingUnpaid": "Belum / Hangus",
+    "byUser": "Oleh: {{name}}",
+    "approveTitle": "Setujui Batal",
+    "rejectTitle": "Tolak Pengajuan",
+    "confirmApproveTitle": "Setujui Pembatalan",
+    "confirmApproveMsg": "Apakah Anda yakin ingin menyetujui pengajuan pembatalan ini?",
+    "confirmRejectTitle": "Tolak Pembatalan",
+    "confirmRejectMsg": "Apakah Anda yakin ingin menolak pengajuan pembatalan ini?",
+    "cols": {
+      "requestDate": "Tgl Pengajuan",
+      "customer": "Customer",
+      "kavling": "Kavling",
+      "reason": "Alasan Batal",
+      "requestedBy": "Diajukan Oleh",
+      "status": "Status",
+      "adminActions": "Aksi (Admin)",
+      "cancelDate": "Tanggal Batal",
+      "customerName": "Nama Customer",
+      "totalPaid": "Total Dana Masuk",
+      "agent": "Agent",
+      "bookingFee": "Booking Fee"
+    },
+    "status": {
+      "pending": "Menunggu",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "expanded": {
+      "reasonTitle": "Alasan Pembatalan",
+      "noReason": "Tidak ada alasan yang dicantumkan.",
+      "closingFeeLabel": "Closing fee agent:",
+      "refundableTitle": "Dana yang Masuk (Bisa Di-refund)",
+      "colItem": "Keterangan Tagihan",
+      "colPayDate": "Tanggal Pembayaran",
+      "colNominal": "Nominal (Rp)",
+      "colStatus": "Status Refund",
+      "refunded": "Dikembalikan",
+      "notRefunded": "Belum Refund",
+      "viewProof": "Lihat Bukti",
+      "processRefund": "Proses Refund",
+      "emptyPaid": "Belum ada dana yang dibayarkan oleh customer ini (0 Rupiah)."
+    },
+    "createModal": {
+      "title": "Tambah Penjualan Batal (Historis)",
+      "notice": "Fitur ini untuk merekonstruksi data penjualan batal historis. Status kavling tidak diubah — aman dipakai meskipun unit sudah terjual ke customer lain.",
+      "searchCustomer": "Cari Customer",
+      "customerSearchPlaceholder": "Contoh: Budi Hartono",
+      "selectCustomer": "-- Pilih Customer --",
+      "blok": "Blok",
+      "blokPlaceholder": "Contoh: A",
+      "unit": "Nomor Unit",
+      "unitPlaceholder": "Contoh: 01",
+      "agent": "Agent Penjualan",
+      "selectAgent": "-- Pilih Agent --",
+      "reason": "Alasan Batal (opsional)",
+      "reasonPlaceholder": "Mis. Customer batal / rekonstruksi data historis",
+      "bookingPaidLabel": "Customer sudah bayar booking fee",
+      "bookingPaidDesc": "Wajib dicentang agar closing fee agent bisa diajukan pencairannya (komisi marketing tidak dicairkan).",
+      "savingBtn": "Menyimpan...",
+      "submitBtn": "Buat Penjualan Batal",
+      "confirmTitle": "Konfirmasi Penjualan Batal",
+      "confirmMsg": "Buat penjualan batal untuk Blok {{blok}}-{{unit}}? Status kavling tidak akan diubah; data ini hanya untuk pencairan closing fee agent."
+    },
+    "editModal": {
+      "title": "Edit Data Penjualan Batal",
+      "bookingPaidDesc": "Jika dicentang, marketing dapat mengajukan pencairan closing fee agent untuk transaksi batal ini (komisi marketing tidak dicairkan).",
+      "saveBtn": "Simpan Perubahan"
+    },
+    "refundModal": {
+      "title": "Proses Pengembalian Dana (Refund)",
+      "itemLabel": "Item yang di-refund",
+      "description": "Jika dana {{item}} dikembalikan kepada customer, silakan unggah bukti transfer pengembalian dana di bawah ini. Jika dana hangus (tidak di-refund), Anda tidak perlu melakukan aksi ini.",
+      "fileLabel": "Upload Bukti Transfer Refund (Gambar/PDF)",
+      "fileReady": "File siap diunggah: {{name}}",
+      "submittingBtn": "Memproses...",
+      "submitBtn": "Konfirmasi Refund",
+      "previewTitle": "Bukti Transfer Refund"
+    },
+    "validation": {
+      "customerRequired": "Customer wajib dipilih.",
+      "blokUnitRequired": "Blok dan nomor unit wajib diisi.",
+      "agentRequired": "Agent wajib dipilih.",
+      "invalidFileType": "Hanya file gambar dan PDF yang diperbolehkan!",
+      "refundFileRequired": "Silakan pilih file bukti refund terlebih dahulu!"
+    },
+    "messages": {
+      "createSuccess": "Penjualan batal berhasil dibuat. Agent dapat mengajukan closing fee di menu Marketing → Agent.",
+      "editSuccess": "Data penjualan batal berhasil diperbarui.",
+      "approvedSuccess": "Pengajuan berhasil disetujui.",
+      "rejectedSuccess": "Pengajuan berhasil ditolak.",
+      "refundUploadSuccess": "Bukti refund berhasil diunggah!"
+    }
   },
   "auditLog": {
     "title": "Audit Log Sistem",

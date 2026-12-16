@@ -6,10 +6,80 @@
   },
   "agentPerusahaan": {
     "title": "Agent Perusahaan",
-    "subtitle": "Kelola agensi mitra dan struktur fee perusahaan"
+    "subtitle": "Kelola agensi mitra dan struktur fee perusahaan",
+    "tabs": {
+      "perusahaan": "Kelola Perusahaan",
+      "agent": "Kelola Agent"
+    }
+  },
+  "agents": {
+    "syncCommissionBtn": "Sinkronisasi Komisi Agent",
+    "syncingBtn": "Menyinkronkan...",
+    "syncCommissionTitle": "Sinkronkan data komisi untuk penjualan ber-agent yang belum tercatat",
+    "syncConfirmTitle": "Sinkronisasi Komisi Agent",
+    "syncConfirmMsg": "Proses ini akan menyinkronkan data komisi untuk transaksi ber-agent yang belum tercatat (termasuk transaksi batal yang booking fee-nya sudah lunas) serta melengkapi fee closing dari master agent/perusahaan. Aman dijalankan ulang.",
+    "syncNote": "Sinkronisasi komisi hanya membuat data penghubung — tidak mengisi nominal fee.",
+    "filterCompleteness": "Filter kelengkapan data agent",
+    "filterAll": "Semua Agent",
+    "filterIncomplete": "Data Belum Lengkap",
+    "filterPlaceholderNik": "NIK MKT / Import",
+    "sortLabel": "Urutkan data",
+    "sortNewest": "Agent Terbaru",
+    "sortNameAsc": "Nama Agent (A-Z)",
+    "confirmApproveTitle": "Setujui Pendaftaran Agent",
+    "confirmApproveMsg": "Setujui pendaftaran agent {{name}}? Status akan menjadi Aktif.",
+    "validation": {
+      "statementRequired": "Gagal: Agent {{name}} belum mengunggah Surat Pernyataan Bermaterai. Approval tidak dapat dilakukan.",
+      "emailRequiredForAccount": "Email agent masih kosong. Silakan edit dan isi email terlebih dahulu.",
+      "passwordMin": "Password harus minimal 6 karakter!",
+      "notEligiblePencairan": "Belum memenuhi syarat pencairan.",
+      "invalidFileType": "Hanya format gambar dan PDF yang diperbolehkan!"
+    },
+    "messages": {
+      "approveSuccess": "Agent {{name}} berhasil disetujui!",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus agen {{name}}?",
+      "deleteSuccess": "Data agen berhasil dihapus",
+      "accountCreated": "Kredensial untuk {{name}} telah disimpan. Login menggunakan email: {{email}}",
+      "pencairanSubmitted": "Pengajuan pencairan berhasil dikirim ke finance.",
+      "docUploaded": "Dokumen berhasil diunggah!"
+    },
+    "accountModal": {
+      "createTitle": "Buat Akun Portal Agent",
+      "resetTitle": "Reset Password Portal Agent",
+      "passwordLabel": "Password Baru",
+      "passwordPlaceholder": "Minimal 6 karakter",
+      "savingBtn": "Menyimpan...",
+      "submitBtn": "Simpan Password"
+    }
+  },
+  "perusahaanAgent": {
+    "messages": {
+      "deleteConfirm": "Yakin ingin menghapus perusahaan {{name}}?",
+      "deleteSuccess": "Perusahaan agen berhasil dihapus",
+      "akteUploaded": "Akte berhasil diunggah!"
+    }
+  },
+  "pencairan": {
+    "waitingCommission": "Menunggu perhitungan komisi",
+    "noCommissionSubmission": "Belum ada pengajuan komisi"
   },
   "feeAgent": {
     "title": "Fee Agent",
-    "subtitle": "Pantau perhitungan dan status pencairan komisi agent"
+    "subtitle": "Pantau perhitungan dan status pencairan komisi agent",
+    "summaryTitle": "Ringkasan Pencairan Agent",
+    "summarySubtitle": "Status pengajuan dan pembayaran fee agent",
+    "totalSubmissions": "Total Pengajuan",
+    "waitingPayment": "Menunggu Bayar",
+    "paid": "Sudah Dibayar",
+    "summaryFooter": "Menunggu: {{waiting}} · Terbayar: {{paid}}",
+    "filterStatus": "Status",
+    "statusAll": "Semua",
+    "statusWaiting": "Menunggu Pembayaran",
+    "statusPaid": "Sudah Dibayar",
+    "searchLabel": "Cari agent / customer / kavling",
+    "searchPlaceholder": "Tekan Enter untuk cari...",
+    "tableTitle": "Riwayat Pencairan Agent",
+    "footnote": "Satu penjualan bisa punya beberapa pengajuan (mis. 50% PPJB lalu 50% AJB untuk cash, atau komisi penuh untuk KPR). Closing dan komisi bisa diajukan sekaligus jika syarat lengkap.",
+    "previewTitle": "Bukti Pembayaran"
   }
 }

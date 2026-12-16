@@ -1,12 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
 import Select from "../../components/shared/Select";
 import { formatDate, formatRupiah, formatTanpaDesimal } from "../../utils/formatters";
 import { getTodayWibString } from "../../utils/wibDate";
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
+import { useEnumLabel } from '../../utils/enumLabels';
 import PenjualanDetailModal from "../../components/penjualan/PenjualanDetailModal";
 import {
   FileText, Receipt, Printer, UploadCloud, Ban, PenTool, Clock, ZoomIn, Eye,
@@ -199,6 +203,10 @@ interface BiayaTambahan {
 }
 
 const Penjualan = () => {
+  const { t } = useTranslation(['management', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
+  const getEnumLabel = useEnumLabel();
   const { selectedPerumahan, user } = useAuth();
   const { canCreate, canUpdate } = usePermission('PENJUALAN');
   const isAgentUser = user?.role === 'AGENT';
@@ -346,10 +354,10 @@ const Penjualan = () => {
         bankKprAtasNamaRekening: '',
         bankKprNoRekening: '',
       });
-      alert("Data Bank KPR berhasil disimpan!");
+      toast.success(t('management:penjualan.messages.bankSaved'));
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
 
@@ -886,7 +894,7 @@ const Penjualan = () => {
     let initialPlafonKredit = storedPlafonKredit;
 
     let initialDpTidakDibayar = Number(item.dpTidakDibayar) || 0;
-    let initialDpDibayar = Number(item.dpDibayar) || 0;
+    const initialDpDibayar = Number(item.dpDibayar) || 0;
     let initialNilaiKpr = Number(item.nilaiPengajuanKpr) || 0;
     let initialDp = Number(item.dp) || 0;
     let initialHargaJual = Number(item.hargaJual) || 0;
@@ -1064,11 +1072,11 @@ const Penjualan = () => {
 
   const saveSignature = async () => {
     if (sigCanvas.current?.isEmpty()) {
-      alert("Tanda tangan tidak boleh kosong!");
+      toast.error(t('management:penjualan.validation.signatureRequired'));
       return;
     }
     if (!ttdData.nama.trim()) {
-      alert("Nama penandatangan wajib diisi!");
+      toast.error(t('management:penjualan.validation.signerNameRequired'));
       return;
     }
     const canvas = sigCanvas.current?.getCanvas();
@@ -1087,9 +1095,9 @@ const Penjualan = () => {
       });
 
       if (ttdSprRow) {
-        alert(`Tanda tangan ${ttdData.sebagai} berhasil disimpan dan SPR telah diupdate!`);
+        toast.success(t('management:penjualan.messages.signatureSprUpdated', { role: ttdData.sebagai }));
       } else {
-        alert("Tanda tangan berhasil disimpan!");
+        toast.success(t('management:penjualan.messages.signatureSaved'));
         setPrintData((prev: any) => ({
           ...prev,
           ttdData: {
@@ -1100,7 +1108,8 @@ const Penjualan = () => {
       }
       closeTtdModal();
     } catch (error: any) {
-      alert(error.response?.data?.message || "Gagal menyimpan tanda tangan");
+      const { message } = handleApiError(error);
+      toast.error(message || t('management:penjualan.messages.signatureError'));
     }
   };
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -1258,7 +1267,7 @@ const Penjualan = () => {
       setSelectedPenjualan(null);
       setBiayaTambahanList([]);
       setBiayaTambahanKprList([]);
-      alert("Skema pembayaran berhasil disimpan dan dokumen SPR siap dicetak!");
+      toast.success(t('management:penjualan.messages.schemeSaved'));
     } catch (error: any) {
       const { message, errors: backendErrors } = handleApiError(error);
       if (backendErrors && Array.isArray(backendErrors)) {
@@ -1268,7 +1277,7 @@ const Penjualan = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
@@ -1276,8 +1285,7 @@ const Penjualan = () => {
     e.preventDefault();
 
     if (!validateForm()) {
-
-      alert("Gagal menyimpan: Periksa kembali kolom yang bertanda merah (Contoh: Nama, Agent wajib diisi).");
+      toast.error(t('management:penjualan.validation.formInvalid'));
       return;
     }
 
@@ -1377,9 +1385,9 @@ const Penjualan = () => {
         });
         setErrors(backendErrors);
 
-        alert("Gagal menyimpan: Ada data yang tidak valid. Silakan periksa pesan error merah pada form.");
+        toast.error(t('management:penjualan.validation.backendErrors'));
       } else {
-        alert(responseData?.message || 'Terjadi kesalahan saat menyimpan data');
+        toast.error(responseData?.message || t('management:penjualan.messages.saveError'));
       }
     }
   };
@@ -1387,7 +1395,7 @@ const Penjualan = () => {
   const handleCancelSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (cancelData.alasanBatal.length < 5) {
-      alert("Alasan pembatalan minimal 5 karakter.");
+      toast.error(t('management:penjualan.validation.cancelReasonMin'));
       return;
     }
     try {
@@ -1395,9 +1403,8 @@ const Penjualan = () => {
       setIsCancelModalOpen(false);
       setErrors({});
       setCancelData({ id: '', alasanBatal: '' });
-      alert("Pengajuan pembatalan berhasil dikirim ke Admin.");
+      toast.success(t('management:penjualan.messages.cancelSubmitted'));
     } catch (error: any) {
-      // ✅ KODE YANG DIUBAH
       const { message, errors: backendErrors } = handleApiError(error);
       if (backendErrors && Array.isArray(backendErrors)) {
         const fieldErrors: Record<string, string> = {};
@@ -1406,7 +1413,7 @@ const Penjualan = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
@@ -1417,14 +1424,14 @@ const Penjualan = () => {
     if (!file) return;
     try {
       await uploadBuktiMutation.mutateAsync({ id, type, file });
-      alert(
+      toast.success(
         type === 'booking'
-          ? 'Bukti booking fee berhasil diunggah dan menunggu konfirmasi finance/admin.'
-          : `Bukti ${type === 'dp' ? 'DP' : type} berhasil diunggah!`,
+          ? t('management:penjualan.messages.bookingProofUploaded')
+          : t('management:penjualan.messages.dpProofUploaded'),
       );
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     } finally {
       e.target.value = '';
     }
@@ -1432,20 +1439,21 @@ const Penjualan = () => {
 
   const handleLunaskanBookingFee = async (noTransaksi: string) => {
     if (!canLunaskanBookingFee) return;
-    if (
-      !window.confirm(
-        'Tandai booking fee sebagai LUNAS?\n\nIni akan memperbarui tagihan booking fee dan mengaktifkan alur pencairan agent (jika syarat lain terpenuhi).',
-      )
-    ) {
+    const ok = await confirm({
+      title: t('management:penjualan.confirmBookingPaidTitle'),
+      message: t('management:penjualan.confirmBookingPaidMsg'),
+      confirmLabel: t('common:actions.confirm'),
+    });
+    if (!ok) {
       return;
     }
 
     try {
       const result = await lunaskanBookingFeeMutation.mutateAsync(noTransaksi);
-      alert(result?.message ?? 'Booking fee berhasil dilunaskan.');
+      toast.success(result?.message ?? t('management:penjualan.messages.bookingPaidSuccess'));
     } catch (error: unknown) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
 
@@ -1708,7 +1716,7 @@ const Penjualan = () => {
     if (!printData) return;
     const phone = (printData.noTelepon || '').replace(/[^0-9]/g, '');
     if (!phone) {
-      alert('Nomor telepon customer tidak valid / kosong.');
+      toast.error(t('management:penjualan.validation.invalidPhone'));
       return;
     }
     const waPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
@@ -1801,7 +1809,7 @@ const Penjualan = () => {
       pdf.save(`${printTitle.replace(/\s+/g, '_')}_${cleanNoDoc}.pdf`);
     } catch (error) {
       console.error(error);
-      alert('Terjadi kesalahan saat memproses PDF.');
+      toast.error(t('management:penjualan.messages.pdfError'));
     } finally {
       element.style.width = originalWidth;
       element.style.maxWidth = originalMaxWidth;
@@ -1816,126 +1824,194 @@ const Penjualan = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300">
+      <div
+        className="overflow-hidden rounded-[14px] border bg-[var(--lk-surface)] transition-all duration-300"
+        style={{ borderColor: 'var(--lk-border)' }}
+      >
         <div
-          className="px-5 py-4 border-b border-slate-100 flex justify-between items-center cursor-pointer bg-white hover:bg-slate-50/40 transition-colors"
+          className="flex cursor-pointer items-center justify-between border-b bg-[var(--lk-surface)] px-5 py-4 transition-colors hover:bg-[var(--lk-surface-muted)]/40"
+          style={{ borderColor: 'var(--lk-border)' }}
           onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center">
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-[10px]"
+              style={{ backgroundColor: 'var(--lk-primary-soft)', color: 'var(--lk-primary)' }}
+            >
               <PieChart size={16} strokeWidth={2} />
             </div>
             <div>
-              <h3 className="font-bold text-slate-900 text-[14px] tracking-tight">Ringkasan Penjualan</h3>
-              <p className="text-[11px] text-slate-400">Statistik transaksi keseluruhan</p>
+              <h3 className="text-[14px] font-bold tracking-tight text-[var(--lk-ink)]">
+                {t('management:penjualan.summary.title')}
+              </h3>
+              <p className="text-[11px] text-[var(--lk-ink-subtle)]">
+                {t('management:penjualan.summary.subtitle')}
+              </p>
             </div>
           </div>
-          <button className="w-7 h-7 rounded-lg bg-slate-50 flex items-center justify-center text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors">
+          <button
+            type="button"
+            className="flex h-7 w-7 items-center justify-center rounded-[8px] text-[var(--lk-ink-muted)] transition-colors hover:bg-[var(--lk-primary-soft)] hover:text-[var(--lk-primary)]"
+            style={{ backgroundColor: 'var(--lk-surface-muted)' }}
+          >
             {isSummaryExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
           </button>
         </div>
 
         {isSummaryExpanded && (
-          <div className="p-5 grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50/50">
-            <div className="bg-white border border-slate-200/60 p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-slate-300 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
-              <div className="flex justify-between items-start mb-4">
-                <div className="p-2.5 rounded-xl bg-slate-100 group-hover:scale-105 transition-transform">
-                  <Wallet size={18} className="text-slate-700" />
+          <div
+            className="grid grid-cols-2 gap-4 p-5 md:grid-cols-4"
+            style={{ backgroundColor: 'var(--lk-surface-muted)' }}
+          >
+            <div
+              className="flex flex-col justify-between rounded-[14px] border bg-[var(--lk-surface)] p-4 transition-colors"
+              style={{ borderColor: 'var(--lk-border)' }}
+            >
+              <div className="mb-4 flex items-start justify-between">
+                <div className="rounded-[10px] p-2.5" style={{ backgroundColor: 'var(--lk-surface-muted)' }}>
+                  <Wallet size={18} className="text-[var(--lk-ink)]" />
                 </div>
               </div>
               <div>
-                <p className="text-3xl font-black text-slate-900 tabular-nums tracking-tight">{meta?.totalItems || 0}</p>
-                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-widest mt-1">Total Transaksi</p>
-              </div>
-            </div>
-            
-            <div className="bg-white border border-slate-200/60 p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-blue-300 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
-              <div className="flex justify-between items-start mb-4">
-                <div className="p-2.5 rounded-xl bg-blue-50 group-hover:scale-105 transition-transform">
-                  <Clock size={18} className="text-blue-600" />
-                </div>
-              </div>
-              <div>
-                <p className="text-3xl font-black text-blue-700 tabular-nums tracking-tight">{(summary['BOOKED'] || 0) + (summary['PROSES'] || 0)}</p>
-                <p className="text-[11px] font-bold text-blue-500 uppercase tracking-widest mt-1">Booked / Proses</p>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-[var(--lk-ink)]">
+                  {meta?.totalItems || 0}
+                </p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                  {t('management:penjualan.summary.total')}
+                </p>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200/60 p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-emerald-300 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
-              <div className="flex justify-between items-start mb-4">
-                <div className="p-2.5 rounded-xl bg-emerald-50 group-hover:scale-105 transition-transform">
-                  <CheckCircle2 size={18} className="text-emerald-600" />
+            <div
+              className="flex flex-col justify-between rounded-[14px] border bg-[var(--lk-surface)] p-4 transition-colors"
+              style={{ borderColor: 'var(--lk-border)' }}
+            >
+              <div className="mb-4 flex items-start justify-between">
+                <div className="rounded-[10px] bg-[#FEF4E6] p-2.5">
+                  <Clock size={18} className="text-[#9E5810]" />
                 </div>
               </div>
               <div>
-                <p className="text-3xl font-black text-emerald-700 tabular-nums tracking-tight">{summary['LUNAS'] || 0}</p>
-                <p className="text-[11px] font-bold text-emerald-500 uppercase tracking-widest mt-1">Lunas / Selesai</p>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-[#9E5810]">
+                  {(summary['BOOKED'] || 0) + (summary['PROSES'] || 0)}
+                </p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                  {t('management:penjualan.summary.bookedProcess')}
+                </p>
               </div>
             </div>
 
-            <div className="bg-white border border-slate-200/60 p-4 rounded-2xl shadow-sm hover:shadow-md hover:border-red-300 transition-all duration-300 flex flex-col justify-between group cursor-pointer">
-              <div className="flex justify-between items-start mb-4">
-                <div className="p-2.5 rounded-xl bg-red-50 group-hover:scale-105 transition-transform">
-                  <Ban size={18} className="text-red-600" />
+            <div
+              className="flex flex-col justify-between rounded-[14px] border bg-[var(--lk-surface)] p-4 transition-colors"
+              style={{ borderColor: 'var(--lk-border)' }}
+            >
+              <div className="mb-4 flex items-start justify-between">
+                <div className="rounded-[10px] bg-[#E8F5EE] p-2.5">
+                  <CheckCircle2 size={18} className="text-[#1B6B4F]" />
                 </div>
               </div>
               <div>
-                <p className="text-3xl font-black text-red-600 tabular-nums tracking-tight">{summary['BATAL'] || 0}</p>
-                <p className="text-[11px] font-bold text-red-500 uppercase tracking-widest mt-1">Batal</p>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-[#1B6B4F]">
+                  {summary['LUNAS'] || 0}
+                </p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                  {t('management:penjualan.summary.lunas')}
+                </p>
+              </div>
+            </div>
+
+            <div
+              className="flex flex-col justify-between rounded-[14px] border bg-[var(--lk-surface)] p-4 transition-colors"
+              style={{ borderColor: 'var(--lk-border)' }}
+            >
+              <div className="mb-4 flex items-start justify-between">
+                <div className="rounded-[10px] bg-[#FCECEB] p-2.5">
+                  <Ban size={18} className="text-[#B43C32]" />
+                </div>
+              </div>
+              <div>
+                <p className="text-3xl font-bold tabular-nums tracking-tight text-[#B43C32]">
+                  {summary['BATAL'] || 0}
+                </p>
+                <p className="mt-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                  {t('management:penjualan.summary.batal')}
+                </p>
               </div>
             </div>
           </div>
         )}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300">
+      <div
+        className="overflow-hidden rounded-[14px] border bg-[var(--lk-surface)] transition-all duration-300"
+        style={{ borderColor: 'var(--lk-border)' }}
+      >
         <div
-          className="p-4 border-b border-slate-100 flex justify-between items-center cursor-pointer bg-white hover:bg-slate-50/50 transition-colors"
+          className="flex cursor-pointer items-center justify-between border-b bg-[var(--lk-surface)] p-4 transition-colors hover:bg-[var(--lk-surface-muted)]/40"
+          style={{ borderColor: 'var(--lk-border)' }}
           onClick={() => setIsFilterExpanded(!isFilterExpanded)}
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-slate-50 text-slate-600 rounded-lg ring-1 ring-slate-200">
-              <Filter size={18} strokeWidth={2.5} />
+            <div
+              className="rounded-[10px] p-2 text-[var(--lk-ink-muted)]"
+              style={{ backgroundColor: 'var(--lk-surface-muted)' }}
+            >
+              <Filter size={18} strokeWidth={2.2} />
             </div>
-            <h3 className="font-bold text-slate-900 tracking-tight">Filter & Urutkan</h3>
+            <h3 className="font-bold tracking-tight text-[var(--lk-ink)]">
+              {t('management:penjualan.filter.title')}
+            </h3>
           </div>
-          <button className="text-slate-400 hover:text-slate-600 transition-colors">
+          <button type="button" className="text-[var(--lk-ink-muted)] transition-colors hover:text-[var(--lk-ink)]">
             {isFilterExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </button>
         </div>
 
         {isFilterExpanded && (
-          <div className="p-4 grid grid-cols-1 md:grid-cols-2 bg-slate-50/50 gap-4">
-            <div className="relative group">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 block group-focus-within:text-blue-600 transition-colors">Status Transaksi</label>
+          <div
+            className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2"
+            style={{ backgroundColor: 'var(--lk-surface-muted)' }}
+          >
+            <div className="group relative">
+              <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                {t('management:penjualan.filter.statusLabel')}
+              </label>
               <select
-                className="w-full px-4 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer"
+                className="w-full cursor-pointer appearance-none rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] transition-all focus:border-[var(--lk-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]/20"
+                style={{ borderColor: 'var(--lk-border)' }}
                 value={statusFilter}
                 onChange={handleStatusFilterChange}
               >
-                <option value="">Semua Status</option>
-                <option value="BOOKED">Booked</option>
-                <option value="PROSES">Proses (Sudah BF)</option>
-                <option value="LUNAS">Lunas</option>
-                <option value="BATAL">Batal</option>
+                <option value="">{t('management:penjualan.filter.allStatus')}</option>
+                <option value="BOOKED">{getEnumLabel('penjualanStatus', 'BOOKED')}</option>
+                <option value="PROSES">{getEnumLabel('penjualanStatus', 'PROSES')}</option>
+                <option value="LUNAS">{getEnumLabel('penjualanStatus', 'LUNAS')}</option>
+                <option value="BATAL">{getEnumLabel('penjualanStatus', 'BATAL')}</option>
               </select>
-              <div className="absolute right-3 top-[38px] pointer-events-none text-slate-400 group-focus-within:text-blue-500"><ChevronDown size={16} /></div>
+              <div className="pointer-events-none absolute right-3 top-[38px] text-[var(--lk-ink-subtle)]">
+                <ChevronDown size={16} />
+              </div>
             </div>
 
-            <div className="relative group">
-              <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 block group-focus-within:text-blue-600 transition-colors">Urutkan Berdasarkan</label>
+            <div className="group relative">
+              <label className="mb-2 block text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                {t('management:penjualan.filter.sortLabel')}
+              </label>
               <select
-                className="w-full px-4 pl-10 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer"
+                className="w-full cursor-pointer appearance-none rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 pl-10 text-sm font-medium text-[var(--lk-ink)] transition-all focus:border-[var(--lk-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]/20"
+                style={{ borderColor: 'var(--lk-border)' }}
                 value={orderBy}
                 onChange={handleSortChange}
               >
-                <option value="">Terbaru (Default)</option>
-                <option value="hargaJual:asc">Harga Jual: Rendah ke Tinggi</option>
-                <option value="hargaJual:desc">Harga Jual: Tinggi ke Rendah</option>
-                <option value="nama:asc">Nama Customer: A - Z</option>
+                <option value="">{t('management:penjualan.filter.sortNewest')}</option>
+                <option value="hargaJual:asc">{t('management:penjualan.filter.sortPriceAsc')}</option>
+                <option value="hargaJual:desc">{t('management:penjualan.filter.sortPriceDesc')}</option>
+                <option value="nama:asc">{t('management:penjualan.filter.sortNameAsc')}</option>
               </select>
-              <ArrowUpDown size={16} className="absolute left-3.5 top-[38px] pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
-              <div className="absolute right-3 top-[38px] pointer-events-none text-slate-400 group-focus-within:text-blue-500"><ChevronDown size={16} /></div>
+              <ArrowUpDown size={16} className="pointer-events-none absolute left-3.5 top-[38px] text-[var(--lk-ink-subtle)]" />
+              <div className="pointer-events-none absolute right-3 top-[38px] text-[var(--lk-ink-subtle)]">
+                <ChevronDown size={16} />
+              </div>
             </div>
           </div>
         )}

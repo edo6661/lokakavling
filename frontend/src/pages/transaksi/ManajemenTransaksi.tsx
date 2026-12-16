@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ShoppingCart, Receipt, TrendingUp, XCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { canReadResource } from '../../utils/permissions';
 
@@ -11,13 +12,14 @@ import LaporanPemasukanPenjualan from '../Laporan/LaporanPemasukanPenjualan';
 
 type TabId = 'penjualan' | 'tagihan' | 'laporan';
 
-const TABS: { id: TabId; label: string; icon: LucideIcon; resource: string }[] = [
-  { id: 'penjualan', label: 'Penjualan', icon: ShoppingCart, resource: 'PENJUALAN' },
-  { id: 'tagihan', label: 'Tagihan', icon: Receipt, resource: 'TAGIHAN' },
-  { id: 'laporan', label: 'Pemasukan', icon: TrendingUp, resource: 'LAPORAN' },
+const TABS: { id: TabId; labelKey: string; icon: LucideIcon; resource: string }[] = [
+  { id: 'penjualan', labelKey: 'management:transaksi.tabs.penjualan', icon: ShoppingCart, resource: 'PENJUALAN' },
+  { id: 'tagihan', labelKey: 'management:transaksi.tabs.tagihan', icon: Receipt, resource: 'TAGIHAN' },
+  { id: 'laporan', labelKey: 'management:transaksi.tabs.laporan', icon: TrendingUp, resource: 'LAPORAN' },
 ];
 
 const ManajemenTransaksi = () => {
+  const { t } = useTranslation(['management', 'common']);
   const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -52,25 +54,36 @@ const ManajemenTransaksi = () => {
   const showTabs = availableTabs.length > 1;
 
   return (
-    <div className="min-h-screen bg-[#f7f8fc]">
-      <div className="fixed top-0 left-0 right-0 h-64 bg-gradient-to-b from-blue-50/60 to-transparent pointer-events-none z-0" />
-
-      <div className="relative z-10 max-w-[1600px] mx-auto px-5 py-6 space-y-6 animate-in fade-in duration-500">
-        <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-          <div className="h-1 w-full bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-500" />
-
+    <div className="space-y-6">
+      <div className="mx-auto max-w-[1600px] space-y-6">
+        <div
+          className="overflow-hidden rounded-[14px] border bg-[var(--lk-surface)]"
+          style={{ borderColor: 'var(--lk-border)' }}
+        >
           <div className="px-6 pt-5 pb-0">
-            <h1 className="mb-8 text-[26px] font-black text-slate-900 tracking-tight leading-none mb-1.5">
-              Transaksi
+            <h1 className="mb-3 text-[26px] font-bold tracking-[-0.025em] text-[var(--lk-ink)] leading-tight">
+              {t('management:transaksi.title')}
             </h1>
 
             {filterCustomerName && (
-              <div className="mb-4 inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-lg text-xs font-semibold text-blue-700">
-                <span>Filter Aktif: Customer <strong className="text-blue-900">{filterCustomerName}</strong></span>
+              <div
+                className="mb-4 inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold"
+                style={{
+                  backgroundColor: 'var(--lk-primary-soft)',
+                  borderColor: 'var(--lk-border)',
+                  color: 'var(--lk-primary)',
+                }}
+              >
+                <span>
+                  {t('management:transaksi.activeFilter')}{' '}
+                  <strong>{filterCustomerName}</strong>
+                </span>
                 <button
+                  type="button"
                   onClick={clearGlobalFilter}
-                  className="p-0.5 hover:bg-blue-200 rounded-md transition-colors"
-                  title="Hapus Filter"
+                  className="rounded-md p-0.5 transition-colors hover:bg-black/5"
+                  title={t('management:transaksi.clearFilter')}
+                  aria-label={t('management:transaksi.clearFilter')}
                 >
                   <XCircle size={14} />
                 </button>
@@ -78,22 +91,29 @@ const ManajemenTransaksi = () => {
             )}
 
             {showTabs && (
-              <div className="flex items-center gap-6 border-b border-slate-100 overflow-x-auto custom-scrollbar">
+              <div
+                className="flex items-center gap-6 overflow-x-auto border-b custom-scrollbar"
+                style={{ borderColor: 'var(--lk-border)' }}
+              >
                 {availableTabs.map((tab) => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
                   return (
                     <button
+                      type="button"
                       key={tab.id}
                       onClick={() => handleTabChange(tab.id)}
-                      className={`flex items-center gap-2 pb-4 text-sm font-bold transition-all border-b-[3px] whitespace-nowrap ${
+                      className={`flex items-center gap-2 whitespace-nowrap border-b-[2px] pb-3.5 text-sm font-semibold transition-colors ${
                         isActive
-                          ? 'border-blue-600 text-blue-600'
-                          : 'border-transparent text-slate-400 hover:text-slate-600 hover:border-slate-300'
+                          ? 'border-[var(--lk-primary)] text-[var(--lk-primary)]'
+                          : 'border-transparent text-[var(--lk-ink-muted)] hover:border-[var(--lk-border-strong)] hover:text-[var(--lk-ink)]'
                       }`}
                     >
-                      <Icon size={16} className={isActive ? 'text-blue-600' : 'text-slate-400'} />
-                      {tab.label}
+                      <Icon
+                        size={16}
+                        className={isActive ? 'text-[var(--lk-primary)]' : 'text-[var(--lk-ink-subtle)]'}
+                      />
+                      {t(tab.labelKey)}
                     </button>
                   );
                 })}

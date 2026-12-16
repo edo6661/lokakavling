@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizeCustomerAdministrasi, isCustomerDataIncomplete, isCustomerMissingDocuments, hasPlaceholderNik, CUSTOMER_PLACEHOLDER_NIK_PREFIXES } from '../../utils/pageSummaries';
 import { Users, FileWarning } from 'lucide-react';
@@ -15,6 +16,9 @@ import SignatureCanvas from 'react-signature-canvas';
 import { formatRupiah, formatDate } from "../../utils/formatters";
 import { getTodayWibString } from "../../utils/wibDate";
 import { useGetPenjualan, useUploadSignature } from "../../hooks/queries/usePenjualan";
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
+import { useEnumLabel } from '../../utils/enumLabels';
 import {
   ShoppingCart, ZoomIn, ImageIcon, PlusCircle,
   Eye, Edit2, UploadCloud, Trash2,
@@ -61,7 +65,13 @@ const initialFormState: CreateCustomerDTO = {
 };
 
 const Administrasi = () => {
+  const { t } = useTranslation(['customer', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
+  const getEnumLabel = useEnumLabel();
   const { canCreate, canUpdate, canDelete } = usePermission('CUSTOMER');
+  const [accountModalCustomer, setAccountModalCustomer] = useState<CustomerData | null>(null);
+  const [accountPassword, setAccountPassword] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -168,7 +178,7 @@ const Administrasi = () => {
     const link = `${window.location.origin}/customer-detail/${row.id}`;
     const message = link;
     navigator.clipboard.writeText(message);
-    alert('Tautan akses Bank berhasil disalin! Silakan paste (Ctrl+V) di WhatsApp.');
+    toast.success(t('customer:administrasi.messages.bankLinkCopied'));
   };
   const sigCanvas = useRef<SignatureCanvas>(null);
 
@@ -215,30 +225,30 @@ const Administrasi = () => {
           className={`${filterSelectClass} pl-9`}
           value={kelengkapanFilter}
           onChange={handleKelengkapanFilterChange}
-          aria-label="Filter kelengkapan data"
+          aria-label={t('customer:administrasi.filterLabel')}
         >
-          <option value="">Semua Customer</option>
-          <option value="INCOMPLETE">Data Belum Lengkap</option>
-          <option value="PLACEHOLDER_NIK">NIK Dummy / Import</option>
-          <option value="MISSING_DOCS">Dokumen Belum Lengkap</option>
+          <option value="">{t('customer:administrasi.filterAll')}</option>
+          <option value="INCOMPLETE">{t('customer:administrasi.filterIncomplete')}</option>
+          <option value="PLACEHOLDER_NIK">{t('customer:administrasi.filterPlaceholderNik')}</option>
+          <option value="MISSING_DOCS">{t('customer:administrasi.filterMissingDocs')}</option>
         </select>
-        <AlertCircle size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
-        <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
+        <AlertCircle size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
+        <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
       </div>
       <div className="relative group w-full sm:w-52">
         <select
           className={`${filterSelectClass} pl-9`}
           value={orderBy}
           onChange={handleSortChange}
-          aria-label="Urutkan data"
+          aria-label={t('customer:administrasi.sortLabel')}
           disabled={!!kelengkapanFilter}
         >
-          <option value="">Customer Terbaru</option>
-          <option value="nama:asc">Nama Customer (A-Z)</option>
-          <option value="blokNomorUnit:asc">Blok & No Unit (A-Z)</option>
+          <option value="">{t('customer:administrasi.sortNewest')}</option>
+          <option value="nama:asc">{t('customer:administrasi.sortNameAsc')}</option>
+          <option value="blokNomorUnit:asc">{t('customer:administrasi.sortBlokAsc')}</option>
         </select>
-        <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
-        <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
+        <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
+        <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
       </div>
     </>
   );
@@ -254,17 +264,17 @@ const Administrasi = () => {
   };
 
   const columns = [
-    { header: 'Nama Lengkap', accessor: 'nama', render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
+    { header: t('customer:administrasi.cols.fullName'), accessor: 'nama', render: (val: string) => <span className="font-semibold text-[var(--lk-ink)]">{val}</span> },
     {
-      header: 'Blok',
+      header: t('customer:administrasi.cols.blok'),
       accessor: 'id',
       render: (_: any, row: CustomerData) => {
         const customerSales = penjualanData.filter((p: any) => p.noIdentitas === row.nikKtp && p.status !== 'BATAL');
-        if (customerSales.length === 0) return <span className="text-slate-400 text-xs italic">-</span>;
+        if (customerSales.length === 0) return <span className="text-xs italic text-[var(--lk-ink-subtle)]">-</span>;
         return (
           <div className="flex flex-col gap-1">
             {customerSales.map((sale: any) => (
-              <span key={`blok-${sale.id}`} className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded w-fit">
+              <span key={`blok-${sale.id}`} className="w-fit rounded bg-[var(--lk-surface-muted)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--lk-ink)]">
                 {sale.blok}
               </span>
             ))}
@@ -273,21 +283,50 @@ const Administrasi = () => {
       }
     },
     {
-      header: 'No',
+      header: t('customer:administrasi.cols.unit'),
       accessor: 'id',
       render: (_: any, row: CustomerData) => {
         const customerSales = penjualanData.filter((p: any) => p.noIdentitas === row.nikKtp && p.status !== 'BATAL');
-        if (customerSales.length === 0) return <span className="text-slate-400 text-xs italic">-</span>;
+        if (customerSales.length === 0) return <span className="text-xs italic text-[var(--lk-ink-subtle)]">-</span>;
         return (
           <div className="flex flex-col gap-1">
             {customerSales.map((sale: any) => (
-              <span key={`unit-${sale.id}`} className="text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded w-fit">
+              <span key={`unit-${sale.id}`} className="w-fit rounded bg-[var(--lk-surface-muted)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--lk-ink)]">
                 {sale.nomorUnit}
               </span>
             ))}
           </div>
         );
       }
+    },
+    {
+      header: t('customer:administrasi.cols.docStatus'),
+      accessor: 'fileKtp',
+      render: (_: any, row: CustomerData) => {
+        const hasAnyDoc = !!(row.fileKtp || row.fileKk || row.fileNpwp);
+        const allCoreDocs = !!(row.fileKtp && row.fileKk && row.fileNpwp);
+        const incompleteData = isCustomerDataIncomplete(row);
+
+        if (allCoreDocs && !incompleteData) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#B8DFCA] bg-[#E8F5EE] px-2.5 py-0.5 text-xs font-semibold text-[#1B6B4F]">
+              <CheckCircle2 size={12} /> {t('customer:administrasi.status.verified')}
+            </span>
+          );
+        }
+        if (hasAnyDoc) {
+          return (
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#F3D4A8] bg-[#FEF4E6] px-2.5 py-0.5 text-xs font-semibold text-[#9E5810]">
+              <AlertCircle size={12} /> {t('customer:administrasi.status.partial')}
+            </span>
+          );
+        }
+        return (
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#D7D2C7] bg-[#EFECE5] px-2.5 py-0.5 text-xs font-semibold text-[#4E5753]">
+            {t('customer:administrasi.status.unverified')}
+          </span>
+        );
+      },
     },
     {
       header: 'Aksi',
@@ -356,11 +395,11 @@ const Administrasi = () => {
 
   const saveSignature = async () => {
     if (sigCanvas.current?.isEmpty()) {
-      alert("Tanda tangan tidak boleh kosong!");
+      toast.error(t('customer:administrasi.validation.signatureRequired'));
       return;
     }
     if (!ttdData.nama.trim()) {
-      alert("Nama penandatangan wajib diisi!");
+      toast.error(t('customer:administrasi.validation.signerNameRequired'));
       return;
     }
 
@@ -378,18 +417,19 @@ const Administrasi = () => {
         tanggal: ttdData.tanggal,
       });
 
-      alert(`Tanda tangan ${ttdData.sebagai} berhasil disimpan dan SPR telah diupdate!`);
+      toast.success(t('customer:administrasi.messages.signatureSuccess', { role: ttdData.sebagai }));
       setIsTtdModalOpen(false);
       setSelectedSpr(null);
     } catch (error: any) {
-      alert(error.response?.data?.message || "Gagal menyimpan tanda tangan");
+      const { message } = handleApiError(error);
+      toast.error(message || t('customer:administrasi.messages.signatureError'));
     }
   };
 
   const handleShareWASpr = (row: any) => {
     const phone = (row.noTelepon || '').replace(/[^0-9]/g, '');
     if (!phone) {
-      alert('Nomor telepon customer tidak valid / kosong.');
+      toast.error(t('customer:administrasi.validation.invalidPhone'));
       return;
     }
     const waPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
@@ -438,7 +478,7 @@ const Administrasi = () => {
                   </td>
                   <td className="p-3 text-center">
                     <span className={`px-2.5 py-1 rounded-md text-[9px] font-bold uppercase tracking-wider ${sale.status === 'LUNAS' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}`}>
-                      {sale.status}
+                      {getEnumLabel('penjualanStatus', sale.status)}
                     </span>
                   </td>
                   <td className="p-3">
@@ -581,8 +621,8 @@ const Administrasi = () => {
         : true;
 
       if (selectedCustomer) {
-        const { nikKtp: _omitNik, ...rest } = formData;
-        const updateData: Partial<CreateCustomerDTO> = { ...rest };
+        const updateData: Partial<CreateCustomerDTO> = { ...formData };
+        delete updateData.nikKtp;
         if (nikChanged && nikDigits) {
           updateData.nikKtp = nikDigits;
         }
@@ -604,57 +644,72 @@ const Administrasi = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
 
   const handleDelete = async (item: CustomerData) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus data ${item.nama} ?`)) {
+    const ok = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: t('customer:administrasi.messages.deleteConfirm', { name: item.nama }),
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
+    if (ok) {
       try {
         await deleteMutation.mutateAsync(item.id);
+        toast.success(t('customer:administrasi.messages.deleteSuccess'));
       } catch (error: any) {
-        alert(error.response?.data?.message || "Gagal menghapus data");
+        const { message } = handleApiError(error);
+        toast.error(message ?? '');
       }
     }
   };
 
-  const handleGenerateAccount = async (customer: CustomerData) => {
-    const actionText = customer.hasAccount ? 'me-reset password' : 'membuat akun portal';
-    const defaultPass = customer.nikKtp;
+  const handleGenerateAccount = (customer: CustomerData) => {
+    setAccountModalCustomer(customer);
+    setAccountPassword('');
+  };
 
-    const input = window.prompt(`Masukkan password baru untuk ${actionText} ${customer.nama} (Min. 6 karakter).\nKosongkan jika ingin menggunakan NIK KTP sebagai password default:`);
-
-    if (input === null) return;
-    const password = input.trim() === '' ? defaultPass : input;
+  const handleSubmitGenerateAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accountModalCustomer) return;
+    const defaultPass = accountModalCustomer.nikKtp;
+    const password = accountPassword.trim() === '' ? defaultPass : accountPassword.trim();
 
     if (password.length < 6) {
-      alert("Password harus minimal 6 karakter!");
-      return;
-    }
-
-    if (!window.confirm(`Yakin ingin ${actionText} untuk ${customer.nama}?\n\nUsername: ${customer.noHp}\nPassword: ${password}`)) {
+      toast.error(t('customer:administrasi.validation.passwordMin'));
       return;
     }
 
     try {
-      const res = await generateAccountMutation.mutateAsync({ id: customer.id, password: password });
-      alert(res.message || `Berhasil! Kredensial portal untuk ${customer.nama} telah diatur.\nUsername: ${customer.noHp}\nPassword: ${password}`);
+      const res = await generateAccountMutation.mutateAsync({ id: accountModalCustomer.id, password });
+      toast.success(
+        res.message ||
+          t('customer:administrasi.messages.accountCreated', {
+            name: accountModalCustomer.nama,
+            phone: accountModalCustomer.noHp,
+          }),
+      );
+      setAccountModalCustomer(null);
+      setAccountPassword('');
     } catch (error: any) {
-      alert(error.response?.data?.message || "Gagal mengatur kredensial portal.");
+      const { message } = handleApiError(error);
+      toast.error(message ?? '');
     }
   };
   const processUpload = async (file: File, docType: CustomerDocType | 'lainnya') => {
     if (!currentCustomer) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya file gambar (JPG/JPEG/PNG) dan PDF yang diperbolehkan!");
+      toast.error(t('customer:administrasi.validation.invalidFileType'));
       return;
     }
 
     if (docType === 'lainnya') {
       if (!newDocName.trim()) {
-        alert("Isi nama dokumen terlebih dahulu sebelum mengunggah file tambahan!");
+        toast.error(t('customer:administrasi.validation.docNameRequired'));
         return;
       }
     }
@@ -668,9 +723,10 @@ const Administrasi = () => {
         namaDokumen: docType === 'lainnya' ? newDocName : undefined
       });
       if (docType === 'lainnya') setNewDocName("");
+      toast.success(t('customer:administrasi.messages.uploadSuccess'));
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     } finally {
       setUploadingDocType(null);
     }
@@ -1183,6 +1239,65 @@ const Administrasi = () => {
             </button>
           </div>
         </div>
+      </Modal>
+
+      <Modal
+        isOpen={!!accountModalCustomer}
+        onClose={() => {
+          setAccountModalCustomer(null);
+          setAccountPassword('');
+        }}
+        title={
+          accountModalCustomer?.hasAccount
+            ? t('customer:administrasi.accountModal.resetTitle')
+            : t('customer:administrasi.accountModal.createTitle')
+        }
+      >
+        {accountModalCustomer && (
+          <form onSubmit={handleSubmitGenerateAccount} className="space-y-4">
+            <div
+              className="rounded-[12px] border p-4 text-sm"
+              style={{ backgroundColor: 'var(--lk-surface-muted)', borderColor: 'var(--lk-border)' }}
+            >
+              <p className="font-bold text-[var(--lk-ink)]">{accountModalCustomer.nama}</p>
+              <p className="mt-1 font-mono text-xs text-[var(--lk-ink-muted)]">
+                {t('customer:administrasi.accountModal.usernameLabel')}: {accountModalCustomer.noHp}
+              </p>
+            </div>
+            <Input
+              label={t('customer:administrasi.accountModal.passwordLabel')}
+              type="text"
+              value={accountPassword}
+              onChange={(e) => setAccountPassword(e.target.value)}
+              placeholder={t('customer:administrasi.accountModal.passwordPlaceholder')}
+            />
+            <div
+              className="flex justify-end gap-3 border-t pt-4"
+              style={{ borderColor: 'var(--lk-border)' }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountModalCustomer(null);
+                  setAccountPassword('');
+                }}
+                className="cursor-pointer rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2 text-sm font-semibold text-[var(--lk-ink-muted)] hover:bg-[var(--lk-surface-muted)]"
+                style={{ borderColor: 'var(--lk-border)' }}
+              >
+                {t('common:actions.cancel')}
+              </button>
+              <button
+                type="submit"
+                disabled={generateAccountMutation.isPending}
+                className="cursor-pointer rounded-[10px] bg-[var(--lk-primary)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--lk-primary-hover)] disabled:opacity-50"
+              >
+                {generateAccountMutation.isPending
+                  ? t('customer:administrasi.accountModal.savingBtn')
+                  : t('customer:administrasi.accountModal.submitBtn')}
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
 
     </div >

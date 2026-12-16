@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
@@ -6,6 +7,8 @@ import CurrencyInput from "../../components/shared/CurrencyInput";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
 import { Edit2, Trash2, UploadCloud, Eye } from "lucide-react";
+import { useToast } from "../../context/ToastContext";
+import { useConfirm } from "../../context/ConfirmContext";
 import {
   useGetPerusahaanAgents,
   useCreatePerusahaanAgent,
@@ -17,6 +20,9 @@ import type { PerusahaanAgentData } from "../../services/perusahaanAgent.service
 import { handleApiError } from "../../utils/errorHandler";
 
 const KelolaPerusahaanAgentTab = () => {
+  const { t } = useTranslation(["marketing", "common"]);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { data: perusahaanData = [], isLoading } = useGetPerusahaanAgents();
   const createMutation = useCreatePerusahaanAgent();
   const updateMutation = useUpdatePerusahaanAgent();
@@ -193,7 +199,7 @@ const KelolaPerusahaanAgentTab = () => {
         await createMutation.mutateAsync(payload);
       }
       closeModal();
-    } catch (error: any) {
+    } catch (error: unknown) {
       const { message, errors: backendErrors } = handleApiError(error);
       if (backendErrors && Array.isArray(backendErrors)) {
         const fieldErrors: Record<string, string> = {};
@@ -202,18 +208,25 @@ const KelolaPerusahaanAgentTab = () => {
         });
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
 
   const handleDelete = async (item: PerusahaanAgentData) => {
-    if (window.confirm(`Yakin ingin menghapus perusahaan ${item.nama}?`)) {
+    const ok = await confirm({
+      title: t("common:confirm.deleteTitle"),
+      message: t("marketing:perusahaanAgent.messages.deleteConfirm", { name: item.nama }),
+      variant: "danger",
+      confirmLabel: t("common:actions.delete"),
+    });
+    if (ok) {
       try {
         await deleteMutation.mutateAsync(item.id);
+        toast.success(t("marketing:perusahaanAgent.messages.deleteSuccess"));
       } catch (error) {
         const { message } = handleApiError(error);
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
@@ -223,17 +236,17 @@ const KelolaPerusahaanAgentTab = () => {
     if (!file) return;
 
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya format gambar dan PDF yang diperbolehkan!");
+      toast.error(t("marketing:agents.validation.invalidFileType"));
       e.target.value = '';
       return;
     }
 
     try {
       await uploadAkteMutation.mutateAsync({ id, file });
-      alert("Akte berhasil diunggah!");
+      toast.success(t("marketing:perusahaanAgent.messages.akteUploaded"));
     } catch (error) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     } finally {
       e.target.value = '';
     }

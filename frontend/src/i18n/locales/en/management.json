@@ -115,9 +115,223 @@
       "editUnit": "Edit Plot"
     }
   },
+  "transaksi": {
+    "title": "Transactions",
+    "activeFilter": "Active Filter: Customer",
+    "clearFilter": "Clear Filter",
+    "tabs": {
+      "penjualan": "Sales",
+      "tagihan": "Billing",
+      "laporan": "Income"
+    }
+  },
   "penjualan": {
     "title": "Sales Management",
-    "subtitle": "Manage sales transactions and related documents"
+    "subtitle": "Manage sales transactions and related documents",
+    "summary": {
+      "title": "Sales Summary",
+      "subtitle": "Overall transaction statistics",
+      "total": "Total Transactions",
+      "bookedProcess": "Booked / In Progress",
+      "lunas": "Paid / Completed",
+      "batal": "Canceled"
+    },
+    "filter": {
+      "title": "Filter & Sort",
+      "statusLabel": "Transaction Status",
+      "allStatus": "All Statuses",
+      "sortLabel": "Sort By",
+      "sortNewest": "Newest (Default)",
+      "sortPriceAsc": "Price: Low to High",
+      "sortPriceDesc": "Price: High to Low",
+      "sortNameAsc": "Customer Name: A - Z"
+    },
+    "confirmBookingPaidTitle": "Mark Booking Fee as Paid",
+    "confirmBookingPaidMsg": "Mark booking fee as PAID? This will update the booking fee invoice and enable the agent disbursement flow (if other requirements are met).",
+    "validation": {
+      "signatureRequired": "Signature cannot be empty!",
+      "signerNameRequired": "Signer name is required!",
+      "formInvalid": "Failed to save: Please check the fields marked in red (e.g., Name and Agent are required).",
+      "backendErrors": "Failed to save: Some fields are invalid. Please check the red error messages on the form.",
+      "cancelReasonMin": "Cancellation reason must be at least 5 characters.",
+      "invalidPhone": "Customer phone number is invalid or empty."
+    },
+    "messages": {
+      "bankSaved": "KPR Bank data saved successfully!",
+      "signatureSprUpdated": "{{role}} signature saved and SPR updated!",
+      "signatureSaved": "Signature saved successfully!",
+      "signatureError": "Failed to save signature",
+      "schemeSaved": "Payment scheme saved and SPR document is ready to print!",
+      "saveError": "An error occurred while saving data",
+      "cancelSubmitted": "Cancellation request sent to Admin.",
+      "bookingProofUploaded": "Booking fee receipt uploaded and awaiting finance/admin confirmation.",
+      "dpProofUploaded": "Down payment receipt uploaded!",
+      "bookingPaidSuccess": "Booking fee marked as paid.",
+      "pdfError": "An error occurred while generating the PDF."
+    }
+  },
+  "gantiKavling": {
+    "selectTableTitle": "Select Transaction for Plot Change",
+    "historyTableTitle": "Plot Change Requests",
+    "modalTitle": "Plot Change Request Form",
+    "requestBtn": "Request Change",
+    "blockPrefix": "Block {{code}}",
+    "byUser": "By: {{name}}",
+    "approveTitle": "Approve Change",
+    "rejectTitle": "Reject Request",
+    "confirmApproveTitle": "Approve Plot Change",
+    "confirmApproveMsg": "Are you sure you want to approve this plot change?",
+    "confirmRejectTitle": "Reject Plot Change",
+    "confirmRejectMsg": "Are you sure you want to reject this plot change?",
+    "cols": {
+      "customer": "Customer",
+      "blokUnit": "Block - Unit",
+      "date": "Date",
+      "fromKavling": "From Plot",
+      "toKavling": "To Plot",
+      "requestDate": "Request Date",
+      "reason": "Reason",
+      "requestedBy": "Requested By",
+      "status": "Status"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "form": {
+      "currentSection": "Current Transaction Details",
+      "oldKavling": "Previous Plot",
+      "oldPrice": "Previous Price",
+      "newSection": "Select New Plot Unit",
+      "selectBlok": "Select Block",
+      "blokPlaceholder": "-- Select Block --",
+      "selectUnit": "Select Unit Number",
+      "unitPlaceholder": "-- Select Unit Number --",
+      "perumahan": "Cluster",
+      "type": "Plot Type",
+      "landArea": "Land Area",
+      "buildingArea": "Building Area",
+      "basePrice": "Base Price",
+      "bankAccount": "Company Bank Account",
+      "bankUnset": "Not Set",
+      "reasonLabel": "Reason for Plot Change",
+      "reasonPlaceholder": "e.g. Customer wants to upgrade to a larger unit type...",
+      "submitBtn": "Submit Plot Change",
+      "submittingBtn": "Processing..."
+    },
+    "validation": {
+      "unitRequired": "Please select a unit first",
+      "reasonRequired": "Reason is required (min. 5 characters)"
+    },
+    "messages": {
+      "submitSuccess": "Plot change request sent to Admin!",
+      "approvedSuccess": "Request approved successfully.",
+      "rejectedSuccess": "Request rejected."
+    }
+  },
+  "batal": {
+    "tabs": {
+      "refund": "Refund Processing",
+      "approval": "Cancellation Approval Queue"
+    },
+    "approvalTableTitle": "Transaction Cancellation Requests",
+    "refundTableTitle": "Canceled Transactions",
+    "addBtn": "Add Canceled Sale",
+    "editTitle": "Edit canceled sale data",
+    "bookingPaid": "Paid",
+    "bookingUnpaid": "Unpaid / Forfeited",
+    "byUser": "By: {{name}}",
+    "approveTitle": "Approve Cancellation",
+    "rejectTitle": "Reject Request",
+    "confirmApproveTitle": "Approve Cancellation",
+    "confirmApproveMsg": "Are you sure you want to approve this cancellation request?",
+    "confirmRejectTitle": "Reject Cancellation",
+    "confirmRejectMsg": "Are you sure you want to reject this cancellation request?",
+    "cols": {
+      "requestDate": "Request Date",
+      "customer": "Customer",
+      "kavling": "Plot",
+      "reason": "Reason",
+      "requestedBy": "Requested By",
+      "status": "Status",
+      "adminActions": "Actions (Admin)",
+      "cancelDate": "Cancel Date",
+      "customerName": "Customer Name",
+      "totalPaid": "Total Paid",
+      "agent": "Agent",
+      "bookingFee": "Booking Fee"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "expanded": {
+      "reasonTitle": "Cancellation Reason",
+      "noReason": "No reason provided.",
+      "closingFeeLabel": "Agent closing fee:",
+      "refundableTitle": "Paid Funds (Refundable)",
+      "colItem": "Billing Item",
+      "colPayDate": "Payment Date",
+      "colNominal": "Amount (Rp)",
+      "colStatus": "Refund Status",
+      "refunded": "Refunded",
+      "notRefunded": "Not Refunded",
+      "viewProof": "View Receipt",
+      "processRefund": "Process Refund",
+      "emptyPaid": "No payments recorded from this customer (Rp 0)."
+    },
+    "createModal": {
+      "title": "Add Canceled Sale (Historical)",
+      "notice": "This feature reconstructs missing historical canceled sales. Plot status is unchanged — safe even if the unit has been sold to another customer.",
+      "searchCustomer": "Search Customer",
+      "customerSearchPlaceholder": "e.g. Budi Hartono",
+      "selectCustomer": "-- Select Customer --",
+      "blok": "Block",
+      "blokPlaceholder": "e.g. A",
+      "unit": "Unit Number",
+      "unitPlaceholder": "e.g. 01",
+      "agent": "Sales Agent",
+      "selectAgent": "-- Select Agent --",
+      "reason": "Cancellation Reason (optional)",
+      "reasonPlaceholder": "e.g. Customer canceled / historical record",
+      "bookingPaidLabel": "Customer has paid booking fee",
+      "bookingPaidDesc": "Must be checked so the agent closing fee can be disbursed (marketing commission is not disbursed).",
+      "savingBtn": "Saving...",
+      "submitBtn": "Create Canceled Sale",
+      "confirmTitle": "Confirm Canceled Sale",
+      "confirmMsg": "Create canceled sale for Block {{blok}}-{{unit}}? Plot status will not be changed; this record is only for agent closing fee disbursement."
+    },
+    "editModal": {
+      "title": "Edit Canceled Sale Data",
+      "bookingPaidDesc": "If checked, marketing can submit agent closing fee disbursement for this canceled sale (marketing commission is not disbursed).",
+      "saveBtn": "Save Changes"
+    },
+    "refundModal": {
+      "title": "Process Refund",
+      "itemLabel": "Refund Item",
+      "description": "If {{item}} funds are refunded to the customer, please upload the refund transfer receipt below. If forfeited (not refunded), no action is needed.",
+      "fileLabel": "Upload Refund Transfer Receipt (Image/PDF)",
+      "fileReady": "File ready to upload: {{name}}",
+      "submittingBtn": "Processing...",
+      "submitBtn": "Confirm Refund",
+      "previewTitle": "Refund Transfer Receipt"
+    },
+    "validation": {
+      "customerRequired": "Customer is required.",
+      "blokUnitRequired": "Block and unit number are required.",
+      "agentRequired": "Agent is required.",
+      "invalidFileType": "Only image and PDF files are allowed!",
+      "refundFileRequired": "Please select a refund receipt file first!"
+    },
+    "messages": {
+      "createSuccess": "Canceled sale created. Agent can submit closing fee under Marketing → Agent.",
+      "editSuccess": "Canceled sale data updated.",
+      "approvedSuccess": "Request approved successfully.",
+      "rejectedSuccess": "Request rejected.",
+      "refundUploadSuccess": "Refund receipt uploaded successfully!"
+    }
   },
   "auditLog": {
     "title": "System Audit Log",

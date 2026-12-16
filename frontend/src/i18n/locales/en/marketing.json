@@ -6,10 +6,80 @@
   },
   "agentPerusahaan": {
     "title": "Corporate Agents",
-    "subtitle": "Manage partner agencies and corporate fee structures"
+    "subtitle": "Manage partner agencies and corporate fee structures",
+    "tabs": {
+      "perusahaan": "Manage Agencies",
+      "agent": "Manage Agents"
+    }
+  },
+  "agents": {
+    "syncCommissionBtn": "Sync Agent Commissions",
+    "syncingBtn": "Syncing...",
+    "syncCommissionTitle": "Sync commission records for agent sales that are not yet recorded",
+    "syncConfirmTitle": "Sync Agent Commissions",
+    "syncConfirmMsg": "This will sync commission records for unrecorded agent sales (including canceled sales with paid booking fees) and populate closing fees from agent/agency defaults. Safe to re-run.",
+    "syncNote": "Commission sync only links the record — it does not fill in fee amounts.",
+    "filterCompleteness": "Filter agent data completeness",
+    "filterAll": "All Agents",
+    "filterIncomplete": "Incomplete Data",
+    "filterPlaceholderNik": "MKT / Imported NIK",
+    "sortLabel": "Sort data",
+    "sortNewest": "Newest Agents",
+    "sortNameAsc": "Agent Name (A-Z)",
+    "confirmApproveTitle": "Approve Agent Registration",
+    "confirmApproveMsg": "Approve registration for {{name}}? Status will become Active.",
+    "validation": {
+      "statementRequired": "Failed: Agent {{name}} has not uploaded a stamped declaration letter.",
+      "emailRequiredForAccount": "Agent email is empty. Please edit and fill in the email first.",
+      "passwordMin": "Password must be at least 6 characters!",
+      "notEligiblePencairan": "Not eligible for disbursement yet.",
+      "invalidFileType": "Only image and PDF formats are allowed!"
+    },
+    "messages": {
+      "approveSuccess": "Agent {{name}} approved successfully!",
+      "deleteConfirm": "Are you sure you want to delete agent {{name}}?",
+      "deleteSuccess": "Agent deleted successfully",
+      "accountCreated": "Credentials for {{name}} saved. Sign in using email: {{email}}",
+      "pencairanSubmitted": "Disbursement request sent to finance.",
+      "docUploaded": "Document uploaded successfully!"
+    },
+    "accountModal": {
+      "createTitle": "Create Agent Portal Account",
+      "resetTitle": "Reset Agent Portal Password",
+      "passwordLabel": "New Password",
+      "passwordPlaceholder": "Minimum 6 characters",
+      "savingBtn": "Saving...",
+      "submitBtn": "Save Password"
+    }
+  },
+  "perusahaanAgent": {
+    "messages": {
+      "deleteConfirm": "Are you sure you want to delete agency {{name}}?",
+      "deleteSuccess": "Agency deleted successfully",
+      "akteUploaded": "Deed uploaded successfully!"
+    }
+  },
+  "pencairan": {
+    "waitingCommission": "Awaiting commission calculation",
+    "noCommissionSubmission": "No commission submission yet"
   },
   "feeAgent": {
     "title": "Agent Fees",
-    "subtitle": "Track commission calculations and disbursement status"
+    "subtitle": "Track commission calculations and disbursement status",
+    "summaryTitle": "Agent Disbursement Summary",
+    "summarySubtitle": "Submission and payment status of agent fees",
+    "totalSubmissions": "Total Submissions",
+    "waitingPayment": "Awaiting Payment",
+    "paid": "Paid",
+    "summaryFooter": "Pending: {{waiting}} · Paid: {{paid}}",
+    "filterStatus": "Status",
+    "statusAll": "All",
+    "statusWaiting": "Awaiting Payment",
+    "statusPaid": "Paid",
+    "searchLabel": "Search agent / customer / plot",
+    "searchPlaceholder": "Press Enter to search...",
+    "tableTitle": "Agent Disbursement History",
+    "footnote": "One sale can have multiple submissions (e.g. 50% PPJB then 50% AJB for cash, or full commission for KPR). Closing and commission can be submitted together when requirements are met.",
+    "previewTitle": "Payment Receipt"
   }
 }

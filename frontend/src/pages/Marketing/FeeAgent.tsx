@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizePencairanAll } from '../../utils/pageSummaries';
 import DataTable from '../../components/shared/DataTable';
-import Modal from '../../components/shared/Modal';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import PageLoader from '../PageLoader';
 import AgentPencairanHistoryTable from '../../components/marketing/AgentPencairanHistoryTable';
-import { formatRupiah } from '../../utils/formatters';
+import { formatCurrencyIdr } from '../../utils/i18nFormatters';
 import { Filter, ChevronDown, ChevronUp, Users, Clock, CheckCircle2, Banknote } from 'lucide-react';
 import { useGetAllAgentPencairan } from '../../hooks/queries/useAgentPencairan';
 import type { AgentPencairanData } from '../../services/agentPencairan.service';
@@ -24,6 +25,7 @@ interface GroupedAgentPencairan {
 }
 
 const FeeAgent = () => {
+  const { t } = useTranslation(['marketing', 'common']);
   const [searchParams, setSearchParams] = useSearchParams();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isFilterExpanded, setIsFilterExpanded] = useState(true);
@@ -137,7 +139,7 @@ const FeeAgent = () => {
       accessor: 'totalTerbayar',
       render: (_: number, row: GroupedAgentPencairan) => (
         <div>
-          <p className="font-semibold text-green-700 tabular-nums">{formatRupiah(row.totalTerbayar)}</p>
+          <p className="font-semibold text-[#1B6B4F] tabular-nums">{formatCurrencyIdr(row.totalTerbayar)}</p>
           <p className="text-[10px] text-slate-500">{row.jumlahTerbayar} pengajuan</p>
         </div>
       ),
@@ -147,7 +149,7 @@ const FeeAgent = () => {
       accessor: 'totalMenunggu',
       render: (_: number, row: GroupedAgentPencairan) => (
         <div>
-          <p className="font-semibold text-amber-700 tabular-nums">{formatRupiah(row.totalMenunggu)}</p>
+          <p className="font-semibold text-[#9E5810] tabular-nums">{formatCurrencyIdr(row.totalMenunggu)}</p>
           <p className="text-[10px] text-slate-500">{row.jumlahMenunggu} pengajuan</p>
         </div>
       ),
@@ -187,7 +189,7 @@ const FeeAgent = () => {
                 <p className="text-[11px] text-slate-500">
                   {summary.jumlahPengajuan} pengajuan · terbayar{' '}
                   <span className="font-semibold text-green-700 tabular-nums">
-                    {formatRupiah(summary.totalNominalTerbayar)}
+                    {formatCurrencyIdr(summary.totalNominalTerbayar)}
                   </span>
                 </p>
               </div>
@@ -208,65 +210,75 @@ const FeeAgent = () => {
   return (
     <div className="space-y-4 animate-in fade-in duration-500">
       <PageSummaryCard
-        title="Ringkasan Pencairan Agent"
-        subtitle="Status pengajuan dan pembayaran fee agent"
+        title={t('marketing:feeAgent.summaryTitle')}
+        subtitle={t('marketing:feeAgent.summarySubtitle')}
         headerIcon={Banknote}
         items={[
           {
             value: pencairanSummary.jumlahPengajuan,
-            label: 'Total Pengajuan',
+            label: t('marketing:feeAgent.totalSubmissions'),
             icon: Users,
           },
           {
             value: pencairanSummary.jumlahMenunggu,
-            label: 'Menunggu Bayar',
+            label: t('marketing:feeAgent.waitingPayment'),
             icon: Clock,
-            iconBgClassName: 'bg-amber-50',
-            iconClassName: 'text-amber-600',
-            valueClassName: 'text-amber-700',
-            borderHoverClassName: 'hover:border-amber-300',
+            iconBgClassName: 'bg-[#FEF4E6]',
+            iconClassName: 'text-[#9E5810]',
+            valueClassName: 'text-[#9E5810]',
+            borderHoverClassName: 'hover:border-[#F3D4A8]',
           },
           {
             value: pencairanSummary.jumlahTerbayar,
-            label: 'Sudah Dibayar',
+            label: t('marketing:feeAgent.paid'),
             icon: CheckCircle2,
-            iconBgClassName: 'bg-emerald-50',
-            iconClassName: 'text-emerald-600',
-            valueClassName: 'text-emerald-700',
-            borderHoverClassName: 'hover:border-emerald-300',
+            iconBgClassName: 'bg-[#E8F5EE]',
+            iconClassName: 'text-[#1B6B4F]',
+            valueClassName: 'text-[#1B6B4F]',
+            borderHoverClassName: 'hover:border-[#B8DFCA]',
           },
         ]}
-        footer={`Menunggu: ${pencairanSummary.totalNominalMenungguFormatted} · Terbayar: ${pencairanSummary.totalNominalTerbayarFormatted}`}
+        footer={t('marketing:feeAgent.summaryFooter', {
+          waiting: pencairanSummary.totalNominalMenungguFormatted,
+          paid: pencairanSummary.totalNominalTerbayarFormatted,
+        })}
       />
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div
+        className="overflow-hidden rounded-[14px] border bg-[var(--lk-surface)]"
+        style={{ borderColor: 'var(--lk-border)' }}
+      >
         <button
           type="button"
           onClick={() => setIsFilterExpanded(!isFilterExpanded)}
-          className="w-full flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-100"
+          className="flex w-full cursor-pointer items-center justify-between border-b px-5 py-3"
+          style={{ backgroundColor: 'var(--lk-surface-muted)', borderColor: 'var(--lk-border)' }}
         >
-          <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
-            <Filter size={16} /> Filter
+          <span className="flex items-center gap-2 text-sm font-semibold text-[var(--lk-ink)]">
+            <Filter size={16} /> {t('common:actions.filter')}
           </span>
           {isFilterExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
         {isFilterExpanded && (
-          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2">
             <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase">Status</label>
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                {t('marketing:feeAgent.filterStatus')}
+              </label>
               <select
                 value={statusFilter}
                 onChange={(e) => handleStatusFilterChange(e.target.value)}
-                className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                className="mt-1 w-full rounded-[10px] border bg-[var(--lk-surface)] px-3 py-2 text-sm text-[var(--lk-ink)]"
+                style={{ borderColor: 'var(--lk-border)' }}
               >
-                <option value="ALL">Semua</option>
-                <option value="MENUNGGU_PEMBAYARAN">Menunggu Pembayaran</option>
-                <option value="SUDAH_DIBAYAR">Sudah Dibayar</option>
+                <option value="ALL">{t('marketing:feeAgent.statusAll')}</option>
+                <option value="MENUNGGU_PEMBAYARAN">{t('marketing:feeAgent.statusWaiting')}</option>
+                <option value="SUDAH_DIBAYAR">{t('marketing:feeAgent.statusPaid')}</option>
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase">
-                Cari agent / customer / kavling
+              <label className="text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                {t('marketing:feeAgent.searchLabel')}
               </label>
               <input
                 type="text"
@@ -274,8 +286,9 @@ const FeeAgent = () => {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSearchChange((e.target as HTMLInputElement).value);
                 }}
-                placeholder="Tekan Enter untuk cari..."
-                className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
+                placeholder={t('marketing:feeAgent.searchPlaceholder')}
+                className="mt-1 w-full rounded-[10px] border bg-[var(--lk-surface)] px-3 py-2 text-sm text-[var(--lk-ink)]"
+                style={{ borderColor: 'var(--lk-border)' }}
               />
             </div>
           </div>
@@ -283,28 +296,22 @@ const FeeAgent = () => {
       </div>
 
       <DataTable
-        title="Riwayat Pencairan Agent"
+        title={t('marketing:feeAgent.tableTitle')}
         columns={columns}
         data={groupedData}
         expandedRowRender={expandedRowRender}
       />
 
-      <p className="text-xs text-slate-500 px-1">
-        Satu penjualan bisa punya beberapa pengajuan (mis. 50% PPJB lalu 50% AJB untuk cash,
-        atau komisi penuh untuk KPR). Closing dan komisi bisa diajukan sekaligus jika syarat lengkap.
+      <p className="px-1 text-xs text-[var(--lk-ink-muted)]">
+        {t('marketing:feeAgent.footnote')}
       </p>
 
-      <Modal isOpen={!!previewUrl} onClose={() => setPreviewUrl(null)} title="Bukti Pembayaran">
-        {previewUrl && (
-          <div className="flex justify-center">
-            {previewUrl.toLowerCase().includes('.pdf') ? (
-              <iframe src={previewUrl} className="w-full h-[60vh] rounded-lg" title="Bukti PDF" />
-            ) : (
-              <img src={previewUrl} alt="Bukti" className="max-h-[70vh] rounded-lg" />
-            )}
-          </div>
-        )}
-      </Modal>
+      <FilePreviewModal
+        isOpen={!!previewUrl}
+        onClose={() => setPreviewUrl(null)}
+        url={previewUrl}
+        title={t('marketing:feeAgent.previewTitle')}
+      />
     </div>
   );
 };

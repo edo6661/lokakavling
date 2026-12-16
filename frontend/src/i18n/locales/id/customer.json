@@ -1,8 +1,112 @@
 {
   "title": "Customer & Administrasi",
+  "tabs": {
+    "administrasi": "Administrasi Customer",
+    "progressPenjualan": "Progress Penjualan",
+    "noPermission": "Maaf, role Anda tidak memiliki izin untuk melihat modul Administrasi atau Progress Penjualan."
+  },
   "administrasi": {
     "title": "Administrasi & Progress Penjualan",
-    "subtitle": "Kelola kelengkapan berkas customer, akad, dan progres penjualan"
+    "subtitle": "Kelola kelengkapan berkas customer, akad, dan progres penjualan",
+    "filterLabel": "Filter kelengkapan data",
+    "filterAll": "Semua Customer",
+    "filterIncomplete": "Data Belum Lengkap",
+    "filterPlaceholderNik": "NIK Dummy / Import",
+    "filterMissingDocs": "Dokumen Belum Lengkap",
+    "sortLabel": "Urutkan data",
+    "sortNewest": "Customer Terbaru",
+    "sortNameAsc": "Nama Customer (A-Z)",
+    "sortBlokAsc": "Blok & No Unit (A-Z)",
+    "cols": {
+      "fullName": "Nama Lengkap",
+      "blok": "Blok",
+      "unit": "No",
+      "docStatus": "Status Berkas"
+    },
+    "status": {
+      "verified": "Terverifikasi",
+      "partial": "Menunggu Kelengkapan",
+      "unverified": "Belum Diunggah"
+    },
+    "validation": {
+      "signatureRequired": "Tanda tangan tidak boleh kosong!",
+      "signerNameRequired": "Nama penandatangan wajib diisi!",
+      "invalidPhone": "Nomor telepon customer tidak valid / kosong.",
+      "passwordMin": "Password harus minimal 6 karakter!",
+      "invalidFileType": "Hanya file gambar (JPG/JPEG/PNG) dan PDF yang diperbolehkan!",
+      "docNameRequired": "Isi nama dokumen terlebih dahulu sebelum mengunggah file tambahan!"
+    },
+    "messages": {
+      "signatureSuccess": "Tanda tangan {{role}} berhasil disimpan dan SPR telah diperbarui!",
+      "signatureError": "Gagal menyimpan tanda tangan",
+      "deleteConfirm": "Apakah Anda yakin ingin menghapus data {{name}}?",
+      "deleteSuccess": "Data customer berhasil dihapus",
+      "accountCreated": "Kredensial portal untuk {{name}} ({{phone}}) berhasil diatur.",
+      "uploadSuccess": "Dokumen berhasil diunggah",
+      "bankLinkCopied": "Tautan akses Bank berhasil disalin! Silakan tempel (Ctrl+V) di WhatsApp."
+    },
+    "accountModal": {
+      "createTitle": "Buat Akun Portal Customer",
+      "resetTitle": "Reset Password Portal Customer",
+      "usernameLabel": "Username (No. HP)",
+      "passwordLabel": "Password Baru (Opsional)",
+      "passwordPlaceholder": "Kosongkan untuk memakai NIK KTP sebagai default",
+      "savingBtn": "Menyimpan...",
+      "submitBtn": "Simpan Kredensial"
+    }
+  },
+  "progress": {
+    "cols": {
+      "customer": "Customer",
+      "blok": "Blok",
+      "unit": "No",
+      "payment": "Pembayaran",
+      "nilaiAjb": "Nilai AJB"
+    },
+    "validation": {
+      "invalidFileType": "Hanya format gambar dan PDF yang diperbolehkan!",
+      "docNameRequired": "Isi nama dokumen terlebih dahulu sebelum mengunggah file tambahan!",
+      "kodeBillingPdfOnly": "Kode Billing PPh hanya dapat diunggah dalam format PDF.",
+      "kodeBillingSingle": "Unggah satu file PDF Kode Billing PPh per kali upload.",
+      "suketInvalidType": "Suket PPh hanya dapat berupa gambar atau PDF.",
+      "suketSingle": "Unggah satu file Suket PPh per kavling per kali upload.",
+      "fakturInvalidType": "Faktur Pajak PPN hanya dapat berupa gambar atau PDF.",
+      "fakturSingle": "Unggah satu file Faktur Pajak PPN per kavling per kali upload."
+    },
+    "messages": {
+      "notarisSaved": "Data Notaris berhasil disimpan!",
+      "kavlingDocUploaded": "Dokumen kavling berhasil diunggah!",
+      "kavlingDocDeleted": "Dokumen kavling berhasil dihapus!",
+      "deleteConfirmItem": "Apakah Anda yakin ingin menghapus {{item}}?",
+      "deleteSuccessItem": "{{item}} berhasil dihapus!",
+      "deleteGroupConfirm": "Apakah Anda yakin ingin menghapus seluruh grup dokumen ini?",
+      "deleteGroupSuccess": "Grup dokumen berhasil dihapus!",
+      "deleteFileConfirm": "Apakah Anda yakin ingin menghapus file ini?",
+      "deleteFileSuccess": "File berhasil dihapus!",
+      "docUploaded": "Dokumen berhasil diunggah!",
+      "supportDocUploaded": "Dokumen pendukung berhasil diunggah!",
+      "bastSaved": "Checklist BAST berhasil disimpan!"
+    }
+  },
+  "detail": {
+    "notFoundTitle": "Data Tidak Ditemukan",
+    "notFoundDesc": "Data customer mungkin telah dihapus atau ID tidak valid.",
+    "noDocsToDownload": "Tidak ada dokumen yang bisa diunduh.",
+    "nikLabel": "NIK: {{nik}}",
+    "downloadAllBtn": "Download Semua Berkas",
+    "personalInfo": "Informasi Pribadi",
+    "phone": "No Telepon",
+    "email": "Email",
+    "job": "Pekerjaan",
+    "company": "Perusahaan",
+    "addressKtp": "Alamat Sesuai KTP",
+    "kprDocsTitle": "Berkas Administrasi KPR",
+    "docKtp": "KTP",
+    "docKk": "Kartu Keluarga",
+    "docNpwp": "NPWP",
+    "notUploaded": "Belum Diunggah",
+    "downloadFile": "Unduh File",
+    "previewTitle": "Pratinjau Dokumen"
   },
   "tagihan": {
     "title": "Tagihan Customer",

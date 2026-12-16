@@ -1,26 +1,30 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useMemo } from 'react';
-import DataTable from "../../components/shared/DataTable";
-import Modal from "../../components/shared/Modal";
-import FileInput from "../../components/shared/FileInput";
-import FilePreviewModal from "../../components/shared/FilePreviewModal";
-import PageLoader from "../PageLoader";
-import { formatRupiah, formatDate } from "../../utils/formatters";
+import { useTranslation } from 'react-i18next';
+import DataTable from '../../components/shared/DataTable';
+import Modal from '../../components/shared/Modal';
+import FileInput from '../../components/shared/FileInput';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
+import PageLoader from '../PageLoader';
+import { formatCurrencyIdr, formatDateLocale } from '../../utils/i18nFormatters';
 import {
   FileUp, Eye, CheckCircle2, AlertCircle, Ban,
   Check, X, Clock,
   XCircle, Pencil, Plus
 } from 'lucide-react';
-import { useGetPengajuanBatal, useApproveBatal, useGetPenjualan, useUpdateBatalPenjualan, useCreateManualBatalPenjualan } from "../../hooks/queries/usePenjualan";
-import { useUploadRefundTagihan } from "../../hooks/queries/useTagihan";
-import { useGetAgents } from "../../hooks/queries/useAgent";
-import { useGetFeeAgents } from "../../hooks/queries/useFeeAgent";
-import { useGetPerusahaanAgents } from "../../hooks/queries/usePerusahaanAgent";
-import { useGetCustomersPaginated } from "../../hooks/queries/useCustomer";
-import { storage } from "../../utils/storage";
+import { useGetPengajuanBatal, useApproveBatal, useGetPenjualan, useUpdateBatalPenjualan, useCreateManualBatalPenjualan } from '../../hooks/queries/usePenjualan';
+import { useUploadRefundTagihan } from '../../hooks/queries/useTagihan';
+import { useGetAgents } from '../../hooks/queries/useAgent';
+import { useGetFeeAgents } from '../../hooks/queries/useFeeAgent';
+import { useGetPerusahaanAgents } from '../../hooks/queries/usePerusahaanAgent';
+import { useGetCustomersPaginated } from '../../hooks/queries/useCustomer';
+import { storage } from '../../utils/storage';
 import { handleApiError } from '../../utils/errorHandler';
 import { getBatalClosingPencairanStatus, isBookingFeePaid } from '../../utils/agentPencairan';
 import { resolveAgentForPencairan } from '../../utils/agentCommercialProfile';
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
+import { useEnumLabel } from '../../utils/enumLabels';
 import type { AgentData } from '../../types/models/agent';
 import type { FeeAgentData } from '../../services/feeAgent.service';
 
@@ -31,6 +35,10 @@ const inferBookingFeePaid = (row: any) =>
     bookingFeeLunasBatal: row.bookingFeeLunasBatal,
   });
 const BatalTransaksi = () => {
+  const { t } = useTranslation(['management', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
+  const getEnumLabel = useEnumLabel();
   const [activeTab, setActiveTab] = useState<'pengajuan' | 'refund'>('refund');
   const { data: pengajuanList = [], isLoading: loadingPengajuan } = useGetPengajuanBatal('PENDING');
   const approveMutation = useApproveBatal();
@@ -116,22 +124,25 @@ const BatalTransaksi = () => {
   const handleCreateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!createForm.customerId) {
-      alert('Customer wajib dipilih.');
+      toast.error(t('management:batal.validation.customerRequired'));
       return;
     }
     if (!createForm.blok.trim() || !createForm.nomorUnit.trim()) {
-      alert('Blok dan nomor unit wajib diisi.');
+      toast.error(t('management:batal.validation.blokUnitRequired'));
       return;
     }
     if (!createForm.agent.trim()) {
-      alert('Agent wajib dipilih.');
+      toast.error(t('management:batal.validation.agentRequired'));
       return;
     }
-    const confirmed = window.confirm(
-      `Buat penjualan batal untuk Blok ${createForm.blok.trim()}-${createForm.nomorUnit.trim()}?\n\n` +
-      'Status kavling TIDAK akan diubah (aman jika unit sudah terjual orang lain).\n' +
-      'Data ini hanya untuk pencairan closing fee agent.',
-    );
+    const confirmed = await confirm({
+      title: t('management:batal.createModal.confirmTitle'),
+      message: t('management:batal.createModal.confirmMsg', {
+        blok: createForm.blok.trim(),
+        unit: createForm.nomorUnit.trim(),
+      }),
+      confirmLabel: t('management:batal.createModal.submitBtn'),
+    });
     if (!confirmed) return;
     try {
       await createBatalMutation.mutateAsync({
@@ -142,13 +153,13 @@ const BatalTransaksi = () => {
         alasanBatal: createForm.alasanBatal.trim() || undefined,
         bookingFeeLunasBatal: createForm.bookingFeeLunasBatal,
       });
-      alert('Penjualan batal berhasil dibuat. Agent dapat mengajukan closing fee di menu Marketing → Agent.');
+      toast.success(t('management:batal.messages.createSuccess'));
       setIsCreateModalOpen(false);
       resetCreateForm();
       setActiveTab('refund');
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
   const handleOpenEdit = (row: any) => {
@@ -161,7 +172,7 @@ const BatalTransaksi = () => {
     e.preventDefault();
     if (!selectedPenjualan) return;
     if (!editAgent.trim()) {
-      alert('Agent wajib dipilih.');
+      toast.error(t('management:batal.validation.agentRequired'));
       return;
     }
     try {
@@ -172,144 +183,216 @@ const BatalTransaksi = () => {
           bookingFeeLunasBatal: editBookingFeeLunas,
         },
       });
-      alert('Data penjualan batal berhasil diperbarui.');
+      toast.success(t('management:batal.messages.editSuccess'));
       setIsEditModalOpen(false);
       setSelectedPenjualan(null);
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
   const handleApproveReject = async (id: number, isApproved: boolean) => {
-    const actionText = isApproved ? 'menyetujui' : 'menolak';
-    if (!window.confirm(`Apakah Anda yakin ingin ${actionText} pengajuan pembatalan ini?`)) return;
+    const ok = await confirm({
+      title: isApproved
+        ? t('management:batal.confirmApproveTitle')
+        : t('management:batal.confirmRejectTitle'),
+      message: isApproved
+        ? t('management:batal.confirmApproveMsg')
+        : t('management:batal.confirmRejectMsg'),
+      variant: isApproved ? 'default' : 'danger',
+      confirmLabel: isApproved ? t('common:actions.approve') : t('common:actions.reject'),
+    });
+    if (!ok) return;
     try {
       await approveMutation.mutateAsync({ id, isApproved });
-      alert(`Pengajuan berhasil ${isApproved ? 'disetujui' : 'ditolak'}.`);
+      toast.success(
+        isApproved
+          ? t('management:batal.messages.approvedSuccess')
+          : t('management:batal.messages.rejectedSuccess'),
+      );
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
   const columnsApproval = [
-    { header: 'Tgl Pengajuan', accessor: 'createdAt', render: (val: string) => formatDate(val) },
     {
-      header: 'Customer',
+      header: t('management:batal.cols.requestDate'),
+      accessor: 'createdAt',
+      render: (val: string) => <span className="tabular-nums">{formatDateLocale(val)}</span>,
+    },
+    {
+      header: t('management:batal.cols.customer'),
       accessor: 'penjualan',
       render: (val: any) => (
         <div>
-          <p className="font-bold text-slate-900">{val?.customer?.nama}</p>
-          <p className="text-xs text-slate-500">Trx: {val?.noTransaksi}</p>
+          <p className="font-semibold text-[var(--lk-ink)]">{val?.customer?.nama}</p>
+          <p className="font-mono text-xs text-[var(--lk-ink-muted)]">Trx: {val?.noTransaksi}</p>
         </div>
-      )
+      ),
     },
     {
-      header: 'Kavling',
+      header: t('management:batal.cols.kavling'),
       accessor: 'penjualan',
-      render: (val: any) => ` Blok ${val?.kavling?.blok}-${val?.kavling?.nomorUnit}`
+      render: (val: any) => (
+        <span className="font-mono text-xs font-semibold">
+          Blok {val?.kavling?.blok}-{val?.kavling?.nomorUnit}
+        </span>
+      ),
     },
-    { header: 'Alasan Batal', accessor: 'alasan', render: (val: string) => <span className="text-sm italic text-slate-600">{val}</span> },
     {
-      header: 'Diajukan Oleh',
+      header: t('management:batal.cols.reason'),
+      accessor: 'alasan',
+      render: (val: string) => <span className="text-sm italic text-[var(--lk-ink-muted)]">{val}</span>,
+    },
+    {
+      header: t('management:batal.cols.requestedBy'),
       accessor: 'requestedBy',
-      render: (val: any) => val ? <span className="font-medium text-slate-700">{val.nama}</span> : '-'
+      render: (val: any) => (val ? <span className="font-medium text-[var(--lk-ink)]">{val.nama}</span> : '-'),
     },
     {
-      header: 'Status',
+      header: t('management:batal.cols.status'),
       accessor: 'status',
       render: (val: string, row: any) => {
-        if (val === 'PENDING') return <span className="flex items-center gap-1 text-xs font-bold text-orange-600 bg-orange-50 px-2 py-1 rounded-md w-fit"><Clock size={12} /> Menunggu</span>;
-        if (val === 'APPROVED') return (
-          <div className="flex flex-col">
-            <span className="flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 px-2 py-1 rounded-md w-fit"><CheckCircle2 size={12} /> Disetujui</span>
-            <span className="text-[10px] text-slate-400 mt-1">Oleh: {row.approvedBy?.nama || 'Admin'}</span>
-          </div>
-        );
+        if (val === 'PENDING') {
+          return (
+            <span className="inline-flex w-fit items-center gap-1 rounded-full border border-[#F3D4A8] bg-[#FEF4E6] px-2.5 py-0.5 text-xs font-semibold text-[#9E5810]">
+              <Clock size={12} /> {t('management:batal.status.pending')}
+            </span>
+          );
+        }
+        if (val === 'APPROVED') {
+          return (
+            <div className="flex flex-col">
+              <span className="inline-flex w-fit items-center gap-1 rounded-full border border-[#B8DFCA] bg-[#E8F5EE] px-2.5 py-0.5 text-xs font-semibold text-[#1B6B4F]">
+                <CheckCircle2 size={12} /> {t('management:batal.status.approved')}
+              </span>
+              <span className="mt-1 text-[11px] text-[var(--lk-ink-subtle)]">
+                {t('management:batal.byUser', { name: row.approvedBy?.nama || 'Admin' })}
+              </span>
+            </div>
+          );
+        }
         return (
           <div className="flex flex-col">
-            <span className="flex items-center gap-1 text-xs font-bold text-red-600 bg-red-50 px-2 py-1 rounded-md w-fit"><XCircle size={12} /> Ditolak</span>
-            <span className="text-[10px] text-slate-400 mt-1">Oleh: {row.approvedBy?.nama || 'Admin'}</span>
+            <span className="inline-flex w-fit items-center gap-1 rounded-full border border-[#F2C0BC] bg-[#FCECEB] px-2.5 py-0.5 text-xs font-semibold text-[#B43C32]">
+              <XCircle size={12} /> {t('management:batal.status.rejected')}
+            </span>
+            <span className="mt-1 text-[11px] text-[var(--lk-ink-subtle)]">
+              {t('management:batal.byUser', { name: row.approvedBy?.nama || 'Admin' })}
+            </span>
           </div>
         );
-      }
+      },
     },
     {
-      header: 'Aksi (Admin)',
+      header: t('management:batal.cols.adminActions'),
       accessor: 'id',
       render: (_: any, row: any) => {
         if (row.status === 'PENDING' && isAdmin) {
           return (
             <div className="flex items-center gap-2">
-              <button onClick={() => handleApproveReject(row.id, true)} disabled={approveMutation.isPending} className="p-1.5 bg-green-600 text-white rounded-md hover:bg-green-700 transition cursor-pointer shadow-sm" title="Setujui Batal">
+              <button
+                type="button"
+                onClick={() => handleApproveReject(row.id, true)}
+                disabled={approveMutation.isPending}
+                className="cursor-pointer rounded-[8px] bg-[#1B6B4F] p-1.5 text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                title={t('management:batal.approveTitle')}
+                aria-label={t('management:batal.approveTitle')}
+              >
                 <Check size={16} />
               </button>
-              <button onClick={() => handleApproveReject(row.id, false)} disabled={approveMutation.isPending} className="p-1.5 bg-red-600 text-white rounded-md hover:bg-red-700 transition cursor-pointer shadow-sm" title="Tolak Pengajuan">
+              <button
+                type="button"
+                onClick={() => handleApproveReject(row.id, false)}
+                disabled={approveMutation.isPending}
+                className="cursor-pointer rounded-[8px] bg-[#B43C32] p-1.5 text-white transition-colors hover:opacity-90 disabled:opacity-50"
+                title={t('management:batal.rejectTitle')}
+                aria-label={t('management:batal.rejectTitle')}
+              >
                 <X size={16} />
               </button>
             </div>
           );
         }
-        return <span className="text-slate-300 text-xs">-</span>;
-      }
-    }
+        return <span className="text-xs text-[var(--lk-ink-subtle)]">-</span>;
+      },
+    },
   ];
   const canceledTransactions = useMemo(() => {
     return penjualanData.filter((p: any) => p.status === 'BATAL');
   }, [penjualanData]);
   const columnsRefund = [
-    { header: 'Tanggal Batal', accessor: 'updatedAt', render: (val: string) => formatDate(val) },
-    { header: 'Nama Customer', accessor: 'nama', render: (val: string) => <span className="font-bold">{val}</span> },
-    { header: 'Kavling', accessor: 'blok', render: (_: any, row: any) => ` Blok ${row.blok}-${row.nomorUnit}` },
     {
-      header: 'Total Dana Masuk',
+      header: t('management:batal.cols.cancelDate'),
+      accessor: 'updatedAt',
+      render: (val: string) => <span className="tabular-nums">{formatDateLocale(val)}</span>,
+    },
+    {
+      header: t('management:batal.cols.customerName'),
+      accessor: 'nama',
+      render: (val: string) => <span className="font-semibold text-[var(--lk-ink)]">{val}</span>,
+    },
+    {
+      header: t('management:batal.cols.kavling'),
+      accessor: 'blok',
+      render: (_: any, row: any) => (
+        <span className="font-mono text-xs font-semibold">
+          Blok {row.blok}-{row.nomorUnit}
+        </span>
+      ),
+    },
+    {
+      header: t('management:batal.cols.totalPaid'),
       accessor: 'tagihan',
       render: (_: any, row: any) => {
         const tagihanLunas = (row.tagihan || []).filter((t: any) => t.status === 'LUNAS');
         const total = tagihanLunas.reduce((acc: number, curr: any) => acc + Number(curr.nominal), 0);
-        return <span className="font-bold text-slate-900">{formatRupiah(total)}</span>;
-      }
+        return <span className="font-bold tabular-nums text-[var(--lk-ink)]">{formatCurrencyIdr(total)}</span>;
+      },
     },
     {
-      header: 'Agent',
+      header: t('management:batal.cols.agent'),
       accessor: 'agent',
-      render: (val: string) => (
-        <span className="font-medium text-slate-700">{val || '-'}</span>
-      ),
+      render: (val: string) => <span className="font-medium text-[var(--lk-ink)]">{val || '-'}</span>,
     },
     {
-      header: 'Booking Fee',
+      header: t('management:batal.cols.bookingFee'),
       accessor: 'bookingFeeLunasBatal',
       render: (_: any, row: any) => {
         const paid = inferBookingFeePaid(row);
         return paid ? (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-green-100 text-green-700">
-            <CheckCircle2 size={12} /> Sudah Bayar
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#B8DFCA] bg-[#E8F5EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B6B4F]">
+            <CheckCircle2 size={12} /> {t('management:batal.bookingPaid')}
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-500">
-            Belum / Hangus
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#D7D2C7] bg-[#EFECE5] px-2.5 py-0.5 text-[11px] font-semibold text-[#4E5753]">
+            {t('management:batal.bookingUnpaid')}
           </span>
         );
       },
     },
     {
-      header: 'Status', accessor: 'status', render: (val: string) => (
-        <span className="px-2.5 py-1 bg-red-100 text-red-800 text-[10px] font-bold uppercase tracking-wider rounded-md">
-          {val}
+      header: t('management:batal.cols.status'),
+      accessor: 'status',
+      render: (val: string) => (
+        <span className="inline-flex rounded-full border border-[#F2C0BC] bg-[#FCECEB] px-2.5 py-0.5 text-[11px] font-semibold text-[#B43C32]">
+          {getEnumLabel('penjualanStatus', val)}
         </span>
-      )
+      ),
     },
     {
-      header: 'Aksi',
+      header: t('common:table.actions'),
       accessor: 'noTransaksi',
       render: (_: any, row: any) => (
         <button
           type="button"
           onClick={() => handleOpenEdit(row)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 text-slate-700 text-[11px] font-bold rounded-lg hover:bg-slate-50 transition cursor-pointer"
-          title="Edit data penjualan batal"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border bg-[var(--lk-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--lk-ink)] transition-colors hover:bg-[var(--lk-surface-muted)]"
+          style={{ borderColor: 'var(--lk-border)' }}
+          title={t('management:batal.editTitle')}
         >
-          <Pencil size={14} /> Edit
+          <Pencil size={14} /> {t('common:actions.edit')}
         </button>
       ),
     },
@@ -318,7 +401,7 @@ const BatalTransaksi = () => {
     const file = e.target.files?.[0];
     if (file) {
       if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-        alert("Hanya file gambar dan PDF yang diperbolehkan!");
+        toast.error(t('management:batal.validation.invalidFileType'));
         e.target.value = '';
         return;
       }
@@ -328,21 +411,21 @@ const BatalTransaksi = () => {
   const handleRefundSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!refundFile || !selectedTagihan) {
-      alert("Silakan pilih file bukti refund terlebih dahulu!");
+      toast.error(t('management:batal.validation.refundFileRequired'));
       return;
     }
     try {
       await uploadRefundMutation.mutateAsync({
         id: selectedTagihan.id,
-        file: refundFile
+        file: refundFile,
       });
-      alert("Bukti refund berhasil diunggah!");
+      toast.success(t('management:batal.messages.refundUploadSuccess'));
       setIsRefundModalOpen(false);
       setRefundFile(null);
       setSelectedTagihan(null);
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
   const expandedRowRenderRefund = (row: any) => {
@@ -350,77 +433,98 @@ const BatalTransaksi = () => {
     const closingStatus = resolveClosingStatus(row);
     const closingToneClass =
       closingStatus.tone === 'success'
-        ? 'text-green-700'
+        ? 'text-[#1B6B4F]'
         : closingStatus.tone === 'warning'
-          ? 'text-amber-700'
-          : 'text-slate-500';
+          ? 'text-[#9E5810]'
+          : 'text-[var(--lk-ink-muted)]';
     return (
-      <div className="p-5 bg-white rounded-xl border border-slate-200 shadow-sm animate-in fade-in duration-300">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 border-b border-slate-100 pb-3 gap-4">
+      <div
+        className="rounded-[14px] border bg-[var(--lk-surface)] p-5"
+        style={{ borderColor: 'var(--lk-border)' }}
+      >
+        <div
+          className="mb-4 flex flex-col items-start justify-between gap-4 border-b pb-3 md:flex-row md:items-center"
+          style={{ borderColor: 'var(--lk-border)' }}
+        >
           <div>
-            <h4 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <Ban size={16} className="text-red-500" /> Alasan Pembatalan
+            <h4 className="flex items-center gap-2 text-sm font-bold text-[var(--lk-ink)]">
+              <Ban size={16} className="text-[#B43C32]" /> {t('management:batal.expanded.reasonTitle')}
             </h4>
-            <p className="text-sm text-slate-600 mt-1">{row.alasanBatal || 'Tidak ada alasan yang dicantumkan.'}</p>
+            <p className="mt-1 text-sm text-[var(--lk-ink-muted)]">
+              {row.alasanBatal || t('management:batal.expanded.noReason')}
+            </p>
           </div>
-          <div className="text-right text-sm">
-            <p className="text-slate-500">Agent: <span className="font-bold text-slate-800">{row.agent || '-'}</span></p>
-            <p className="text-slate-500 mt-1">
-              Closing fee agent:{' '}
-              <span className={`font-bold ${closingToneClass}`}>
-                {closingStatus.message}
-              </span>
+          <div className="text-left text-sm md:text-right">
+            <p className="text-[var(--lk-ink-muted)]">
+              {t('management:batal.cols.agent')}:{' '}
+              <span className="font-bold text-[var(--lk-ink)]">{row.agent || '-'}</span>
+            </p>
+            <p className="mt-1 text-[var(--lk-ink-muted)]">
+              {t('management:batal.expanded.closingFeeLabel')}{' '}
+              <span className={`font-semibold ${closingToneClass}`}>{closingStatus.message}</span>
             </p>
           </div>
         </div>
-        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 mt-4">Dana yang Masuk (Bisa Di-refund)</h4>
+        <h4 className="mb-3 mt-4 text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-subtle)]">
+          {t('management:batal.expanded.refundableTitle')}
+        </h4>
         {tagihanLunas.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="text-xs text-slate-500 uppercase bg-slate-50">
+              <thead
+                className="text-xs uppercase text-[var(--lk-ink-muted)]"
+                style={{ backgroundColor: 'var(--lk-surface-muted)' }}
+              >
                 <tr>
-                  <th className="px-4 py-3 rounded-l-lg font-bold">Keterangan Tagihan</th>
-                  <th className="px-4 py-3 font-bold">Tanggal Pembayaran</th>
-                  <th className="px-4 py-3 text-right font-bold">Nominal (Rp)</th>
-                  <th className="px-4 py-3 text-center font-bold">Status Refund</th>
-                  <th className="px-4 py-3 rounded-r-lg text-center font-bold">Aksi</th>
+                  <th className="rounded-l-lg px-4 py-3 font-semibold">{t('management:batal.expanded.colItem')}</th>
+                  <th className="px-4 py-3 font-semibold">{t('management:batal.expanded.colPayDate')}</th>
+                  <th className="px-4 py-3 text-right font-semibold">{t('management:batal.expanded.colNominal')}</th>
+                  <th className="px-4 py-3 text-center font-semibold">{t('management:batal.expanded.colStatus')}</th>
+                  <th className="rounded-r-lg px-4 py-3 text-center font-semibold">{t('common:table.actions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50">
+              <tbody className="divide-y" style={{ borderColor: 'var(--lk-border)' }}>
                 {tagihanLunas.map((tagihan: any) => (
-                  <tr key={tagihan.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="px-4 py-3 font-bold text-slate-800">{tagihan.pembayaran}</td>
-                    <td className="px-4 py-3 text-slate-600">{formatDate(tagihan.updatedAt)}</td>
-                    <td className="px-4 py-3 text-right font-bold text-slate-900">{formatRupiah(tagihan.nominal)}</td>
+                  <tr key={tagihan.id} className="transition-colors hover:bg-[var(--lk-surface-muted)]/60">
+                    <td className="px-4 py-3 font-semibold text-[var(--lk-ink)]">{tagihan.pembayaran}</td>
+                    <td className="px-4 py-3 tabular-nums text-[var(--lk-ink-muted)]">
+                      {formatDateLocale(tagihan.updatedAt)}
+                    </td>
+                    <td className="px-4 py-3 text-right font-bold tabular-nums text-[var(--lk-ink)]">
+                      {formatCurrencyIdr(tagihan.nominal)}
+                    </td>
                     <td className="px-4 py-3 text-center">
                       {tagihan.isRefunded ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-green-100 text-green-700">
-                          <CheckCircle2 size={12} /> Dikembalikan
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#B8DFCA] bg-[#E8F5EE] px-2.5 py-0.5 text-[11px] font-semibold text-[#1B6B4F]">
+                          <CheckCircle2 size={12} /> {t('management:batal.expanded.refunded')}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-700">
-                          <AlertCircle size={12} /> Belum Refund
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#F3D4A8] bg-[#FEF4E6] px-2.5 py-0.5 text-[11px] font-semibold text-[#9E5810]">
+                          <AlertCircle size={12} /> {t('management:batal.expanded.notRefunded')}
                         </span>
                       )}
                     </td>
                     <td className="px-4 py-3 text-center">
                       {tagihan.isRefunded ? (
                         <button
+                          type="button"
                           onClick={() => setPreviewImage(tagihan.fileBuktiRefund)}
-                          className="flex items-center justify-center gap-1.5 w-full px-3 py-1.5 bg-white border border-slate-300 text-slate-700 text-[11px] font-bold rounded-lg hover:bg-slate-50 transition cursor-pointer"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border bg-[var(--lk-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--lk-ink)] transition-colors hover:bg-[var(--lk-surface-muted)]"
+                          style={{ borderColor: 'var(--lk-border)' }}
                         >
-                          <Eye size={14} /> Lihat Bukti
+                          <Eye size={14} /> {t('management:batal.expanded.viewProof')}
                         </button>
                       ) : (
                         <button
+                          type="button"
                           onClick={() => {
                             setSelectedTagihan(tagihan);
                             setRefundFile(null);
                             setIsRefundModalOpen(true);
                           }}
-                          className="flex items-center justify-center gap-1.5 w-full px-3 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg hover:bg-black transition shadow-sm cursor-pointer"
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-[10px] bg-[var(--lk-primary)] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[var(--lk-primary-hover)]"
                         >
-                          <FileUp size={14} /> Proses Refund
+                          <FileUp size={14} /> {t('management:batal.expanded.processRefund')}
                         </button>
                       )}
                     </td>
@@ -430,8 +534,11 @@ const BatalTransaksi = () => {
             </table>
           </div>
         ) : (
-          <div className="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
-            <p className="text-sm text-slate-500 italic">Belum ada dana yang dibayarkan oleh customer ini (0 Rupiah).</p>
+          <div
+            className="rounded-[12px] border border-dashed py-6 text-center"
+            style={{ backgroundColor: 'var(--lk-surface-muted)', borderColor: 'var(--lk-border-strong)' }}
+          >
+            <p className="text-sm italic text-[var(--lk-ink-muted)]">{t('management:batal.expanded.emptyPaid')}</p>
           </div>
         )}
       </div>
@@ -439,35 +546,41 @@ const BatalTransaksi = () => {
   };
   if (loadingPengajuan || loadingPenjualan) return <PageLoader />;
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      {/* TABS NAVIGATION */}
-      <div className="flex border-b border-slate-200 mb-6 overflow-x-auto hide-scrollbar bg-white p-2 rounded-t-2xl shadow-sm">
+    <div className="space-y-6">
+      <div
+        className="mb-6 flex overflow-x-auto rounded-t-[14px] border-b bg-[var(--lk-surface)] p-2 hide-scrollbar"
+        style={{ borderColor: 'var(--lk-border)' }}
+      >
         <button
           type="button"
           onClick={() => setActiveTab('refund')}
-          className={`whitespace-nowrap py-3 px-6 border-b-2 font-bold text-sm tracking-wide transition-colors cursor-pointer ${activeTab === 'refund' ? 'border-black text-black' : 'border-transparent text-slate-400 hover:text-slate-700'
-            }`}
+          className={`cursor-pointer whitespace-nowrap border-b-2 px-6 py-3 text-sm font-semibold transition-colors ${
+            activeTab === 'refund'
+              ? 'border-[var(--lk-primary)] text-[var(--lk-primary)]'
+              : 'border-transparent text-[var(--lk-ink-muted)] hover:text-[var(--lk-ink)]'
+          }`}
         >
-          Proses Pengembalian Dana (Refund)
+          {t('management:batal.tabs.refund')}
         </button>
         <button
           type="button"
           onClick={() => setActiveTab('pengajuan')}
-          className={`whitespace-nowrap py-3 px-6 border-b-2 font-bold text-sm tracking-wide transition-colors cursor-pointer ${activeTab === 'pengajuan' ? 'border-black text-black' : 'border-transparent text-slate-400 hover:text-slate-700'
-            }`}
+          className={`cursor-pointer whitespace-nowrap border-b-2 px-6 py-3 text-sm font-semibold transition-colors ${
+            activeTab === 'pengajuan'
+              ? 'border-[var(--lk-primary)] text-[var(--lk-primary)]'
+              : 'border-transparent text-[var(--lk-ink-muted)] hover:text-[var(--lk-ink)]'
+          }`}
         >
-          Antrean Persetujuan Pembatalan
+          {t('management:batal.tabs.approval')}
         </button>
       </div>
-      {/* TAB 1: PENGAJUAN */}
       {activeTab === 'pengajuan' && (
         <DataTable
-          title="Daftar Pengajuan Pembatalan Transaksi"
+          title={t('management:batal.approvalTableTitle')}
           columns={columnsApproval}
           data={pengajuanList}
         />
       )}
-      {/* TAB 2: REFUND */}
       {activeTab === 'refund' && (
         <div className="space-y-4">
           {isAdmin && (
@@ -475,45 +588,43 @@ const BatalTransaksi = () => {
               <button
                 type="button"
                 onClick={handleOpenCreate}
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-black text-white text-sm font-bold rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-sm"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-[var(--lk-primary)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--lk-primary-hover)]"
               >
-                <Plus size={16} /> Tambah Penjualan Batal
+                <Plus size={16} /> {t('management:batal.addBtn')}
               </button>
             </div>
           )}
           <DataTable
-            title="Daftar Transaksi Batal"
+            title={t('management:batal.refundTableTitle')}
             columns={columnsRefund}
             data={canceledTransactions}
             expandedRowRender={expandedRowRenderRefund}
           />
         </div>
       )}
-      {/* MODAL CREATE PENJUALAN BATAL HISTORIS */}
       <Modal
         isOpen={isCreateModalOpen}
         onClose={() => {
           setIsCreateModalOpen(false);
           resetCreateForm();
         }}
-        title="Tambah Penjualan Batal (Historis)"
+        title={t('management:batal.createModal.title')}
       >
         <form onSubmit={handleCreateSubmit} className="space-y-5">
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-900 leading-relaxed">
-            Fitur ini untuk merekonstruksi data penjualan batal yang hilang.
-            <span className="font-bold"> Status kavling tidak diubah</span> — aman dipakai meskipun unit sudah terjual ke customer lain.
-            Hanya membuat catatan batal + fee agent agar closing fee bisa dicairkan.
+          <div className="rounded-[12px] border border-[#F3D4A8] bg-[#FEF4E6] p-4 text-sm leading-relaxed text-[#9E5810]">
+            {t('management:batal.createModal.notice')}
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-              Cari Customer
+            <label className="text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+              {t('management:batal.createModal.searchCustomer')}
             </label>
             <input
               type="text"
               value={customerSearch}
               onChange={(e) => setCustomerSearch(e.target.value)}
-              placeholder="Ketik nama, mis. Muhammad Iqbal Yuze"
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black"
+              placeholder={t('management:batal.createModal.customerSearchPlaceholder')}
+              className="w-full rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+              style={{ borderColor: 'var(--lk-border)' }}
             />
             <select
               value={createForm.customerId}
@@ -525,10 +636,11 @@ const BatalTransaksi = () => {
                 setCreateForm((f) => ({ ...f, customerId: id }));
                 if (selected?.nama) setCustomerSearch(selected.nama);
               }}
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black"
+              className="w-full rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+              style={{ borderColor: 'var(--lk-border)' }}
               required
             >
-              <option value="">-- Pilih Customer --</option>
+              <option value="">{t('management:batal.createModal.selectCustomer')}</option>
               {customerOptions.map((c: { id: number; nama: string; nikKtp: string }) => (
                 <option key={c.id} value={c.id}>
                   {c.nama} · {c.nikKtp}
@@ -538,39 +650,46 @@ const BatalTransaksi = () => {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-widest">Blok</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                {t('management:batal.createModal.blok')}
+              </label>
               <input
                 type="text"
                 value={createForm.blok}
                 onChange={(e) => setCreateForm((f) => ({ ...f, blok: e.target.value }))}
-                placeholder="AA23"
-                className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black"
+                placeholder={t('management:batal.createModal.blokPlaceholder')}
+                className="w-full rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+                style={{ borderColor: 'var(--lk-border)' }}
                 required
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-600 uppercase tracking-widest">Nomor Unit</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+                {t('management:batal.createModal.unit')}
+              </label>
               <input
                 type="text"
                 value={createForm.nomorUnit}
                 onChange={(e) => setCreateForm((f) => ({ ...f, nomorUnit: e.target.value }))}
-                placeholder="3"
-                className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black"
+                placeholder={t('management:batal.createModal.unitPlaceholder')}
+                className="w-full rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+                style={{ borderColor: 'var(--lk-border)' }}
                 required
               />
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-              Agent Penjualan
+            <label className="text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+              {t('management:batal.createModal.agent')}
             </label>
             <select
               value={createForm.agent}
               onChange={(e) => setCreateForm((f) => ({ ...f, agent: e.target.value }))}
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black"
+              className="w-full rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+              style={{ borderColor: 'var(--lk-border)' }}
               required
             >
-              <option value="">-- Pilih Agent --</option>
+              <option value="">{t('management:batal.createModal.selectAgent')}</option>
               {agentData.map((agent: { id: number; nama: string }) => (
                 <option key={agent.id} value={agent.nama}>
                   {agent.nama}
@@ -579,32 +698,41 @@ const BatalTransaksi = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-              Alasan Batal (opsional)
+            <label className="text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+              {t('management:batal.createModal.reason')}
             </label>
             <textarea
               value={createForm.alasanBatal}
               onChange={(e) => setCreateForm((f) => ({ ...f, alasanBatal: e.target.value }))}
               rows={2}
-              placeholder="Mis. Customer batal / rekonstruksi data historis"
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black resize-none"
+              placeholder={t('management:batal.createModal.reasonPlaceholder')}
+              className="w-full resize-none rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+              style={{ borderColor: 'var(--lk-border)' }}
             />
           </div>
-          <label className="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition">
+          <label
+            className="flex cursor-pointer items-start gap-3 rounded-[12px] border bg-[var(--lk-surface)] p-4 transition hover:bg-[var(--lk-surface-muted)]"
+            style={{ borderColor: 'var(--lk-border)' }}
+          >
             <input
               type="checkbox"
               checked={createForm.bookingFeeLunasBatal}
               onChange={(e) => setCreateForm((f) => ({ ...f, bookingFeeLunasBatal: e.target.checked }))}
-              className="mt-1 h-4 w-4 rounded border-slate-300"
+              className="mt-1 h-4 w-4 rounded border-[var(--lk-border-strong)] accent-[var(--lk-primary)]"
             />
             <div>
-              <p className="text-sm font-bold text-slate-900">Customer sudah bayar booking fee</p>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Wajib dicentang agar closing fee agent bisa diajukan pencairannya (komisi marketing tidak dicairkan).
+              <p className="text-sm font-semibold text-[var(--lk-ink)]">
+                {t('management:batal.createModal.bookingPaidLabel')}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--lk-ink-muted)]">
+                {t('management:batal.createModal.bookingPaidDesc')}
               </p>
             </div>
           </label>
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+          <div
+            className="flex justify-end gap-3 border-t pt-4"
+            style={{ borderColor: 'var(--lk-border)' }}
+          >
             <button
               type="button"
               onClick={() => {
@@ -612,46 +740,52 @@ const BatalTransaksi = () => {
                 resetCreateForm();
               }}
               disabled={createBatalMutation.isPending}
-              className="px-5 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+              className="cursor-pointer rounded-[10px] border bg-[var(--lk-surface)] px-5 py-2 text-sm font-semibold text-[var(--lk-ink-muted)] transition-colors hover:bg-[var(--lk-surface-muted)] disabled:opacity-50"
+              style={{ borderColor: 'var(--lk-border)' }}
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={createBatalMutation.isPending}
-              className="px-6 py-2 text-sm font-bold text-white bg-black rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-lg disabled:opacity-50"
+              className="cursor-pointer rounded-[10px] bg-[var(--lk-primary)] px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--lk-primary-hover)] disabled:opacity-50"
             >
-              {createBatalMutation.isPending ? 'Menyimpan...' : 'Buat Penjualan Batal'}
+              {createBatalMutation.isPending
+                ? t('management:batal.createModal.savingBtn')
+                : t('management:batal.createModal.submitBtn')}
             </button>
           </div>
         </form>
       </Modal>
-      {/* MODAL EDIT PENJUALAN BATAL */}
       <Modal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        title="Edit Data Penjualan Batal"
+        title={t('management:batal.editModal.title')}
       >
         <form onSubmit={handleEditSubmit} className="space-y-5">
           {selectedPenjualan && (
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 text-sm">
-              <p className="font-bold text-slate-900">{selectedPenjualan.nama}</p>
-              <p className="text-slate-500 mt-1">
+            <div
+              className="rounded-[12px] border p-4 text-sm"
+              style={{ backgroundColor: 'var(--lk-surface-muted)', borderColor: 'var(--lk-border)' }}
+            >
+              <p className="font-bold text-[var(--lk-ink)]">{selectedPenjualan.nama}</p>
+              <p className="mt-1 font-mono text-xs text-[var(--lk-ink-muted)]">
                 {selectedPenjualan.noTransaksi} · Blok {selectedPenjualan.blok}-{selectedPenjualan.nomorUnit}
               </p>
             </div>
           )}
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-600 uppercase tracking-widest">
-              Agent Penjualan
+            <label className="text-xs font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
+              {t('management:batal.createModal.agent')}
             </label>
             <select
               value={editAgent}
               onChange={(e) => setEditAgent(e.target.value)}
-              className="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-black text-black"
+              className="w-full rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2.5 text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]"
+              style={{ borderColor: 'var(--lk-border)' }}
               required
             >
-              <option value="">-- Pilih Agent --</option>
+              <option value="">{t('management:batal.createModal.selectAgent')}</option>
               {agentData.map((agent: { id: number; nama: string }) => (
                 <option key={agent.id} value={agent.nama}>
                   {agent.nama}
@@ -659,78 +793,107 @@ const BatalTransaksi = () => {
               ))}
             </select>
           </div>
-          <label className="flex items-start gap-3 p-4 rounded-xl border border-slate-200 bg-white cursor-pointer hover:bg-slate-50 transition">
+          <label
+            className="flex cursor-pointer items-start gap-3 rounded-[12px] border bg-[var(--lk-surface)] p-4 transition hover:bg-[var(--lk-surface-muted)]"
+            style={{ borderColor: 'var(--lk-border)' }}
+          >
             <input
               type="checkbox"
               checked={editBookingFeeLunas}
               onChange={(e) => setEditBookingFeeLunas(e.target.checked)}
-              className="mt-1 h-4 w-4 rounded border-slate-300"
+              className="mt-1 h-4 w-4 rounded border-[var(--lk-border-strong)] accent-[var(--lk-primary)]"
             />
             <div>
-              <p className="text-sm font-bold text-slate-900">Customer sudah bayar booking fee</p>
-              <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Jika dicentang, marketing dapat mengajukan pencairan closing fee agent untuk transaksi batal ini (komisi marketing tidak dicairkan).
+              <p className="text-sm font-semibold text-[var(--lk-ink)]">
+                {t('management:batal.createModal.bookingPaidLabel')}
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--lk-ink-muted)]">
+                {t('management:batal.editModal.bookingPaidDesc')}
               </p>
             </div>
           </label>
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+          <div
+            className="flex justify-end gap-3 border-t pt-4"
+            style={{ borderColor: 'var(--lk-border)' }}
+          >
             <button
               type="button"
               onClick={() => setIsEditModalOpen(false)}
               disabled={updateBatalMutation.isPending}
-              className="px-5 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+              className="cursor-pointer rounded-[10px] border bg-[var(--lk-surface)] px-5 py-2 text-sm font-semibold text-[var(--lk-ink-muted)] transition-colors hover:bg-[var(--lk-surface-muted)] disabled:opacity-50"
+              style={{ borderColor: 'var(--lk-border)' }}
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={updateBatalMutation.isPending}
-              className="px-6 py-2 text-sm font-bold text-white bg-black rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-lg disabled:opacity-50"
+              className="cursor-pointer rounded-[10px] bg-[var(--lk-primary)] px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--lk-primary-hover)] disabled:opacity-50"
             >
-              {updateBatalMutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
+              {updateBatalMutation.isPending
+                ? t('management:batal.createModal.savingBtn')
+                : t('management:batal.editModal.saveBtn')}
             </button>
           </div>
         </form>
       </Modal>
-      {/* MODAL PROSES REFUND */}
-      <Modal isOpen={isRefundModalOpen} onClose={() => setIsRefundModalOpen(false)} title="Proses Pengembalian Dana (Refund)">
+      <Modal
+        isOpen={isRefundModalOpen}
+        onClose={() => setIsRefundModalOpen(false)}
+        title={t('management:batal.refundModal.title')}
+      >
         <form onSubmit={handleRefundSubmit} className="space-y-5">
-          <div className="bg-blue-50/50 p-4 rounded-xl border border-blue-100">
-            <p className="text-[10px] font-bold text-blue-500 uppercase tracking-widest mb-1">Item yang di-refund</p>
-            <p className="text-sm font-black text-blue-900 mb-1">{selectedTagihan?.pembayaran}</p>
-            <p className="text-lg font-black text-blue-700">{formatRupiah(selectedTagihan?.nominal || 0)}</p>
+          <div
+            className="rounded-[12px] border p-4"
+            style={{ backgroundColor: 'var(--lk-primary-soft)', borderColor: 'var(--lk-border)' }}
+          >
+            <p className="mb-1 text-[11px] font-bold uppercase tracking-wider text-[var(--lk-primary)]">
+              {t('management:batal.refundModal.itemLabel')}
+            </p>
+            <p className="mb-1 text-sm font-bold text-[var(--lk-ink)]">{selectedTagihan?.pembayaran}</p>
+            <p className="text-lg font-bold tabular-nums text-[var(--lk-primary)]">
+              {formatCurrencyIdr(selectedTagihan?.nominal || 0)}
+            </p>
           </div>
           <div className="space-y-2">
-            <p className="text-xs text-slate-500 leading-relaxed font-medium">
-              Jika dana {selectedTagihan?.pembayaran} dikembalikan kepada customer, silakan unggah bukti transfer pengembalian dana di bawah ini. Jika dana hangus (tidak di-refund), Anda tidak perlu melakukan aksi ini.
+            <p className="text-xs font-medium leading-relaxed text-[var(--lk-ink-muted)]">
+              {t('management:batal.refundModal.description', {
+                item: selectedTagihan?.pembayaran || '',
+              })}
             </p>
             <FileInput
-              label="Upload Bukti Transfer Refund (Gambar/PDF)"
+              label={t('management:batal.refundModal.fileLabel')}
               accept="image/*,application/pdf"
               onChange={handleFileChange}
               required
             />
             {refundFile && (
-              <p className="text-xs text-green-600 font-bold bg-green-50 p-2 rounded-lg border border-green-100">
-                File siap diunggah: {refundFile.name}
+              <p className="rounded-[10px] border border-[#B8DFCA] bg-[#E8F5EE] p-2 text-xs font-semibold text-[#1B6B4F]">
+                {t('management:batal.refundModal.fileReady', { name: refundFile.name })}
               </p>
             )}
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
+          <div
+            className="flex justify-end gap-3 border-t pt-4"
+            style={{ borderColor: 'var(--lk-border)' }}
+          >
             <button
               type="button"
               onClick={() => setIsRefundModalOpen(false)}
               disabled={uploadRefundMutation.isPending}
-              className="px-5 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer disabled:opacity-50"
+              className="cursor-pointer rounded-[10px] border bg-[var(--lk-surface)] px-5 py-2 text-sm font-semibold text-[var(--lk-ink-muted)] transition-colors hover:bg-[var(--lk-surface-muted)] disabled:opacity-50"
+              style={{ borderColor: 'var(--lk-border)' }}
             >
-              Batal
+              {t('common:actions.cancel')}
             </button>
             <button
               type="submit"
               disabled={uploadRefundMutation.isPending || !refundFile}
-              className="px-6 py-2 text-sm font-bold text-white bg-black rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-lg disabled:opacity-50"
+              className="cursor-pointer rounded-[10px] bg-[var(--lk-primary)] px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-[var(--lk-primary-hover)] disabled:opacity-50"
             >
-              {uploadRefundMutation.isPending ? "Memproses..." : "Konfirmasi Refund"}
+              {uploadRefundMutation.isPending
+                ? t('management:batal.refundModal.submittingBtn')
+                : t('management:batal.refundModal.submitBtn')}
             </button>
           </div>
         </form>
@@ -739,7 +902,7 @@ const BatalTransaksi = () => {
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
         url={previewImage}
-        title="Bukti Transfer Refund"
+        title={t('management:batal.refundModal.previewTitle')}
       />
     </div>
   );

@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useMemo, useState } from 'react';
 import { Banknote, CheckCircle, Clock, History } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Modal from '../shared/Modal';
 import { formatRupiah } from '../../utils/formatters';
+import { useToast } from '../../context/ToastContext';
 import { useGetPenjualan } from '../../hooks/queries/usePenjualan';
 import { useGetFeeAgents } from '../../hooks/queries/useFeeAgent';
 import { useGetAllAgentPencairan, useAjukanAgentPencairan } from '../../hooks/queries/useAgentPencairan';
@@ -60,6 +62,8 @@ interface AgentPenjualanPencairanPanelProps {
 }
 
 const AgentPenjualanPencairanPanel = ({ agent }: AgentPenjualanPencairanPanelProps) => {
+  const { t } = useTranslation(['marketing']);
+  const toast = useToast();
   const { data: penjualanResponse } = useGetPenjualan({ limit: 500 });
   const { data: feeData = [] } = useGetFeeAgents();
   const { data: pencairanData = [] } = useGetAllAgentPencairan();
@@ -123,7 +127,10 @@ const AgentPenjualanPencairanPanel = ({ agent }: AgentPenjualanPencairanPanelPro
   ) => {
     const pencairanList = pencairanByFeeAgentId.get(feeRecord.id) ?? [];
     if (!hasAnyEligiblePencairan(commercial, feeRecord, pencairanList, detail)) {
-      alert(getPencairanBlockReason(commercial, feeRecord, pencairanList, detail) ?? 'Belum memenuhi syarat pencairan.');
+      toast.info(
+        getPencairanBlockReason(commercial, feeRecord, pencairanList, detail) ??
+          t('marketing:agents.validation.notEligiblePencairan'),
+      );
       return;
     }
     setPencairanModal({ feeRecord, saleLabel, agent: commercial, detail });
@@ -141,11 +148,11 @@ const AgentPenjualanPencairanPanel = ({ agent }: AgentPenjualanPencairanPanelPro
         includeMarketing: selected.has('marketing'),
         fileInvoices,
       });
-      alert('Pengajuan pencairan berhasil dikirim ke finance.');
+      toast.success(t('marketing:agents.messages.pencairanSubmitted'));
       setPencairanModal(null);
     } catch (err: unknown) {
       const { message } = handleApiError(err);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
 

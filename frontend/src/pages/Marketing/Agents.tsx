@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizeAgents, isAgentDataIncomplete, hasPlaceholderNik, AGENT_PLACEHOLDER_NIK_PREFIXES } from '../../utils/pageSummaries';
 import DataTable from "../../components/shared/DataTable";
@@ -10,6 +11,8 @@ import Select from "../../components/shared/Select";
 import FileInput from "../../components/shared/FileInput";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
 import { Edit2, Eye, Key, Trash2, UploadCloud, CheckCircle, FileText, ArrowUpDown, ChevronDown, Banknote, Clock, History, RefreshCw, Users, AlertCircle, UserCheck } from "lucide-react";
 import {
   useGetAgents,
@@ -146,8 +149,13 @@ interface AgentsProps {
 }
 
 const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
+  const { t } = useTranslation(['marketing', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
   const { user } = useAuth();
   const isSuperAdmin = user?.role === 'SUPERADMIN';
+  const [accountModalAgent, setAccountModalAgent] = useState<AgentData | null>(null);
+  const [accountPassword, setAccountPassword] = useState('');
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -332,40 +340,52 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
   };
 
 
-  const pageTitle = agentType === 'PRIBADI' ? 'Agent Pribadi' : 'Agent Perusahaan';
+  const hasMissingFeeRecords = useMemo(() => {
+    const feePenjualanIds = new Set(feeData.map((f) => f.penjualanId));
+    return penjualanList.some((p: any) => {
+      const hasAgent = Boolean(p.agent && String(p.agent).trim() !== '');
+      if (!hasAgent) return false;
+      const penjualanId = p.dbId ?? p.id;
+      if (!penjualanId || Number.isNaN(Number(penjualanId))) return false;
+      return !feePenjualanIds.has(Number(penjualanId));
+    });
+  }, [penjualanList, feeData]);
+
+  const pageTitle = agentType === 'PRIBADI' ? t('marketing:agentPribadi.title') : t('marketing:agentPerusahaan.title');
 
   const handleBackfillFeeAgent = async () => {
-    if (
-      !window.confirm(
-        'Backfill fee agent untuk penjualan yang punya agent tapi belum punya data fee_agent.\n\nJuga menyinkronkan fee closing dari master agent/perusahaan ke baris fee_agent yang masih kosong.\n\nTermasuk penjualan BATAL yang booking fee-nya sudah lunas (untuk pencairan closing fee).\n\nProses ini aman dijalankan ulang (duplikat akan dilewati).',
-      )
-    ) {
+    const ok = await confirm({
+      title: t('marketing:agents.syncConfirmTitle'),
+      message: t('marketing:agents.syncConfirmMsg'),
+      confirmLabel: t('marketing:agents.syncCommissionBtn'),
+    });
+    if (!ok) {
       return;
     }
     try {
       const result = await backfillFeeAgentsMutation.mutateAsync();
-      alert(result.message);
+      toast.success(result.message);
     } catch (err: unknown) {
       const { message } = handleApiError(err);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
 
   const filterSelectClass =
-    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer';
+    'w-full px-3 py-2.5 bg-[var(--lk-surface)] border border-[var(--lk-border)] hover:border-[var(--lk-border-strong)] rounded-[10px] text-sm font-medium text-[var(--lk-ink)] focus:outline-none focus:ring-2 focus:ring-[var(--lk-primary)]/20 focus:border-[var(--lk-primary)] appearance-none transition-all cursor-pointer';
 
   const tableToolbar = (
     <>
-      {showFeeAgentBackfill && isSuperAdmin && (
+      {showFeeAgentBackfill && isSuperAdmin && hasMissingFeeRecords && (
         <button
           type="button"
           onClick={handleBackfillFeeAgent}
           disabled={backfillFeeAgentsMutation.isPending}
-          className="flex items-center gap-1.5 px-3 py-2.5 text-[10px] font-bold uppercase whitespace-nowrap border border-amber-300 bg-amber-50 text-amber-900 rounded-xl hover:bg-amber-100 disabled:opacity-50 shrink-0"
-          title="Buat data fee_agent untuk penjualan lama yang belum punya"
+          className="flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold whitespace-nowrap border border-[#F3D4A8] bg-[#FEF4E6] text-[#9E5810] rounded-[10px] hover:opacity-90 disabled:opacity-50 shrink-0 cursor-pointer"
+          title={t('marketing:agents.syncCommissionTitle')}
         >
           <RefreshCw size={14} className={backfillFeeAgentsMutation.isPending ? 'animate-spin' : ''} />
-          {backfillFeeAgentsMutation.isPending ? 'Backfill...' : 'Backfill Fee Agent'}
+          {backfillFeeAgentsMutation.isPending ? t('marketing:agents.syncingBtn') : t('marketing:agents.syncCommissionBtn')}
         </button>
       )}
       {agentType === 'PRIBADI' && (
@@ -374,14 +394,14 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             className={`${filterSelectClass} pl-9`}
             value={kelengkapanFilter}
             onChange={handleKelengkapanFilterChange}
-            aria-label="Filter kelengkapan data agent"
+            aria-label={t('marketing:agents.filterCompleteness')}
           >
-            <option value="">Semua Agent</option>
-            <option value="INCOMPLETE">Data Belum Lengkap</option>
-            <option value="PLACEHOLDER_NIK">NIK MKT / Import</option>
+            <option value="">{t('marketing:agents.filterAll')}</option>
+            <option value="INCOMPLETE">{t('marketing:agents.filterIncomplete')}</option>
+            <option value="PLACEHOLDER_NIK">{t('marketing:agents.filterPlaceholderNik')}</option>
           </select>
-          <AlertCircle size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
-          <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
+          <AlertCircle size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
+          <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
         </div>
       )}
       <div className="relative group w-full sm:w-52">
@@ -389,30 +409,35 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
           className={`${filterSelectClass} pl-9`}
           value={orderBy}
           onChange={handleSortChange}
-          aria-label="Urutkan data"
+          aria-label={t('marketing:agents.sortLabel')}
           disabled={agentType === 'PRIBADI' && !!kelengkapanFilter}
         >
-          <option value="">Agent Terbaru</option>
-          <option value="nama:asc">Nama Agent (A-Z)</option>
+          <option value="">{t('marketing:agents.sortNewest')}</option>
+          <option value="nama:asc">{t('marketing:agents.sortNameAsc')}</option>
         </select>
-        <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
-        <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
+        <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
+        <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--lk-ink-subtle)]" />
       </div>
     </>
   );
 
   const handleApprove = async (agent: AgentData) => {
     if (!agent.fileSuratPernyataan) {
-      alert(`Gagal: Agent ${agent.nama} belum mengunggah Surat Pernyataan Bermaterai. Approval tidak dapat dilakukan.`);
+      toast.error(t('marketing:agents.validation.statementRequired', { name: agent.nama }));
       return;
     }
-    if (window.confirm(`Setujui pendaftaran agent ${agent.nama}? Status akan menjadi Aktif.`)) {
+    const ok = await confirm({
+      title: t('marketing:agents.confirmApproveTitle'),
+      message: t('marketing:agents.confirmApproveMsg', { name: agent.nama }),
+      confirmLabel: t('common:actions.approve'),
+    });
+    if (ok) {
       try {
         await updateMutation.mutateAsync({ id: agent.id, data: { status: 'AKTIF' } });
-        alert(`Agent ${agent.nama} berhasil disetujui!`);
+        toast.success(t('marketing:agents.messages.approveSuccess', { name: agent.nama }));
       } catch (error: any) {
         const { message } = handleApiError(error);
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
@@ -734,42 +759,63 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
 
         setErrors(fieldErrors);
       } else {
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
 
   const handleDelete = async (item: AgentData) => {
-    if (window.confirm(`Apakah Anda yakin ingin menghapus agen ${item.nama}?`)) {
+    const ok = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: t('marketing:agents.messages.deleteConfirm', { name: item.nama }),
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
+    if (ok) {
       try {
         await deleteMutation.mutateAsync(item.id);
+        toast.success(t('marketing:agents.messages.deleteSuccess'));
       } catch (error: any) {
         const { message } = handleApiError(error);
-        alert(message);
+        toast.error(message ?? '');
       }
     }
   };
 
-  const handleGenerateAccount = async (agent: AgentData) => {
+  const handleGenerateAccount = (agent: AgentData) => {
     if (!agent.email) {
-      alert("Gagal: Email agent masih kosong. Silakan edit dan isi email terlebih dahulu!");
+      toast.error(t('marketing:agents.validation.emailRequiredForAccount'));
       return;
     }
-    const actionText = agent.hasAccount ? 'me-reset password' : 'membuat akun portal';
-    const password = window.prompt(`Masukkan password baru untuk ${actionText} ${agent.nama} (Min. 6 karakter):`);
+    setAccountModalAgent(agent);
+    setAccountPassword('');
+  };
 
-    if (password === null) return;
-    if (password.length < 6) {
-      alert("Password harus minimal 6 karakter!");
+  const handleSubmitGenerateAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!accountModalAgent) return;
+    if (accountPassword.trim().length < 6) {
+      toast.error(t('marketing:agents.validation.passwordMin'));
       return;
     }
 
     try {
-      const res = await generateAccountMutation.mutateAsync({ id: agent.id, password });
-      alert(res.message || `Berhasil! Kredensial untuk ${agent.nama} telah disimpan. Silakan login menggunakan email: ${agent.email}`);
+      const res = await generateAccountMutation.mutateAsync({
+        id: accountModalAgent.id,
+        password: accountPassword.trim(),
+      });
+      toast.success(
+        res.message ||
+          t('marketing:agents.messages.accountCreated', {
+            name: accountModalAgent.nama,
+            email: accountModalAgent.email,
+          }),
+      );
+      setAccountModalAgent(null);
+      setAccountPassword('');
     } catch (error: any) {
       const { message } = handleApiError(error);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
 
@@ -781,7 +827,10 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
   ) => {
     const pencairanList = pencairanByFeeAgentId.get(feeRecord.id) ?? [];
     if (!hasAnyEligiblePencairan(agent, feeRecord, pencairanList, detail)) {
-      alert(getPencairanBlockReason(agent, feeRecord, pencairanList, detail) ?? "Belum memenuhi syarat pencairan.");
+      toast.info(
+        getPencairanBlockReason(agent, feeRecord, pencairanList, detail) ??
+          t('marketing:agents.validation.notEligiblePencairan'),
+      );
       return;
     }
     setPencairanModal({ feeRecord, saleLabel, agent, detail });
@@ -795,11 +844,11 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         includeClosing: selected.has('closing'),
         includeMarketing: selected.has('marketing'),
       });
-      alert("Pengajuan pencairan berhasil dikirim ke finance.");
+      toast.success(t('marketing:agents.messages.pencairanSubmitted'));
       setPencairanModal(null);
     } catch (err: unknown) {
       const { message } = handleApiError(err);
-      alert(message);
+      toast.error(message ?? '');
     }
   };
 
@@ -807,13 +856,13 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
     const file = e.target.files?.[0];
     if (!file || !selectedUploadAgent) return;
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya format gambar dan PDF yang diperbolehkan!");
+      toast.error(t('marketing:agents.validation.invalidFileType'));
       e.target.value = '';
       return;
     }
     try {
       await uploadDocMutation.mutateAsync({ id: selectedUploadAgent.id, docType, file });
-      alert(`Dokumen berhasil diunggah!`);
+      toast.success(t('marketing:agents.messages.docUploaded'));
 
       setSelectedUploadAgent(prev => prev ? { ...prev, [docType]: URL.createObjectURL(file) } : prev);
       if (selectedAgentDetail?.id === selectedUploadAgent.id) {
@@ -821,7 +870,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
       }
     } catch (err: any) {
       const { message } = handleApiError(err);
-      alert(message);
+      toast.error(message ?? '');
     } finally {
       e.target.value = '';
     }
@@ -848,7 +897,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
               Isi <span className="font-semibold">Fee Closing (Rp)</span>,{' '}
               <span className="font-semibold">Fee Marketing (%)</span>, dan{' '}
               <span className="font-semibold">Potongan PPh</span> agar pencairan closing fee transaksi batal bisa diajukan.
-              Backfill hanya membuat data penghubung — tidak mengisi nominal fee.
+              {t('marketing:agents.syncNote')}
             </p>
             <button
               type="button"
@@ -1684,6 +1733,66 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         onPreviewBukti={setHistoryPreviewUrl}
         onClosePreview={() => setHistoryPreviewUrl(null)}
       />
+
+      <Modal
+        isOpen={!!accountModalAgent}
+        onClose={() => {
+          setAccountModalAgent(null);
+          setAccountPassword('');
+        }}
+        title={
+          accountModalAgent?.hasAccount
+            ? t('marketing:agents.accountModal.resetTitle')
+            : t('marketing:agents.accountModal.createTitle')
+        }
+      >
+        {accountModalAgent && (
+          <form onSubmit={handleSubmitGenerateAccount} className="space-y-4">
+            <div
+              className="rounded-[12px] border p-4 text-sm"
+              style={{ backgroundColor: 'var(--lk-surface-muted)', borderColor: 'var(--lk-border)' }}
+            >
+              <p className="font-bold text-[var(--lk-ink)]">{accountModalAgent.nama}</p>
+              <p className="mt-1 font-mono text-xs text-[var(--lk-ink-muted)]">
+                {accountModalAgent.email}
+              </p>
+            </div>
+            <Input
+              label={t('marketing:agents.accountModal.passwordLabel')}
+              type="text"
+              value={accountPassword}
+              onChange={(e) => setAccountPassword(e.target.value)}
+              placeholder={t('marketing:agents.accountModal.passwordPlaceholder')}
+              required
+            />
+            <div
+              className="flex justify-end gap-3 border-t pt-4"
+              style={{ borderColor: 'var(--lk-border)' }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setAccountModalAgent(null);
+                  setAccountPassword('');
+                }}
+                className="cursor-pointer rounded-[10px] border bg-[var(--lk-surface)] px-4 py-2 text-sm font-semibold text-[var(--lk-ink-muted)] hover:bg-[var(--lk-surface-muted)]"
+                style={{ borderColor: 'var(--lk-border)' }}
+              >
+                {t('common:actions.cancel')}
+              </button>
+              <button
+                type="submit"
+                disabled={generateAccountMutation.isPending}
+                className="cursor-pointer rounded-[10px] bg-[var(--lk-primary)] px-5 py-2 text-sm font-semibold text-white hover:bg-[var(--lk-primary-hover)] disabled:opacity-50"
+              >
+                {generateAccountMutation.isPending
+                  ? t('marketing:agents.accountModal.savingBtn')
+                  : t('marketing:agents.accountModal.submitBtn')}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
 
     </div>
   );

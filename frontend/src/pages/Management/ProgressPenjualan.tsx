@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import CurrencyInput from "../../components/shared/CurrencyInput";
@@ -10,6 +11,9 @@ import { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
 import { toWibDateString } from "../../utils/wibDate";
+import { useToast } from '../../context/ToastContext';
+import { useConfirm } from '../../context/ConfirmContext';
+import { useEnumLabel } from '../../utils/enumLabels';
 import { useGetPenjualan } from "../../hooks/queries/usePenjualan";
 import { useGetCustomers, useUpdateCustomer, useUploadCustomerDoc } from "../../hooks/queries/useCustomer";
 import {
@@ -76,6 +80,10 @@ const isSp3kDokumen = (nama: string) => {
 };
 
 const ProgressPenjualan = () => {
+  const { t } = useTranslation(['customer', 'enums', 'common']);
+  const toast = useToast();
+  const confirm = useConfirm();
+  const getEnumLabel = useEnumLabel();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -323,16 +331,16 @@ const ProgressPenjualan = () => {
           biayaNotaris: notarisForm.biayaNotaris
         }
       });
-      alert("Data Notaris berhasil disimpan!");
+      toast.success(t('customer:progress.messages.notarisSaved'));
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     }
   };
 
   const handleUploadKavlingDoc = async (docType: string, file: File, urutan = 1) => {
     if (!selectedPenjualan) return;
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya format gambar dan PDF yang diperbolehkan!");
+      toast.error(t('customer:progress.validation.invalidFileType'));
       return;
     }
     const uploadKey = urutan === 1 ? docType : `${urutan}-${docType}`;
@@ -370,10 +378,10 @@ const ProgressPenjualan = () => {
           return { ...prev, sertifikatTanahTambahan: existing };
         });
       }
-      alert(`Dokumen kavling berhasil diunggah!`);
+      toast.success(t('customer:progress.messages.kavlingDocUploaded'));
       queryClient.invalidateQueries({ queryKey: ["penjualan"] });
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     } finally {
       setUploadingKavlingDoc(null);
     }
@@ -392,7 +400,12 @@ const ProgressPenjualan = () => {
     if (!selectedPenjualan) return;
     const fileUrl = getSertifikatTanahFileUrl(docType, urutan);
     if (!fileUrl) return;
-    const isConfirm = window.confirm(`Apakah Anda yakin ingin menghapus ${title}?`);
+    const isConfirm = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: t('customer:progress.messages.deleteConfirmItem', { item: title }),
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
     if (!isConfirm) return;
 
     const deleteKey = urutan === 1 ? docType : `${urutan}-${docType}`;
@@ -422,10 +435,10 @@ const ProgressPenjualan = () => {
           return { ...prev, sertifikatTanahTambahan: existing };
         });
       }
-      alert('Dokumen kavling berhasil dihapus!');
+      toast.success(t('customer:progress.messages.kavlingDocDeleted'));
       queryClient.invalidateQueries({ queryKey: ["penjualan"] });
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     } finally {
       setDeletingKavlingDoc(null);
     }
@@ -538,7 +551,7 @@ const ProgressPenjualan = () => {
   };
   const ProgressIcons = ({ row }: { row: Record<string, any> }) => {
     const safeProgress = row.progressPenjualan || {};
-    const skema = row.caraPembayaran?.toUpperCase() || '';
+    const skema = (row.caraPembayaran || '').toUpperCase().replace(/_/g, ' ').trim();
     const jumlahTanah = Math.max(1, Number(row.jumlahSertifikatTanah ?? 1));
     const hasSertifikat = isAllTanahSertifikatComplete(jumlahTanah, row);
     const hasAnySertifikat = hasAnyTanahSertifikat(jumlahTanah, row);
@@ -613,26 +626,25 @@ const ProgressPenjualan = () => {
   };
 
   const columns = [
-    { header: 'Customer', accessor: 'nama', render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
-    { header: 'Blok', accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
-    { header: 'No', accessor: 'nomorUnit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('customer:progress.cols.customer'), accessor: 'nama', render: (val: string) => <span className="font-semibold text-[var(--lk-ink)]">{val}</span> },
+    { header: t('customer:progress.cols.blok'), accessor: 'blok', render: (val: string) => <span className="font-mono text-xs font-semibold text-[var(--lk-ink)]">{val}</span> },
+    { header: t('customer:progress.cols.unit'), accessor: 'nomorUnit', render: (val: string) => <span className="font-mono text-xs font-semibold text-[var(--lk-ink)]">{val}</span> },
     {
-      header: 'Pembayaran',
+      header: t('customer:progress.cols.payment'),
       accessor: 'caraPembayaran',
       render: (val: string) => {
         if (!val) return '-';
-        if (val === 'CASH_KERAS' || val === 'CASH KERAS') return 'KERAS';
-        if (val === 'CASH_BERTAHAP' || val === 'CASH BERTAHAP') return 'BERTAHAP';
-        return val;
+        const key = val.toUpperCase().replace(/\s+/g, '_');
+        return getEnumLabel('metodeBayar', key, val);
       }
     },
     {
-      header: 'Nilai AJB',
+      header: t('customer:progress.cols.nilaiAjb'),
       accessor: 'nilaiAjb',
       render: (_: unknown, row: Record<string, any>) => {
         const nilaiAjb = getTotalNilaiAjb(row.progressPenjualan);
         return (
-          <span className="font-medium text-slate-700 tabular-nums">
+          <span className="font-medium text-[var(--lk-ink)] tabular-nums">
             {nilaiAjb ? formatRupiah(nilaiAjb) : '-'}
           </span>
         );
@@ -643,7 +655,12 @@ const ProgressPenjualan = () => {
 
   const handleDeleteDokumenLainnya = async (docId: string) => {
     if (!currentCustomer) return;
-    const isConfirm = window.confirm("Apakah Anda yakin ingin menghapus seluruh grup dokumen ini?");
+    const isConfirm = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: t('customer:progress.messages.deleteGroupConfirm'),
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
     if (!isConfirm) return;
     try {
       const updatedDocs = currentCustomer.dokumenLainnya?.filter(
@@ -653,16 +670,21 @@ const ProgressPenjualan = () => {
         id: currentCustomer.id,
         data: { dokumenLainnya: updatedDocs } as any
       });
-      alert("Grup dokumen berhasil dihapus!");
+      toast.success(t('customer:progress.messages.deleteGroupSuccess'));
     } catch (error: any) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     }
   };
 
 
   const handleDeleteSingleItemLainnya = async (docId: string, urlToDelete: string) => {
     if (!currentCustomer) return;
-    const isConfirm = window.confirm("Apakah Anda yakin ingin menghapus file ini?");
+    const isConfirm = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: t('customer:progress.messages.deleteFileConfirm'),
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
     if (!isConfirm) return;
 
     try {
@@ -683,16 +705,16 @@ const ProgressPenjualan = () => {
         id: currentCustomer.id,
         data: { dokumenLainnya: updatedDocs } as any
       });
-      alert("File berhasil dihapus!");
+      toast.success(t('customer:progress.messages.deleteFileSuccess'));
     } catch (error: any) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     }
   };
 
   const handleUploadProgress = async (docType: string, file: File, sertifikatUrutan = 1) => {
     if (!progressData) return;
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya format gambar dan PDF yang diperbolehkan!");
+      toast.error(t('customer:progress.validation.invalidFileType'));
       return;
     }
     const uploadKey = sertifikatUrutan > 1 ? `${sertifikatUrutan}-${docType}` : docType;
@@ -704,9 +726,9 @@ const ProgressPenjualan = () => {
         file,
         sertifikatUrutan,
       });
-      alert(`Dokumen berhasil diunggah!`);
+      toast.success(t('customer:progress.messages.docUploaded'));
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     } finally {
       setUploadingProgressDoc(null);
     }
@@ -718,7 +740,12 @@ const ProgressPenjualan = () => {
     const fileUrl = slot[docType as keyof typeof slot] as string | null | undefined;
     if (!fileUrl) return;
 
-    const isConfirm = window.confirm(`Apakah Anda yakin ingin menghapus ${title}?`);
+    const isConfirm = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: t('customer:progress.messages.deleteConfirmItem', { item: title }),
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
     if (!isConfirm) return;
 
     const deleteKey = sertifikatUrutan > 1 ? `${sertifikatUrutan}-${docType}` : docType;
@@ -729,9 +756,9 @@ const ProgressPenjualan = () => {
         docType,
         sertifikatUrutan,
       });
-      alert(`${title} berhasil dihapus!`);
+      toast.success(t('customer:progress.messages.deleteSuccessItem', { item: title }));
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     } finally {
       setDeletingProgressDoc(null);
     }
@@ -740,7 +767,7 @@ const ProgressPenjualan = () => {
   const handleUploadCustDoc = async (docType: CustomerDocType, file: File) => {
     if (!currentCustomer) return;
     if (!file.type.startsWith('image/') && file.type !== 'application/pdf') {
-      alert("Hanya file gambar dan PDF yang diperbolehkan!");
+      toast.error(t('customer:progress.validation.invalidFileType'));
       return;
     }
 
@@ -765,7 +792,7 @@ const ProgressPenjualan = () => {
         pdfPassword: password,
       });
     } catch (error: any) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     } finally {
       setUploadingCustDoc(null);
     }
@@ -788,18 +815,18 @@ const ProgressPenjualan = () => {
     if (!currentCustomer) return;
     const docName = groupNameOverride || newDocName;
     if (!docName.trim()) {
-      alert("Isi nama dokumen terlebih dahulu sebelum mengunggah file tambahan!");
+      toast.error(t('customer:progress.validation.docNameRequired'));
       return;
     }
 
     if (isKodeBillingPphDoc(docName)) {
       const pdfFiles = Array.from(files).filter((f) => f.type === 'application/pdf');
       if (pdfFiles.length === 0) {
-        alert("Kode Billing PPh hanya dapat diunggah dalam format PDF.");
+        toast.error(t('customer:progress.validation.kodeBillingPdfOnly'));
         return;
       }
       if (pdfFiles.length > 1) {
-        alert("Unggah satu file PDF Kode Billing PPh per kali upload.");
+        toast.error(t('customer:progress.validation.kodeBillingSingle'));
         return;
       }
       setPendingUpload({ type: 'kodeBillingPph', files: [pdfFiles[0]!], sertifikatUrutan });
@@ -813,11 +840,11 @@ const ProgressPenjualan = () => {
         (f) => f.type.startsWith('image/') || f.type === 'application/pdf',
       );
       if (validFiles.length === 0) {
-        alert("Suket PPh hanya dapat berupa gambar atau PDF.");
+        toast.error(t('customer:progress.validation.suketInvalidType'));
         return;
       }
       if (validFiles.length > 1) {
-        alert("Unggah satu file Suket PPh per kavling per kali upload.");
+        toast.error(t('customer:progress.validation.suketSingle'));
         return;
       }
       const file = validFiles[0]!;
@@ -836,11 +863,11 @@ const ProgressPenjualan = () => {
         (f) => f.type.startsWith('image/') || f.type === 'application/pdf',
       );
       if (validFiles.length === 0) {
-        alert("Faktur Pajak PPN hanya dapat berupa gambar atau PDF.");
+        toast.error(t('customer:progress.validation.fakturInvalidType'));
         return;
       }
       if (validFiles.length > 1) {
-        alert("Unggah satu file Faktur Pajak PPN per kavling per kali upload.");
+        toast.error(t('customer:progress.validation.fakturSingle'));
         return;
       }
       const file = validFiles[0]!;
@@ -856,7 +883,7 @@ const ProgressPenjualan = () => {
 
     const validFiles = Array.from(files).filter(f => f.type.startsWith('image/') || f.type === 'application/pdf');
     if (validFiles.length === 0) {
-      alert("Hanya file gambar dan PDF yang diperbolehkan!");
+      toast.error(t('customer:progress.validation.invalidFileType'));
       return;
     }
 
@@ -888,9 +915,9 @@ const ProgressPenjualan = () => {
         );
       const action = existing ? 'diperbarui' : 'disimpan';
       const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-      alert(`Suket PPh${tanahLabel} untuk kavling ini berhasil ${action}!`);
+      toast.success(`Suket PPh${tanahLabel} untuk kavling ini berhasil ${action}!`);
     } catch (error: unknown) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     } finally {
       setUploadingCustDoc(null);
     }
@@ -913,9 +940,9 @@ const ProgressPenjualan = () => {
         );
       const action = existing ? 'diperbarui' : 'disimpan';
       const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-      alert(`Faktur Pajak PPN${tanahLabel} untuk kavling ini berhasil ${action}!`);
+      toast.success(`Faktur Pajak PPN${tanahLabel} untuk kavling ini berhasil ${action}!`);
     } catch (error: unknown) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     } finally {
       setUploadingCustDoc(null);
     }
@@ -924,9 +951,12 @@ const ProgressPenjualan = () => {
   const handleDeleteFakturPajakPpn = async (sertifikatUrutan = 1) => {
     if (!selectedPenjualan?.dbId) return;
     const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-    const isConfirm = window.confirm(
-      `Apakah Anda yakin ingin menghapus Faktur Pajak PPN${tanahLabel}?`,
-    );
+    const isConfirm = await confirm({
+      title: t('common:confirm.deleteTitle'),
+      message: `Apakah Anda yakin ingin menghapus Faktur Pajak PPN${tanahLabel}?`,
+      variant: 'danger',
+      confirmLabel: t('common:actions.delete'),
+    });
     if (!isConfirm) return;
 
     const deleteKey = `${FAKTUR_PAJAK_PPN_DOC_NAME}-${sertifikatUrutan}`;
@@ -936,9 +966,9 @@ const ProgressPenjualan = () => {
         penjualanId: Number(selectedPenjualan.dbId),
         sertifikatUrutan,
       });
-      alert(`Faktur Pajak PPN${tanahLabel} berhasil dihapus!`);
+      toast.success(`Faktur Pajak PPN${tanahLabel} berhasil dihapus!`);
     } catch (error: unknown) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     } finally {
       setDeletingFakturPpnDoc(null);
     }
@@ -970,9 +1000,9 @@ const ProgressPenjualan = () => {
         );
       const action = existing ? 'diperbarui' : 'disimpan';
       const tanahLabel = isMultiSertifikat ? ` tanah ke-${sertifikatUrutan}` : '';
-      alert(`Kode billing PPh${tanahLabel} kavling ini berhasil ${action}: ${result.kodeBilling}`);
+      toast.success(`Kode billing PPh${tanahLabel} kavling ini berhasil ${action}: ${result.kodeBilling}`);
     } catch (error: unknown) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     } finally {
       setUploadingCustDoc(null);
     }
@@ -992,9 +1022,9 @@ const ProgressPenjualan = () => {
         });
       }
       setNewDocName("");
-      alert("Dokumen pendukung berhasil diunggah/ditambahkan!");
+      toast.success(t('customer:progress.messages.supportDocUploaded'));
     } catch (error: any) {
-      alert(handleApiError(error).message);
+      toast.error(handleApiError(error).message ?? '');
     } finally {
       setUploadingCustDoc(null);
     }
@@ -1365,9 +1395,9 @@ const ProgressPenjualan = () => {
         },
       });
       const tanahLabel = isMultiSertifikat ? ` tanah ke-${urutan}` : '';
-      alert(`Nilai AJB${tanahLabel} & pajak otomatis berhasil dihitung dan disimpan!`);
+      toast.success(`Nilai AJB${tanahLabel} & pajak otomatis berhasil dihitung dan disimpan!`);
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     }
   };
 
@@ -1377,9 +1407,9 @@ const ProgressPenjualan = () => {
       const obj: Record<string, string> = {};
       checklist.forEach(c => { if (c.key.trim()) obj[c.key.trim()] = c.value.trim(); });
       await updateMutation.mutateAsync({ id: progressData.penjualanId, data: { checklistBast: Object.keys(obj).length > 0 ? obj : null } });
-      alert("Checklist BAST berhasil disimpan!");
+      toast.success(t('customer:progress.messages.bastSaved'));
     } catch (err: any) {
-      alert(handleApiError(err).message);
+      toast.error(handleApiError(err).message ?? '');
     }
   };
   const renderNilaiAjbBox = (urutan = 1) => {
@@ -1567,9 +1597,9 @@ const ProgressPenjualan = () => {
                   },
                 });
                 const tanahLabel = isMultiSertifikat ? ` tanah ke-${urutan}` : '';
-                alert(`Detail nomor & tanggal AJB${tanahLabel} berhasil disimpan!`);
+                toast.success(`Detail nomor & tanggal AJB${tanahLabel} berhasil disimpan!`);
               } catch (e: any) {
-                alert(handleApiError(e).message);
+                toast.error(handleApiError(e).message ?? '');
               }
             }}
             disabled={updateMutation.isPending}

@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import type { AgentData, PenjualanAgentData } from '../types/models/agent';
 import type { FeeAgentData } from '../services/feeAgent.service';
 import type { AgentPencairanData, AgentPencairanTahap } from '../services/agentPencairan.service';
@@ -336,8 +337,9 @@ export const getBatalClosingPencairanStatus = (
   if (!feeRecord) {
     return {
       canDisburse: false,
-      message:
-        'Data fee_agent belum ada — jalankan Backfill Fee Agent di menu Marketing',
+      message: i18n.t('marketing:pencairan.waitingCommission', {
+        defaultValue: 'Menunggu perhitungan komisi',
+      }),
       tone: 'warning',
     };
   }
@@ -627,7 +629,11 @@ export const getPencairanBlockReason = (
   if (hasAnyEligiblePencairan(agent, feeRecord, pencairanList, detail)) {
     return null;
   }
-  if (!feeRecord) return 'Data fee agent belum ada';
+  if (!feeRecord) {
+    return i18n.t('marketing:pencairan.noCommissionSubmission', {
+      defaultValue: 'Belum ada pengajuan komisi',
+    });
+  }
 
   const komponen = getPencairanKomponen(agent, feeRecord, pencairanList, detail);
   const feeTotals = getPencairanFeeTotals(agent, feeRecord, detail);
