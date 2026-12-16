@@ -7,8 +7,25 @@
     "mobileNav": "Mobile navigation menu",
     "catalog": "Unit Catalog",
     "features": "Features",
+    "lifecycle": "Lifecycle",
     "portals": "Portals & Roles",
-    "techStack": "Tech Stack",
+    "architecture": "Architecture",
+    "faq": "FAQ",
+    "portalDropdown": "Portal",
+    "portalMenu": {
+      "internal": {
+        "label": "Internal Portal (7 Roles)",
+        "desc": "Superadmin, Admin, Finance, Marketing, Foreman, Supervisor & Bank"
+      },
+      "agent": {
+        "label": "Agent Portal",
+        "desc": "Partner sales entry, agency documents & commission tracking"
+      },
+      "customer": {
+        "label": "Customer Portal",
+        "desc": "Payment schedules, transfer proof uploads & unit build progress"
+      }
+    },
     "customerPortal": "Customer Portal",
     "agentPortal": "Agent Portal",
     "openDashboard": "Open Dashboard",
@@ -97,31 +114,70 @@
   },
   "features": {
     "title": "Every Property Developer Workflow in One System",
-    "subtitle": "Designed to align marketing, field engineering, finance, notaries, mortgage banks, and buyers on a single source of truth.",
-    "items": {
-      "kavling": {
-        "title": "Master Plots & Site Plan",
-        "desc": "Manage clusters, blocks, unit types, base pricing, legal documents (PBG, SHM, PBB), and live unit status."
+    "subtitle": "Live screenshots from the demo application aligning marketing, field engineering, finance, notaries, mortgage banks, and buyers on a single source of truth.",
+    "shotCaption": "Live demo capture",
+    "moments": {
+      "dashboard": {
+        "eyebrow": "01 · Executive & Reconciliation",
+        "title": "KPI Overview, Revenue Trends & Block Heatmap",
+        "desc": "Monitor plot availability, verified cash-in, project expenses, and 9 financial and sales reports with cluster filtering and Excel exports.",
+        "shotTitle": "Executive Dashboard & Cluster Analytics",
+        "shotAlt": "LokaKavling dashboard screenshot showing plot summary, revenue trend chart, and block heatmap"
       },
       "sales": {
-        "title": "3 Payment Schemes & Swaps",
-        "desc": "Support Cash, Installments, and Mortgage (KPR) with automated billing schedules, unit swaps, and cancellations."
+        "eyebrow": "02 · Sales & Legal Compliance",
+        "title": "3 Payment Schemes, Visual Site Plan & QR Verification",
+        "desc": "Handle Cash, Installments, and Mortgage (KPR) with automated billing schedules, unit swaps, cancellations, buyer KYC documents, and QR-verified SPR.",
+        "shotTitle": "Sales Management & Plot Status",
+        "shotAlt": "LokaKavling sales module screenshot showing transaction list, payment schemes, and admin progress"
       },
       "spk": {
-        "title": "SPK, Cash Advances & Field Progress",
-        "desc": "Issue house & infrastructure work orders, worker cash advances, photo progress verification, and multi-tier approvals."
+        "eyebrow": "03 · Engineering & Field Control",
+        "title": "House & Infrastructure SPK, Cash Advances & Photo Progress",
+        "desc": "Issue construction work orders, track 9 build stages with field photos verified from Foreman to Supervisor, and manage tiered cash advance and wage approvals.",
+        "shotTitle": "SPK Control & Field Construction Progress",
+        "shotAlt": "LokaKavling SPK project module screenshot showing construction work orders and stage progress"
       },
-      "finance": {
-        "title": "Payment Approvals & Tax",
-        "desc": "Verify customer transfer proofs, Final PPh billing codes, VAT invoices, SPK term payouts, notary, and KPR bank disbursements."
+      "portal": {
+        "eyebrow": "04 · Buyer & Partner Transparency",
+        "title": "Self-Service Customer Portal & Partner Agent Portal",
+        "desc": "Homebuyers track billing schedules, upload transfer proofs, and follow unit construction progress; partner agents monitor sales and commission payouts.",
+        "shotTitle": "LokaKavling Customer Portal",
+        "shotAlt": "LokaKavling customer portal screenshot showing unit summary, payment schedule, and build progress"
+      }
+    }
+  },
+  "lifecycle": {
+    "title": "Property Operations Lifecycle from Pre-Sale to Handover",
+    "subtitle": "Each phase feeds directly into the next with zero duplicate entry, keeping sales, construction, and financial ledgers aligned.",
+    "stages": {
+      "master": {
+        "title": "Master & Catalog",
+        "items": {
+          "first": "Configure clusters, blocks, unit types, base pricing & legal docs (PBG, SHM, PBB)",
+          "second": "Publish visual site plan & live unit availability to the public catalog"
+        }
       },
-      "agent": {
-        "title": "Agent Portal & Commissions",
-        "desc": "Individual and corporate agent onboarding, digital signatures, sales tracking, and transparent commission payouts."
+      "sales": {
+        "title": "Sales & Akad",
+        "items": {
+          "first": "Booking through Cash, Installment, or KPR closing with bank verification",
+          "second": "Automated term schedules, unit swaps, cancellations & QR-verified SPR"
+        }
       },
-      "audit": {
-        "title": "9 Reports & Audit Trail",
-        "desc": "Executive, sales revenue, project cost, financial reports, and before/after audit diffs with Excel exports."
+      "construction": {
+        "title": "SPK Construction",
+        "items": {
+          "first": "Issue house/infra SPK, RAB budgets, worker cash advances & wages",
+          "second": "Verify 9-stage field photo progress from Foreman, Supervisor to PM"
+        }
+      },
+      "settlement": {
+        "title": "Finance & Audit",
+        "items": {
+          "first": "Approve customer payments, Final PPh billing, VAT invoices & agent fee payouts",
+          "second": "4-way ledger reconciliation, 9 Excel reports & before/after audit diffs"
+        }
       }
     }
   },
@@ -158,25 +214,47 @@
       "CUSTOMER": "Payment schedules, proof uploads & progress"
     }
   },
-  "tech": {
-    "title": "Modern, Auditable Architecture",
-    "subtitle": "Built with clear layer separation, strict schema validation, and reliable offline-ready local asset storage.",
+  "architecture": {
+    "title": "Domain Guarantees & Data Integrity",
+    "subtitle": "Engineered to protect developer accounting accuracy, enforce role boundaries, and keep every state change traceable.",
+    "proofs": {
+      "rbacIsolation": {
+        "title": "Database-Driven 9-Role RBAC Isolation",
+        "desc": "Every API endpoint and UI route validates resource-and-action permissions (view, create, update, approve), isolating internal staff, KPR banks, partner agents, and customers."
+      },
+      "fourWayLedger": {
+        "title": "4-Way Financial & Tax Reconciliation",
+        "desc": "Revenue totals across the Dashboard, Sales Report, Cash-In Recap, and Financial Report read from the same verified source including Final PPh, VAT, SPK payouts, and agent fees."
+      },
+      "wibAuditTrail": {
+        "title": "Before/After Audit Diffs & WIB Standard",
+        "desc": "Critical mutations record before/after JSON snapshots and actor metadata, while report date filters and payment due dates are anchored to Asia/Jakarta (WIB)."
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "Quick answers on testing all demo roles, approval workflows, and portal access boundaries in LokaKavling.",
     "items": {
-      "frontend": {
-        "title": "Frontend",
-        "value": "React 19, TypeScript, Vite 7, Tailwind CSS v4, TanStack Query v5, React Router v7"
+      "roles": {
+        "question": "How can I test all 9 roles in this demo?",
+        "answer": "Use the Internal Portal (/login) for 1-click sign-in across 7 operational roles (Superadmin, Admin, Finance, Marketing, Foreman, Supervisor, Bank), or open the Agent Portal (/agent-login) and Customer Portal (/customer-login) with the provided demo credentials."
       },
-      "backend": {
-        "title": "Backend API",
-        "value": "Node.js, Express 5, Clean Architecture, Zod Validation, JWT & RBAC Matrix"
+      "schemes": {
+        "question": "Which payment schemes are supported in the sales module?",
+        "answer": "The system supports Full Cash, Installments, and Bank Mortgage (KPR) with booking fees, automated billing schedules, unit swaps, and transaction cancellations with refund and commission reversal handling."
       },
-      "database": {
-        "title": "Database & Documents",
-        "value": "MySQL 8.0, Prisma ORM, PDFKit / PDF-Lib, ExcelJS, QR Verification"
+      "spkFlow": {
+        "question": "How do SPK, cash advance, and field progress approvals work?",
+        "answer": "Admin issues house or infrastructure SPKs with RAB budgets and payment terms. Foremen upload 9-stage progress photos and request cash advances or worker wages, which are verified by Supervisors, approved by Admin/PM, and disbursed by Finance."
       },
-      "realtime": {
-        "title": "Operations & i18n",
-        "value": "Socket.IO Multi-Role Notifications, Asia/Jakarta (WIB), Bilingual ID / EN"
+      "qrVerify": {
+        "question": "Can transaction documents be verified publicly?",
+        "answer": "Yes. SPR documents include a QR code pointing to the public verification route (/verify/:id) to confirm transaction authenticity while keeping sensitive identity fields masked."
+      },
+      "offlineAssets": {
+        "question": "Do images, PDFs, and demo resets work offline?",
+        "answer": "All demo assets (plot photos, mock KTP/KK/NPWP documents, transfer proofs, and SPK/RAB/legal PDFs) are stored locally and protected by JWT authentication. Data can be restored cleanly anytime via the demo reset command."
       }
     }
   },

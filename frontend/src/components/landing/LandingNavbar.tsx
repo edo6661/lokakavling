@@ -1,4 +1,4 @@
-import { Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -11,15 +11,40 @@ export function LandingNavbar() {
   const { t } = useTranslation('landing');
   const { isAuthenticated, user } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [portalMenuOpen, setPortalMenuOpen] = useState(false);
+  const [mobilePortalOpen, setMobilePortalOpen] = useState(true);
   const drawerId = useId();
+  const portalMenuId = useId();
+  const mobilePortalId = useId();
   const drawerRef = useRef<HTMLDialogElement>(null);
   const pressedOutsideRef = useRef(false);
+  const portalContainerRef = useRef<HTMLDivElement>(null);
+  const portalTriggerRef = useRef<HTMLButtonElement>(null);
+  const hoverCloseTimeoutRef = useRef<number | null>(null);
 
   const navLinks = [
     { href: '#katalog', label: t('nav.catalog') },
     { href: '#fitur', label: t('nav.features') },
-    { href: '#portal', label: t('nav.portals') },
-    { href: '#tech-stack', label: t('nav.techStack') },
+    { href: '#siklus', label: t('nav.lifecycle') },
+    { href: '#arsitektur', label: t('nav.architecture') },
+  ];
+
+  const portalItems = [
+    {
+      to: '/login',
+      label: t('nav.portalMenu.internal.label'),
+      desc: t('nav.portalMenu.internal.desc'),
+    },
+    {
+      to: '/agent-login',
+      label: t('nav.portalMenu.agent.label'),
+      desc: t('nav.portalMenu.agent.desc'),
+    },
+    {
+      to: '/customer-login',
+      label: t('nav.portalMenu.customer.label'),
+      desc: t('nav.portalMenu.customer.desc'),
+    },
   ];
 
   useEffect(() => {
@@ -39,6 +64,58 @@ export function LandingNavbar() {
     dialog.addEventListener('close', handleClose);
     return () => dialog.removeEventListener('close', handleClose);
   }, []);
+
+  useEffect(() => {
+    if (!portalMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (portalContainerRef.current && !portalContainerRef.current.contains(event.target as Node)) {
+        setPortalMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPortalMenuOpen(false);
+        portalTriggerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [portalMenuOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (hoverCloseTimeoutRef.current !== null) {
+        window.clearTimeout(hoverCloseTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const openPortalOnHover = (pointerType: string) => {
+    if (pointerType === 'touch') return;
+    if (typeof window !== 'undefined' && !window.matchMedia('(hover: hover)').matches) return;
+    if (hoverCloseTimeoutRef.current !== null) {
+      window.clearTimeout(hoverCloseTimeoutRef.current);
+      hoverCloseTimeoutRef.current = null;
+    }
+    setPortalMenuOpen(true);
+  };
+
+  const closePortalOnLeave = (pointerType: string) => {
+    if (pointerType === 'touch') return;
+    if (hoverCloseTimeoutRef.current !== null) {
+      window.clearTimeout(hoverCloseTimeoutRef.current);
+    }
+    hoverCloseTimeoutRef.current = window.setTimeout(() => {
+      setPortalMenuOpen(false);
+    }, 120);
+  };
 
   const closeDrawer = () => setMobileMenuOpen(false);
   const authenticatedHome = getRoleRedirectPath(user?.role, '/dashboard');
@@ -76,18 +153,55 @@ export function LandingNavbar() {
               {item.label}
             </a>
           ))}
-          <Link
-            to="/customer-login"
-            className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
+
+          <div
+            ref={portalContainerRef}
+            className="relative"
+            onPointerEnter={(event) => openPortalOnHover(event.pointerType)}
+            onPointerLeave={(event) => closePortalOnLeave(event.pointerType)}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setPortalMenuOpen(false);
+              }
+            }}
           >
-            {t('nav.customerPortal')}
-          </Link>
-          <Link
-            to="/agent-login"
-            className="whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
-          >
-            {t('nav.agentPortal')}
-          </Link>
+            <button
+              ref={portalTriggerRef}
+              type="button"
+              aria-expanded={portalMenuOpen}
+              aria-controls={portalMenuId}
+              onClick={() => setPortalMenuOpen((prev) => !prev)}
+              className="inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-sm px-1 py-1 text-sm font-medium text-[#52605C] transition-colors hover:text-[#14332D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
+            >
+              <span>{t('nav.portalDropdown')}</span>
+              <ChevronDown
+                className={`size-4 transition-transform duration-150 ${portalMenuOpen ? 'rotate-180 text-[#14332D]' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {portalMenuOpen && (
+              <div
+                id={portalMenuId}
+                className="absolute right-0 top-full z-40 mt-2 w-72 rounded-[14px] border border-[#E2DDD3] bg-white p-2 shadow-lg before:absolute before:inset-x-0 before:-top-2 before:h-2 before:content-['']"
+              >
+                <ul className="flex flex-col gap-1">
+                  {portalItems.map((item) => (
+                    <li key={item.to}>
+                      <Link
+                        to={item.to}
+                        onClick={() => setPortalMenuOpen(false)}
+                        className="block rounded-[10px] px-3 py-2.5 transition-colors hover:bg-[#F6F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
+                      >
+                        <span className="block text-sm font-semibold text-[#16221F]">{item.label}</span>
+                        <span className="mt-0.5 block text-xs leading-snug text-[#52605C]">{item.desc}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -144,7 +258,7 @@ export function LandingNavbar() {
         className="m-0 h-dvh max-h-dvh w-72 max-w-[85vw] border-r border-[#E2DDD3] bg-[#F6F4EF] p-0 text-[#16221F] backdrop:bg-[#14332D]/40"
       >
         <div className="flex h-full flex-col justify-between p-5">
-          <div>
+          <div className="overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[#E2DDD3] pb-4">
               <BrandLogo variant="full" size="sm" />
               <button
@@ -168,20 +282,34 @@ export function LandingNavbar() {
                   {item.label}
                 </a>
               ))}
-              <Link
-                to="/customer-login"
-                onClick={closeDrawer}
-                className="rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#16221F] hover:bg-[#EFECE5]"
-              >
-                {t('nav.customerPortal')}
-              </Link>
-              <Link
-                to="/agent-login"
-                onClick={closeDrawer}
-                className="rounded-[10px] px-3 py-2.5 text-sm font-medium text-[#16221F] hover:bg-[#EFECE5]"
-              >
-                {t('nav.agentPortal')}
-              </Link>
+
+              <div className="mt-1 border-t border-[#E2DDD3] pt-2">
+                <button
+                  type="button"
+                  aria-expanded={mobilePortalOpen}
+                  aria-controls={mobilePortalId}
+                  onClick={() => setMobilePortalOpen((prev) => !prev)}
+                  className="flex w-full cursor-pointer items-center justify-between rounded-[10px] px-3 py-2.5 text-sm font-semibold text-[#16221F] hover:bg-[#EFECE5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#14332D]"
+                >
+                  <span>{t('nav.portalDropdown')}</span>
+                  <ChevronDown
+                    className={`size-4 text-[#52605C] transition-transform duration-150 ${mobilePortalOpen ? 'rotate-180' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                <div id={mobilePortalId} hidden={!mobilePortalOpen} className="mt-1 flex flex-col gap-1 pl-3">
+                  {portalItems.map((item) => (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      onClick={closeDrawer}
+                      className="rounded-[10px] px-3 py-2 text-sm font-medium text-[#52605C] hover:bg-[#EFECE5] hover:text-[#14332D]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </nav>
 
             <div className="mt-5 border-t border-[#E2DDD3] pt-4">

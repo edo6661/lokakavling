@@ -29,11 +29,14 @@ export function LandingFooter() {
           <a href="#fitur" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
             {t('nav.features')}
           </a>
-          <a href="#portal" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
-            {t('nav.portals')}
+          <a href="#siklus" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
+            {t('nav.lifecycle')}
           </a>
-          <a href="#tech-stack" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
-            {t('nav.techStack')}
+          <a href="#arsitektur" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
+            {t('nav.architecture')}
+          </a>
+          <a href="#faq" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
+            {t('nav.faq')}
           </a>
         </nav>
 
@@ -42,13 +45,13 @@ export function LandingFooter() {
             {t('footer.portalsHeading')}
           </p>
           <Link to="/login" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
-            {t('nav.login')}
-          </Link>
-          <Link to="/customer-login" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
-            {t('nav.customerPortal')}
+            {t('nav.portalMenu.internal.label')}
           </Link>
           <Link to="/agent-login" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
             {t('nav.agentPortal')}
+          </Link>
+          <Link to="/customer-login" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
+            {t('nav.customerPortal')}
           </Link>
           <Link to="/agent-register" className="text-sm text-[#52605C] transition-colors hover:text-[#14332D]">
             {t('footer.verifySample')}

@@ -2,8 +2,10 @@ import { LandingNavbar } from '../../components/landing/LandingNavbar';
 import { HeroSection } from '../../components/landing/HeroSection';
 import { CatalogSection } from '../../components/landing/CatalogSection';
 import { FeaturesSection } from '../../components/landing/FeaturesSection';
+import { LifecycleSection } from '../../components/landing/LifecycleSection';
 import { PortalsAndRolesSection } from '../../components/landing/PortalsAndRolesSection';
-import { TechStackSection } from '../../components/landing/TechStackSection';
+import { ArchitectureSection } from '../../components/landing/ArchitectureSection';
+import { FaqSection } from '../../components/landing/FaqSection';
 import { DemoCtaSection } from '../../components/landing/DemoCtaSection';
 import { LandingFooter } from '../../components/landing/LandingFooter';
 
@@ -15,8 +17,10 @@ const LandingPage = () => {
         <HeroSection />
         <CatalogSection />
         <FeaturesSection />
+        <LifecycleSection />
         <PortalsAndRolesSection />
-        <TechStackSection />
+        <ArchitectureSection />
+        <FaqSection />
         <DemoCtaSection />
       </main>
       <LandingFooter />

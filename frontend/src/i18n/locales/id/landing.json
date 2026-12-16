@@ -7,8 +7,25 @@
     "mobileNav": "Menu navigasi mobile",
     "catalog": "Katalog Unit",
     "features": "Fitur",
+    "lifecycle": "Siklus",
     "portals": "Portal & Role",
-    "techStack": "Tech Stack",
+    "architecture": "Arsitektur",
+    "faq": "FAQ",
+    "portalDropdown": "Portal",
+    "portalMenu": {
+      "internal": {
+        "label": "Portal Internal (7 Role)",
+        "desc": "Superadmin, Admin, Finance, Marketing, Mandor, Pengawas & Bank"
+      },
+      "agent": {
+        "label": "Portal Agent",
+        "desc": "Input penjualan mitra, dokumen keagenan & monitoring komisi"
+      },
+      "customer": {
+        "label": "Portal Customer",
+        "desc": "Jadwal tagihan, unggah bukti bayar & progres konstruksi unit"
+      }
+    },
     "customerPortal": "Portal Customer",
     "agentPortal": "Portal Agent",
     "openDashboard": "Buka Dashboard",
@@ -97,31 +114,70 @@
   },
   "features": {
     "title": "Seluruh Alur Developer Properti dalam Satu Sistem",
-    "subtitle": "Dirancang untuk menyatukan tim marketing, teknik lapangan, keuangan, notaris, bank KPR, dan pembeli dalam data yang konsisten.",
-    "items": {
-      "kavling": {
-        "title": "Master Kavling & Site Plan",
-        "desc": "Kelola cluster, blok, tipe unit, harga dasar, dokumen legalitas (PBG, SHM, PBB), dan status unit real-time."
+    "subtitle": "Tangkapan layar langsung dari aplikasi demo yang menyatukan tim marketing, teknik lapangan, keuangan, notaris, bank KPR, dan pembeli dalam data yang konsisten.",
+    "shotCaption": "Tangkapan layar demo",
+    "moments": {
+      "dashboard": {
+        "eyebrow": "01 · Eksekutif & Rekonsiliasi",
+        "title": "Ringkasan KPI, Tren Pemasukan & Heatmap Blok",
+        "desc": "Pantau ketersediaan kavling, realisasi pemasukan terverifikasi, biaya proyek, serta 9 laporan keuangan dan penjualan dengan filter per cluster dan ekspor Excel.",
+        "shotTitle": "Dashboard Eksekutif & Analitik Cluster",
+        "shotAlt": "Tangkapan layar dashboard LokaKavling menampilkan ringkasan kavling, grafik tren pemasukan, dan heatmap blok"
       },
       "sales": {
-        "title": "Penjualan 3 Skema & Ganti/Batal",
-        "desc": "Dukung Cash Keras, Cash Bertahap, dan KPR lengkap dengan jadwal termin otomatis, tukar kavling, dan pembatalan."
+        "eyebrow": "02 · Penjualan & Legalitas",
+        "title": "Penjualan 3 Skema, Site Plan Visual & Verifikasi QR",
+        "desc": "Kelola skema Cash Keras, Cash Bertahap, dan KPR lengkap dengan jadwal termin otomatis, tukar kavling, pembatalan, serta kelengkapan berkas KTP/KK/NPWP dan SPR ber-QR.",
+        "shotTitle": "Manajemen Penjualan & Status Kavling",
+        "shotAlt": "Tangkapan layar modul penjualan LokaKavling menampilkan daftar transaksi, skema pembayaran, dan progres administrasi"
       },
       "spk": {
-        "title": "SPK, Kasbon & Progress Lapangan",
-        "desc": "Penerbitan SPK rumah & infrastruktur, pengajuan kasbon tukang, verifikasi foto lapangan, hingga approval berjenjang."
+        "eyebrow": "03 · Teknik & Lapangan",
+        "title": "SPK Rumah & Infrastruktur, Kasbon & Progress Foto",
+        "desc": "Terbitkan SPK pembangunan, pantau 9 tahapan konstruksi lengkap dengan foto lapangan dari Mandor ke Pengawas, serta approval kasbon dan upah tukang berjenjang.",
+        "shotTitle": "Kontrol SPK & Progres Konstruksi Lapangan",
+        "shotAlt": "Tangkapan layar modul proyek SPK LokaKavling menampilkan daftar kontrak pembangunan dan progres tahapan"
       },
-      "finance": {
-        "title": "Approval Pembayaran & Pajak",
-        "desc": "Verifikasi bukti transfer customer, kode billing PPh Final, faktur PPN, pencairan termin SPK, notaris, dan bank KPR."
+      "portal": {
+        "eyebrow": "04 · Transparansi Pembeli & Mitra",
+        "title": "Portal Mandiri Customer & Portal Agent Mitra",
+        "desc": "Pembeli memantau jadwal tagihan, mengunggah bukti transfer, dan melihat progres pembangunan unit; sementara agent mitra melacak transaksi dan pencairan komisi.",
+        "shotTitle": "Portal Customer LokaKavling",
+        "shotAlt": "Tangkapan layar portal customer LokaKavling menampilkan ringkasan unit, jadwal tagihan, dan progres konstruksi"
+      }
+    }
+  },
+  "lifecycle": {
+    "title": "Siklus Operasional Properti dari Pra-Jual hingga Serah Terima",
+    "subtitle": "Setiap fase terhubung ke modul berikutnya tanpa input ulang, sehingga angka penjualan, proyek, dan keuangan tetap sinkron.",
+    "stages": {
+      "master": {
+        "title": "Master & Katalog",
+        "items": {
+          "first": "Setup cluster, blok, tipe unit, harga dasar & legalitas (PBG, SHM, PBB)",
+          "second": "Publikasi site plan visual & status unit langsung ke halaman katalog"
+        }
       },
-      "agent": {
-        "title": "Portal Agent & Komisi",
-        "desc": "Registrasi agent pribadi maupun perusahaan, tanda tangan digital, tracking penjualan, dan pencairan fee transparan."
+      "sales": {
+        "title": "Penjualan & Akad",
+        "items": {
+          "first": "Booking hingga akad Cash Keras, Cash Bertahap, atau KPR + verifikasi bank",
+          "second": "Jadwal termin otomatis, tukar kavling, pembatalan & penerbitan SPR ber-QR"
+        }
       },
-      "audit": {
-        "title": "9 Laporan & Audit Trail",
-        "desc": "Laporan eksekutif, pemasukan, biaya proyek, keuangan, dan log audit diff before/after dengan ekspor Excel."
+      "construction": {
+        "title": "Konstruksi SPK",
+        "items": {
+          "first": "Penerbitan SPK rumah/infra, RAB, kasbon & upah tukang lapangan",
+          "second": "Verifikasi 9 tahapan foto progres dari Mandor, Pengawas hingga PM"
+        }
+      },
+      "settlement": {
+        "title": "Keuangan & Audit",
+        "items": {
+          "first": "Approval bukti bayar customer, billing PPh Final, faktur PPN & pencairan fee",
+          "second": "Rekonsiliasi 4-arah, 9 laporan ekspor Excel & audit log diff before/after"
+        }
       }
     }
   },
@@ -158,25 +214,47 @@
       "CUSTOMER": "Jadwal tagihan, upload bukti & progres unit"
     }
   },
-  "tech": {
-    "title": "Arsitektur Modern & Siap Audit",
-    "subtitle": "Dibangun dengan pemisahan layer yang jelas, validasi skema ketat, dan penyimpanan aset lokal yang andal secara offline.",
+  "architecture": {
+    "title": "Jaminan Domain & Integritas Data",
+    "subtitle": "Dirancang untuk menjaga akurasi pembukuan developer, pemisahan wewenang lintas peran, dan keterlacakan setiap perubahan data.",
+    "proofs": {
+      "rbacIsolation": {
+        "title": "Isolasi RBAC 9 Peran Berbasis Database",
+        "desc": "Setiap endpoint dan menu UI memvalidasi izin per resource serta aksi (view, create, update, approve), memisahkan akses internal, bank KPR, agent mitra, dan customer."
+      },
+      "fourWayLedger": {
+        "title": "Rekonsiliasi Keuangan & Pajak 4-Arah",
+        "desc": "Angka pemasukan pada Dashboard, Laporan Penjualan, Rekap Pemasukan, dan Laporan Keuangan ditarik dari sumber terverifikasi yang sama termasuk PPh Final, PPN, SPK, dan fee agent."
+      },
+      "wibAuditTrail": {
+        "title": "Jejak Audit Diff & Standar Waktu WIB",
+        "desc": "Seluruh mutasi kritis mencatat snapshot before/after beserta aktornya, sementara filter laporan dan jatuh tempo tagihan dikunci ke zona waktu Asia/Jakarta (WIB)."
+      }
+    }
+  },
+  "faq": {
+    "title": "Pertanyaan Umum",
+    "subtitle": "Ringkasan cara kerja demo, alur persetujuan, dan batasan akses tiap portal pada LokaKavling.",
     "items": {
-      "frontend": {
-        "title": "Frontend",
-        "value": "React 19, TypeScript, Vite 7, Tailwind CSS v4, TanStack Query v5, React Router v7"
+      "roles": {
+        "question": "Bagaimana cara menguji seluruh 9 peran pada demo ini?",
+        "answer": "Gunakan halaman Portal Internal (/login) untuk masuk 1-klik sebagai 7 peran operasional (Superadmin, Admin, Finance, Marketing, Mandor, Pengawas, Bank), atau buka Portal Agent (/agent-login) dan Portal Customer (/customer-login) menggunakan akun demo yang tersedia."
       },
-      "backend": {
-        "title": "Backend API",
-        "value": "Node.js, Express 5, Clean Architecture, Zod Validation, JWT & RBAC Matrix"
+      "schemes": {
+        "question": "Skema pembayaran apa saja yang didukung pada modul penjualan?",
+        "answer": "Sistem mendukung Cash Keras, Cash Bertahap, dan KPR Bank lengkap dengan booking fee, pembuatan jadwal termin otomatis, proses Ganti Kavling, serta pembatalan transaksi dengan mekanisme refund dan reversal komisi."
       },
-      "database": {
-        "title": "Database & Dokumen",
-        "value": "MySQL 8.0, Prisma ORM, PDFKit / PDF-Lib, ExcelJS, QR Verification"
+      "spkFlow": {
+        "question": "Bagaimana alur persetujuan SPK, kasbon, dan progres lapangan?",
+        "answer": "Admin menerbitkan SPK rumah atau infrastruktur beserta RAB dan termin. Mandor mengunggah foto progres 9 tahapan dan mengajukan kasbon/upah tukang, yang kemudian diverifikasi Pengawas, disetujui Admin/PM, dan dicairkan oleh Finance."
       },
-      "realtime": {
-        "title": "Operasional & i18n",
-        "value": "Socket.IO Notifikasi Lintas Role, Asia/Jakarta (WIB), Bilingual ID / EN"
+      "qrVerify": {
+        "question": "Apakah dokumen transaksi dapat diverifikasi secara publik?",
+        "answer": "Ya. Dokumen SPR memuat kode QR yang mengarah ke rute verifikasi publik (/verify/:id) untuk memeriksa keaslian transaksi dengan data identitas sensitif tetap tersamarkan."
+      },
+      "offlineAssets": {
+        "question": "Apakah seluruh gambar, berkas PDF, dan reset demo berjalan offline?",
+        "answer": "Seluruh aset demo (foto kavling, dokumen KTP/KK/NPWP mock, bukti transfer, dan PDF SPK/RAB/legalitas) tersimpan secara lokal dan dilindungi autentikasi JWT saat diakses. Data dapat dikembalikan ke kondisi awal kapan saja melalui perintah demo reset."
       }
     }
   },
