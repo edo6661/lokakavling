@@ -101,6 +101,7 @@ const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;
 
 const Progress = () => {
+  const { t } = useTranslation('proyek');
   const [searchParams, setSearchParams] = useSearchParams();
   const activeTab = searchParams.get('tab') === 'infra' ? 'infra' : 'rumah';
 
@@ -126,7 +127,7 @@ const Progress = () => {
         }`}
       >
         <Building2 size={16} />
-        Progress Rumah
+        {t('proyek:progress.tabHouse')}
       </button>
       <button
         type="button"
@@ -138,7 +139,7 @@ const Progress = () => {
         }`}
       >
         <Layers size={16} />
-        Progress Infrastruktur
+        {t('proyek:progress.tabInfra')}
       </button>
     </div>
   );
@@ -175,6 +176,7 @@ const ProgressRumahContent = ({
     ? limitParam
     : DEFAULT_PAGE_SIZE;
 
+  const { t } = useTranslation('proyek');
   const { user } = useAuth();
   const isMandorRole = user?.role === 'MANDOR';
   const canEditTotalProgress = user?.role === 'ADMIN' || user?.role === 'SUPERADMIN';
@@ -241,11 +243,11 @@ const ProgressRumahContent = ({
         className={`${filterSelectClass} pl-9`}
         value={orderBy}
         onChange={handleSortChange}
-        aria-label="Urutkan data"
+        aria-label={t('proyek:progress.sortLabel')}
       >
-        <option value="">Mandor & Blok (Default)</option>
-        <option value="progress:desc">Progress Tertinggi</option>
-        <option value="progress:asc">Progress Terendah</option>
+        <option value="">{t('proyek:progress.sortDefault')}</option>
+        <option value="progress:desc">{t('proyek:progress.sortHighest')}</option>
+        <option value="progress:asc">{t('proyek:progress.sortLowest')}</option>
       </select>
       <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
       <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
@@ -307,7 +309,7 @@ const ProgressRumahContent = ({
   // ── Columns ──────────────────────────────────────────────────────────────────
   const columns = [
     {
-      header: 'Customer & Blok',
+      header: t('proyek:progress.cols.customerBlok'),
       accessor: 'nama',
       render: (_val: string, row: ProyekRow) => {
         const spkInfo = spkByKavlingId.get(row.kavlingId);
@@ -315,7 +317,7 @@ const ProgressRumahContent = ({
           <div className="py-0.5">
             <span className="font-bold text-slate-900 block text-sm">{row.nama === '-' ? '' : row.nama}</span>
             <span className="text-xs font-medium text-slate-500 block mt-0.5">
-              Blok {row.blok}-{row.nomorUnit}
+              {t('proyek:progress.blokUnitShort', { blok: row.blok, unit: row.nomorUnit })}
             </span>
             {spkInfo && (
               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-blue-600 bg-blue-50 border border-blue-100 px-1.5 py-0.5 rounded-md mt-1">
@@ -327,7 +329,7 @@ const ProgressRumahContent = ({
       },
     },
     {
-      header: 'Mandor',
+      header: t('proyek:progress.cols.mandor'),
       accessor: 'progressProyek',
       render: (val: ProgressProyekSummary | null) => {
         if (!val?.mandor?.username) {
@@ -342,7 +344,7 @@ const ProgressRumahContent = ({
       },
     },
     {
-      header: 'Total Progress',
+      header: t('proyek:progress.cols.totalProgress'),
       accessor: 'progressProyek',
       render: (_val: ProgressProyekSummary | null, row: ProyekRow) => (
         <TotalProgressOverrideControls
@@ -355,7 +357,7 @@ const ProgressRumahContent = ({
     },
     {
       // ── Layout aksi DIPERTAHANKAN sesuai permintaan, hanya dipoles tampilan ──
-      header: 'Aksi',
+      header: t('proyek:progress.cols.actions'),
       accessor: 'dbId',
       render: (_val: number | null, row: ProyekRow) => (
         <div className="flex flex-wrap items-center gap-1.5">
@@ -378,7 +380,7 @@ const ProgressRumahContent = ({
           })}
           <button
             type="button"
-            title="Kelola Progress Lapangan"
+            title={t('proyek:progress.manageProgressTooltip')}
             onClick={() => openDetailModal(row)}
             className="p-1.5 rounded-lg border border-slate-900 bg-slate-900 text-white shadow-sm transition-all duration-200 flex items-center justify-center cursor-pointer hover:scale-110 hover:bg-black hover:shadow-md"
           >
@@ -398,8 +400,8 @@ const ProgressRumahContent = ({
           <div className="w-12 h-12 bg-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
             <HardHat size={24} className="text-amber-600" />
           </div>
-          <p className="text-sm font-bold text-amber-900">Belum ada proyek yang ditugaskan</p>
-          <p className="text-xs text-amber-700 mt-1">Hubungi admin untuk menambahkan kavling Anda ke SPK.</p>
+          <p className="text-sm font-bold text-amber-900">{t('proyek:progress.emptyTitle')}</p>
+          <p className="text-xs text-amber-700 mt-1">{t('proyek:progress.emptyDesc')}</p>
         </div>
       )}
 
@@ -412,24 +414,24 @@ const ProgressRumahContent = ({
             </svg>
           </span>
           <p className="text-xs text-slate-600 leading-relaxed">
-            Admin dapat <strong>override total progress</strong> per unit atau reset ke default (kalkulasi dari tahapan). Progress unit mempengaruhi <strong>progress SPK</strong>.
+            {t('proyek:progress.adminOverrideHint')}
           </p>
         </div>
       )}
 
       <PageSummaryCard
-        title="Ringkasan Progress Lapangan"
-        subtitle="Status pembangunan unit kavling per proyek"
+        title={t('proyek:progress.summaryTitle')}
+        subtitle={t('proyek:progress.summarySubtitle')}
         headerIcon={HardHat}
         items={[
           {
             value: progressSummary.total,
-            label: 'Total Unit',
+            label: t('proyek:progress.totalUnits'),
             icon: Building2,
           },
           {
             value: progressSummary.selesai,
-            label: 'Selesai (100%)',
+            label: t('proyek:progress.completed100'),
             icon: CheckCircle2,
             iconBgClassName: 'bg-emerald-50',
             iconClassName: 'text-emerald-600',
@@ -438,7 +440,7 @@ const ProgressRumahContent = ({
           },
           {
             value: progressSummary.berjalan,
-            label: 'Sedang Dibangun',
+            label: t('proyek:progress.inProgress'),
             icon: HardHat,
             iconBgClassName: 'bg-blue-50',
             iconClassName: 'text-blue-600',
@@ -447,7 +449,7 @@ const ProgressRumahContent = ({
           },
           {
             value: progressSummary.tanpaMandor,
-            label: 'Belum Ada Mandor',
+            label: t('proyek:progress.noForeman'),
             icon: AlertCircle,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -457,19 +459,19 @@ const ProgressRumahContent = ({
         ]}
         footer={
           progressSummary.belumMulai > 0
-            ? `${progressSummary.belumMulai} unit belum mulai dibangun`
+            ? t('proyek:progress.notStartedFooter', { count: progressSummary.belumMulai })
             : undefined
         }
       />
 
       <DataTable
-        title={isMandorRole ? 'Proyek Saya' : 'Laporan Progress Lapangan'}
+        title={isMandorRole ? t('proyek:progress.myProjectsTitle') : t('proyek:progress.reportTitle')}
         columns={columns}
         data={proyekList}
         serverSide
         searchTerm={search}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Cari mandor, customer, blok, atau no. SPK..."
+        searchPlaceholder={t('proyek:progress.searchPlaceholder')}
         toolbarPrefix={tableToolbar}
         page={page}
         totalPages={meta?.totalPages || 1}
@@ -517,15 +519,16 @@ const TahapanDirectEditModal: React.FC<TahapanDirectEditModalProps> = ({
   scope,
   namaTahapan,
 }) => {
+  const { t } = useTranslation('proyek');
   const { user } = useAuth();
   const { data: progressData, isLoading } = useGetProgressProyek(scope);
   if (!isOpen) return null;
   if (isLoading || !progressData) {
     return (
-      <Modal isOpen onClose={onClose} title={`Tahapan: ${namaTahapan}`} size="md">
+      <Modal isOpen onClose={onClose} title={t('progress.stageModalTitle', { name: namaTahapan })} size="md">
         <div className="py-16 flex flex-col items-center justify-center">
           <Loader2 size={28} className="animate-spin text-blue-500 mb-3" />
-          <p className="text-sm font-semibold text-slate-500">Memuat detail tahapan...</p>
+          <p className="text-sm font-semibold text-slate-500">{t('progress.loadingStageDetail')}</p>
         </div>
       </Modal>
     );
@@ -558,6 +561,7 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
   scope,
   canEditTotalProgress,
 }) => {
+  const { t } = useTranslation('proyek');
   const { user } = useAuth();
   const isMandorRole = user?.role === 'MANDOR';
   const { data: progressData, isLoading } = useGetProgressProyek(scope);
@@ -574,22 +578,22 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
 
   return (
     <>
-      <Modal isOpen={isOpen} onClose={onClose} title="Kelola Progress Lapangan" size="lg">
+      <Modal isOpen={isOpen} onClose={onClose} title={t('progress.detailModalTitle')} size="lg">
         {isLoading ? (
           <div className="py-16 flex flex-col items-center justify-center">
             <Loader2 size={28} className="animate-spin text-blue-500 mb-3" />
-            <p className="text-sm font-semibold text-slate-500">Memuat detail proyek...</p>
+            <p className="text-sm font-semibold text-slate-500">{t('progress.loadingProjectDetail')}</p>
           </div>
         ) : (
           <div className="space-y-5">
             {/* Header */}
             <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-white">
               <div>
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Kavling</p>
-                <h3 className="text-xl font-black">Blok {proyek.blok}-{proyek.nomorUnit}</h3>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{t('progress.kavlingLabel')}</p>
+                <h3 className="text-xl font-black">{t('progress.blokUnitShort', { blok: proyek.blok, unit: proyek.nomorUnit })}</h3>
               </div>
               <div className="sm:text-right">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Customer</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{t('progress.customerLabel')}</p>
                 <p className="text-sm font-bold text-slate-200">{proyek.nama}</p>
               </div>
             </div>
@@ -597,7 +601,7 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
             {/* Mandor & Total Progress side by side */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className={`p-4 border rounded-2xl ${mandorName ? 'bg-blue-50 border-blue-100' : 'bg-slate-50 border-slate-200'}`}>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">Mandor Proyek</p>
+                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1.5">{t('progress.projectForeman')}</p>
                 {mandorName ? (
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center shrink-0">
@@ -607,16 +611,16 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
                   </div>
                 ) : (
                   <div>
-                    <p className="font-semibold text-slate-600 text-sm">Belum ditugaskan</p>
+                    <p className="font-semibold text-slate-600 text-sm">{t('progress.unassigned')}</p>
                     {!isMandorRole && (
-                      <p className="text-xs text-slate-500 mt-0.5">Assign via menu SPK.</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{t('progress.assignViaSpk')}</p>
                     )}
                   </div>
                 )}
               </div>
 
               <div className="p-4 border border-blue-100 rounded-2xl bg-blue-50/40">
-                <p className="text-[10px] font-bold text-blue-700 uppercase tracking-widest mb-2">Total Progress Unit</p>
+                <p className="text-[10px] font-bold text-blue-700 uppercase tracking-widest mb-2">{t('progress.totalUnitProgress')}</p>
                 <TotalProgressOverrideControls
                   scope={scope}
                   kavlingId={proyek.kavlingId}
@@ -628,17 +632,17 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
             {/* Tabel Tahapan */}
             <div className="rounded-2xl border border-slate-200 overflow-hidden">
               <div className="px-5 py-3 bg-slate-50 border-b border-slate-200">
-                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">Detail Tahapan</h4>
+                <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('progress.stageDetailTitle')}</h4>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm border-collapse bg-white">
                   <thead className="bg-slate-50/60 border-b border-slate-100">
                     <tr className="text-[10px] uppercase tracking-widest text-slate-400">
-                      <th className="px-4 py-3.5 font-bold">Tahapan</th>
-                      <th className="px-4 py-3.5 font-bold">Progress</th>
-                      <th className="px-4 py-3.5 font-bold">Tgl Update</th>
-                      <th className="px-4 py-3.5 font-bold">Deskripsi</th>
-                      <th className="px-4 py-3.5 font-bold text-center">Aksi</th>
+                      <th className="px-4 py-3.5 font-bold">{t('progress.detailCols.stage')}</th>
+                      <th className="px-4 py-3.5 font-bold">{t('progress.detailCols.progress')}</th>
+                      <th className="px-4 py-3.5 font-bold">{t('progress.detailCols.updatedAt')}</th>
+                      <th className="px-4 py-3.5 font-bold">{t('progress.detailCols.description')}</th>
+                      <th className="px-4 py-3.5 font-bold text-center">{t('progress.detailCols.actions')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
@@ -678,7 +682,7 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
                                 <span className="text-xs font-bold text-slate-700">{tData.persentase}%</span>
                               </div>
                             ) : (
-                              <span className="text-xs text-slate-300 italic">Belum dimulai</span>
+                              <span className="text-xs text-slate-300 italic">{t('progress.notStarted')}</span>
                             )}
                           </td>
                           <td className="px-4 py-3.5">
@@ -703,14 +707,14 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
                                 onClick={() => setSelectedTahapanToEdit(tahapan)}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
                               >
-                                <Edit2 size={11} /> Input
+                                <Edit2 size={11} /> {t('progress.inputBtn')}
                               </button>
                             ) : (
                               <button
                                 onClick={() => setSelectedTahapanToEdit(tahapan)}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 text-slate-600 border border-slate-200 text-[10px] font-bold uppercase tracking-wide rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
                               >
-                                <Edit2 size={11} /> Riwayat
+                                <Edit2 size={11} /> {t('progress.historyBtn')}
                               </button>
                             )}
                           </td>
@@ -728,7 +732,7 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
                 onClick={onClose}
                 className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
               >
-                Tutup
+                {t('progress.closeBtn')}
               </button>
             </div>
           </div>
@@ -888,7 +892,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
       setFormData(defaults);
       setPersentaseInput(persentaseToInput(defaults.persentase));
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -909,7 +913,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
     });
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={`Tahapan: ${namaTahapan}`} size="md">
+    <Modal isOpen={isOpen} onClose={onClose} title={t('proyek:progress.stageModalTitle', { name: namaTahapan })} size="md">
       {/* Tahapan badge header */}
       <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold mb-5 ${tahapanColor ?? 'text-slate-600 bg-slate-50 border-slate-200'}`}>
         {TahapanIcon && <TahapanIcon size={14} strokeWidth={1.5} />}
@@ -918,10 +922,11 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
 
       {!canUpload && (
         <div className="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-          <p className="font-bold text-amber-900 text-sm">Mode lihat saja</p>
+          <p className="font-bold text-amber-900 text-sm">{t('proyek:progress.viewOnlyTitle')}</p>
           <p className="text-xs mt-1 text-amber-800 leading-relaxed">
-            Hanya mandor yang ditugaskan{assignedMandorName ? ` (${assignedMandorName})` : ''}
-            {' '}yang dapat mengunggah laporan progress.
+            {assignedMandorName
+              ? t('proyek:progress.viewOnlyDesc', { name: assignedMandorName })
+              : t('proyek:progress.viewOnlyDescGeneric')}
           </p>
         </div>
       )}
@@ -931,7 +936,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
           {/* Persentase */}
           <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100">
             <label className="text-[11px] font-bold text-blue-700 uppercase tracking-widest mb-3 block">
-              Update Persentase Pembangunan
+              {t('proyek:progress.updatePercentTitle')}
             </label>
             <div className="flex items-center gap-3">
               <input
@@ -972,7 +977,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
           </div>
 
           <Input
-            label="Tanggal Laporan"
+            label={t('proyek:progress.reportDateLabel')}
             type="date"
             name="tanggal"
             value={formData.tanggal}
@@ -982,20 +987,20 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
 
           <div className="flex flex-col gap-1.5">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-0.5">
-              Deskripsi
+              {t('proyek:progress.descriptionLabel')}
             </label>
             <textarea
               value={formData.deskripsi}
               onChange={(e) => setFormData({ ...formData, deskripsi: e.target.value })}
               className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400/20 focus:border-blue-400 transition-all min-h-[90px] text-slate-900 resize-none"
-              placeholder={`Catatan kondisi pengerjaan ${namaTahapan}...`}
+              placeholder={t('proyek:progress.notePlaceholder', { name: namaTahapan })}
             />
           </div>
 
           {/* Upload foto */}
           <div className="space-y-3 pt-1">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-0.5 block">
-              Galeri Foto Dokumentasi
+              {t('proyek:progress.photoGalleryTitle')}
             </label>
             <div
               onDragEnter={handleDrag}
@@ -1007,10 +1012,10 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
               `}
             >
               <UploadCloud size={24} className={`mb-2 transition-colors ${dragActive ? 'text-blue-500' : 'text-slate-400'}`} />
-              <p className="text-xs font-semibold text-slate-600 mb-0.5">Tarik &amp; lepas gambar ke sini</p>
-              <p className="text-[10px] text-slate-400 mb-3">Bisa memilih lebih dari 1 file</p>
+              <p className="text-xs font-semibold text-slate-600 mb-0.5">{t('proyek:progress.dropPhotosHere')}</p>
+              <p className="text-[10px] text-slate-400 mb-3">{t('proyek:progress.multiFileHint')}</p>
               <label className="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer hover:bg-slate-50 transition shadow-sm">
-                Pilih Foto
+                {t('proyek:progress.choosePhotosBtn')}
                 <input type="file" multiple accept="image/*" className="hidden" onChange={handleFileSelect} />
               </label>
             </div>
@@ -1018,7 +1023,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
             {selectedFiles.length > 0 && (
               <div className="bg-amber-50 p-3 rounded-xl border border-amber-200">
                 <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest mb-2">
-                  Foto Siap Diunggah ({selectedFiles.length})
+                  {t('proyek:progress.photosReady', { count: selectedFiles.length })}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {selectedFiles.map((file, idx) => (
@@ -1044,7 +1049,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
               onClick={onClose}
               className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
             >
-              Batal
+              {t('proyek:progress.cancelBtn')}
             </button>
             <button
               type="submit"
@@ -1052,9 +1057,9 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
               className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-sm transition disabled:opacity-50 cursor-pointer"
             >
               {isSaving ? (
-                <><Loader2 size={15} className="animate-spin" /> Menyimpan...</>
+                <><Loader2 size={15} className="animate-spin" /> {t('proyek:progress.savingBtn')}</>
               ) : (
-                'Simpan Data'
+                t('proyek:progress.saveBtn')
               )}
             </button>
           </div>
@@ -1068,7 +1073,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
             onClick={onClose}
             className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
           >
-            Tutup
+            {t('proyek:progress.closeBtn')}
           </button>
         </div>
       )}
@@ -1076,17 +1081,17 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
       {/* Riwayat */}
       <div className={`${showUploadForm ? 'mt-8' : 'mt-2'} border-t border-slate-200 pt-6`}>
         <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-4">
-          Riwayat — {namaTahapan}
+          {t('proyek:progress.historySectionTitle', { name: namaTahapan })}
         </h4>
         <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
           <table className="w-full text-left text-sm border-collapse bg-white">
             <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 tracking-wider border-b border-slate-100">
               <tr>
-                <th className="px-4 py-3">Tanggal</th>
-                <th className="px-4 py-3 text-center">Progress</th>
-                <th className="px-4 py-3">Pelapor</th>
-                <th className="px-4 py-3">Catatan</th>
-                <th className="px-4 py-3 text-center">Foto</th>
+                <th className="px-4 py-3">{t('proyek:progress.historyCols.date')}</th>
+                <th className="px-4 py-3 text-center">{t('proyek:progress.historyCols.progress')}</th>
+                <th className="px-4 py-3">{t('proyek:progress.historyCols.reporter')}</th>
+                <th className="px-4 py-3">{t('proyek:progress.historyCols.note')}</th>
+                <th className="px-4 py-3 text-center">{t('proyek:progress.historyCols.photo')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -1113,7 +1118,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
                           key={fIdx}
                           url={url}
                           onClick={() => setPreviewFotoUrl(url)}
-                          alt="Foto progress"
+                          alt={t('proyek:progress.photoAlt')}
                           className="w-8 h-8 rounded-full"
                         />
                       ))}
@@ -1125,7 +1130,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
               {riwayat.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-xs text-slate-400 italic">
-                    Belum ada riwayat progres untuk tahapan ini.
+                    {t('proyek:progress.noStageHistory')}
                   </td>
                 </tr>
               )}
@@ -1137,7 +1142,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
         isOpen={!!previewFotoUrl}
         onClose={() => setPreviewFotoUrl(null)}
         url={previewFotoUrl}
-        title="Foto Progress Proyek"
+        title={t('proyek:progress.photoPreviewTitle')}
       />
     </Modal>
   );

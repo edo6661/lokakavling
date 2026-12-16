@@ -16,7 +16,7 @@ describe("Upload Middleware (Multer Config)", () => {
   });
 
   it("harus menolak file non-gambar dengan AppError 400", () => {
-    const mockFile = { mimetype: "application/pdf" };
+    const mockFile = { mimetype: "application/zip" };
     const cb = vi.fn();
 
     fileFilter({}, mockFile, cb);
@@ -29,5 +29,6 @@ describe("Upload Middleware (Multer Config)", () => {
     const appError = errorArg as AppError;
     expect(appError.statusCode).toBe(StatusCodes.BAD_REQUEST);
     expect(appError.message).toContain("Hanya file gambar");
+    expect(appError.message).toContain("PDF");
   });
 });

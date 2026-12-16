@@ -3,7 +3,45 @@
   "common": {
     "invalidFileType": "Hanya file gambar dan PDF yang diperbolehkan.",
     "uploading": "Mengunggah...",
-    "previewDocument": "Pratinjau Dokumen"
+    "previewDocument": "Pratinjau Dokumen",
+    "errorGeneric": "Terjadi kesalahan.",
+    "filter": "Filter",
+    "status": "Status",
+    "all": "Semua",
+    "unpaid": "Belum Dibayar",
+    "waitingPayment": "Menunggu Pembayaran",
+    "waitingPayShort": "Menunggu Bayar",
+    "paid": "Sudah Dibayar",
+    "totalSubmissions": "Total Pengajuan",
+    "searchPlaceholder": "Tekan Enter untuk cari...",
+    "selectedCount": "{{count}} pembayaran dipilih",
+    "clearSelection": "Hapus pilihan",
+    "cancelBsiReport": "Batalkan lapor BSI CMS",
+    "bsiReportedAt": "Dilaporkan BSI CMS: {{date}}",
+    "bsiReportedTitle": "Sudah dilaporkan di BSI CMS",
+    "bsiBadge": "BSI CMS",
+    "addProofTooltip": "Tambah Bukti",
+    "removeProofTooltip": "Hapus bukti",
+    "payTooltip": "Bayar",
+    "openDetail": "Buka detail",
+    "selectAll": "Pilih semua pembayaran {{ref}}",
+    "selectPayment": "Pilih pembayaran {{label}}",
+    "accountHolderPrefix": "a/n {{name}}",
+    "statusDraft": "Draft",
+    "statusPaid": "Terbayar",
+    "statusWaiting": "Menunggu",
+    "rowsPerPage": "Baris per halaman:",
+    "perPage": "Per halaman",
+    "rowsPerPageLabel": "Jumlah data per halaman",
+    "prev": "Sebelumnya",
+    "next": "Berikutnya",
+    "prevPageLabel": "Halaman sebelumnya",
+    "nextPageLabel": "Halaman berikutnya",
+    "pageOf": "Halaman {{page}} dari {{total}}",
+    "pageSlash": "Halaman {{page}} / {{total}}",
+    "paymentCountSuffix": "· {{count}} pembayaran",
+    "referenceColTransaction": "Transaksi",
+    "detailPrefix": "Detail pembayaran — {{ref}}"
   },
   "bsiBatch": {
     "convertButton": "Konversi ke BSI Batch Payment",
@@ -87,7 +125,37 @@
     "categoryTerminCustom": "Termin Custom",
     "categoryRetensi": "Retensi",
     "categoryKasbon": "Kasbon",
-    "categoryUpah": "Upah Tukang"
+    "categoryUpah": "Upah Tukang",
+    "summaryTitle": "Ringkasan Bayar SPK",
+    "summarySubtitle": "Antrian pembayaran kasbon, termin, dan upah SPK",
+    "searchLabel": "Cari SPK / Mandor",
+    "pasteAddProof": " (tambah bukti)",
+    "emptyState": "Tidak ada data pembayaran.",
+    "kasbonItems": "Kasbon {{count}} item{{target}}",
+    "kasbon": "Kasbon",
+    "upahTukang": "Upah {{count}} tukang{{periode}}{{target}}",
+    "docSubmissionTitle": "Dokumen Pengajuan — {{label}}",
+    "proofTitle": "Bukti Pembayaran SPK",
+    "variedPerSubmission": "Beragam per pengajuan",
+    "parentCols": {
+      "noSpk": "No. SPK",
+      "mandorAccount": "Rekening Mandor",
+      "mandor": "Mandor",
+      "kso": "KSO",
+      "contractValue": "Nilai Kontrak",
+      "waitingPay": "Menunggu Bayar",
+      "totalItems": "Total Item"
+    },
+    "childCols": {
+      "type": "Jenis",
+      "amount": "Nominal",
+      "targetAccount": "Rekening Tujuan",
+      "submittedDate": "Tanggal Diajukan",
+      "status": "Status",
+      "submissionDoc": "Dok. Pengajuan",
+      "proof": "Bukti Bayar",
+      "actions": "Aksi"
+    }
   },
   "bayarAgent": {
     "title": "Pembayaran Fee Agent",
@@ -100,18 +168,84 @@
     "confirmCancelMessage": "Batalkan pengajuan pencairan untuk {{agent}} ({{customer}})? Pengajuan akan dihapus dari antrian finance.",
     "deletePaidSuccess": "Pencairan agent berhasil dihapus. Marketing dapat mengajukan ulang.",
     "cancelSuccess": "Pengajuan pencairan agent berhasil dibatalkan.",
-    "previewTitle": "Pratinjau Dokumen Fee Agent"
+    "previewTitle": "Pratinjau Dokumen Fee Agent",
+    "agentFallback": "Agent",
+    "summaryTitle": "Ringkasan Bayar Agent",
+    "summarySubtitle": "Antrian pembayaran fee marketing dan closing agent",
+    "searchLabel": "Cari agent / customer / transaksi",
+    "cardTitle": "Bayar Agent",
+    "pasteHint": "Klik baris yang menunggu pembayaran lalu Ctrl+V untuk paste bukti pembayaran.",
+    "waitingQueueCount": "{{count}} pengajuan menunggu pembayaran",
+    "emptyState": "Tidak ada pengajuan pencairan agent.",
+    "cols": {
+      "agent": "Agent",
+      "customer": "Customer",
+      "kavling": "Kavling",
+      "kso": "KSO",
+      "closing": "Closing",
+      "marketing": "Marketing",
+      "pph": "PPh",
+      "total": "Total",
+      "submitted": "Diajukan",
+      "payDate": "Tgl Bayar",
+      "status": "Status",
+      "invoice": "Invoice",
+      "proof": "Bukti",
+      "actions": "Aksi"
+    },
+    "uploadProofTooltip": "Upload bukti pembayaran",
+    "cancelTooltip": "Batalkan pengajuan pencairan",
+    "deletePaidTooltip": "Hapus pencairan (sudah dibayar) agar bisa diajukan ulang — Superadmin"
   },
   "bayarKpr": {
     "title": "Pembayaran Bank KPR",
     "subtitle": "Biaya KPR dan biaya appraisal muncul otomatis untuk penjualan KPR setelah nilainya disimpan di halaman Kavling Customer. Centang baris pembayaran untuk generate file batch BSI.",
     "paymentSuccess": "Pembayaran bank KPR berhasil diproses.",
-    "proofPreviewTitle": "Bukti Pembayaran Bank KPR"
+    "proofPreviewTitle": "Bukti Pembayaran Bank KPR",
+    "summaryTitle": "Ringkasan Bayar Bank KPR",
+    "summarySubtitle": "Antrian pembayaran plafon dan biaya KPR ke bank",
+    "searchLabel": "Cari transaksi / customer / bank",
+    "emptyState": "Tidak ada pembayaran bank KPR yang perlu diproses.",
+    "parentCols": {
+      "customer": "Customer",
+      "kavling": "Kavling",
+      "bankKpr": "Bank KPR",
+      "account": "Rekening",
+      "waitingPay": "Menunggu Bayar",
+      "totalItems": "Total Item"
+    },
+    "childCols": {
+      "type": "Jenis",
+      "amount": "Nominal",
+      "createdDate": "Tanggal Dibuat",
+      "status": "Status",
+      "proof": "Bukti",
+      "actions": "Aksi"
+    }
   },
   "bayarNotaris": {
     "title": "Pembayaran Notaris",
     "subtitle": "Biaya notaris dan BPHTB muncul otomatis setelah nilainya diisi di progress penjualan. Centang baris pembayaran untuk generate file batch BSI ke rekening notaris.",
     "paymentSuccess": "Pembayaran notaris berhasil diproses.",
-    "proofPreviewTitle": "Bukti Pembayaran Notaris"
+    "proofPreviewTitle": "Bukti Pembayaran Notaris",
+    "summaryTitle": "Ringkasan Bayar Notaris",
+    "summarySubtitle": "Antrian pembayaran biaya notaris per penjualan",
+    "searchLabel": "Cari transaksi / customer / notaris",
+    "emptyState": "Tidak ada pembayaran notaris/BPHTB yang perlu diproses.",
+    "parentCols": {
+      "customer": "Customer",
+      "kavling": "Kavling",
+      "notary": "Notaris",
+      "waitingPay": "Menunggu Bayar",
+      "totalItems": "Total Item"
+    },
+    "childCols": {
+      "type": "Jenis",
+      "amount": "Nominal",
+      "createdDate": "Tanggal Dibuat",
+      "status": "Status",
+      "proof": "Bukti",
+      "actions": "Aksi"
+    }
   }
 }

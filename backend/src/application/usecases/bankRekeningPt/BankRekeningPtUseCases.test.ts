@@ -34,7 +34,10 @@ describe("BankRekeningPtUseCases", () => {
       const result = await useCase.execute(payload);
 
       expect(repoMock.create).toHaveBeenCalledWith(payload);
-      expect(result).toEqual(mockResult);
+      expect(result).toEqual({
+        ...mockResult,
+        perumahan: "",
+      });
     });
   });
 
@@ -55,7 +58,10 @@ describe("BankRekeningPtUseCases", () => {
       const result = await useCase.execute(1);
 
       expect(repoMock.findById).toHaveBeenCalledWith(1);
-      expect(result).toEqual(mockResult);
+      expect(result).toEqual({
+        ...mockResult,
+        perumahan: "",
+      });
     });
 
     it("harus melempar NotFoundError jika rekening tidak ditemukan", async () => {
@@ -84,7 +90,10 @@ describe("BankRekeningPtUseCases", () => {
       const result = await useCase.execute(1, payload);
 
       expect(repoMock.update).toHaveBeenCalledWith(1, payload);
-      expect(result).toEqual(mockResult);
+      expect(result).toEqual({
+        ...mockResult,
+        perumahan: "",
+      });
     });
   });
 
@@ -114,7 +123,8 @@ describe("BankRekeningPtUseCases", () => {
         undefined,
         { search: "BCA" },
       );
-      expect(result).toEqual(mockResult);
+      expect(result.items[0]?.perumahan).toBe("");
+      expect(result.meta).toEqual(mockResult.meta);
     });
   });
 

@@ -19,6 +19,13 @@ describe("DeleteCustomerUseCase", () => {
 
   it("harus memanggil customerRepo.delete dengan id yang benar", async () => {
     const customerId = 1;
+    customerRepoMock.findById.mockResolvedValue({
+      id: customerId,
+      fileKtp: null,
+      fileKk: null,
+      fileNpwp: null,
+      dokumenLainnya: [],
+    } as any);
     customerRepoMock.delete.mockResolvedValue();
 
     await deleteCustomerUseCase.execute(customerId);

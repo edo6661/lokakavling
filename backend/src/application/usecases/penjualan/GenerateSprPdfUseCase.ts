@@ -3,6 +3,8 @@ import type { Prisma } from "@prisma/client";
 import { NotFoundError } from "../../../domain/errors/NotFoundError.js";
 import type { IPenjualanRepository } from "../../../domain/repositories/IPenjualanRepo.js";
 import { buildSprPembayaranAwalRows } from "../../../domain/penjualan/sprPembayaranAwal.js";
+import { env } from "../../../config/env.js";
+import { readStoredFileBuffer } from "../../../infrastructure/external/readStoredFile.js";
 import QRCode from "qrcode";
 
 export class GenerateSprPdfUseCase {
@@ -25,18 +27,14 @@ export class GenerateSprPdfUseCase {
     > | null;
     const sigBuffers: Record<string, Buffer> = {};
 
-    const verifyUrl = `http://localhost:5173/verify/${penjualan.noTransaksi}`;
+    const verifyUrl = `${env.FRONTEND_BASE_URL}/verify/${penjualan.noTransaksi}`;
     let qrCodeBuffer: Buffer | null = null;
     let logoBuffer: Buffer | null = null;
 
-    // Ambil logo dari Cloudinary
     if (kavling.perumahan.logo) {
-      try {
-        const response = await fetch(kavling.perumahan.logo);
-        const arrayBuffer = await response.arrayBuffer();
-        logoBuffer = Buffer.from(arrayBuffer);
-      } catch (err) {
-        console.error("Gagal download logo perumahan", err);
+      logoBuffer = await readStoredFileBuffer(kavling.perumahan.logo);
+      if (!logoBuffer) {
+        console.error("Gagal memuat logo perumahan");
       }
     }
 
@@ -59,12 +57,11 @@ export class GenerateSprPdfUseCase {
       await Promise.all(
         sigData.map(async (role) => {
           if (ttdData[role]?.url) {
-            try {
-              const response = await fetch(ttdData[role].url);
-              const arrayBuffer = await response.arrayBuffer();
-              sigBuffers[role] = Buffer.from(arrayBuffer);
-            } catch (e) {
-              console.error(`Gagal download TTD ${role} dari Cloudinary`, e);
+            const buffer = await readStoredFileBuffer(ttdData[role].url);
+            if (buffer) {
+              sigBuffers[role] = buffer;
+            } else {
+              console.error(`Gagal memuat TTD ${role}`);
             }
           }
         }),

@@ -28,6 +28,10 @@ const envSchema = z.object({
   CORS_ORIGINS: optionalString(),
   ALLOWED_ORIGINS: optionalString(),
   JWT_SECRET: z.string().min(10, "JWT Secret minimal 10 karakter"),
+  FRONTEND_BASE_URL: z.preprocess(
+    emptyToUndefined,
+    z.string().url().optional(),
+  ),
   CLOUDINARY_CLOUD_NAME: optionalString(),
   CLOUDINARY_API_KEY: optionalString(),
   CLOUDINARY_API_SECRET: optionalString(),
@@ -71,7 +75,18 @@ const resolvedOrigins = Array.from(
   ),
 );
 
+const frontendBaseUrl = (
+  _env.data.FRONTEND_BASE_URL ??
+  (_env.data.NODE_ENV === "production" ? "" : "http://localhost:5173")
+).replace(/\/+$/, "");
+
+if (_env.data.NODE_ENV === "production" && !frontendBaseUrl) {
+  console.error("❌ FRONTEND_BASE_URL wajib di production (contoh: https://kavling.edawg.my.id)");
+  process.exit(1);
+}
+
 export const env = {
   ..._env.data,
   CORS_ORIGINS: resolvedOrigins,
+  FRONTEND_BASE_URL: frontendBaseUrl,
 };

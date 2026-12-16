@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
@@ -103,6 +104,7 @@ const initialFormState: KavlingData = {
 };
 
 const CustomerKavling = () => {
+  const { t } = useTranslation('customer');
   const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
@@ -173,13 +175,13 @@ const CustomerKavling = () => {
           className={`${filterSelectClass} pl-9`}
           value={orderBy}
           onChange={handleSortChange}
-          aria-label="Urutkan data"
+          aria-label={t('kavling.sortLabel')}
         >
-          <option value="">Penjualan Terbaru</option>
-          <option value="blokNomorUnit:asc">Blok & No Unit (A-Z)</option>
-          <option value="nama:asc">Nama Customer (A-Z)</option>
-          <option value="totalHargaJual:desc">Harga Jual (Tertinggi)</option>
-          <option value="totalHargaJual:asc">Harga Jual (Terendah)</option>
+          <option value="">{t('kavling.sortNewest')}</option>
+          <option value="blokNomorUnit:asc">{t('kavling.sortBlokAsc')}</option>
+          <option value="nama:asc">{t('kavling.sortNameAsc')}</option>
+          <option value="totalHargaJual:desc">{t('kavling.sortPriceDesc')}</option>
+          <option value="totalHargaJual:asc">{t('kavling.sortPriceAsc')}</option>
         </select>
         <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
         <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
@@ -189,13 +191,13 @@ const CustomerKavling = () => {
   );
 
   const columns = [
-    { header: 'Nama Customer', accessor: 'namaCustomer', render: (val: string) => val },
-    { header: 'Blok', accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
-    { header: 'No', accessor: 'unit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
-    { header: 'Tipe', accessor: 'tipe' },
-    { header: 'Harga Jual', accessor: 'totalHargaJual', render: (val: number) => formatRupiah(val) },
+    { header: t('kavling.cols.customerName'), accessor: 'namaCustomer', render: (val: string) => val },
+    { header: t('kavling.cols.blok'), accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('kavling.cols.unit'), accessor: 'unit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('kavling.cols.type'), accessor: 'tipe' },
+    { header: t('kavling.cols.sellingPrice'), accessor: 'totalHargaJual', render: (val: number) => formatRupiah(val) },
     {
-      header: 'Cara Pembayaran',
+      header: t('kavling.cols.paymentMethod'),
       accessor: 'pembiayaan',
       render: (val: string) => {
         if (!val) return <span className="text-slate-400 text-xs italic">-</span>;
@@ -203,13 +205,13 @@ const CustomerKavling = () => {
         let label = val.replace(/_/g, ' ');
         let style = 'bg-slate-100 text-slate-700';
         if (key === 'CASH_KERAS') {
-          label = 'Cash Keras';
+          label = t('kavling.paymentCashKeras');
           style = 'bg-emerald-100 text-emerald-800';
         } else if (key === 'CASH_BERTAHAP') {
-          label = 'Cash Bertahap';
+          label = t('kavling.paymentCashBertahap');
           style = 'bg-blue-100 text-blue-800';
         } else if (key === 'KPR') {
-          label = 'KPR';
+          label = t('kavling.paymentKpr');
           style = 'bg-blue-100 text-blue-800';
         }
         return (
@@ -384,7 +386,7 @@ const CustomerKavling = () => {
         });
         setErrors(fieldErrors);
       } else {
-        toast.error(message || 'Terjadi kesalahan.');
+        toast.error(message || t('kavling.errorGeneric'));
       }
     }
   };
@@ -392,12 +394,12 @@ const CustomerKavling = () => {
   type TabId = 'dasar' | 'harga' | 'nilai' | 'pajak' | 'ajb' | 'notaris';
 
   const tabs: { id: TabId; label: string }[] = [
-    { id: 'dasar', label: 'Info Dasar' },
-    { id: 'harga', label: 'Harga Jual' },
-    { id: 'nilai', label: 'Nilai Rumah' },
-    { id: 'pajak', label: 'Pajak' },
-    { id: 'ajb', label: 'Keperluan AJB' },
-    { id: 'notaris', label: 'Notaris' },
+    { id: 'dasar', label: t('kavling.tabs.dasar') },
+    { id: 'harga', label: t('kavling.tabs.harga') },
+    { id: 'nilai', label: t('kavling.tabs.nilai') },
+    { id: 'pajak', label: t('kavling.tabs.pajak') },
+    { id: 'ajb', label: t('kavling.tabs.ajb') },
+    { id: 'notaris', label: t('kavling.tabs.notaris') },
   ];
 
   const expandedRowRender = (row: KavlingData) => {
@@ -408,13 +410,13 @@ const CustomerKavling = () => {
     return (
       <div className="p-5 bg-slate-50/50 rounded-xl border border-slate-200 shadow-inner">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-3">
-          <h4 className="text-sm font-bold text-slate-800">Riwayat Tagihan & Pembayaran</h4>
+          <h4 className="text-sm font-bold text-slate-800">{t('kavling.historyTitle')}</h4>
           <div className="flex gap-2 flex-wrap">
             <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-lg border border-emerald-200">
-              Total Terbayar: {formatRupiah(totalTerbayar)}
+              {t('kavling.totalPaid', { amount: formatRupiah(totalTerbayar) })}
             </span>
             <span className="px-3 py-1 bg-orange-100 text-orange-800 text-xs font-bold rounded-lg border border-orange-200">
-              Sisa Tagihan: {formatRupiah(sisaPembayaran)}
+              {t('kavling.remainingBill', { amount: formatRupiah(sisaPembayaran) })}
             </span>
           </div>
         </div>
@@ -424,10 +426,10 @@ const CustomerKavling = () => {
             <table className="w-full text-sm text-left border-collapse">
               <thead>
                 <tr className="bg-white border-b border-slate-200 text-slate-500 uppercase tracking-widest text-[10px]">
-                  <th className="p-3 font-bold">Keterangan</th>
-                  <th className="p-3 font-bold">Jatuh Tempo</th>
-                  <th className="p-3 font-bold text-right">Nominal Tagihan</th>
-                  <th className="p-3 font-bold text-center">Status</th>
+                  <th className="p-3 font-bold">{t('kavling.historyCols.description')}</th>
+                  <th className="p-3 font-bold">{t('kavling.historyCols.dueDate')}</th>
+                  <th className="p-3 font-bold text-right">{t('kavling.historyCols.amount')}</th>
+                  <th className="p-3 font-bold text-center">{t('kavling.historyCols.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -447,7 +449,7 @@ const CustomerKavling = () => {
             </table>
           </div>
         ) : (
-          <p className="text-sm text-slate-500 italic text-center py-4 bg-white rounded-lg border border-slate-100">Belum ada riwayat tagihan atau pembayaran.</p>
+          <p className="text-sm text-slate-500 italic text-center py-4 bg-white rounded-lg border border-slate-100">{t('kavling.noHistory')}</p>
         )}
       </div>
     );
@@ -458,7 +460,7 @@ const CustomerKavling = () => {
   return (
     <div>
       <DataTable
-        title="Kavling Customer"
+        title={t('kavling.title')}
         columns={columns}
         data={apiData}
         onEdit={(item) => openModal(item)}
@@ -475,7 +477,7 @@ const CustomerKavling = () => {
         onPageSizeChange={handlePageSizeChange}
       />
 
-      <Modal isOpen={isModalOpen} onClose={closeModal} title="Edit Customer Kavling">
+      <Modal isOpen={isModalOpen} onClose={closeModal} title={t('kavling.modalTitle')}>
         <div className="flex border-b border-gray-200 mb-6 overflow-x-auto hide-scrollbar">
           {tabs.map((tab) => (
             <button
@@ -493,73 +495,73 @@ const CustomerKavling = () => {
         <form onSubmit={handleSubmit} className="space-y-4">
           {activeTab === 'dasar' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <Input label="Perumahan" name="perumahan" value={formData.perumahan} readOnly className="bg-gray-100 text-gray-600 px-4 py-2.5 text-sm rounded-xl border border-slate-200 w-full" />
+              <Input label={t('kavling.fields.perumahan')} name="perumahan" value={formData.perumahan} readOnly className="bg-gray-100 text-gray-600 px-4 py-2.5 text-sm rounded-xl border border-slate-200 w-full" />
 
               <Select
-                label="Status Kavling"
+                label={t('kavling.fields.statusKavling')}
                 name="statusKavling"
                 value={formData.statusKavling}
                 onChange={handleChange}
                 options={[
-                  { value: 'AVAILABLE', label: 'Available' },
-                  { value: 'BOOKING', label: 'Booking' },
-                  { value: 'HOLD', label: 'Hold' },
-                  { value: 'TERJUAL', label: 'Terjual' }
+                  { value: 'AVAILABLE', label: t('kavling.fields.statusAvailable') },
+                  { value: 'BOOKING', label: t('kavling.fields.statusBooking') },
+                  { value: 'HOLD', label: t('kavling.fields.statusHold') },
+                  { value: 'TERJUAL', label: t('kavling.fields.statusSold') }
                 ]}
               />
 
               <div className="grid grid-cols-2 gap-2">
-                <Input label="Blok" name="blok" value={formData.blok} readOnly className="bg-gray-100 text-gray-600 px-4 py-2.5 text-sm rounded-xl border border-slate-200 w-full" />
-                <Input label="Unit" name="unit" value={formData.unit} readOnly className="bg-gray-100 text-gray-600 px-4 py-2.5 text-sm rounded-xl border border-slate-200 w-full" />
+                <Input label={t('kavling.fields.blok')} name="blok" value={formData.blok} readOnly className="bg-gray-100 text-gray-600 px-4 py-2.5 text-sm rounded-xl border border-slate-200 w-full" />
+                <Input label={t('kavling.fields.unit')} name="unit" value={formData.unit} readOnly className="bg-gray-100 text-gray-600 px-4 py-2.5 text-sm rounded-xl border border-slate-200 w-full" />
               </div>
-              <Input label="Tipe" name="tipe" value={formData.tipe} onChange={handleChange} error={errors.tipe} placeholder="Contoh: 45/90" />
-              <Input label="Lantai" name="lantai" value={formData.lantai || ''} onChange={handleChange} error={errors.lantai} />
-              <Input label="Luas Bangunan (m²)" name="luasBangunan" type="number" value={formData.luasBangunan === 0 ? '' : formData.luasBangunan} onChange={handleChange} error={errors.luasBangunan} />
-              <Select label="Lokasi Strategis" name="lokasiStrategis" value={formData.lokasiStrategis || ''} onChange={handleChange} options={[{ value: 'Ya', label: 'Ya (Hook)' }, { value: 'Tidak', label: 'Tidak' }]} error={errors.lokasiStrategis} />
+              <Input label={t('kavling.fields.tipe')} name="tipe" value={formData.tipe} onChange={handleChange} error={errors.tipe} placeholder={t('kavling.fields.tipePlaceholder')} />
+              <Input label={t('kavling.fields.lantai')} name="lantai" value={formData.lantai || ''} onChange={handleChange} error={errors.lantai} />
+              <Input label={t('kavling.fields.luasBangunan')} name="luasBangunan" type="number" value={formData.luasBangunan === 0 ? '' : formData.luasBangunan} onChange={handleChange} error={errors.luasBangunan} />
+              <Select label={t('kavling.fields.lokasiStrategis')} name="lokasiStrategis" value={formData.lokasiStrategis || ''} onChange={handleChange} options={[{ value: 'Ya', label: t('kavling.fields.yesHook') }, { value: 'Tidak', label: t('kavling.fields.no') }]} error={errors.lokasiStrategis} />
 
               <Select
-                label="Pembiayaan"
+                label={t('kavling.fields.pembiayaan')}
                 name="pembiayaan"
                 value={formData.pembiayaan || ''}
                 onChange={handleChange}
                 options={[
-                  { value: 'KPR', label: 'KPR Bank' },
-                  { value: 'CASH_KERAS', label: 'Cash Keras' },
-                  { value: 'CASH_BERTAHAP', label: 'Cash Bertahap' }
+                  { value: 'KPR', label: t('kavling.fields.kprBank') },
+                  { value: 'CASH_KERAS', label: t('kavling.paymentCashKeras') },
+                  { value: 'CASH_BERTAHAP', label: t('kavling.paymentCashBertahap') }
                 ]}
               />
 
-              <Select label="SP3K" name="sp3r" value={formData.sp3r || ''} onChange={handleChange} options={[{ value: 'BANK', label: 'Bank' }, { value: 'CASH', label: 'Cash' }]} />
-              <Input label="Tanggal Akad PPJB" type="date" name="tanggalAkadPpjb" value={formData.tanggalAkadPpjb} onChange={handleChange} />
+              <Select label={t('kavling.fields.sp3k')} name="sp3r" value={formData.sp3r || ''} onChange={handleChange} options={[{ value: 'BANK', label: t('kavling.fields.bank') }, { value: 'CASH', label: t('kavling.fields.cash') }]} />
+              <Input label={t('kavling.fields.tanggalAkadPpjb')} type="date" name="tanggalAkadPpjb" value={formData.tanggalAkadPpjb} onChange={handleChange} />
 
               <Select
-                label="Akad PPJB"
+                label={t('kavling.fields.akadPpjb')}
                 name="akadPpjb"
                 value={formData.akadPpjb || ''}
                 onChange={handleChange}
                 options={[
-                  { value: '', label: '-- Pilih --' },
-                  { value: 'NOTARIS', label: 'Notaris' },
-                  { value: 'DEVELOPER', label: 'Developer' }
+                  { value: '', label: t('kavling.fields.selectOption') },
+                  { value: 'NOTARIS', label: t('kavling.fields.notaris') },
+                  { value: 'DEVELOPER', label: t('kavling.fields.developer') }
                 ]}
               />
 
-              <Input label="Tanggal Akad AJB PPAT" type="date" name="tanggalAkadAjbPpat" value={formData.tanggalAkadAjbPpat} onChange={handleChange} />
-              <Input label="Tanggal Pembayaran PPh" type="date" name="tanggalPembayaranPph" value={formData.tanggalPembayaranPph} onChange={handleChange} />
-              <Input label="Tanggal Pembayaran BPHTB" type="date" name="tanggalPembayaranBphtb" value={formData.tanggalPembayaranBphtb} onChange={handleChange} />
+              <Input label={t('kavling.fields.tanggalAkadAjbPpat')} type="date" name="tanggalAkadAjbPpat" value={formData.tanggalAkadAjbPpat} onChange={handleChange} />
+              <Input label={t('kavling.fields.tanggalPembayaranPph')} type="date" name="tanggalPembayaranPph" value={formData.tanggalPembayaranPph} onChange={handleChange} />
+              <Input label={t('kavling.fields.tanggalPembayaranBphtb')} type="date" name="tanggalPembayaranBphtb" value={formData.tanggalPembayaranBphtb} onChange={handleChange} />
             </div>
           )}
 
           {activeTab === 'harga' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <CurrencyInput label="Harga Jual (Sistem Nett)" name="totalHargaJual" value={formData.totalHargaJual} onValueChange={handleCurrencyChange} disabled={true} />
-              <CurrencyInput label="Diskon Penjualan (Sistem)" name="diskonPenjualan" value={formData.diskonPenjualan} onValueChange={handleCurrencyChange} disabled={true} />
+              <CurrencyInput label={t('kavling.fields.hargaNett')} name="totalHargaJual" value={formData.totalHargaJual} onValueChange={handleCurrencyChange} disabled={true} />
+              <CurrencyInput label={t('kavling.fields.diskonSistem')} name="diskonPenjualan" value={formData.diskonPenjualan} onValueChange={handleCurrencyChange} disabled={true} />
 
-              <CurrencyInput label="Lebih Tanah Tambahan" name="lebihTanah" value={formData.lebihTanah} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Strategis Tambahan" name="biayaStrategis" value={formData.biayaStrategis} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.lebihTanah')} name="lebihTanah" value={formData.lebihTanah} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaStrategis')} name="biayaStrategis" value={formData.biayaStrategis} onValueChange={handleCurrencyChange} />
 
               <div className="md:col-span-2 mt-4 p-5 bg-slate-50 border border-slate-200 rounded-xl flex justify-between items-center shadow-sm">
-                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">Total Harga Kavling</span>
+                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">{t('kavling.fields.totalHargaKavling')}</span>
                 <span className="text-2xl font-black text-slate-900">{formatRupiah((formData.totalHargaJual || 0) + (formData.lebihTanah || 0) + (formData.biayaStrategis || 0) - (formData.diskonPenjualan || 0))}</span>
               </div>
             </div>
@@ -567,56 +569,56 @@ const CustomerKavling = () => {
 
           {activeTab === 'nilai' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <SectionTitle title="Subsidi & Bonus (Nilai Rumah)" />
-              <CurrencyInput label="Biaya KPR & Asuransi" name="nrBiayaKprAsuransi" value={formData.nrBiayaKprAsuransi} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Diskon Angsuran" name="nrDiskonAngsuran" value={formData.nrDiskonAngsuran} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Diskon Cash & Lainnya" name="nrDiskonCash" value={formData.nrDiskonCash} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Balik Nama Sertifikat" name="nrBiayaBbn" value={formData.nrBiayaBbn} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Notaris AJB" name="nrBiayaNotarisAjb" value={formData.nrBiayaNotarisAjb} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secSubsidiNilai')} />
+              <CurrencyInput label={t('kavling.fields.biayaKprAsuransi')} name="nrBiayaKprAsuransi" value={formData.nrBiayaKprAsuransi} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.diskonAngsuran')} name="nrDiskonAngsuran" value={formData.nrDiskonAngsuran} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.diskonCash')} name="nrDiskonCash" value={formData.nrDiskonCash} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaBbn')} name="nrBiayaBbn" value={formData.nrBiayaBbn} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaNotarisAjb')} name="nrBiayaNotarisAjb" value={formData.nrBiayaNotarisAjb} onValueChange={handleCurrencyChange} />
               {/* <CurrencyInput label="Biaya Notaris PPJB" name="nrBiayaNotarisPpjb" value={formData.nrBiayaNotarisPpjb} onValueChange={handleCurrencyChange} /> */}
-              <CurrencyInput label="Biaya Appraisal (untuk bayar Bank KPR)" name="nrBiayaAppraisal" value={formData.nrBiayaAppraisal} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya BPHTB" name="nrBiayaBphtb" value={formData.nrBiayaBphtb} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Lain-lain (Utilitas, Fisik)" name="nrLainLain" value={formData.nrLainLain} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaAppraisalBank')} name="nrBiayaAppraisal" value={formData.nrBiayaAppraisal} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaBphtb')} name="nrBiayaBphtb" value={formData.nrBiayaBphtb} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.lainLain')} name="nrLainLain" value={formData.nrLainLain} onValueChange={handleCurrencyChange} />
               <div className="md:col-span-2 bg-slate-50 p-4 rounded-xl flex justify-between items-center border border-slate-200">
-                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">Total Subsidi & Bonus</span>
+                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">{t('kavling.fields.totalSubsidi')}</span>
                 <span className="font-black text-red-600">- {formatRupiah(formData.nrTotalSubsidi)}</span>
               </div>
               <div className="md:col-span-2 bg-blue-50 p-5 rounded-xl flex justify-between items-center border border-blue-200 mb-4 shadow-sm">
-                <span className="text-sm font-bold text-blue-800 uppercase tracking-widest">Nilai Penyerahan (Setelah Subsidi)</span>
+                <span className="text-sm font-bold text-blue-800 uppercase tracking-widest">{t('kavling.fields.nilaiPenyerahanSubsidi')}</span>
                 <span className="text-2xl font-black text-blue-900">{formatRupiah(formData.nrNilaiPenyerahan)}</span>
               </div>
-              <SectionTitle title="Pajak Nilai Rumah" />
-              <CurrencyInput label="PPN" name="nrPpn" value={formData.nrPpn} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="BPHTB" name="nrBphtb" value={formData.nrBphtb} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="PPh" name="nrPph" value={formData.nrPph} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secPajakNilai')} />
+              <CurrencyInput label={t('kavling.fields.ppn')} name="nrPpn" value={formData.nrPpn} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.bphtb')} name="nrBphtb" value={formData.nrBphtb} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.pph')} name="nrPph" value={formData.nrPph} onValueChange={handleCurrencyChange} />
             </div>
           )}
 
           {activeTab === 'pajak' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <SectionTitle title="Subsidi & Bonus (Pajak)" />
-              <CurrencyInput label="Biaya KPR" name="pjBiayaKpr" value={formData.pjBiayaKpr} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Asuransi" name="pjBiayaAsuransi" value={formData.pjBiayaAsuransi} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Diskon Angsuran" name="pjDiskonAngsuran" value={formData.pjDiskonAngsuran} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Balik Nama Sertifikat" name="pjBiayaBbn" value={formData.pjBiayaBbn} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Pembuatan AJB" name="pjBiayaAjb" value={formData.pjBiayaAjb} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Biaya Appraisal" name="pjBiayaAppraisal" value={formData.pjBiayaAppraisal} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="BPHTB" name="pjBphtb" value={formData.pjBphtb} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Lain-lain (Utilitas, Fisik)" name="pjLainLain" value={formData.pjLainLain} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secSubsidiPajak')} />
+              <CurrencyInput label={t('kavling.fields.biayaKpr')} name="pjBiayaKpr" value={formData.pjBiayaKpr} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaAsuransi')} name="pjBiayaAsuransi" value={formData.pjBiayaAsuransi} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.diskonAngsuran')} name="pjDiskonAngsuran" value={formData.pjDiskonAngsuran} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaBbn')} name="pjBiayaBbn" value={formData.pjBiayaBbn} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaPembuatanAjb')} name="pjBiayaAjb" value={formData.pjBiayaAjb} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.biayaAppraisal')} name="pjBiayaAppraisal" value={formData.pjBiayaAppraisal} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.bphtb')} name="pjBphtb" value={formData.pjBphtb} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.lainLain')} name="pjLainLain" value={formData.pjLainLain} onValueChange={handleCurrencyChange} />
               <div className="md:col-span-2 bg-slate-50 p-4 rounded-xl flex justify-between items-center border border-slate-200">
-                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">Total Subsidi & Bonus (Pajak)</span>
+                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">{t('kavling.fields.totalSubsidiPajak')}</span>
                 <span className="font-black text-red-600">- {formatRupiah(formData.pjTotalSubsidi)}</span>
               </div>
               <div className="md:col-span-2 bg-blue-50 p-5 rounded-xl flex justify-between items-center border border-blue-200 mb-4 shadow-sm">
-                <span className="text-sm font-bold text-blue-800 uppercase tracking-widest">Nilai Penyerahan (Pajak)</span>
+                <span className="text-sm font-bold text-blue-800 uppercase tracking-widest">{t('kavling.fields.nilaiPenyerahanPajak')}</span>
                 <span className="text-2xl font-black text-blue-900">{formatRupiah(formData.pjNilaiPenyerahan)}</span>
               </div>
-              <SectionTitle title="Detail Pajak" />
-              <CurrencyInput label="PPN" name="pjPpn" value={formData.pjPpn} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="BPHTB" name="pjBphtbPajak" value={formData.pjBphtbPajak} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="PPh" name="pjPph" value={formData.pjPph} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secDetailPajak')} />
+              <CurrencyInput label={t('kavling.fields.ppn')} name="pjPpn" value={formData.pjPpn} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.bphtb')} name="pjBphtbPajak" value={formData.pjBphtbPajak} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.pph')} name="pjPph" value={formData.pjPph} onValueChange={handleCurrencyChange} />
               <div className="md:col-span-2 mt-2 p-4 bg-slate-800 rounded-xl flex justify-between items-center shadow-lg">
-                <span className="text-sm font-bold text-slate-300 uppercase tracking-widest">Total BPHTB + PPh</span>
+                <span className="text-sm font-bold text-slate-300 uppercase tracking-widest">{t('kavling.fields.totalBphtbPph')}</span>
                 <span className="text-xl font-black text-white">{formatRupiah(formData.pjTotalBphtbPph)}</span>
               </div>
             </div>
@@ -624,41 +626,41 @@ const CustomerKavling = () => {
 
           {activeTab === 'ajb' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <SectionTitle title="Nilai Jual Objek Pajak (NJOP)" />
-              <CurrencyInput label="NJOP Tanah per Meter" name="ajbNjopTanahPerMeter" value={formData.ajbNjopTanahPerMeter} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Total NJOP Tanah" name="ajbNjopTanah" value={formData.ajbNjopTanah} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="NJOP Bangunan per Meter" name="ajbNjopBangunanPerMeter" value={formData.ajbNjopBangunanPerMeter} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Total NJOP Bangunan" name="ajbNjopBangunan" value={formData.ajbNjopBangunan} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secNjop')} />
+              <CurrencyInput label={t('kavling.fields.njopTanahPerMeter')} name="ajbNjopTanahPerMeter" value={formData.ajbNjopTanahPerMeter} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.totalNjopTanah')} name="ajbNjopTanah" value={formData.ajbNjopTanah} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.njopBangunanPerMeter')} name="ajbNjopBangunanPerMeter" value={formData.ajbNjopBangunanPerMeter} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.totalNjopBangunan')} name="ajbNjopBangunan" value={formData.ajbNjopBangunan} onValueChange={handleCurrencyChange} />
               <div className="md:col-span-2 bg-slate-50 p-5 rounded-xl flex justify-between items-center border border-slate-200 mb-4 shadow-sm">
-                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">NJOP Tanah + Bangunan</span>
+                <span className="text-sm font-bold text-slate-500 uppercase tracking-widest">{t('kavling.fields.njopTotal')}</span>
                 <span className="text-2xl font-black text-slate-900">{formatRupiah(formData.ajbNjopTotal)}</span>
               </div>
-              <SectionTitle title="Kewajiban Pajak AJB" />
-              <CurrencyInput label="PPN" name="ajbPpn" value={formData.ajbPpn} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="BPHTB" name="ajbBphtb" value={formData.ajbBphtb} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="PPh" name="ajbPph" value={formData.ajbPph} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secKewajibanAjb')} />
+              <CurrencyInput label={t('kavling.fields.ppn')} name="ajbPpn" value={formData.ajbPpn} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.bphtb')} name="ajbBphtb" value={formData.ajbBphtb} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.pph')} name="ajbPph" value={formData.ajbPph} onValueChange={handleCurrencyChange} />
               <div className="md:col-span-2 mt-2 p-5 bg-slate-800 rounded-xl flex justify-between items-center shadow-lg">
-                <span className="text-sm font-bold text-slate-300 uppercase tracking-widest">BPHTB + PPh (AJB)</span>
+                <span className="text-sm font-bold text-slate-300 uppercase tracking-widest">{t('kavling.fields.bphtbPphAjb')}</span>
                 <span className="text-xl font-black text-white">{formatRupiah(formData.ajbTotalBphtbPph)}</span>
               </div>
-              <SectionTitle title="Lain-lain" />
-              <CurrencyInput label="Selisih (BPHTB+PPh) Pajak - PBB" name="ajbSelisihPajakPbb" value={formData.ajbSelisihPajakPbb} onValueChange={handleCurrencyChange} />
-              <CurrencyInput label="Uping" name="ajbUping" value={formData.ajbUping} onValueChange={handleCurrencyChange} />
+              <SectionTitle title={t('kavling.fields.secLainLain')} />
+              <CurrencyInput label={t('kavling.fields.selisihPajakPbb')} name="ajbSelisihPajakPbb" value={formData.ajbSelisihPajakPbb} onValueChange={handleCurrencyChange} />
+              <CurrencyInput label={t('kavling.fields.uping')} name="ajbUping" value={formData.ajbUping} onValueChange={handleCurrencyChange} />
             </div>
           )}
 
           {activeTab === 'notaris' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <SectionTitle title="Pemilihan Notaris & Biaya" />
+              <SectionTitle title={t('kavling.fields.secNotaris')} />
 
               <div className="md:col-span-2">
                 <Select
-                  label="Pilih Notaris"
+                  label={t('kavling.fields.pilihNotaris')}
                   name="notarisId"
                   value={formData.notarisId || ''}
                   onChange={handleChange}
                   options={[
-                    { value: '', label: '-- Belum ditentukan --' },
+                    { value: '', label: t('kavling.fields.notarisUnassigned') },
                     ...notarisList.map(n => ({ value: n.id, label: n.nama }))
                   ]}
                 />
@@ -666,7 +668,7 @@ const CustomerKavling = () => {
 
               <div className="md:col-span-2">
                 <CurrencyInput
-                  label="Biaya Notaris (Rp)"
+                  label={t('kavling.fields.biayaNotaris')}
                   name="biayaNotaris"
                   value={formData.biayaNotaris || 0}
                   onValueChange={handleCurrencyChange}
@@ -684,14 +686,14 @@ const CustomerKavling = () => {
               disabled={updateMutation.isPending}
               className="px-6 py-2.5 text-xs uppercase tracking-widest font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-50"
             >
-              Batal
+              {t('kavling.cancel')}
             </button>
             <button
               type="submit"
               disabled={updateMutation.isPending}
               className="px-8 py-2.5 text-xs uppercase tracking-widest font-bold text-white bg-black rounded-xl hover:bg-slate-800 transition-all cursor-pointer shadow-lg shadow-black/10 disabled:opacity-50"
             >
-              {updateMutation.isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
+              {updateMutation.isPending ? t('kavling.saving') : t('kavling.saveChanges')}
             </button>
           </div>
         </form>

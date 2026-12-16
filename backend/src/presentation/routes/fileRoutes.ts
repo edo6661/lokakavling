@@ -9,6 +9,8 @@ import {
   getUploadRoot,
   resolveSafePath,
 } from "../../infrastructure/external/LocalStorageService.js";
+import { isR2Configured } from "../../infrastructure/external/r2Config.js";
+import { R2StorageService } from "../../infrastructure/external/R2StorageService.js";
 import { sendResponse } from "../../utils/response.js";
 
 const CONTENT_TYPE_BY_EXT: Record<string, string> = {
@@ -103,6 +105,58 @@ async function serveLocalFile(
   res.sendFile(targetPath);
 }
 
+function contentTypeForKey(objectKey: string): string | null {
+  const ext = path.extname(objectKey).toLowerCase();
+  return CONTENT_TYPE_BY_EXT[ext] ?? null;
+}
+
+async function serveR2File(
+  req: Request,
+  res: Response,
+  objectKey: string,
+): Promise<void> {
+  const user = authenticateFileRequest(req, res);
+  if (!user) return;
+
+  if (!isR2Configured()) {
+    sendResponse(res, StatusCodes.NOT_FOUND, "File tidak ditemukan.");
+    return;
+  }
+
+  if (
+    !objectKey ||
+    objectKey.includes("..") ||
+    objectKey.startsWith("/") ||
+    objectKey.includes("\\")
+  ) {
+    sendResponse(res, StatusCodes.BAD_REQUEST, "Path file tidak valid.");
+    return;
+  }
+
+  const contentType = contentTypeForKey(objectKey);
+  if (!contentType) {
+    sendResponse(res, StatusCodes.FORBIDDEN, "Tipe file tidak diizinkan.");
+    return;
+  }
+
+  const object = await new R2StorageService().getObject(objectKey);
+  if (!object) {
+    sendResponse(res, StatusCodes.NOT_FOUND, "File tidak ditemukan.");
+    return;
+  }
+
+  const safeFilename = path.basename(objectKey).replace(/[^a-zA-Z0-9._-]/g, "_");
+  res.setHeader("Content-Type", object.contentType || contentType);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  res.setHeader("Content-Disposition", `inline; filename="${safeFilename}"`);
+  if (path.extname(objectKey).toLowerCase() === ".pdf") {
+    res.setHeader("Content-Security-Policy", "sandbox");
+  }
+  res.setHeader("Cache-Control", "private, max-age=300");
+  res.send(object.body);
+}
+
 /**
  * Router mounted at `/uploads`:
  * - `/uploads/seed/public/*` -> public catalog/brand assets
@@ -128,6 +182,7 @@ export function createUploadsRouter(): Router {
 /**
  * Router mounted at `/api/v1/files`:
  * Authenticated endpoint for serving stored files.
+ * `/api/v1/files/r2/*` streams private R2 objects after JWT auth.
  */
 export function createFilesRouter(): Router {
   const router = Router();
@@ -136,6 +191,11 @@ export function createFilesRouter(): Router {
     const rawPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
     if (!rawPath) {
       sendResponse(res, StatusCodes.NOT_FOUND, "File tidak ditemukan.");
+      return;
+    }
+
+    if (rawPath.startsWith("r2/")) {
+      await serveR2File(req, res, rawPath.slice("r2/".length));
       return;
     }
 

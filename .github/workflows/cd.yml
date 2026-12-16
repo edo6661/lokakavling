@@ -1,0 +1,225 @@
+name: CD — Build & Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deploy_vps:
+        description: "Deploy to homeserver after pushing images"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    name: Verify CI Checks
+    uses: ./.github/workflows/ci.yml
+
+  build-and-push:
+    name: Build & Push Images to GHCR
+    runs-on: ubuntu-latest
+    needs: [ci]
+    outputs:
+      image_prefix: ${{ steps.meta.outputs.image_prefix }}
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compute lowercase GHCR image prefix and tag
+        id: meta
+        run: |
+          repo_lower="${GITHUB_REPOSITORY,,}"
+          short_sha="${GITHUB_SHA::7}"
+          echo "image_prefix=ghcr.io/${repo_lower}" >> "$GITHUB_OUTPUT"
+          echo "image_tag=sha-${short_sha}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}-backend:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_prefix }}-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build & push frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}-frontend:${{ steps.meta.outputs.image_tag }}
+            ${{ steps.meta.outputs.image_prefix }}-frontend:latest
+          build-args: |
+            VITE_API_URL=${{ vars.VITE_API_URL || '/api/v1' }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  deploy-vps:
+    name: Deploy to homeserver
+    runs-on: ubuntu-latest
+    needs: [build-and-push]
+    if: ${{ vars.VPS_DEPLOY_ENABLED == 'true' && (github.event_name != 'workflow_dispatch' || inputs.deploy_vps) }}
+    environment: production
+    steps:
+      - name: Checkout deploy files
+        uses: actions/checkout@v4
+
+      - name: Join tailnet
+        uses: tailscale/github-action@v2
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+
+      - name: Setup SSH agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.VPS_SSH_KEY }}
+
+      - name: Add VPS host key to known_hosts
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ vars.VPS_PORT || '54221' }}
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -p "$VPS_PORT" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync Compose and reset script to homeserver
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT || '54221' }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR || '/home/fendi/my-apps/lokakavling' }}
+        run: |
+          ssh -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" "mkdir -p '${VPS_APP_DIR}/scripts' '${VPS_APP_DIR}/logs'"
+          scp -P "$VPS_PORT" docker-compose.prod.yml "${VPS_USER}@${VPS_HOST}:${VPS_APP_DIR}/docker-compose.prod.yml"
+          scp -P "$VPS_PORT" scripts/demo-daily-reset.sh "${VPS_USER}@${VPS_HOST}:${VPS_APP_DIR}/scripts/demo-daily-reset.sh"
+          ssh -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" "chmod 700 '${VPS_APP_DIR}/scripts/demo-daily-reset.sh'"
+
+      - name: Pull images, restart services, and verify health
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ vars.VPS_PORT || '54221' }}
+          VPS_APP_DIR: ${{ vars.VPS_APP_DIR || '/home/fendi/my-apps/lokakavling' }}
+          IMAGE_PREFIX: ${{ needs.build-and-push.outputs.image_prefix }}
+          IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+        run: |
+          ssh -p "$VPS_PORT" "${VPS_USER}@${VPS_HOST}" bash -s -- "$VPS_APP_DIR" "$IMAGE_PREFIX" "$IMAGE_TAG" <<'EOF'
+          set -euo pipefail
+          VPS_APP_DIR="$1"
+          DEPLOY_IMAGE_PREFIX="$2"
+          DEPLOY_IMAGE_TAG="$3"
+          if [ -z "${DEPLOY_IMAGE_PREFIX}" ] || [ -z "${DEPLOY_IMAGE_TAG}" ]; then
+            echo "ERROR: deploy IMAGE_PREFIX/IMAGE_TAG args are empty." >&2
+            exit 1
+          fi
+
+          cd "${VPS_APP_DIR}"
+
+          if [ ! -f .env.prod ]; then
+            echo "ERROR: ${VPS_APP_DIR}/.env.prod not found on server." >&2
+            exit 1
+          fi
+
+          set -a
+          . <(tr -d '\r' < .env.prod)
+          set +a
+
+          if [ -n "${GHCR_PULL_TOKEN:-}" ] && [ -n "${GHCR_USERNAME:-}" ]; then
+            printf '%s\n' "${GHCR_PULL_TOKEN}" | docker login ghcr.io -u "${GHCR_USERNAME}" --password-stdin
+          fi
+
+          export IMAGE_PREFIX="${DEPLOY_IMAGE_PREFIX}"
+          export IMAGE_TAG="${DEPLOY_IMAGE_TAG}"
+
+          for kv in "IMAGE_PREFIX=${DEPLOY_IMAGE_PREFIX}" "IMAGE_TAG=${DEPLOY_IMAGE_TAG}"; do
+            key="${kv%%=*}"
+            if grep -qE "^${key}=" .env.prod; then
+              sed -i "s|^${key}=.*|${kv}|" .env.prod
+            else
+              [ -n "$(tail -c1 .env.prod)" ] && printf '\n' >> .env.prod
+              printf '%s\n' "${kv}" >> .env.prod
+            fi
+          done
+
+          env_prefix="$(grep -E '^IMAGE_PREFIX=' .env.prod | tail -n1 | cut -d= -f2- | tr -d '\r')"
+          env_tag="$(grep -E '^IMAGE_TAG=' .env.prod | tail -n1 | cut -d= -f2- | tr -d '\r')"
+          if [ "$env_prefix" != "${DEPLOY_IMAGE_PREFIX}" ] || [ "$env_tag" != "${DEPLOY_IMAGE_TAG}" ]; then
+            echo "ERROR: failed to persist deploy pins into .env.prod." >&2
+            exit 1
+          fi
+
+          echo "Deploying images: ${DEPLOY_IMAGE_PREFIX}-*:${DEPLOY_IMAGE_TAG}"
+
+          COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.prod"
+          $COMPOSE pull
+          $COMPOSE up -d mysql
+
+          mysql_ready=0
+          for i in $(seq 1 40); do
+            if docker inspect --format='{{.State.Health.Status}}' lokakavling_mysql 2>/dev/null | grep -qx healthy; then
+              mysql_ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$mysql_ready" -ne 1 ]; then
+            echo "MySQL failed to become healthy." >&2
+            $COMPOSE logs --tail=50 mysql
+            exit 1
+          fi
+
+          $COMPOSE up -d --remove-orphans --force-recreate backend frontend
+          $COMPOSE up -d --remove-orphans
+
+          healthy=0
+          for i in $(seq 1 40); do
+            be_status="$(docker inspect --format='{{.State.Health.Status}}' lokakavling_backend 2>/dev/null || echo starting)"
+            fe_status="$(docker inspect --format='{{.State.Health.Status}}' lokakavling_frontend 2>/dev/null || echo starting)"
+            if [ "$be_status" = "healthy" ] && [ "$fe_status" = "healthy" ]; then
+              healthy=1
+              break
+            fi
+            sleep 3
+          done
+          if [ "$healthy" -ne 1 ]; then
+            echo "Services failed to become healthy (backend=${be_status:-unknown}, frontend=${fe_status:-unknown})." >&2
+            $COMPOSE logs --tail=80 backend frontend
+            exit 1
+          fi
+
+          expected_backend="${DEPLOY_IMAGE_PREFIX}-backend:${DEPLOY_IMAGE_TAG}"
+          expected_frontend="${DEPLOY_IMAGE_PREFIX}-frontend:${DEPLOY_IMAGE_TAG}"
+          be_image="$(docker inspect --format='{{.Config.Image}}' lokakavling_backend)"
+          fe_image="$(docker inspect --format='{{.Config.Image}}' lokakavling_frontend)"
+          if [ "$be_image" != "$expected_backend" ] || [ "$fe_image" != "$expected_frontend" ]; then
+            echo "Deployed image tag mismatch." >&2
+            echo "  expected backend=${expected_backend} frontend=${expected_frontend}" >&2
+            echo "  actual   backend=${be_image} frontend=${fe_image}" >&2
+            exit 1
+          fi
+
+          docker image prune -f >/dev/null || true
+          echo "Deployment verified: backend and frontend healthy on ${DEPLOY_IMAGE_TAG}."
+          EOF

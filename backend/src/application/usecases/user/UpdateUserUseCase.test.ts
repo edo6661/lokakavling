@@ -23,6 +23,14 @@ describe("UpdateUserUseCase", () => {
       "hashed_new_secret",
     );
 
+    userRepoMock.findById.mockResolvedValue({
+      id: 1,
+      username: "User",
+      email: "a@a.com",
+      role: Role.CUSTOMER,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as any);
     userRepoMock.update.mockResolvedValue({
       id: 1,
       username: "User",
@@ -45,6 +53,14 @@ describe("UpdateUserUseCase", () => {
 
   it("JANGAN men-hash apapun jika field password tidak ada/undefined", async () => {
     const payload = { username: "Ganti Nama" };
+    userRepoMock.findById.mockResolvedValue({
+      id: 1,
+      username: "User",
+      email: "a@a.com",
+      role: Role.CUSTOMER,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    } as any);
     userRepoMock.update.mockResolvedValue({
       id: 1,
       username: "Ganti Nama",

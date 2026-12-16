@@ -7,12 +7,14 @@ import {
 } from "../../tests/setup";
 import { ConflictError } from "../errors/ConflictError";
 import { NotFoundError } from "../errors/NotFoundError";
+import { ensurePerumahan } from "../../tests/helpers";
 
 describe("Integration Test: BankRekeningPtRepository", () => {
   let repo: BankRekeningPtRepository;
 
   beforeEach(async () => {
     await clearDatabase();
+    await ensurePerumahan(prismaTest);
     repo = new BankRekeningPtRepository(prismaTest);
   });
 

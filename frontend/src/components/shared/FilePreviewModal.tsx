@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Download,
   ExternalLink,
@@ -24,9 +25,11 @@ const FilePreviewModal = ({
   isOpen,
   onClose,
   url,
-  title = 'Pratinjau Dokumen',
+  title,
   isPdf: isPdfOverride,
 }: FilePreviewModalProps) => {
+  const { t } = useTranslation('common');
+  const resolvedTitle = title ?? t('filePreview.defaultTitle');
   const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(
     isOpen ? url : null,
   );
@@ -49,13 +52,13 @@ const FilePreviewModal = ({
   const hasError = fetchError || imgError;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} size="lg">
+    <Modal isOpen={isOpen} onClose={onClose} title={resolvedTitle} size="lg">
       <div className="flex flex-col items-center">
         <div className="relative w-full min-h-[300px] flex items-center justify-center bg-slate-100 rounded-2xl p-3 border border-slate-200 shadow-inner overflow-auto max-h-[70vh]">
           {isLoading ? (
             <div className="flex flex-col items-center gap-2 text-slate-500 py-16">
               <Loader2 size={32} className="animate-spin text-slate-600" />
-              <span className="text-xs font-medium">Memuat file...</span>
+              <span className="text-xs font-medium">{t('filePreview.loading')}</span>
             </div>
           ) : hasError || !resolvedUrl ? (
             <div className="flex flex-col items-center gap-3 text-slate-500 py-16 px-6 text-center">
@@ -64,10 +67,10 @@ const FilePreviewModal = ({
               </div>
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-700">
-                  File tidak tersedia / telah dibersihkan
+                  {t('filePreview.unavailableTitle')}
                 </p>
                 <p className="text-xs text-slate-500 max-w-sm">
-                  Dokumen tidak dapat dimuat karena telah dihapus dari penyimpanan sementara atau tautan tidak valid.
+                  {t('filePreview.unavailableDesc')}
                 </p>
               </div>
             </div>
@@ -75,12 +78,12 @@ const FilePreviewModal = ({
             <iframe
               src={resolvedUrl}
               className="w-full h-[65vh] rounded-lg border-none bg-white"
-              title={title}
+              title={resolvedTitle}
             />
           ) : (
             <img
               src={resolvedUrl}
-              alt={title}
+              alt={resolvedTitle}
               onError={() => setFailedKey(currentKey)}
               style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
               className="max-w-full max-h-[65vh] rounded-lg shadow-xl object-contain transition-transform duration-200"
@@ -95,7 +98,7 @@ const FilePreviewModal = ({
                 type="button"
                 onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.25).toFixed(2))))}
                 className="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
-                title="Perkecil"
+                title={t('filePreview.zoomOut')}
               >
                 <ZoomOut size={16} />
               </button>
@@ -106,7 +109,7 @@ const FilePreviewModal = ({
                 type="button"
                 onClick={() => setZoom((z) => Math.min(3, Number((z + 0.25).toFixed(2))))}
                 className="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
-                title="Perbesar"
+                title={t('filePreview.zoomIn')}
               >
                 <ZoomIn size={16} />
               </button>
@@ -115,7 +118,7 @@ const FilePreviewModal = ({
                   type="button"
                   onClick={() => setZoom(1)}
                   className="p-2 rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  title="Reset zoom"
+                  title={t('filePreview.resetZoom')}
                 >
                   <RotateCcw size={16} />
                 </button>
@@ -135,15 +138,15 @@ const FilePreviewModal = ({
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all cursor-pointer"
                 >
                   <ExternalLink size={14} />
-                  Buka Tab Baru
+                  {t('filePreview.openNewTab')}
                 </a>
                 <a
                   href={resolvedUrl}
-                  download={title.replace(/[^a-zA-Z0-9._-]/g, '_')}
+                  download={resolvedTitle.replace(/[^a-zA-Z0-9._-]/g, '_')}
                   className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-slate-50 transition-all cursor-pointer"
                 >
                   <Download size={14} />
-                  Unduh
+                  {t('filePreview.download')}
                 </a>
               </>
             )}
@@ -152,7 +155,7 @@ const FilePreviewModal = ({
               onClick={onClose}
               className="px-8 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer shadow-md"
             >
-              Tutup
+              {t('filePreview.close')}
             </button>
           </div>
         </div>
@@ -177,6 +180,7 @@ export const InlineFilePreview = ({
   isPdf: isPdfOverride,
   className = 'w-full h-full',
 }: InlineFilePreviewProps) => {
+  const { t } = useTranslation('common');
   const { resolvedUrl, isLoading, hasError: fetchError, mimeType } = useAuthFileUrl(url);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const imgError = failedUrl === url;
@@ -199,7 +203,7 @@ export const InlineFilePreview = ({
       <div className={`${className} flex flex-col items-center justify-center bg-slate-100 text-slate-400 p-4 text-center gap-1.5`}>
         <FileWarning size={28} />
         <span className="text-xs font-semibold text-slate-500">
-          File tidak tersedia / telah dibersihkan
+          {t('filePreview.unavailableTitle')}
         </span>
       </div>
     );

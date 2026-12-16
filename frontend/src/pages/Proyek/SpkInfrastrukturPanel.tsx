@@ -412,27 +412,26 @@ const SpkInfrastrukturPanel = () => {
 
   const validateForm = () => {
     const newErrors: Partial<Record<string, string>> = {};
-    if (!formData.noSpk.trim()) newErrors.noSpk = 'Nomor SPK wajib diisi';
-    if (!formData.judulPekerjaan.trim()) newErrors.judulPekerjaan = 'Judul pekerjaan wajib diisi';
+    if (!formData.noSpk.trim()) newErrors.noSpk = t('proyek:spk.validation.noSpkRequired');
+    if (!formData.judulPekerjaan.trim()) newErrors.judulPekerjaan = t('proyek:spk.validation.jobTitleRequired');
     if (formData.nilaiKontrak === '' || Number(formData.nilaiKontrak) <= 0) {
-      newErrors.nilaiKontrak = 'Nilai kontrak harus lebih dari 0';
+      newErrors.nilaiKontrak = t('proyek:spk.validation.contractValuePositive');
     }
-    if (!formData.mandorId) newErrors.mandorId = 'Mandor wajib dipilih';
-    if (!formData.zonaId) newErrors.zonaId = 'Zona wajib dipilih';
+    if (!formData.mandorId) newErrors.mandorId = t('proyek:spk.validation.mandorRequired');
+    if (!formData.zonaId) newErrors.zonaId = t('proyek:spk.validation.zonaRequired');
     else if (
       formData.mandorId &&
       isZonaTakenByMandor(Number(formData.zonaId), formData.mandorId)
     ) {
-      newErrors.zonaId =
-        'Zona ini sudah dipakai SPK infrastruktur untuk mandor yang sama';
+      newErrors.zonaId = t('proyek:spk.validation.zonaDuplicate');
     }
     if (formData.pekerjaanInfraIds.length === 0) {
-      newErrors.pekerjaanInfraIds = 'Pilih minimal satu pekerjaan';
+      newErrors.pekerjaanInfraIds = t('proyek:spk.validation.minOneWork');
     }
     if (formData.terminScheme === 'CUSTOM') {
       const customCheck = validateCustomTerminConfig(formData.terminConfig);
       if (!customCheck.valid) {
-        newErrors.terminScheme = customCheck.message || 'Konfigurasi termin kustom tidak valid';
+        newErrors.terminScheme = customCheck.message || t('proyek:spk.validation.invalidCustomTermin');
       }
     }
     setErrors(newErrors);
@@ -471,7 +470,7 @@ const SpkInfrastrukturPanel = () => {
       }
       closeModal();
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -487,7 +486,7 @@ const SpkInfrastrukturPanel = () => {
       await deleteMutation.mutateAsync(item.id);
       toast.success(t('proyek:spk.deleteSuccess'));
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -512,10 +511,10 @@ const SpkInfrastrukturPanel = () => {
 
   const validateZonaForm = () => {
     const next: Partial<Record<string, string>> = {};
-    if (!zonaForm.nama.trim()) next.nama = 'Nama zona wajib diisi';
-    if (!zonaForm.hgb.trim()) next.hgb = 'HGB wajib diisi';
-    if (!zonaForm.luas.trim()) next.luas = 'Luas wajib diisi';
-    if (!zonaForm.deskripsi.trim()) next.deskripsi = 'Deskripsi wajib diisi';
+    if (!zonaForm.nama.trim()) next.nama = t('proyek:spk.validation.zonaNameRequired');
+    if (!zonaForm.hgb.trim()) next.hgb = t('proyek:spk.validation.hgbRequired');
+    if (!zonaForm.luas.trim()) next.luas = t('proyek:spk.validation.areaRequired');
+    if (!zonaForm.deskripsi.trim()) next.deskripsi = t('proyek:spk.validation.descRequired');
     setZonaErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -541,7 +540,7 @@ const SpkInfrastrukturPanel = () => {
       setEditingZonaId(null);
       setZonaForm(initialZonaForm());
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -559,7 +558,7 @@ const SpkInfrastrukturPanel = () => {
         setFormData((p) => ({ ...p, zonaId: '' }));
       }
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -579,7 +578,7 @@ const SpkInfrastrukturPanel = () => {
         }));
       }
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -594,7 +593,7 @@ const SpkInfrastrukturPanel = () => {
       });
       setEditingPekerjaan(null);
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -613,7 +612,7 @@ const SpkInfrastrukturPanel = () => {
         pekerjaanInfraIds: p.pekerjaanInfraIds.filter((id) => id !== item.id),
       }));
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -637,7 +636,7 @@ const SpkInfrastrukturPanel = () => {
 
   const columns = [
     {
-      header: 'No',
+      header: t('proyek:spk.cols.no'),
       accessor: 'noSpk',
       render: (val: string) => (
         <span className="font-bold text-slate-900 font-mono text-xs" title={val}>
@@ -646,14 +645,14 @@ const SpkInfrastrukturPanel = () => {
       ),
     },
     {
-      header: 'Mandor',
+      header: t('proyek:spk.cols.mandor'),
       accessor: 'mandor',
       render: (_: unknown, row: SpkData) => (
         <span className="text-xs font-semibold text-slate-700">{row.mandor.username}</span>
       ),
     },
     {
-      header: 'Zona',
+      header: t('proyek:spk.cols.zona'),
       accessor: 'zona',
       render: (_: unknown, row: SpkData) => (
         <div className="max-w-[180px]">
@@ -663,7 +662,7 @@ const SpkInfrastrukturPanel = () => {
       ),
     },
     {
-      header: 'KSO',
+      header: t('proyek:spk.cols.kso'),
       accessor: 'bankRekeningPtId',
       render: (val: number | null) => (
         <span className="text-xs font-bold text-slate-600">
@@ -672,14 +671,14 @@ const SpkInfrastrukturPanel = () => {
       ),
     },
     {
-      header: 'Pekerjaan',
+      header: t('proyek:spk.cols.work'),
       accessor: 'pekerjaanInfraItems',
       render: (_: unknown, row: SpkData) => (
-        <span className="text-xs text-slate-600">{row.pekerjaanInfraItems.length} item</span>
+        <span className="text-xs text-slate-600">{t('proyek:spk.itemCount', { count: row.pekerjaanInfraItems.length })}</span>
       ),
     },
     {
-      header: 'Nilai Kontrak',
+      header: t('proyek:spk.cols.contractValue'),
       accessor: 'nilaiKontrak',
       render: (val: number, row: SpkData) => {
         const canAjukanKasbon = canAjukanPembayaranFor(row);
@@ -691,7 +690,7 @@ const SpkInfrastrukturPanel = () => {
             {canAjukanKasbon && (
               <button
                 type="button"
-                title="Ajukan kasbon"
+                title={t('proyek:spk.submitKasbonTooltip')}
                 onClick={(e) => {
                   e.stopPropagation();
                   setKasbonQuickSpk(row);
@@ -706,7 +705,7 @@ const SpkInfrastrukturPanel = () => {
       },
     },
     {
-      header: 'Progress',
+      header: t('proyek:spk.cols.progress'),
       accessor: 'progress',
       render: (_: unknown, row: SpkData) => {
         const persentase = Number(row.progress ?? 0);
@@ -727,7 +726,7 @@ const SpkInfrastrukturPanel = () => {
       },
     },
     {
-      header: 'Sisa Nilai',
+      header: t('proyek:spk.cols.remainingValue'),
       accessor: 'sisaNilaiKontrak',
       headerNowrap: false,
       minWidth: 'min-w-[6.75rem]',
@@ -742,7 +741,7 @@ const SpkInfrastrukturPanel = () => {
       },
     },
     {
-      header: 'Sudah Dibayar',
+      header: t('proyek:spk.cols.paid'),
       accessor: 'nilaiSudahDibayarkan',
       headerNowrap: false,
       minWidth: 'min-w-[6.75rem]',
@@ -768,7 +767,7 @@ const SpkInfrastrukturPanel = () => {
         groups.set(spk.mandorId, {
           id: spk.mandorId,
           mandorId: spk.mandorId,
-          mandorUsername: spk.mandor?.username ?? `Mandor #${spk.mandorId}`,
+          mandorUsername: spk.mandor?.username ?? t('proyek:spk.mandorFallback', { id: spk.mandorId }),
           jumlahSpk: 0,
           totalPekerjaan: 0,
           totalNilaiKontrak: 0,
@@ -801,14 +800,14 @@ const SpkInfrastrukturPanel = () => {
 
   const mandorGroupColumns = [
     {
-      header: 'Mandor',
+      header: t('proyek:spk.cols.mandor'),
       accessor: 'mandorUsername',
       render: (val: string) => (
         <span className="font-bold text-slate-900 text-sm">{val}</span>
       ),
     },
     {
-      header: 'SPK',
+      header: t('proyek:spk.cols.spk'),
       accessor: 'jumlahSpk',
       className: 'text-center',
       render: (val: number, row: GroupedInfraSpkByMandor) => (
@@ -816,12 +815,12 @@ const SpkInfrastrukturPanel = () => {
           <span className="px-2 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-bold tabular-nums">
             {val}x
           </span>
-          <p className="text-[10px] text-slate-500 mt-1">{row.spkSelesai} selesai</p>
+          <p className="text-[10px] text-slate-500 mt-1">{t('proyek:spk.spkCompletedCount', { count: row.spkSelesai })}</p>
         </div>
       ),
     },
     {
-      header: 'Pekerjaan',
+      header: t('proyek:spk.cols.work'),
       accessor: 'totalPekerjaan',
       className: 'text-center',
       render: (val: number) => (
@@ -829,7 +828,7 @@ const SpkInfrastrukturPanel = () => {
       ),
     },
     {
-      header: 'Nilai Kontrak',
+      header: t('proyek:spk.cols.contractValue'),
       accessor: 'totalNilaiKontrak',
       render: (val: number) => (
         <span className="text-xs font-bold text-slate-800 tabular-nums">{formatRupiah(val)}</span>
@@ -840,7 +839,7 @@ const SpkInfrastrukturPanel = () => {
   const expandedMandorRowRender = (row: GroupedInfraSpkByMandor) => (
     <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm space-y-3">
       <h4 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
-        Daftar SPK Infra: <span className="text-blue-600">{row.mandorUsername}</span>
+        {t('proyek:spk.spkInfraListPrefix')} <span className="text-blue-600">{row.mandorUsername}</span>
       </h4>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="w-full text-sm text-left border-collapse table-auto">
@@ -851,7 +850,7 @@ const SpkInfrastrukturPanel = () => {
                   {col.header}
                 </th>
               ))}
-              <th className="px-3 py-2.5 text-center whitespace-nowrap w-20">Aksi</th>
+              <th className="px-3 py-2.5 text-center whitespace-nowrap w-20">{t('proyek:spk.cols.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -873,15 +872,15 @@ const SpkInfrastrukturPanel = () => {
                 ))}
                 <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>
                   <div className="flex justify-center gap-2">
-                    <button type="button" onClick={() => openDetail(spk)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md" title="Detail">
+                    <button type="button" onClick={() => openDetail(spk)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md" title={t('proyek:spk.detailTooltip')}>
                       <Eye size={16} />
                     </button>
                     {canManageSpk && (
                       <>
-                        <button type="button" onClick={() => openEditModal(spk)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md" title="Edit">
+                        <button type="button" onClick={() => openEditModal(spk)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md" title={t('proyek:spk.editTooltip')}>
                           <Edit2 size={16} />
                         </button>
-                        <button type="button" onClick={() => handleDelete(spk)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md" title="Hapus">
+                        <button type="button" onClick={() => handleDelete(spk)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md" title={t('proyek:spk.deleteTooltip')}>
                           <Trash2 size={16} />
                         </button>
                       </>
@@ -903,11 +902,11 @@ const SpkInfrastrukturPanel = () => {
         value={orderBy}
         onChange={handleOrderByChange}
         className="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none shadow-sm cursor-pointer"
-        aria-label="Urutkan berdasarkan mandor"
+        aria-label={t('proyek:spk.sortLabel')}
       >
-        <option value="mandor:asc">Mandor A → Z</option>
-        <option value="mandor:desc">Mandor Z → A</option>
-        <option value="id:desc">Terbaru</option>
+        <option value="mandor:asc">{t('proyek:spk.sortMandorAz')}</option>
+        <option value="mandor:desc">{t('proyek:spk.sortMandorZa')}</option>
+        <option value="id:desc">{t('proyek:spk.sortNewest')}</option>
       </select>
     </div>
   );
@@ -926,7 +925,7 @@ const SpkInfrastrukturPanel = () => {
         className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
       >
         <MapPin size={14} />
-        Kelola Zona ({zonaList.length})
+        {t('proyek:spk.infraMaster.manageZonaBtn', { count: zonaList.length })}
       </button>
       <button
         type="button"
@@ -938,7 +937,7 @@ const SpkInfrastrukturPanel = () => {
         className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50"
       >
         <ListChecks size={14} />
-        Kelola Pekerjaan ({pekerjaanList.length})
+        {t('proyek:spk.infraMaster.manageWorkBtn', { count: pekerjaanList.length })}
       </button>
     </div>
   ) : null;
@@ -947,34 +946,34 @@ const SpkInfrastrukturPanel = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-500">
-          Input manual: tambah zona & pekerjaan dulu, lalu buat SPK infrastruktur.
+          {t('proyek:spk.infraMaster.manualHint')}
         </p>
         {masterToolbar}
       </div>
 
       {isAdminRole ? (
         <DataTable
-          title="SPK Infrastruktur"
+          title={t('proyek:spk.infraTitle')}
           columns={mandorGroupColumns}
           data={groupedSpkByMandor}
           expandedRowRender={expandedMandorRowRender}
           serverSide
           searchTerm={search}
           onSearchChange={handleSearchChange}
-          searchPlaceholder="Cari mandor, no SPK, zona, pekerjaan..."
+          searchPlaceholder={t('proyek:spk.infraSearchPlaceholder')}
           toolbarPrefix={tableToolbar}
           onAdd={canManageSpk ? openCreateModal : undefined}
           dense
         />
       ) : (
         <DataTable
-          title="Daftar SPK Infrastruktur"
+          title={t('proyek:spk.infraListTitle')}
           data={spkData}
           columns={columns}
           serverSide
           searchTerm={search}
           onSearchChange={handleSearchChange}
-          searchPlaceholder="Cari no SPK, mandor, zona, pekerjaan..."
+          searchPlaceholder={t('proyek:spk.infraListSearchPlaceholder')}
           toolbarPrefix={tableToolbar}
           page={page}
           totalPages={meta?.totalPages ?? 1}
@@ -1002,8 +1001,8 @@ const SpkInfrastrukturPanel = () => {
         onClose={() => setHistoriKasbonSpk(null)}
         title={
           historiKasbonSpk
-            ? `Histori Pengajuan Kasbon — ${historiKasbonSpk.noSpk}`
-            : 'Histori Pengajuan Kasbon'
+            ? t('proyek:spk.kasbonHistoryTitle', { noSpk: historiKasbonSpk.noSpk })
+            : t('proyek:spk.kasbonHistoryDefaultTitle')
         }
         size="lg"
       >
@@ -1021,46 +1020,46 @@ const SpkInfrastrukturPanel = () => {
       <Modal
         isOpen={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
-        title={detailItem ? `Detail SPK ${detailItem.noSpk}` : 'Detail SPK'}
+        title={detailItem ? t('proyek:spk.detailModal.titleWithNo', { noSpk: detailItem.noSpk }) : t('proyek:spk.detailModal.title')}
         size="lg"
       >
         {detailItem && (
           <div className="space-y-4">
             <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-xs">
               <div>
-                <p className="text-slate-500">Mandor</p>
+                <p className="text-slate-500">{t('proyek:spk.detailModal.mandor')}</p>
                 <p className="font-bold text-slate-800">{detailItem.mandor.username}</p>
               </div>
               <div>
-                <p className="text-slate-500">Nilai Kontrak</p>
+                <p className="text-slate-500">{t('proyek:spk.detailModal.contractValue')}</p>
                 <p className="font-bold text-slate-800">{formatRupiah(detailItem.nilaiKontrak)}</p>
               </div>
               <div>
-                <p className="text-slate-500">Progress</p>
+                <p className="text-slate-500">{t('proyek:spk.detailModal.progress')}</p>
                 <p className="font-bold text-blue-700">{detailItem.progress}%</p>
               </div>
               <div>
-                <p className="text-slate-500">Tanggal SPK</p>
+                <p className="text-slate-500">{t('proyek:spk.detailModal.spkDate')}</p>
                 <p className="font-bold text-slate-800">{formatDate(detailItem.tanggalSpk)}</p>
               </div>
               <div>
-                <p className="text-slate-500">Skema Termin</p>
+                <p className="text-slate-500">{t('proyek:spk.detailModal.terminScheme')}</p>
                 <p className="font-semibold text-slate-800">{getSpkTerminSchemeLabel(detailItem)}</p>
               </div>
             </div>
 
             {detailItem.zona && (
-              <CollapsibleDetailSection title="Zona" defaultOpen>
+              <CollapsibleDetailSection title={t('proyek:spk.detailModal.zonaSection')} defaultOpen>
                 <div className="space-y-1 text-xs text-slate-700">
-                  <p><span className="font-semibold">Nama:</span> {detailItem.zona.nama}</p>
-                  <p><span className="font-semibold">HGB:</span> {detailItem.zona.hgb}</p>
-                  <p><span className="font-semibold">Luas:</span> {detailItem.zona.luas}</p>
-                  <p><span className="font-semibold">Deskripsi:</span> {detailItem.zona.deskripsi}</p>
+                  <p><span className="font-semibold">{t('proyek:spk.detailModal.zonaName')}</span> {detailItem.zona.nama}</p>
+                  <p><span className="font-semibold">{t('proyek:spk.detailModal.zonaHgb')}</span> {detailItem.zona.hgb}</p>
+                  <p><span className="font-semibold">{t('proyek:spk.detailModal.zonaArea')}</span> {detailItem.zona.luas}</p>
+                  <p><span className="font-semibold">{t('proyek:spk.detailModal.zonaDesc')}</span> {detailItem.zona.deskripsi}</p>
                 </div>
               </CollapsibleDetailSection>
             )}
 
-            <CollapsibleDetailSection title={`Pekerjaan (${detailItem.pekerjaanInfraItems.length})`} defaultOpen>
+            <CollapsibleDetailSection title={t('proyek:spk.detailModal.workCount', { count: detailItem.pekerjaanInfraItems.length })} defaultOpen>
               <div className="space-y-4">
                 {groupPekerjaanByKategori(detailItem.pekerjaanInfraItems).map((group) => (
                   <div key={group.kategori}>
@@ -1078,8 +1077,8 @@ const SpkInfrastrukturPanel = () => {
             </CollapsibleDetailSection>
 
             <CollapsibleDetailSection
-              title="Progress & Dokumen"
-              subtitle={`Progress ${Number(detailItem.progress ?? 0)}%`}
+              title={t('proyek:spk.detailModal.progressDocsSection')}
+              subtitle={t('proyek:spk.detailModal.progressPct', { pct: Number(detailItem.progress ?? 0) })}
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
@@ -1095,7 +1094,7 @@ const SpkInfrastrukturPanel = () => {
                 </div>
                 {canEditSpkProgress && (
                   <div className="flex items-center gap-2 flex-wrap p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Override %</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t('proyek:spk.detailModal.overridePct')}</span>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="text"
@@ -1137,16 +1136,16 @@ const SpkInfrastrukturPanel = () => {
                             data: { progressOverride: parsed },
                           });
                         } catch (err: unknown) {
-                          toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+                          toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
                         }
                       }}
                     >
-                      Simpan
+                      {t('proyek:spk.detailModal.saveBtn')}
                     </button>
                   </div>
                 )}
                 <div>
-                  <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dokumen SPK</p>
+                  <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">{t('proyek:spk.detailModal.docSpk')}</p>
                   {detailItem.fileSpk ? (
                     <button
                       type="button"
@@ -1154,11 +1153,11 @@ const SpkInfrastrukturPanel = () => {
                       className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
                       <FileText size={14} />
-                      Buka PDF
+                      {t('proyek:spk.detailModal.openPdf')}
                       <ExternalLink size={12} />
                     </button>
                   ) : (
-                    <span className="text-xs text-slate-400">Belum ada dokumen</span>
+                    <span className="text-xs text-slate-400">{t('proyek:spk.detailModal.noDoc')}</span>
                   )}
                 </div>
               </div>
@@ -1175,13 +1174,13 @@ const SpkInfrastrukturPanel = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={editingId ? 'Edit SPK Infrastruktur' : 'Buat SPK Infrastruktur'}
+        title={editingId ? t('proyek:spk.formModal.editInfraTitle') : t('proyek:spk.formModal.createInfraTitle')}
         size="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Input
-              label="Nomor SPK"
+              label={t('proyek:spk.formModal.noSpk')}
               name="noSpk"
               value={formData.noSpk}
               onChange={(e) => setFormData((p) => ({ ...p, noSpk: e.target.value }))}
@@ -1189,7 +1188,7 @@ const SpkInfrastrukturPanel = () => {
               required
             />
             <Input
-              label="Tanggal SPK"
+              label={t('proyek:spk.formModal.spkDate')}
               name="tanggalSpk"
               type="date"
               value={formData.tanggalSpk}
@@ -1197,7 +1196,7 @@ const SpkInfrastrukturPanel = () => {
               required
             />
             <Input
-              label="Judul Pekerjaan"
+              label={t('proyek:spk.formModal.jobTitle')}
               name="judulPekerjaan"
               value={formData.judulPekerjaan}
               onChange={(e) => setFormData((p) => ({ ...p, judulPekerjaan: e.target.value }))}
@@ -1206,7 +1205,7 @@ const SpkInfrastrukturPanel = () => {
               required
             />
             <CurrencyInput
-              label="Nilai Kontrak"
+              label={t('proyek:spk.formModal.contractValue')}
               name="nilaiKontrak"
               value={formData.nilaiKontrak}
               onValueChange={(_name, val) =>
@@ -1215,7 +1214,7 @@ const SpkInfrastrukturPanel = () => {
               error={errors.nilaiKontrak}
             />
             <Select
-              label="KSO (Rekening PT)"
+              label={t('proyek:spk.formModal.ksoAccountLabel')}
               name="bankRekeningPtId"
               value={String(formData.bankRekeningPtId)}
               onChange={(e) =>
@@ -1225,7 +1224,7 @@ const SpkInfrastrukturPanel = () => {
                 }))
               }
               options={[
-                { value: '', label: 'Pilih rekening PT' },
+                { value: '', label: t('proyek:spk.formModal.selectCompanyAccount') },
                 ...bankOptions.map((b) => ({
                   value: String(b.id),
                   label: `${formatKsoShortLabel(b.atasNama)} · ${b.noRekening}`,
@@ -1234,7 +1233,7 @@ const SpkInfrastrukturPanel = () => {
             />
             <div className="md:col-span-2">
               <Select
-                label="Skema Termin Pembayaran"
+                label={t('proyek:spk.formModal.terminSchemePayment')}
                 name="terminScheme"
                 value={formData.terminScheme}
                 disabled={!!editingId}
@@ -1255,7 +1254,7 @@ const SpkInfrastrukturPanel = () => {
               />
               {editingId && (
                 <p className="text-xs text-slate-500 leading-relaxed mt-1">
-                  Skema termin tidak dapat diubah setelah SPK dibuat. Skema saat ini:{' '}
+                  {t('proyek:spk.formModal.terminImmutableNote')}{' '}
                   <strong>{getSpkTerminSchemeLabel(formData.terminScheme)}</strong>
                 </p>
               )}
@@ -1282,7 +1281,7 @@ const SpkInfrastrukturPanel = () => {
               </div>
             )}
             <Select
-              label="Mandor"
+              label={t('proyek:spk.formModal.mandor')}
               name="mandorId"
               value={String(formData.mandorId)}
               onChange={(e) => {
@@ -1309,7 +1308,7 @@ const SpkInfrastrukturPanel = () => {
               }}
               error={errors.mandorId}
               options={[
-                { value: '', label: 'Pilih mandor' },
+                { value: '', label: t('proyek:spk.formModal.selectMandor') },
                 ...mandorList.map((m) => ({ value: String(m.id), label: m.username })),
               ]}
               required
@@ -1317,7 +1316,7 @@ const SpkInfrastrukturPanel = () => {
             <div className="md:col-span-2 flex items-center gap-3">
               <div className="flex-1 min-w-0">
                 <Select
-                  label="Zona"
+                  label={t('proyek:spk.formModal.zona')}
                   name="zonaId"
                   value={String(formData.zonaId)}
                   onChange={(e) =>
@@ -1328,7 +1327,7 @@ const SpkInfrastrukturPanel = () => {
                   }
                   error={errors.zonaId}
                   options={[
-                    { value: '', label: zonaOptions.length === 0 ? 'Belum ada zona tersedia — kelola zona dulu' : 'Pilih zona' },
+                    { value: '', label: zonaOptions.length === 0 ? t('proyek:spk.formModal.noZonaAvailable') : t('proyek:spk.formModal.selectZona') },
                     ...zonaOptions.map((z) => {
                       const full = zonaList.find((item) => item.id === Number(z.value));
                       return {
@@ -1347,13 +1346,13 @@ const SpkInfrastrukturPanel = () => {
                   onClick={openZonaModal}
                   className="shrink-0 px-4 py-2.5 text-xs font-bold text-blue-700 border border-blue-200 rounded-xl hover:bg-blue-50 transition-colors whitespace-nowrap"
                 >
-                  + Tambah Zona
+                  {t('proyek:spk.formModal.addZonaBtn')}
                 </button>
               )}
             </div>
             {canManageSpk && editingId && (
               <Input
-                label="Progress Override (%)"
+                label={t('proyek:spk.formModal.progressOverride')}
                 name="progressOverride"
                 type="number"
                 min={0}
@@ -1368,7 +1367,7 @@ const SpkInfrastrukturPanel = () => {
               />
             )}
             <Input
-              label="Jatuh Tempo"
+              label={t('proyek:spk.formModal.dueDate')}
               name="jatuhTempo"
               type="date"
               value={formData.jatuhTempo}
@@ -1379,10 +1378,10 @@ const SpkInfrastrukturPanel = () => {
           <div className="rounded-xl border border-slate-200 p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-bold text-slate-600 uppercase tracking-wider">
-                Daftar Pekerjaan
+                {t('proyek:spk.formModal.workListLabel')}
               </p>
               <span className="text-xs text-slate-500">
-                {formData.pekerjaanInfraIds.length} dipilih
+                {t('proyek:spk.formModal.workSelectedCount', { count: formData.pekerjaanInfraIds.length })}
               </span>
             </div>
             {errors.pekerjaanInfraIds && (
@@ -1394,14 +1393,14 @@ const SpkInfrastrukturPanel = () => {
                 type="text"
                 value={pekerjaanSearch}
                 onChange={(e) => setPekerjaanSearch(e.target.value)}
-                placeholder="Cari pekerjaan..."
+                placeholder={t('proyek:spk.formModal.searchWorkPlaceholder')}
                 className="w-full pl-9 pr-3 py-2 text-sm text-slate-900 border border-slate-200 rounded-lg bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
               />
             </div>
             <div className="max-h-64 overflow-y-auto space-y-4">
               {groupedPekerjaanList.length === 0 ? (
                 <p className="text-xs text-slate-500 py-4 text-center">
-                  Belum ada pekerjaan. Klik &quot;Kelola Pekerjaan&quot; untuk menambah item.
+                  {t('proyek:spk.formModal.noWorkHint')}
                 </p>
               ) : (
                 groupedPekerjaanList.map((group) => {
@@ -1423,7 +1422,7 @@ const SpkInfrastrukturPanel = () => {
                           onClick={() => toggleGroupPekerjaan(groupIds, !allSelected)}
                           className="text-[10px] font-bold text-blue-600 hover:text-blue-800"
                         >
-                          {allSelected ? 'Batal semua' : 'Pilih semua'}
+                          {allSelected ? t('proyek:spk.formModal.unselectAll') : t('proyek:spk.formModal.selectAll')}
                         </button>
                       </div>
                       <div className="space-y-1">
@@ -1467,7 +1466,7 @@ const SpkInfrastrukturPanel = () => {
                   type="text"
                   value={newPekerjaanNama}
                   onChange={(e) => setNewPekerjaanNama(e.target.value)}
-                  placeholder="Tambah pekerjaan baru..."
+                  placeholder={t('proyek:spk.formModal.addNewWorkPlaceholder')}
                   className="flex-1 px-3 py-2.5 text-xs text-slate-900 border border-slate-200 rounded-lg bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
                 />
                 <button
@@ -1483,14 +1482,14 @@ const SpkInfrastrukturPanel = () => {
           </div>
 
           <Input
-            label="Catatan Pekerjaan"
+            label={t('proyek:spk.formModal.workNotes')}
             name="notesPekerjaan"
             value={formData.notesPekerjaan}
             onChange={(e) => setFormData((p) => ({ ...p, notesPekerjaan: e.target.value }))}
           />
 
           <FileInput
-            label="Upload SPK (PDF, opsional)"
+            label={t('proyek:spk.formModal.uploadSpkPdf')}
             accept=".pdf,application/pdf"
             onChange={(e) => {
               const file = e.target.files?.[0] ?? null;
@@ -1526,7 +1525,7 @@ const SpkInfrastrukturPanel = () => {
                     className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                   >
                     <ExternalLink size={11} />
-                    Pratinjau dokumen tersimpan
+                    {t('proyek:spk.formModal.previewSavedDoc')}
                   </button>
                 )}
                 {filePreviewUrl && formData.fileSpk && (
@@ -1536,7 +1535,7 @@ const SpkInfrastrukturPanel = () => {
                     className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                   >
                     <ExternalLink size={11} />
-                    Pratinjau file baru
+                    {t('proyek:spk.formModal.previewNewFile')}
                   </button>
                 )}
               </div>
@@ -1544,7 +1543,7 @@ const SpkInfrastrukturPanel = () => {
                 type="button"
                 onClick={clearUploadedFile}
                 className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
-                title="Hapus file"
+                title={t('proyek:spk.formModal.deleteFileTooltip')}
               >
                 <X size={15} />
               </button>
@@ -1557,14 +1556,14 @@ const SpkInfrastrukturPanel = () => {
               onClick={closeModal}
               className="px-5 py-2.5 text-sm font-semibold text-slate-500 border border-slate-200 rounded-xl"
             >
-              Batal
+              {t('proyek:spk.formModal.cancelBtn')}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl disabled:opacity-50"
             >
-              {isSaving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Buat SPK'}
+              {isSaving ? t('proyek:spk.formModal.savingBtn') : editingId ? t('proyek:spk.formModal.saveChangesBtn') : t('proyek:spk.formModal.createBtn')}
             </button>
           </div>
         </form>
@@ -1573,20 +1572,20 @@ const SpkInfrastrukturPanel = () => {
       <Modal
         isOpen={isZonaModalOpen}
         onClose={() => setIsZonaModalOpen(false)}
-        title="Kelola Zona"
+        title={t('proyek:spk.infraMaster.zonaModalTitle')}
         size="lg"
       >
         <div className="space-y-4">
           <form onSubmit={handleSaveZona} className="grid grid-cols-1 md:grid-cols-2 gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200">
             <Input
-              label="Nama Zona"
+              label={t('proyek:spk.infraMaster.zonaName')}
               value={zonaForm.nama}
               onChange={(e) => setZonaForm((p) => ({ ...p, nama: e.target.value }))}
               error={zonaErrors.nama}
               required
             />
             <Input
-              label="HGB"
+              label={t('proyek:spk.infraMaster.hgb')}
               value={zonaForm.hgb}
               onChange={(e) => setZonaForm((p) => ({ ...p, hgb: e.target.value }))}
               error={zonaErrors.hgb}
@@ -1594,7 +1593,7 @@ const SpkInfrastrukturPanel = () => {
               required
             />
             <Input
-              label="Luas"
+              label={t('proyek:spk.infraMaster.area')}
               value={zonaForm.luas}
               onChange={(e) => setZonaForm((p) => ({ ...p, luas: e.target.value }))}
               error={zonaErrors.luas}
@@ -1602,7 +1601,7 @@ const SpkInfrastrukturPanel = () => {
               required
             />
             <Input
-              label="Deskripsi"
+              label={t('proyek:spk.infraMaster.description')}
               value={zonaForm.deskripsi}
               onChange={(e) => setZonaForm((p) => ({ ...p, deskripsi: e.target.value }))}
               error={zonaErrors.deskripsi}
@@ -1619,7 +1618,7 @@ const SpkInfrastrukturPanel = () => {
                   }}
                   className="px-4 py-2 text-xs font-semibold text-slate-500 border border-slate-200 rounded-lg"
                 >
-                  Batal Edit
+                  {t('proyek:spk.infraMaster.cancelEdit')}
                 </button>
               )}
               <button
@@ -1627,16 +1626,16 @@ const SpkInfrastrukturPanel = () => {
                 disabled={createZonaMutation.isPending || updateZonaMutation.isPending}
                 className="px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg disabled:opacity-50"
               >
-                {editingZonaId ? 'Simpan Perubahan' : 'Tambah Zona'}
+                {editingZonaId ? t('proyek:spk.formModal.saveChangesBtn') : t('proyek:spk.infraMaster.addZona')}
               </button>
             </div>
           </form>
 
           <div className="space-y-2 max-h-64 overflow-y-auto">
             {loadingZona ? (
-              <p className="text-xs text-slate-500">Memuat zona...</p>
+              <p className="text-xs text-slate-500">{t('proyek:spk.infraMaster.loadingZona')}</p>
             ) : zonaList.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-6">Belum ada zona.</p>
+              <p className="text-xs text-slate-500 text-center py-6">{t('proyek:spk.infraMaster.noZona')}</p>
             ) : (
               zonaList.map((z) => (
                 <div
@@ -1646,7 +1645,7 @@ const SpkInfrastrukturPanel = () => {
                   <div className="min-w-0 text-xs">
                     <p className="font-bold text-slate-800">{z.nama}</p>
                     <p className="text-slate-600">{z.hgb}</p>
-                    <p className="text-slate-500">Luas {z.luas}</p>
+                    <p className="text-slate-500">{t('proyek:spk.infraMaster.areaPrefix', { area: z.luas })}</p>
                     <p className="text-slate-500 mt-1">{z.deskripsi}</p>
                   </div>
                   {canManageSpk && (
@@ -1677,7 +1676,7 @@ const SpkInfrastrukturPanel = () => {
       <Modal
         isOpen={isPekerjaanModalOpen}
         onClose={() => setIsPekerjaanModalOpen(false)}
-        title="Kelola Pekerjaan Infrastruktur"
+        title={t('proyek:spk.infraMaster.workModalTitle')}
         size="lg"
       >
         <div className="space-y-4">
@@ -1699,7 +1698,7 @@ const SpkInfrastrukturPanel = () => {
               type="text"
               value={newPekerjaanNama}
               onChange={(e) => setNewPekerjaanNama(e.target.value)}
-              placeholder="Nama pekerjaan baru..."
+              placeholder={t('proyek:spk.infraMaster.newWorkPlaceholder')}
               className="flex-1 px-3 py-2 text-sm text-slate-900 border border-slate-200 rounded-lg bg-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400"
             />
             <button
@@ -1708,15 +1707,15 @@ const SpkInfrastrukturPanel = () => {
               disabled={!newPekerjaanNama.trim() || createPekerjaanMutation.isPending}
               className="px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg disabled:opacity-50 self-end"
             >
-              Tambah
+              {t('proyek:spk.infraMaster.addBtn')}
             </button>
           </div>
 
           <div className="space-y-4 max-h-80 overflow-y-auto">
             {loadingPekerjaan ? (
-              <p className="text-xs text-slate-500">Memuat pekerjaan...</p>
+              <p className="text-xs text-slate-500">{t('proyek:spk.infraMaster.loadingWork')}</p>
             ) : pekerjaanList.length === 0 ? (
-              <p className="text-xs text-slate-500 text-center py-6">Belum ada pekerjaan.</p>
+              <p className="text-xs text-slate-500 text-center py-6">{t('proyek:spk.infraMaster.noWork')}</p>
             ) : (
               groupPekerjaanByKategori(pekerjaanList).map((group) => (
                 <div key={group.kategori} className="space-y-2">
@@ -1748,7 +1747,7 @@ const SpkInfrastrukturPanel = () => {
                           onClick={handleSavePekerjaanEdit}
                           className="px-2 py-1 text-[10px] font-bold text-white bg-blue-600 rounded"
                         >
-                          Simpan
+                          {t('proyek:spk.detailModal.saveBtn')}
                         </button>
                       ) : (
                         <button

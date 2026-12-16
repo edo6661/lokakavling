@@ -3,7 +3,45 @@
   "common": {
     "invalidFileType": "Only image and PDF files are allowed.",
     "uploading": "Uploading...",
-    "previewDocument": "Document Preview"
+    "previewDocument": "Document Preview",
+    "errorGeneric": "An error occurred.",
+    "filter": "Filter",
+    "status": "Status",
+    "all": "All",
+    "unpaid": "Unpaid",
+    "waitingPayment": "Awaiting Payment",
+    "waitingPayShort": "Awaiting Pay",
+    "paid": "Paid",
+    "totalSubmissions": "Total Submissions",
+    "searchPlaceholder": "Press Enter to search...",
+    "selectedCount": "{{count}} payment(s) selected",
+    "clearSelection": "Clear selection",
+    "cancelBsiReport": "Cancel BSI CMS report",
+    "bsiReportedAt": "Reported to BSI CMS: {{date}}",
+    "bsiReportedTitle": "Already reported in BSI CMS",
+    "bsiBadge": "BSI CMS",
+    "addProofTooltip": "Add Receipt",
+    "removeProofTooltip": "Remove receipt",
+    "payTooltip": "Pay",
+    "openDetail": "Open details",
+    "selectAll": "Select all payments {{ref}}",
+    "selectPayment": "Select payment {{label}}",
+    "accountHolderPrefix": "a/c {{name}}",
+    "statusDraft": "Draft",
+    "statusPaid": "Paid",
+    "statusWaiting": "Pending",
+    "rowsPerPage": "Rows per page:",
+    "perPage": "Per page",
+    "rowsPerPageLabel": "Items per page",
+    "prev": "Previous",
+    "next": "Next",
+    "prevPageLabel": "Previous page",
+    "nextPageLabel": "Next page",
+    "pageOf": "Page {{page}} of {{total}}",
+    "pageSlash": "Page {{page}} / {{total}}",
+    "paymentCountSuffix": "· {{count}} payment(s)",
+    "referenceColTransaction": "Transaction",
+    "detailPrefix": "Payment details — {{ref}}"
   },
   "bsiBatch": {
     "convertButton": "Convert to BSI Batch Payment",
@@ -87,7 +125,37 @@
     "categoryTerminCustom": "Custom Milestone",
     "categoryRetensi": "Retention",
     "categoryKasbon": "Cash Advance",
-    "categoryUpah": "Worker Wages"
+    "categoryUpah": "Worker Wages",
+    "summaryTitle": "SPK Payment Summary",
+    "summarySubtitle": "Queue for cash advances, milestones, and SPK wages",
+    "searchLabel": "Search SPK / Foreman",
+    "pasteAddProof": " (add receipt)",
+    "emptyState": "No payment data.",
+    "kasbonItems": "Cash Advance {{count}} item(s){{target}}",
+    "kasbon": "Cash Advance",
+    "upahTukang": "Wages {{count}} worker(s){{periode}}{{target}}",
+    "docSubmissionTitle": "Submission Document — {{label}}",
+    "proofTitle": "SPK Payment Receipt",
+    "variedPerSubmission": "Varies per submission",
+    "parentCols": {
+      "noSpk": "SPK No.",
+      "mandorAccount": "Foreman Account",
+      "mandor": "Foreman",
+      "kso": "KSO",
+      "contractValue": "Contract Value",
+      "waitingPay": "Awaiting Pay",
+      "totalItems": "Total Items"
+    },
+    "childCols": {
+      "type": "Type",
+      "amount": "Amount",
+      "targetAccount": "Target Account",
+      "submittedDate": "Submitted Date",
+      "status": "Status",
+      "submissionDoc": "Submission Doc",
+      "proof": "Receipt",
+      "actions": "Actions"
+    }
   },
   "bayarAgent": {
     "title": "Agent Fee Payments",
@@ -100,18 +168,84 @@
     "confirmCancelMessage": "Cancel disbursement request for {{agent}} ({{customer}})? The request will be removed from the finance queue.",
     "deletePaidSuccess": "Agent disbursement deleted. Marketing can resubmit.",
     "cancelSuccess": "Agent disbursement request cancelled.",
-    "previewTitle": "Agent Fee Document Preview"
+    "previewTitle": "Agent Fee Document Preview",
+    "agentFallback": "Agent",
+    "summaryTitle": "Agent Payment Summary",
+    "summarySubtitle": "Queue for agent marketing and closing fee payments",
+    "searchLabel": "Search agent / customer / transaction",
+    "cardTitle": "Pay Agent",
+    "pasteHint": "Click a row awaiting payment then press Ctrl+V to paste payment receipt.",
+    "waitingQueueCount": "{{count}} submission(s) awaiting payment",
+    "emptyState": "No agent disbursement requests.",
+    "cols": {
+      "agent": "Agent",
+      "customer": "Customer",
+      "kavling": "Plot",
+      "kso": "KSO",
+      "closing": "Closing",
+      "marketing": "Marketing",
+      "pph": "PPh",
+      "total": "Total",
+      "submitted": "Submitted",
+      "payDate": "Pay Date",
+      "status": "Status",
+      "invoice": "Invoice",
+      "proof": "Receipt",
+      "actions": "Actions"
+    },
+    "uploadProofTooltip": "Upload payment receipt",
+    "cancelTooltip": "Cancel disbursement request",
+    "deletePaidTooltip": "Delete paid disbursement so it can be resubmitted — Superadmin"
   },
   "bayarKpr": {
     "title": "KPR Bank Payments",
     "subtitle": "KPR and appraisal fees appear automatically for KPR sales once saved on the Customer Plot page. Check rows to generate a BSI batch file.",
     "paymentSuccess": "KPR bank payment processed successfully.",
-    "proofPreviewTitle": "KPR Bank Payment Receipt"
+    "proofPreviewTitle": "KPR Bank Payment Receipt",
+    "summaryTitle": "KPR Bank Payment Summary",
+    "summarySubtitle": "Queue for mortgage plafond and KPR bank fee payments",
+    "searchLabel": "Search transaction / customer / bank",
+    "emptyState": "No KPR bank payments to process.",
+    "parentCols": {
+      "customer": "Customer",
+      "kavling": "Plot",
+      "bankKpr": "KPR Bank",
+      "account": "Account",
+      "waitingPay": "Awaiting Pay",
+      "totalItems": "Total Items"
+    },
+    "childCols": {
+      "type": "Type",
+      "amount": "Amount",
+      "createdDate": "Created Date",
+      "status": "Status",
+      "proof": "Receipt",
+      "actions": "Actions"
+    }
   },
   "bayarNotaris": {
     "title": "Notary Payments",
     "subtitle": "Notary and BPHTB fees appear automatically once filled in sales progress. Check rows to generate a BSI batch file to the notary account.",
     "paymentSuccess": "Notary payment processed successfully.",
-    "proofPreviewTitle": "Notary Payment Receipt"
+    "proofPreviewTitle": "Notary Payment Receipt",
+    "summaryTitle": "Notary Payment Summary",
+    "summarySubtitle": "Queue for notary fee payments per sale",
+    "searchLabel": "Search transaction / customer / notary",
+    "emptyState": "No notary/BPHTB payments to process.",
+    "parentCols": {
+      "customer": "Customer",
+      "kavling": "Plot",
+      "notary": "Notary",
+      "waitingPay": "Awaiting Pay",
+      "totalItems": "Total Items"
+    },
+    "childCols": {
+      "type": "Type",
+      "amount": "Amount",
+      "createdDate": "Created Date",
+      "status": "Status",
+      "proof": "Receipt",
+      "actions": "Actions"
+    }
   }
 }

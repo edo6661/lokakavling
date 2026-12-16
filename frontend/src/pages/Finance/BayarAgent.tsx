@@ -115,7 +115,7 @@ const BayarAgent = () => {
         toast.success(t('finance:bayarAgent.paymentSuccess'));
         return true;
       } catch (error) {
-        toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+        toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
         return false;
       }
     },
@@ -209,7 +209,7 @@ const BayarAgent = () => {
   };
 
   const handleHapusPencairan = async (row: AgentPencairanData) => {
-    const agentLabel = row.agent?.nama ?? 'Agent';
+    const agentLabel = row.agent?.nama ?? t('finance:bayarAgent.agentFallback');
     const customerLabel = row.penjualan?.customer?.nama ?? '-';
     const paid = row.status === 'SUDAH_DIBAYAR';
     if (paid && !isSuperAdmin) {
@@ -243,12 +243,12 @@ const BayarAgent = () => {
           : t('finance:bayarAgent.cancelSuccess'),
       );
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     }
   };
 
   const pasteBannerLabel = pasteTarget
-    ? `${pasteTarget.agent?.nama ?? 'Agent'} · ${pasteTarget.penjualan?.customer?.nama ?? '-'} · ${formatTanpaDesimal(pasteTarget.totalNominal)}`
+    ? `${pasteTarget.agent?.nama ?? t('finance:bayarAgent.agentFallback')} · ${pasteTarget.penjualan?.customer?.nama ?? '-'} · ${formatTanpaDesimal(pasteTarget.totalNominal)}`
     : '';
 
   if (isLoading) return <PageLoader />;
@@ -256,14 +256,14 @@ const BayarAgent = () => {
   return (
     <div className="space-y-4 animate-in fade-in duration-500">
       <PageSummaryCard
-        title="Ringkasan Bayar Agent"
-        subtitle="Antrian pembayaran fee marketing dan closing agent"
+        title={t('finance:bayarAgent.summaryTitle')}
+        subtitle={t('finance:bayarAgent.summarySubtitle')}
         headerIcon={Users}
         items={[
-          { value: agentPaymentSummary.total, label: 'Total Pengajuan', icon: Wallet },
+          { value: agentPaymentSummary.total, label: t('finance:common.totalSubmissions'), icon: Wallet },
           {
             value: agentPaymentSummary.menunggu,
-            label: 'Menunggu Bayar',
+            label: t('finance:common.waitingPayShort'),
             icon: Clock,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -272,7 +272,7 @@ const BayarAgent = () => {
           },
           {
             value: agentPaymentSummary.sudahBayar,
-            label: 'Sudah Dibayar',
+            label: t('finance:common.paid'),
             icon: CheckCircle2,
             iconBgClassName: 'bg-emerald-50',
             iconClassName: 'text-emerald-600',
@@ -297,27 +297,27 @@ const BayarAgent = () => {
           className="w-full flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-100"
         >
           <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
-            <Filter size={16} /> Filter
+            <Filter size={16} /> {t('finance:common.filter')}
           </span>
           {isFilterExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
         {isFilterExpanded && (
           <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase">Status</label>
+              <label className="text-[10px] font-bold text-slate-500 uppercase">{t('finance:common.status')}</label>
               <select
                 value={statusParam ?? ''}
                 onChange={handleStatusFilterChange}
                 className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               >
-                <option value="">Belum Dibayar</option>
-                <option value="SUDAH_DIBAYAR">Sudah Dibayar</option>
-                <option value="ALL">Semua</option>
+                <option value="">{t('finance:common.unpaid')}</option>
+                <option value="SUDAH_DIBAYAR">{t('finance:common.paid')}</option>
+                <option value="ALL">{t('finance:common.all')}</option>
               </select>
             </div>
             <div>
               <label className="text-[10px] font-bold text-slate-500 uppercase">
-                Cari agent / customer / transaksi
+                {t('finance:bayarAgent.searchLabel')}
               </label>
               <input
                 type="text"
@@ -325,7 +325,7 @@ const BayarAgent = () => {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSearchChange((e.target as HTMLInputElement).value);
                 }}
-                placeholder="Tekan Enter untuk cari..."
+                placeholder={t('finance:common.searchPlaceholder')}
                 className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               />
             </div>
@@ -335,14 +335,14 @@ const BayarAgent = () => {
 
       <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100">
-          <h2 className="text-lg font-black text-slate-900">Bayar Agent</h2>
+          <h2 className="text-lg font-black text-slate-900">{t('finance:bayarAgent.cardTitle')}</h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Klik baris yang menunggu pembayaran lalu Ctrl+V untuk paste bukti pembayaran.
+            {t('finance:bayarAgent.pasteHint')}
           </p>
          
           {statusFilter !== 'SUDAH_DIBAYAR' && menungguCount > 0 && (
             <p className="text-xs font-semibold text-amber-700 mt-2">
-              {meta?.totalItems ?? menungguCount} pengajuan menunggu pembayaran
+              {t('finance:bayarAgent.waitingQueueCount', { count: meta?.totalItems ?? menungguCount })}
             </p>
           )}
         </div>
@@ -355,27 +355,27 @@ const BayarAgent = () => {
 
         {items.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-slate-400">
-            Tidak ada pengajuan pencairan agent.
+            {t('finance:bayarAgent.emptyState')}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[1180px] border-collapse">
               <thead>
                 <tr>
-                  <th className={thClass}>Agent</th>
-                  <th className={thClass}>Customer</th>
-                  <th className={thClass}>Kavling</th>
-                  <th className={thClass}>KSO</th>
-                  <th className={`${thClass} text-right`}>Closing</th>
-                  <th className={`${thClass} text-right`}>Marketing</th>
-                  <th className={`${thClass} text-right`}>PPh</th>
-                  <th className={`${thClass} text-right`}>Total</th>
-                  <th className={thClass}>Diajukan</th>
-                  {showTanggalBayar && <th className={thClass}>Tgl Bayar</th>}
-                  <th className={thClass}>Status</th>
-                  <th className={thClass}>Invoice</th>
-                  <th className={thClass}>Bukti</th>
-                  <th className={`${thClass} text-center`}>Aksi</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.agent')}</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.customer')}</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.kavling')}</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.kso')}</th>
+                  <th className={`${thClass} text-right`}>{t('finance:bayarAgent.cols.closing')}</th>
+                  <th className={`${thClass} text-right`}>{t('finance:bayarAgent.cols.marketing')}</th>
+                  <th className={`${thClass} text-right`}>{t('finance:bayarAgent.cols.pph')}</th>
+                  <th className={`${thClass} text-right`}>{t('finance:bayarAgent.cols.total')}</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.submitted')}</th>
+                  {showTanggalBayar && <th className={thClass}>{t('finance:bayarAgent.cols.payDate')}</th>}
+                  <th className={thClass}>{t('finance:bayarAgent.cols.status')}</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.invoice')}</th>
+                  <th className={thClass}>{t('finance:bayarAgent.cols.proof')}</th>
+                  <th className={`${thClass} text-center`}>{t('finance:bayarAgent.cols.actions')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -494,7 +494,7 @@ const BayarAgent = () => {
                               }}
                               disabled={bayarMutation.isPending || batalMutation.isPending}
                               className="inline-flex items-center gap-1 px-3 py-1.5 text-[10px] font-bold uppercase bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50"
-                              title="Upload bukti pembayaran"
+                              title={t('finance:bayarAgent.uploadProofTooltip')}
                             >
                               <UploadCloud size={12} />
                             </button>
@@ -508,7 +508,7 @@ const BayarAgent = () => {
                               }}
                               disabled={bayarMutation.isPending || batalMutation.isPending}
                               className="inline-flex items-center gap-1 px-2 py-1.5 text-[10px] font-bold uppercase bg-red-50 text-red-700 border border-red-200 rounded-lg hover:bg-red-100 disabled:opacity-50"
-                              title="Batalkan pengajuan pencairan"
+                              title={t('finance:bayarAgent.cancelTooltip')}
                             >
                               <XCircle size={12} />
                             </button>
@@ -522,7 +522,7 @@ const BayarAgent = () => {
                               }}
                               disabled={bayarMutation.isPending || batalMutation.isPending}
                               className="inline-flex items-center gap-1 px-2 py-1.5 text-[10px] font-bold uppercase bg-red-50 text-red-700 border border-red-200 rounded-lg hover:bg-red-100 disabled:opacity-50"
-                              title="Hapus pencairan (sudah dibayar) agar bisa diajukan ulang — Superadmin"
+                              title={t('finance:bayarAgent.deletePaidTooltip')}
                             >
                               <Trash2 size={12} />
                             </button>
@@ -540,7 +540,7 @@ const BayarAgent = () => {
         {totalPages > 1 && (
           <div className="px-5 py-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs text-slate-500">
-              <span>Baris per halaman:</span>
+              <span>{t('finance:common.rowsPerPage')}</span>
               <select
                 value={limit}
                 onChange={(e) => handlePageSizeChange(Number(e.target.value))}

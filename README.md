@@ -5,6 +5,8 @@
 [![Prisma](https://img.shields.io/badge/Prisma-6.19%20%2B%20MySQL%208.0-2D3748?logo=prisma&logoColor=white)](backend/prisma/schema.prisma)
 [![License: Proprietary](https://img.shields.io/badge/License-Portfolio%20Only%20%7C%20All%20Rights%20Reserved-64748b)](LICENSE)
 
+**Live Demo:** [https://kavling.edawg.my.id/](https://kavling.edawg.my.id/) *(includes 1-Click Quick-Login Demo Switcher across all roles; demo data resets daily)*
+
 **LokaKavling** (`PT Loka Properti Nusantara`) is an end-to-end **Property Developer & Kavling Management ERP** engineered to digitize residential land & housing development operations—from unit inventory, sales pipelines, SPK construction & contractor payroll, Indonesian tax compliance (PPh Final & PPN), to dedicated portals for Agents, Banks, and Customers.
 
 Built as an engineering portfolio showcase demonstrating **Backend Clean Architecture (Controller → Service → Repository)**, **Dynamic Role-Based Access Control (RBAC)**, **Multi-Portal Architecture**, **Real-Time Socket.IO Notifications**, and a **Feature-Based React 19 + TypeScript** frontend.

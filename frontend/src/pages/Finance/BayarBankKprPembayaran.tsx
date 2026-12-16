@@ -186,7 +186,7 @@ const BayarBankKprPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: true });
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     }
   };
 
@@ -196,7 +196,7 @@ const BayarBankKprPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: false });
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     }
   };
 
@@ -290,7 +290,7 @@ const BayarBankKprPembayaran = () => {
       await bayarMutation.mutateAsync({ id: uploadTarget.id, file });
       toast.success(t('finance:bayarKpr.paymentSuccess'));
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     } finally {
       setUploadTarget(null);
     }
@@ -312,7 +312,7 @@ const BayarBankKprPembayaran = () => {
             checked={checked}
             onChange={() => toggleSelect(row.id)}
             className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-            aria-label={`Pilih pembayaran ${BANK_KPR_PEMBAYARAN_JENIS_LABEL[row.jenis]}`}
+            aria-label={t('finance:common.selectPayment', { label: BANK_KPR_PEMBAYARAN_JENIS_LABEL[row.jenis] })}
           />
         </td>
         <td className="px-4 py-2.5">
@@ -330,11 +330,11 @@ const BayarBankKprPembayaran = () => {
           <div className="flex flex-col gap-1">
             {paid ? (
               <span className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-green-100 text-green-700 rounded w-fit">
-                <CheckCircle2 size={10} /> Terbayar
+                <CheckCircle2 size={10} /> {t('finance:common.statusPaid')}
               </span>
             ) : (
               <span className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-yellow-100 text-yellow-700 rounded w-fit">
-                <Clock size={10} /> Menunggu
+                <Clock size={10} /> {t('finance:common.statusWaiting')}
               </span>
             )}
             {row.bsiCmsDilaporkan && (
@@ -342,11 +342,11 @@ const BayarBankKprPembayaran = () => {
                 className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-sky-100 text-sky-800 rounded w-fit"
                 title={
                   row.bsiCmsDilaporkanAt
-                    ? `Dilaporkan BSI CMS: ${formatDate(row.bsiCmsDilaporkanAt)}`
-                    : 'Sudah dilaporkan di BSI CMS'
+                    ? t('finance:common.bsiReportedAt', { date: formatDate(row.bsiCmsDilaporkanAt) })
+                    : t('finance:common.bsiReportedTitle')
                 }
               >
-                <Landmark size={10} /> BSI CMS
+                <Landmark size={10} /> {t('finance:common.bsiBadge')}
               </span>
             )}
           </div>
@@ -366,7 +366,7 @@ const BayarBankKprPembayaran = () => {
           {!paid && (
             <button
               type="button"
-              title="Tambah Bukti"
+              title={t('finance:common.addProofTooltip')}
               onClick={() => openUpload(row)}
               disabled={bayarMutation.isPending}
               className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-slate-900 text-white rounded-lg hover:bg-black disabled:opacity-50 whitespace-nowrap"
@@ -384,14 +384,14 @@ const BayarBankKprPembayaran = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageSummaryCard
-        title="Ringkasan Bayar Bank KPR"
-        subtitle="Antrian pembayaran plafon dan biaya KPR ke bank"
+        title={t('finance:bayarKpr.summaryTitle')}
+        subtitle={t('finance:bayarKpr.summarySubtitle')}
         headerIcon={Landmark}
         items={[
-          { value: kprPaymentSummary.total, label: 'Total Pengajuan', icon: Wallet },
+          { value: kprPaymentSummary.total, label: t('finance:common.totalSubmissions'), icon: Wallet },
           {
             value: kprPaymentSummary.menunggu,
-            label: 'Menunggu Bayar',
+            label: t('finance:common.waitingPayShort'),
             icon: Clock,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -400,7 +400,7 @@ const BayarBankKprPembayaran = () => {
           },
           {
             value: kprPaymentSummary.sudahBayar,
-            label: 'Sudah Dibayar',
+            label: t('finance:common.paid'),
             icon: CheckCircle2,
             iconBgClassName: 'bg-emerald-50',
             iconClassName: 'text-emerald-600',
@@ -436,27 +436,27 @@ const BayarBankKprPembayaran = () => {
           className="w-full flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-100"
         >
           <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
-            <Filter size={16} /> Filter
+            <Filter size={16} /> {t('finance:common.filter')}
           </span>
           {isFilterExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
         {isFilterExpanded && (
           <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase">Status</label>
+              <label className="text-[10px] font-bold text-slate-500 uppercase">{t('finance:common.status')}</label>
               <select
                 value={statusFilter}
                 onChange={handleStatusFilterChange}
                 className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               >
-                <option value="ALL">Semua</option>
-                <option value="MENUNGGU_PEMBAYARAN">Menunggu Pembayaran</option>
-                <option value="SUDAH_DIBAYAR">Sudah Dibayar</option>
+                <option value="ALL">{t('finance:common.all')}</option>
+                <option value="MENUNGGU_PEMBAYARAN">{t('finance:common.waitingPayment')}</option>
+                <option value="SUDAH_DIBAYAR">{t('finance:common.paid')}</option>
               </select>
             </div>
             <div>
               <label className="text-[10px] font-bold text-slate-500 uppercase">
-                Cari transaksi / customer / bank
+                {t('finance:bayarKpr.searchLabel')}
               </label>
               <input
                 type="text"
@@ -464,7 +464,7 @@ const BayarBankKprPembayaran = () => {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSearchChange((e.target as HTMLInputElement).value);
                 }}
-                placeholder="Tekan Enter untuk cari..."
+                placeholder={t('finance:common.searchPlaceholder')}
                 className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               />
             </div>
@@ -474,14 +474,14 @@ const BayarBankKprPembayaran = () => {
 
       {selectedIds.size > 0 && (
         <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-blue-900 text-white rounded-xl shadow-lg">
-          <span className="text-sm font-semibold">{selectedIds.size} pembayaran dipilih</span>
+          <span className="text-sm font-semibold">{t('finance:common.selectedCount', { count: selectedIds.size })}</span>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={clearSelection}
               className="px-3 py-1.5 text-[10px] font-bold uppercase border border-white/30 rounded-lg hover:bg-white/10"
             >
-              Hapus pilihan
+              {t('finance:common.clearSelection')}
             </button>
             {selectedBsiReportedCount > 0 && (
               <button
@@ -491,7 +491,7 @@ const BayarBankKprPembayaran = () => {
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase border border-white/30 rounded-lg hover:bg-white/10 disabled:opacity-50"
               >
                 <Undo2 size={14} />
-                Batalkan lapor BSI CMS
+                {t('finance:common.cancelBsiReport')}
                 {selectedBsiReportedCount < selectedIds.size
                   ? ` (${selectedBsiReportedCount})`
                   : ''}
@@ -519,20 +519,20 @@ const BayarBankKprPembayaran = () => {
 
         {penjualanGroups.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-slate-400">
-            Tidak ada pembayaran bank KPR yang perlu diproses.
+            {t('finance:bayarKpr.emptyState')}
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] border-collapse">
               <thead>
                 <tr>
-                  <th className={`${thParentClass} w-10`} aria-label="Buka detail" />
-                  <th className={thParentClass}>Customer</th>
-                  <th className={thParentClass}>Kavling</th>
-                  <th className={thParentClass}>Bank KPR</th>
-                  <th className={thParentClass}>Rekening</th>
-                  <th className={`${thParentClass} text-center`}>Menunggu Bayar</th>
-                  <th className={`${thParentClass} text-center`}>Total Item</th>
+                  <th className={`${thParentClass} w-10`} aria-label={t('finance:common.openDetail')} />
+                  <th className={thParentClass}>{t('finance:bayarKpr.parentCols.customer')}</th>
+                  <th className={thParentClass}>{t('finance:bayarKpr.parentCols.kavling')}</th>
+                  <th className={thParentClass}>{t('finance:bayarKpr.parentCols.bankKpr')}</th>
+                  <th className={thParentClass}>{t('finance:bayarKpr.parentCols.account')}</th>
+                  <th className={`${thParentClass} text-center`}>{t('finance:bayarKpr.parentCols.waitingPay')}</th>
+                  <th className={`${thParentClass} text-center`}>{t('finance:bayarKpr.parentCols.totalItems')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -591,7 +591,7 @@ const BayarBankKprPembayaran = () => {
                         <tr className="bg-slate-50/50">
                           <td colSpan={8} className="px-4 py-3 border-b border-slate-200">
                             <p className="text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-wide">
-                              Detail pembayaran — {group.noTransaksi}
+                              {t('finance:common.detailPrefix', { ref: group.noTransaksi })}
                             </p>
                             <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
                               <table className="w-full min-w-[680px]">
@@ -608,15 +608,15 @@ const BayarBankKprPembayaran = () => {
                                           toggleSelectGroup(group.items, e.target.checked)
                                         }
                                         className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                        aria-label={`Pilih semua pembayaran ${group.noTransaksi}`}
+                                        aria-label={t('finance:common.selectAll', { ref: group.noTransaksi })}
                                       />
                                     </th>
-                                    <th className="px-4 py-2 text-left">Jenis</th>
-                                    <th className="px-4 py-2 text-left">Nominal</th>
-                                    <th className="px-4 py-2 text-left">Tanggal Dibuat</th>
-                                    <th className="px-4 py-2 text-left">Status</th>
-                                    <th className="px-4 py-2 text-left">Bukti</th>
-                                    <th className="px-4 py-2 text-left">Aksi</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarKpr.childCols.type')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarKpr.childCols.amount')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarKpr.childCols.createdDate')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarKpr.childCols.status')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarKpr.childCols.proof')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarKpr.childCols.actions')}</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -644,21 +644,21 @@ const BayarBankKprPembayaran = () => {
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-3 border-t border-slate-100 bg-white">
             <div className="flex flex-wrap items-center gap-4">
               <span className="text-xs font-semibold text-slate-500">
-                Halaman {page} dari {totalPages}
+                {t('finance:common.pageOf', { page, total: totalPages })}
                 {meta.totalItems > 0 && (
                   <span className="text-slate-400 font-normal">
                     {' '}
-                    · {meta.totalItems} pembayaran
+                    {t('finance:common.paymentCountSuffix', { count: meta.totalItems })}
                   </span>
                 )}
               </span>
               <label className="flex items-center gap-2 text-xs font-medium text-slate-500">
-                <span className="whitespace-nowrap">Per halaman</span>
+                <span className="whitespace-nowrap">{t('finance:common.perPage')}</span>
                 <select
                   value={limit}
                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
                   className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-sm"
-                  aria-label="Jumlah data per halaman"
+                  aria-label={t('finance:common.rowsPerPageLabel')}
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (
                     <option key={size} value={size}>
@@ -675,7 +675,7 @@ const BayarBankKprPembayaran = () => {
                   onClick={() => handlePageChange(page - 1)}
                   disabled={page === 1}
                   className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  aria-label="Halaman sebelumnya"
+                  aria-label={t('finance:common.prevPageLabel')}
                 >
                   <ChevronLeft size={16} />
                 </button>
@@ -704,7 +704,7 @@ const BayarBankKprPembayaran = () => {
                   onClick={() => handlePageChange(page + 1)}
                   disabled={page === totalPages}
                   className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-                  aria-label="Halaman berikutnya"
+                  aria-label={t('finance:common.nextPageLabel')}
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -720,7 +720,7 @@ const BayarBankKprPembayaran = () => {
         initialHeader={bsiPreviewHeader}
         onClose={() => setBsiPreviewOpen(false)}
         onGenerated={handleMarkBsiCmsDilaporkan}
-        referenceColumnLabel="Transaksi"
+        referenceColumnLabel={t('finance:common.referenceColTransaction')}
       />
 
       <FilePreviewModal

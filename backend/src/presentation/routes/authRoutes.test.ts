@@ -8,10 +8,14 @@ import {
 } from "../../tests/setup";
 import { hashPassword } from "../../utils/hashing";
 import { Role } from "@prisma/client";
+import { signTestToken } from "../../tests/helpers";
 
 describe("Integration Test: Auth Routes (E2E API)", () => {
+  let superadminToken: string;
+
   beforeEach(async () => {
     await clearDatabase();
+    superadminToken = signTestToken(1, Role.SUPERADMIN);
   });
 
   afterAll(async () => {
@@ -29,6 +33,7 @@ describe("Integration Test: Auth Routes (E2E API)", () => {
 
       const res = await request(app)
         .post("/api/v1/auth/register")
+        .set("Authorization", `Bearer ${superadminToken}`)
         .send(payload);
 
       expect(res.status).toBe(201);
@@ -38,11 +43,14 @@ describe("Integration Test: Auth Routes (E2E API)", () => {
     });
 
     it("harus gagal jika email format salah (400)", async () => {
-      const res = await request(app).post("/api/v1/auth/register").send({
-        username: "Bad Email",
-        email: "not-an-email",
-        password: "password",
-      });
+      const res = await request(app)
+        .post("/api/v1/auth/register")
+        .set("Authorization", `Bearer ${superadminToken}`)
+        .send({
+          username: "Bad Email",
+          email: "not-an-email",
+          password: "password",
+        });
       expect(res.status).toBe(400);
       expect(res.body.message).toBe("Validation Error");
     });
@@ -63,6 +71,7 @@ describe("Integration Test: Auth Routes (E2E API)", () => {
 
       const res = await request(app)
         .post("/api/v1/auth/register")
+        .set("Authorization", `Bearer ${superadminToken}`)
         .send({
           ...existingPayload,
           role: Role.CUSTOMER,
@@ -127,7 +136,14 @@ describe("Integration Test: Auth Routes (E2E API)", () => {
         role: Role.ADMIN,
       };
 
-      await request(app).post("/api/v1/auth/register").send(userPayload);
+      await prismaTest.user.create({
+        data: {
+          username: userPayload.username,
+          email: userPayload.email,
+          password: await hashPassword(userPayload.password),
+          role: userPayload.role,
+        },
+      });
 
       const loginRes = await request(app).post("/api/v1/auth/login").send({
         email: userPayload.email,
@@ -153,11 +169,14 @@ describe("Integration Test: Auth Routes (E2E API)", () => {
   });
 
   it("harus gagal register jika password kurang dari 6 karakter (400)", async () => {
-    const res = await request(app).post("/api/v1/auth/register").send({
-      username: "Weak User",
-      email: "weak@user.com",
-      password: "123",
-    });
+    const res = await request(app)
+      .post("/api/v1/auth/register")
+      .set("Authorization", `Bearer ${superadminToken}`)
+      .send({
+        username: "Weak User",
+        email: "weak@user.com",
+        password: "123",
+      });
     expect(res.status).toBe(400);
     expect(res.body.message).toBe("Validation Error");
   });

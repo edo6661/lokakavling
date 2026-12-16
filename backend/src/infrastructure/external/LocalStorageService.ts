@@ -22,6 +22,7 @@ export function sanitizeUploadFolder(folder?: string): string {
 
 export function isLocalUploadUrl(url: string): boolean {
   const trimmed = url.trim();
+  if (trimmed.startsWith("/api/v1/files/r2/")) return false;
   return trimmed.startsWith("/uploads/") || trimmed.startsWith("/api/v1/files/");
 }
 

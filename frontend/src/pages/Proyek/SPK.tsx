@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { useToast } from '../../context/ToastContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import {
@@ -222,20 +223,24 @@ const formatShortNoSpk = (noSpk: string): string => {
 };
 
 const formatKavlingItemLabel = (k: SpkKavlingItem) =>
-  `Blok ${k.blok} · Unit ${k.nomorUnit} · LT ${k.luasTanah ?? 0} · LB ${k.luasBangunan ?? 0}`;
+  i18n.t('proyek:spk.kavlingSpecLine', { blok: k.blok, unit: k.nomorUnit, lt: k.luasTanah ?? 0, lb: k.luasBangunan ?? 0 });
 
-const KavlingListItem = ({ k }: { k: SpkKavlingItem }) => (
-  <li className="leading-tight">
-    <p className="whitespace-nowrap text-xs font-bold text-slate-800">
-      {k.blok}-{k.nomorUnit}
-    </p>
-    <p className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums">
-      LT {k.luasTanah ?? 0} · LB {k.luasBangunan ?? 0}
-    </p>
-  </li>
-);
+const KavlingListItem = ({ k }: { k: SpkKavlingItem }) => {
+  const { t } = useTranslation('proyek');
+  return (
+    <li className="leading-tight">
+      <p className="whitespace-nowrap text-xs font-bold text-slate-800">
+        {k.blok}-{k.nomorUnit}
+      </p>
+      <p className="whitespace-nowrap text-[11px] text-slate-500 tabular-nums">
+        {t('spk.ltLbShort', { lt: k.luasTanah ?? 0, lb: k.luasBangunan ?? 0 })}
+      </p>
+    </li>
+  );
+};
 
 const SpkKavlingCell = ({ items }: { items: SpkData['kavlingItems'] }) => {
+  const { t } = useTranslation('proyek');
   const sorted = useMemo(
     () => [...items].sort(compareKavlingBlokUnit),
     [items],
@@ -282,8 +287,8 @@ const SpkKavlingCell = ({ items }: { items: SpkData['kavlingItems'] }) => {
               aria-expanded={expanded}
             >
               {expanded
-                ? 'Lihat lebih sedikit'
-                : `+${hiddenCount} kavling lainnya`}
+                ? t('spk.showLess')
+                : t('spk.moreKavlings', { count: hiddenCount })}
             </button>
           </li>
         )}
@@ -359,13 +364,10 @@ const detailTdClass = 'px-2.5 py-1.5 border border-slate-200 text-xs text-slate-
 const PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 const DEFAULT_PAGE_SIZE = 10;
 
-const SPK_APPROVAL_LABEL: Record<
-  SpkApprovalStatus,
-  { text: string; className: string }
-> = {
-  PENDING: { text: 'Menunggu Approve', className: 'bg-amber-100 text-amber-800' },
-  APPROVED: { text: 'Disetujui', className: 'bg-emerald-100 text-emerald-800' },
-  REJECTED: { text: 'Ditolak', className: 'bg-red-100 text-red-800' },
+const SPK_APPROVAL_CLASS: Record<SpkApprovalStatus, string> = {
+  PENDING: 'bg-amber-100 text-amber-800',
+  APPROVED: 'bg-emerald-100 text-emerald-800',
+  REJECTED: 'bg-red-100 text-red-800',
 };
 
 /** SPK prod sebelum migration dianggap sudah disetujui */
@@ -373,10 +375,16 @@ const resolveSpkApprovalStatus = (status?: SpkData['statusApproval']): SpkApprov
   status ?? 'APPROVED';
 
 const SpkApprovalBadge = ({ status }: { status: SpkData['statusApproval'] }) => {
-  const cfg = SPK_APPROVAL_LABEL[resolveSpkApprovalStatus(status)];
+  const { t } = useTranslation('proyek');
+  const resolved = resolveSpkApprovalStatus(status);
+  const labelMap: Record<SpkApprovalStatus, string> = {
+    PENDING: t('spk.approval.pending'),
+    APPROVED: t('spk.approval.approved'),
+    REJECTED: t('spk.approval.rejected'),
+  };
   return (
-    <span className={`inline-flex px-2 py-0.5 text-[9px] font-bold uppercase rounded-md whitespace-nowrap ${cfg.className}`}>
-      {cfg.text}
+    <span className={`inline-flex px-2 py-0.5 text-[9px] font-bold uppercase rounded-md whitespace-nowrap ${SPK_APPROVAL_CLASS[resolved]}`}>
+      {labelMap[resolved]}
     </span>
   );
 };
@@ -640,7 +648,7 @@ const SPK = () => {
 
   const columns = [
     {
-      header: 'No',
+      header: t('proyek:spk.cols.no'),
       accessor: 'noSpk',
       render: (val: string) => (
         <span
@@ -652,13 +660,13 @@ const SPK = () => {
       ),
     },
     {
-      header: 'Status',
+      header: t('proyek:spk.cols.status'),
       accessor: 'statusApproval',
       minWidth: 'min-w-[6.5rem]',
       render: (status: SpkData['statusApproval']) => <SpkApprovalBadge status={status} />,
     },
     {
-      header: 'Mandor',
+      header: t('proyek:spk.cols.mandor'),
       accessor: 'mandor',
       minWidth: 'min-w-[4.5rem]',
       render: (val: SpkData['mandor']) => (
@@ -668,14 +676,14 @@ const SPK = () => {
       ),
     },
     {
-      header: 'Kavling',
+      header: t('proyek:spk.cols.kavling'),
       accessor: 'kavlingItems',
       nowrap: false,
       minWidth: 'min-w-[7.5rem]',
       render: (items: SpkData['kavlingItems']) => <SpkKavlingCell items={items} />,
     },
     {
-      header: 'Total',
+      header: t('proyek:spk.cols.total'),
       accessor: 'id',
       className: 'text-center',
       render: (_id: number, row: SpkData) => (
@@ -683,7 +691,7 @@ const SPK = () => {
       ),
     },
     {
-      header: 'Nilai Kontrak',
+      header: t('proyek:spk.cols.contractValue'),
       accessor: 'nilaiKontrak',
       headerNowrap: false,
       minWidth: 'min-w-[8.25rem]',
@@ -697,7 +705,7 @@ const SPK = () => {
             {canAjukanKasbon && (
               <button
                 type="button"
-                title="Ajukan kasbon"
+                title={t('proyek:spk.submitKasbonTooltip')}
                 onClick={(e) => {
                   e.stopPropagation();
                   setKasbonQuickSpk(row);
@@ -712,7 +720,7 @@ const SPK = () => {
       },
     },
     {
-      header: 'Progress',
+      header: t('proyek:spk.cols.progress'),
       accessor: 'progress',
       minWidth: 'min-w-[5.5rem]',
       render: (_val: number, row: SpkData) => {
@@ -734,7 +742,7 @@ const SPK = () => {
       },
     },
     {
-      header: 'Sisa Nilai',
+      header: t('proyek:spk.cols.remainingValue'),
       accessor: 'sisaNilaiKontrak',
       headerNowrap: false,
       minWidth: 'min-w-[6.75rem]',
@@ -749,7 +757,7 @@ const SPK = () => {
       },
     },
     {
-      header: 'Sudah Dibayar',
+      header: t('proyek:spk.cols.paid'),
       accessor: 'nilaiSudahDibayarkan',
       headerNowrap: false,
       minWidth: 'min-w-[6.75rem]',
@@ -764,7 +772,7 @@ const SPK = () => {
       },
     },
     {
-      header: 'Dokumen',
+      header: t('proyek:spk.cols.document'),
       accessor: 'fileSpk',
       minWidth: 'min-w-[4.5rem]',
       render: (val: string | null) => val ? (
@@ -777,14 +785,14 @@ const SPK = () => {
           }}
         >
           <FileText size={11} />
-          PDF
+          {t('proyek:spk.pdfBtn')}
         </button>
       ) : (
         <span className="text-slate-300 text-xs">—</span>
       ),
     },
     {
-      header: 'KSO',
+      header: t('proyek:spk.cols.kso'),
       accessor: 'bankRekeningPtId',
       minWidth: 'min-w-[2.75rem]',
       render: (val: number | null) => (
@@ -792,7 +800,7 @@ const SPK = () => {
           className="text-xs font-bold text-slate-700"
           title={val ? bankLabelById.get(val) : undefined}
         >
-          {val ? (bankShortLabelById.get(val) ?? `ID ${val}`) : <span className="text-slate-300 font-normal">—</span>}
+          {val ? (bankShortLabelById.get(val) ?? t('proyek:spk.idPrefix', { id: val })) : <span className="text-slate-300 font-normal">—</span>}
         </span>
       ),
     },
@@ -809,7 +817,7 @@ const SPK = () => {
         groups.set(spk.mandorId, {
           id: spk.mandorId,
           mandorId: spk.mandorId,
-          mandorUsername: spk.mandor?.username ?? `Mandor #${spk.mandorId}`,
+          mandorUsername: spk.mandor?.username ?? t('proyek:spk.mandorFallback', { id: spk.mandorId }),
           jumlahSpk: 0,
           totalKavling: 0,
           totalNilaiKontrak: 0,
@@ -864,7 +872,7 @@ const SPK = () => {
 
   const mandorGroupColumns = [
     {
-      header: 'Mandor',
+      header: t('proyek:spk.cols.mandor'),
       accessor: 'mandorUsername',
       minWidth: 'min-w-[6rem]',
       render: (val: string) => (
@@ -874,7 +882,7 @@ const SPK = () => {
       ),
     },
     {
-      header: 'SPK',
+      header: t('proyek:spk.cols.spk'),
       accessor: 'jumlahSpk',
       className: 'text-center',
       render: (val: number, row: GroupedSpkByMandor) => (
@@ -882,12 +890,12 @@ const SPK = () => {
           <span className="px-2 py-1 bg-slate-100 text-slate-700 rounded-md text-xs font-bold tabular-nums">
             {val}x
           </span>
-          <p className="text-[10px] text-slate-500 mt-1">{row.spkSelesai} selesai</p>
+          <p className="text-[10px] text-slate-500 mt-1">{t('proyek:spk.spkCompletedCount', { count: row.spkSelesai })}</p>
         </div>
       ),
     },
     {
-      header: 'Kavling',
+      header: t('proyek:spk.cols.kavling'),
       accessor: 'totalKavling',
       className: 'text-center',
       render: (val: number) => (
@@ -895,7 +903,7 @@ const SPK = () => {
       ),
     },
     {
-      header: 'Nilai Kontrak',
+      header: t('proyek:spk.cols.contractValue'),
       accessor: 'totalNilaiKontrak',
       minWidth: 'min-w-[8.25rem]',
       render: (val: number) => (
@@ -905,7 +913,7 @@ const SPK = () => {
       ),
     },
     {
-      header: 'Sudah Dibayar',
+      header: t('proyek:spk.cols.paid'),
       accessor: 'totalSudahDibayar',
       minWidth: 'min-w-[6.75rem]',
       render: (val: number) => (
@@ -915,7 +923,7 @@ const SPK = () => {
       ),
     },
     {
-      header: 'Sisa Nilai',
+      header: t('proyek:spk.cols.remainingValue'),
       accessor: 'totalSisaNilai',
       minWidth: 'min-w-[6.75rem]',
       render: (val: number) => (
@@ -931,7 +939,7 @@ const SPK = () => {
   const expandedMandorRowRender = (row: GroupedSpkByMandor) => (
     <div className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm space-y-3">
       <h4 className="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">
-        Daftar SPK: <span className="text-blue-600">{row.mandorUsername}</span>
+        {t('proyek:spk.spkListPrefix')} <span className="text-blue-600">{row.mandorUsername}</span>
       </h4>
       <div className="overflow-x-auto rounded-lg border border-slate-200">
         <table className="w-full text-sm text-left border-collapse table-auto">
@@ -945,7 +953,7 @@ const SPK = () => {
                   {col.header}
                 </th>
               ))}
-              <th className="px-3 py-2.5 text-center whitespace-nowrap w-20">Aksi</th>
+              <th className="px-3 py-2.5 text-center whitespace-nowrap w-20">{t('proyek:spk.cols.actions')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
@@ -974,7 +982,7 @@ const SPK = () => {
                       type="button"
                       onClick={() => openDetail(spk)}
                       className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer"
-                      title="Detail"
+                      title={t('proyek:spk.detailTooltip')}
                     >
                       <Eye size={16} />
                     </button>
@@ -984,7 +992,7 @@ const SPK = () => {
                           type="button"
                           onClick={() => openEditModal(spk)}
                           className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer"
-                          title="Edit"
+                          title={t('proyek:spk.editTooltip')}
                         >
                           <Edit2 size={16} />
                         </button>
@@ -992,7 +1000,7 @@ const SPK = () => {
                           type="button"
                           onClick={() => handleDelete(spk)}
                           className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer"
-                          title="Hapus"
+                          title={t('proyek:spk.deleteTooltip')}
                         >
                           <Trash2 size={16} />
                         </button>
@@ -1015,11 +1023,11 @@ const SPK = () => {
         value={orderBy}
         onChange={handleOrderByChange}
         className="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none shadow-sm cursor-pointer"
-        aria-label="Urutkan berdasarkan mandor"
+        aria-label={t('proyek:spk.sortLabel')}
       >
-        <option value="mandor:asc">Mandor A → Z</option>
-        <option value="mandor:desc">Mandor Z → A</option>
-        <option value="id:desc">Terbaru</option>
+        <option value="mandor:asc">{t('proyek:spk.sortMandorAz')}</option>
+        <option value="mandor:desc">{t('proyek:spk.sortMandorZa')}</option>
+        <option value="id:desc">{t('proyek:spk.sortNewest')}</option>
       </select>
     </div>
   );
@@ -1132,19 +1140,19 @@ const SPK = () => {
 
   const validateForm = () => {
     const newErrors: Partial<Record<string, string>> = {};
-    if (!formData.noSpk.trim()) newErrors.noSpk = 'Nomor SPK wajib diisi';
-    if (!formData.judulPekerjaan.trim()) newErrors.judulPekerjaan = 'Judul pekerjaan wajib diisi';
+    if (!formData.noSpk.trim()) newErrors.noSpk = t('proyek:spk.validation.noSpkRequired');
+    if (!formData.judulPekerjaan.trim()) newErrors.judulPekerjaan = t('proyek:spk.validation.jobTitleRequired');
     if (formData.nilaiKontrak === '' || Number(formData.nilaiKontrak) <= 0) {
-      newErrors.nilaiKontrak = 'Nilai kontrak harus lebih dari 0';
+      newErrors.nilaiKontrak = t('proyek:spk.validation.contractValuePositive');
     }
-    if (!formData.mandorId) newErrors.mandorId = 'Mandor wajib dipilih';
+    if (!formData.mandorId) newErrors.mandorId = t('proyek:spk.validation.mandorRequired');
     if (formData.kavlingIds.length === 0) {
-      newErrors.kavlingIds = 'Pilih minimal satu kavling';
+      newErrors.kavlingIds = t('proyek:spk.validation.minOneKavling');
     }
     if (formData.terminScheme === 'CUSTOM') {
       const customCheck = validateCustomTerminConfig(formData.terminConfig);
       if (!customCheck.valid) {
-        newErrors.terminScheme = customCheck.message || 'Konfigurasi termin kustom tidak valid';
+        newErrors.terminScheme = customCheck.message || t('proyek:spk.validation.invalidCustomTermin');
       }
     }
     setErrors(newErrors);
@@ -1209,7 +1217,7 @@ const SPK = () => {
       }
       closeModal();
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -1225,7 +1233,7 @@ const SPK = () => {
       await deleteMutation.mutateAsync(item.id);
       toast.success(t('proyek:spk.deleteSuccess'));
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -1260,7 +1268,7 @@ const SPK = () => {
         );
       }
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -1297,7 +1305,7 @@ const SPK = () => {
     try {
       await spkService.exportExcel();
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     } finally {
       setIsExporting(false);
     }
@@ -1315,7 +1323,7 @@ const SPK = () => {
         }`}
       >
         <Building2 size={16} />
-        SPK Rumah
+        {t('proyek:spk.tabHouse')}
       </button>
       <button
         type="button"
@@ -1327,7 +1335,7 @@ const SPK = () => {
         }`}
       >
         <Layers size={16} />
-        SPK Infrastruktur
+        {t('proyek:spk.tabInfra')}
       </button>
     </div>
   );
@@ -1338,10 +1346,10 @@ const SPK = () => {
       onClick={handleExportExcel}
       disabled={isExporting}
       className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors"
-      title="Export rekap SPK yang sudah disetujui"
+      title={t('proyek:spk.exportTitle')}
     >
       <FileSpreadsheet size={16} />
-      {isExporting ? 'Mengekspor...' : 'Export Excel'}
+      {isExporting ? t('proyek:spk.exporting') : t('proyek:spk.exportExcel')}
     </button>
   );
 
@@ -1374,7 +1382,7 @@ const SPK = () => {
 
       {isAdminRole ? (
         <DataTable
-          title="SPK"
+          title={t('proyek:spk.tableTitleShort')}
           columns={mandorGroupColumns}
           dense
           data={groupedSpkByMandor}
@@ -1383,12 +1391,12 @@ const SPK = () => {
           serverSide
           searchTerm={search}
           onSearchChange={handleSearchChange}
-          searchPlaceholder="Cari mandor, blok, no. SPK..."
+          searchPlaceholder={t('proyek:spk.searchPlaceholder')}
           onAdd={canManageSpk ? openCreateModal : undefined}
         />
       ) : (
         <DataTable
-          title={isMandorRole ? 'SPK Saya' : 'Surat Perintah Kerja (SPK)'}
+          title={isMandorRole ? t('proyek:spk.mySpkTitle') : t('proyek:spk.title')}
           columns={columns}
           dense
           data={spkData}
@@ -1396,7 +1404,7 @@ const SPK = () => {
           serverSide
           searchTerm={search}
           onSearchChange={handleSearchChange}
-          searchPlaceholder="Cari mandor, blok, no. SPK..."
+          searchPlaceholder={t('proyek:spk.searchPlaceholder')}
           page={page}
           totalPages={meta?.totalPages || 1}
           onPageChange={handlePageChange}
@@ -1412,7 +1420,7 @@ const SPK = () => {
         />
       )}
       {(isAdminRole ? fetchingAdminSpk : fetchingSpk) && (isAdminRole ? adminSpkResponse : spkResponse) && (
-        <p className="text-center text-xs text-slate-400 -mt-1 pb-2">Memuat ulang data...</p>
+        <p className="text-center text-xs text-slate-400 -mt-1 pb-2">{t('proyek:spk.reloadingData')}</p>
       )}
 
       {kasbonQuickSpk && (
@@ -1429,8 +1437,8 @@ const SPK = () => {
         onClose={() => setHistoriKasbonSpk(null)}
         title={
           historiKasbonSpk
-            ? `Histori Pengajuan Kasbon — ${historiKasbonSpk.noSpk}`
-            : 'Histori Pengajuan Kasbon'
+            ? t('proyek:spk.kasbonHistoryTitle', { noSpk: historiKasbonSpk.noSpk })
+            : t('proyek:spk.kasbonHistoryDefaultTitle')
         }
         size="lg"
       >
@@ -1449,7 +1457,7 @@ const SPK = () => {
       <Modal
         isOpen={isDetailOpen}
         onClose={() => { setIsDetailOpen(false); setDetailItem(null); }}
-        title="Detail SPK"
+        title={t('proyek:spk.detailModal.title')}
         size="lg"
       >
         {detailItem && (
@@ -1457,17 +1465,17 @@ const SPK = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm text-xs">
               <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">No. SPK</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t('proyek:spk.detailModal.noSpk')}</p>
                 <p className="font-mono font-black text-slate-900 text-sm tracking-tight" title={detailItem.noSpk}>
                   {formatShortNoSpk(detailItem.noSpk)}
                 </p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Mandor</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t('proyek:spk.detailModal.mandor')}</p>
                 <p className="font-bold text-slate-800">{detailItem.mandor.username}</p>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Progress</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t('proyek:spk.detailModal.progress')}</p>
                 <div className="flex items-center gap-1.5">
                   <div className="flex-1 bg-slate-100 rounded-full h-1.5 overflow-hidden">
                     <div
@@ -1479,32 +1487,32 @@ const SPK = () => {
                 </div>
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Nilai Kontrak</p>
+                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t('proyek:spk.detailModal.contractValue')}</p>
                 <p className="font-black text-emerald-700 text-sm">{formatRupiah(detailItem.nilaiKontrak)}</p>
               </div>
             </div>
 
             <CollapsibleDetailSection
-              title="Informasi & Keuangan"
+              title={t('proyek:spk.detailModal.infoFinanceSection')}
               subtitle={detailItem.judulPekerjaan}
             >
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Judul pekerjaan</dt>
+                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('proyek:spk.detailModal.jobTitle')}</dt>
                   <dd className="text-slate-800 font-semibold leading-relaxed">{detailItem.judulPekerjaan}</dd>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Tanggal SPK</dt>
+                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('proyek:spk.detailModal.spkDate')}</dt>
                   <dd className="text-slate-800 font-medium">{formatDate(detailItem.tanggalSpk)}</dd>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Jatuh tempo</dt>
+                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('proyek:spk.detailModal.dueDate')}</dt>
                   <dd className="text-slate-800 font-medium">
                     {detailItem.jatuhTempo ? formatDate(detailItem.jatuhTempo) : <span className="text-slate-300">—</span>}
                   </dd>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
-                  <dt className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">Sudah dibayar</dt>
+                  <dt className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-1">{t('proyek:spk.detailModal.paid')}</dt>
                   <dd className="font-black text-emerald-700">
                     {detailItem.nilaiSudahDibayarkan == null
                       ? <span className="text-slate-300 font-medium">—</span>
@@ -1512,7 +1520,7 @@ const SPK = () => {
                   </dd>
                 </div>
                 <div className={`p-3 rounded-xl border ${detailItem.sisaNilaiKontrak != null && detailItem.sisaNilaiKontrak > 0 ? 'bg-red-50 border-red-100' : 'bg-slate-50 border-slate-100'}`}>
-                  <dt className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${detailItem.sisaNilaiKontrak != null && detailItem.sisaNilaiKontrak > 0 ? 'text-red-500' : 'text-slate-400'}`}>Sisa nilai</dt>
+                  <dt className={`text-[10px] font-bold uppercase tracking-wider mb-1 ${detailItem.sisaNilaiKontrak != null && detailItem.sisaNilaiKontrak > 0 ? 'text-red-500' : 'text-slate-400'}`}>{t('proyek:spk.detailModal.remainingValue')}</dt>
                   <dd className={`font-black ${detailItem.sisaNilaiKontrak != null && detailItem.sisaNilaiKontrak > 0 ? 'text-red-600' : 'text-slate-400'}`}>
                     {detailItem.sisaNilaiKontrak == null
                       ? <span className="text-slate-300 font-medium">—</span>
@@ -1520,16 +1528,16 @@ const SPK = () => {
                   </dd>
                 </div>
                 <div className="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">KSO (Rek PT)</dt>
+                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('proyek:spk.detailModal.ksoAccount')}</dt>
                   <dd className="text-slate-800 font-medium">
                     {detailItem.bankRekeningPtId
                       ? bankLabelById.get(detailItem.bankRekeningPtId) ??
-                        `ID ${detailItem.bankRekeningPtId}`
+                        t('proyek:spk.idPrefix', { id: detailItem.bankRekeningPtId })
                       : <span className="text-slate-300">—</span>}
                   </dd>
                 </div>
                 <div className="sm:col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Skema Termin</dt>
+                  <dt className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">{t('proyek:spk.detailModal.terminScheme')}</dt>
                   <dd className="text-slate-800 font-semibold">
                     {getSpkTerminSchemeLabel(detailItem)}
                   </dd>
@@ -1538,8 +1546,8 @@ const SPK = () => {
             </CollapsibleDetailSection>
 
             <CollapsibleDetailSection
-              title="Progress & Dokumen"
-              subtitle={`Progress ${Number(detailItem.progress ?? 0)}%`}
+              title={t('proyek:spk.detailModal.progressDocsSection')}
+              subtitle={t('proyek:spk.detailModal.progressPct', { pct: Number(detailItem.progress ?? 0) })}
             >
               <div className="space-y-3">
                 <div className="flex items-center gap-2">
@@ -1555,7 +1563,7 @@ const SPK = () => {
                 </div>
                 {canEditSpkProgress && (
                   <div className="flex items-center gap-2 flex-wrap p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Override %</span>
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{t('proyek:spk.detailModal.overridePct')}</span>
                     <div className="flex items-center gap-1.5">
                       <input
                         type="text"
@@ -1596,16 +1604,16 @@ const SPK = () => {
                             data: { progressOverride: parsed },
                           });
                         } catch (err: unknown) {
-                          toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+                          toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
                         }
                       }}
                     >
-                      Simpan
+                      {t('proyek:spk.detailModal.saveBtn')}
                     </button>
                   </div>
                 )}
                 <div>
-                  <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dokumen SPK</p>
+                  <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">{t('proyek:spk.detailModal.docSpk')}</p>
                   {detailItem.fileSpk ? (
                     <button
                       type="button"
@@ -1613,15 +1621,15 @@ const SPK = () => {
                       className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
                       <FileText size={14} />
-                      Buka PDF
+                      {t('proyek:spk.detailModal.openPdf')}
                       <ExternalLink size={12} />
                     </button>
                   ) : (
-                    <span className="text-xs text-slate-400">Belum ada dokumen</span>
+                    <span className="text-xs text-slate-400">{t('proyek:spk.detailModal.noDoc')}</span>
                   )}
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dokumen RAB</p>
+                  <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">{t('proyek:spk.detailModal.docRab')}</p>
                   {detailItem.fileRab ? (
                     <button
                       type="button"
@@ -1629,11 +1637,11 @@ const SPK = () => {
                       className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:underline cursor-pointer"
                     >
                       <FileText size={14} />
-                      Buka RAB
+                      {t('proyek:spk.detailModal.openRab')}
                       <ExternalLink size={12} />
                     </button>
                   ) : (
-                    <span className="text-xs text-slate-400">Belum ada dokumen</span>
+                    <span className="text-xs text-slate-400">{t('proyek:spk.detailModal.noDoc')}</span>
                   )}
                 </div>
               </div>
@@ -1641,8 +1649,8 @@ const SPK = () => {
 
             {detailItem.kavlingItems.length > 0 && (
               <CollapsibleDetailSection
-                title="Kavling SPK"
-                subtitle={`${detailItem.kavlingItems.length} unit`}
+                title={t('proyek:spk.detailModal.kavlingSpkSection')}
+                subtitle={t('proyek:spk.detailModal.unitCount', { count: detailItem.kavlingItems.length })}
                 badge={
                   <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">
                     {detailItem.kavlingItems.length}
@@ -1660,7 +1668,7 @@ const SPK = () => {
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100 transition-colors"
                     >
                       <ArrowRightLeft size={12} />
-                      Atur / pindah kavling
+                      {t('proyek:spk.detailModal.manageMoveKavling')}
                     </button>
                   </div>
                 )}
@@ -1668,13 +1676,13 @@ const SPK = () => {
                   <table className="w-full text-xs border-collapse min-w-[320px]">
                     <thead className="sticky top-0 z-10 bg-slate-50">
                       <tr>
-                        <th className={detailThClass}>Blok</th>
-                        <th className={detailThClass}>Unit</th>
-                        <th className={detailThClass}>LT</th>
-                        <th className={detailThClass}>LB</th>
-                        <th className={detailThClass}>Customer</th>
+                        <th className={detailThClass}>{t('proyek:spk.detailModal.blok')}</th>
+                        <th className={detailThClass}>{t('proyek:spk.detailModal.unit')}</th>
+                        <th className={detailThClass}>{t('proyek:spk.detailModal.lt')}</th>
+                        <th className={detailThClass}>{t('proyek:spk.detailModal.lb')}</th>
+                        <th className={detailThClass}>{t('proyek:spk.detailModal.customer')}</th>
                         {canManageSpk && (
-                          <th className={`${detailThClass} text-center w-16`}>Aksi</th>
+                          <th className={`${detailThClass} text-center w-16`}>{t('proyek:spk.detailModal.actions')}</th>
                         )}
                       </tr>
                     </thead>
@@ -1692,7 +1700,7 @@ const SPK = () => {
                               <td className={`${detailTdClass} text-center`}>
                                 <button
                                   type="button"
-                                  title={`Lepas ${k.blok}-${k.nomorUnit} dari SPK ini`}
+                                  title={t('proyek:spk.detailModal.detachTooltip', { blok: k.blok, unit: k.nomorUnit })}
                                   onClick={() => handleRemoveKavlingFromSpk(detailItem, k)}
                                   disabled={updateMutation.isPending}
                                   className="p-1 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50"
@@ -1710,7 +1718,7 @@ const SPK = () => {
             )}
 
             {detailItem.notesPekerjaan && (
-              <CollapsibleDetailSection title="Catatan Pekerjaan">
+              <CollapsibleDetailSection title={t('proyek:spk.detailModal.workNotesSection')}>
                 <p className="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">
                   {detailItem.notesPekerjaan}
                 </p>
@@ -1718,8 +1726,8 @@ const SPK = () => {
             )}
 
             <CollapsibleDetailSection
-              title="Pengajuan Pembayaran"
-              subtitle="Termin, kasbon, upah"
+              title={t('proyek:spk.detailModal.paymentSubmissionSection')}
+              subtitle={t('proyek:spk.detailModal.paymentSubmissionSubtitle')}
               defaultOpen
             >
               <SpkPembayaranPanel
@@ -1735,19 +1743,19 @@ const SPK = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={editingId ? 'Edit SPK' : 'Buat SPK Baru'}
+        title={editingId ? t('proyek:spk.formModal.editTitle') : t('proyek:spk.formModal.createTitle')}
         size="lg"
       >
         <form onSubmit={handleSubmit} className="space-y-5">
-          <FormSection title="Informasi SPK">
+          <FormSection title={t('proyek:spk.formModal.infoSection')}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Input label="Nomor SPK" name="noSpk" value={formData.noSpk} onChange={handleChange} error={errors.noSpk} />
-              <Input label="Tanggal SPK" type="date" name="tanggalSpk" value={formData.tanggalSpk} onChange={handleChange} />
+              <Input label={t('proyek:spk.formModal.noSpk')} name="noSpk" value={formData.noSpk} onChange={handleChange} error={errors.noSpk} />
+              <Input label={t('proyek:spk.formModal.spkDate')} type="date" name="tanggalSpk" value={formData.tanggalSpk} onChange={handleChange} />
               <div className="md:col-span-2">
-                <Input label="Judul Pekerjaan" name="judulPekerjaan" value={formData.judulPekerjaan} onChange={handleChange} error={errors.judulPekerjaan} />
+                <Input label={t('proyek:spk.formModal.jobTitle')} name="judulPekerjaan" value={formData.judulPekerjaan} onChange={handleChange} error={errors.judulPekerjaan} />
               </div>
               <CurrencyInput
-                label="Nilai Kontrak"
+                label={t('proyek:spk.formModal.contractValue')}
                 name="nilaiKontrak"
                 value={formData.nilaiKontrak}
                 onValueChange={handleCurrencyChange}
@@ -1755,27 +1763,27 @@ const SPK = () => {
                 placeholder="0"
               />
               <Select
-                label="Rekening PT (opsional)"
+                label={t('proyek:spk.formModal.companyAccountOptional')}
                 name="bankRekeningPtId"
                 value={formData.bankRekeningPtId !== '' ? String(formData.bankRekeningPtId) : ''}
                 onChange={handleChange}
                 options={[
-                  { value: '', label: '— Pilih Rekening PT —' },
+                  { value: '', label: t('proyek:spk.formModal.selectCompanyAccountPlaceholder') },
                   ...bankOptions.map((b: BankRekeningPt) => ({
                     value: String(b.id),
                     label: `${b.namaBank} · ${b.noRekening} · a/n ${b.atasNama}`,
                   })),
                 ]}
               />
-              <Input label="Jatuh Tempo (opsional)" type="date" name="jatuhTempo" value={formData.jatuhTempo} onChange={handleChange} />
+              <Input label={t('proyek:spk.formModal.dueDateOptional')} type="date" name="jatuhTempo" value={formData.jatuhTempo} onChange={handleChange} />
               <Select
-                label="Mandor"
+                label={t('proyek:spk.formModal.mandor')}
                 name="mandorId"
                 value={formData.mandorId !== '' ? String(formData.mandorId) : ''}
                 onChange={handleChange}
                 error={errors.mandorId}
                 options={[
-                  { value: '', label: '— Pilih Mandor —' },
+                  { value: '', label: t('proyek:spk.formModal.selectMandorPlaceholder') },
                   ...mandorList.map((m) => ({
                     value: String(m.id),
                     label: m.username,
@@ -1784,7 +1792,7 @@ const SPK = () => {
               />
               <div className="md:col-span-2">
                 <Select
-                  label="Skema Termin SPK Rumah"
+                  label={t('proyek:spk.formModal.terminSchemeHouse')}
                   name="terminScheme"
                   value={formData.terminScheme}
                   onChange={handleChange}
@@ -1796,7 +1804,7 @@ const SPK = () => {
                 />
                 {isTerminSchemeDisabled && (
                   <p className="text-[11px] font-medium text-amber-700 mt-1">
-                    * Skema termin terkunci karena SPK ini telah memiliki riwayat pengajuan/pencairan pembayaran.
+                    {t('proyek:spk.formModal.terminLockedNote')}
                   </p>
                 )}
                 {errors.terminScheme && (
@@ -1823,33 +1831,33 @@ const SPK = () => {
               )}
               <div className="md:col-span-2 flex flex-col gap-1.5">
                 <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-0.5">
-                  Catatan Pekerjaan (opsional)
+                  {t('proyek:spk.formModal.workNotesOptional')}
                 </label>
                 <textarea
                   name="notesPekerjaan"
                   value={formData.notesPekerjaan}
                   onChange={handleChange}
                   className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm min-h-[80px] text-black focus:outline-none focus:ring-2 focus:ring-blue-400/20 focus:border-blue-400 transition-all resize-none"
-                  placeholder="Catatan tambahan pekerjaan..."
+                  placeholder={t('proyek:spk.formModal.workNotesPlaceholder')}
                 />
               </div>
               {editingId && (
                 <div className="md:col-span-2 flex items-start gap-3 p-3.5 bg-blue-50 border border-blue-100 rounded-xl">
                   <span className="mt-0.5 shrink-0 w-5 h-5 bg-blue-200 text-blue-700 rounded-full flex items-center justify-center text-[10px] font-black leading-none">i</span>
                   <p className="text-xs text-blue-800 leading-relaxed">
-                    Sisa nilai kontrak dihitung otomatis (nilai kontrak − yang sudah dibayar finance). Jika nilai kontrak diubah, sisa nilai ikut dihitung ulang.
+                    {t('proyek:spk.formModal.remainingAutoNote')}
                   </p>
                 </div>
               )}
             </div>
           </FormSection>
 
-          <FormSection title="Kavling Proyek">
+          <FormSection title={t('proyek:spk.formModal.kavlingSection')}>
             <p className="text-xs text-slate-500 mb-3 leading-relaxed">
-              Centang blok untuk memilih semua unit, atau buka blok dan pilih unit tertentu saja.
+              {t('proyek:spk.formModal.kavlingHint1')}
               {isEditingSpk && (
                 <span className="block mt-1 text-amber-700 font-medium">
-                  Saat edit SPK, unit yang sudah ada di SPK lain dapat dipilih untuk dipindahkan ke SPK ini.
+                  {t('proyek:spk.formModal.kavlingHint2')}
                 </span>
               )}
             </p>
@@ -1859,7 +1867,7 @@ const SPK = () => {
                 type="text"
                 value={kavlingPickerSearch}
                 onChange={(e) => setKavlingPickerSearch(e.target.value)}
-                placeholder="Cari blok, unit, LT/LB, atau customer..."
+                placeholder={t('proyek:spk.formModal.searchKavlingPlaceholder')}
                 className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-400/20 focus:border-blue-400"
               />
             </div>
@@ -1874,8 +1882,8 @@ const SPK = () => {
               {filteredKavlingBlokGroups.length === 0 ? (
                 <p className="p-4 text-xs text-slate-400 italic text-center">
                   {kavlingBlokGroups.length === 0
-                    ? 'Belum ada data kavling.'
-                    : 'Tidak ada kavling yang cocok dengan pencarian.'}
+                    ? t('proyek:spk.formModal.noKavlingData')
+                    : t('proyek:spk.formModal.noKavlingMatch')}
                 </p>
               ) : (
                 filteredKavlingBlokGroups.map((group) => {
@@ -1917,17 +1925,17 @@ const SPK = () => {
                           onClick={() => toggleBlokExpanded(group.blok)}
                           className="flex-1 min-w-0 text-left"
                         >
-                          <span className="text-sm font-bold text-slate-800">Blok {group.blok}</span>
+                          <span className="text-sm font-bold text-slate-800">{t('proyek:spk.formModal.blokTitle', { blok: group.blok })}</span>
                           <span className="text-xs text-slate-500 ml-2">
-                            {selectedInBlok}/{selectableIds.length} dipilih
+                            {t('proyek:spk.formModal.selectedCount', { selected: selectedInBlok, total: selectableIds.length })}
                             {unavailableCount > 0 && (
                               <span className="text-amber-600 ml-1">
-                                · {unavailableCount} tidak tersedia
+                                {t('proyek:spk.formModal.unavailableCount', { count: unavailableCount })}
                               </span>
                             )}
                             {transferableCount > 0 && (
                               <span className="text-blue-600 ml-1">
-                                · {transferableCount} bisa dipindah
+                                {t('proyek:spk.formModal.transferableCount', { count: transferableCount })}
                               </span>
                             )}
                           </span>
@@ -1955,10 +1963,10 @@ const SPK = () => {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className={`text-sm font-bold min-w-[72px] ${k.disabled ? 'text-slate-400' : 'text-slate-800'}`}>
-                                  Unit {k.nomorUnit}
+                                  {t('proyek:spk.formModal.unitTitle', { unit: k.nomorUnit })}
                                 </span>
                                 <span className="text-[11px] text-slate-500 font-medium">
-                                  LT {k.luasTanah} · LB {k.luasBangunan}
+                                  {t('proyek:spk.ltLbShort', { lt: k.luasTanah, lb: k.luasBangunan })}
                                 </span>
                                 <span className="text-xs text-slate-500 truncate max-w-[140px]" title={k.customerNama}>
                                   {k.customerNama}
@@ -1966,14 +1974,14 @@ const SPK = () => {
                                 {k.transferable && formData.kavlingIds.includes(k.kavlingId) && (
                                   <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">
                                     <ArrowRightLeft size={10} />
-                                    Akan dipindah
+                                    {t('proyek:spk.formModal.willTransferBadge')}
                                   </span>
                                 )}
                               </div>
                               {k.handledBy && (
                                 <div className="flex items-center gap-2 flex-wrap mt-0.5">
                                   <p className="text-[11px] text-amber-700 font-medium leading-snug">
-                                    Ditangani mandor {k.handledBy.mandorUsername} (SPK {formatShortNoSpk(k.handledBy.noSpk)})
+                                    {t('proyek:spk.formModal.handledByMandor', { mandor: k.handledBy.mandorUsername, noSpk: formatShortNoSpk(k.handledBy.noSpk) })}
                                   </p>
                                   {k.transferable && !formData.kavlingIds.includes(k.kavlingId) && (
                                     <button
@@ -1984,7 +1992,7 @@ const SPK = () => {
                                       }}
                                       className="text-[10px] font-bold text-blue-600 hover:text-blue-800 hover:underline"
                                     >
-                                      Pindah ke SPK ini
+                                      {t('proyek:spk.formModal.moveToThisSpk')}
                                     </button>
                                   )}
                                 </div>
@@ -1999,9 +2007,9 @@ const SPK = () => {
             </div>
           </FormSection>
 
-          <FormSection title="Dokumen">
+          <FormSection title={t('proyek:spk.formModal.docsSection')}>
             <FileInput
-              label="Upload SPK (PDF, opsional)"
+              label={t('proyek:spk.formModal.uploadSpkPdf')}
               accept=".pdf,application/pdf"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
@@ -2037,25 +2045,25 @@ const SPK = () => {
                       className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                     >
                       <ExternalLink size={11} />
-                      Pratinjau dokumen tersimpan
+                      {t('proyek:spk.formModal.previewSavedDoc')}
                     </button>
                   )}
                   {filePreviewUrl && formData.fileSpk && (
-                    <p className="text-xs text-slate-500 mt-0.5">Siap diunggah saat simpan</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{t('proyek:spk.formModal.readyToUpload')}</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={clearUploadedFile}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
-                  title="Hapus file"
+                  title={t('proyek:spk.formModal.deleteFileTooltip')}
                 >
                   <X size={15} />
                 </button>
               </div>
             )}
             <FileInput
-              label="Upload RAB (PDF, opsional)"
+              label={t('proyek:spk.formModal.uploadRabPdf')}
               accept=".pdf,application/pdf"
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null;
@@ -2091,18 +2099,18 @@ const SPK = () => {
                       className="inline-flex items-center gap-1 text-xs text-blue-600 font-semibold mt-1 hover:underline cursor-pointer"
                     >
                       <ExternalLink size={11} />
-                      Pratinjau dokumen tersimpan
+                      {t('proyek:spk.formModal.previewSavedDoc')}
                     </button>
                   )}
                   {rabPreviewUrl && formData.fileRab && (
-                    <p className="text-xs text-slate-500 mt-0.5">Siap diunggah saat simpan</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{t('proyek:spk.formModal.readyToUpload')}</p>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={clearUploadedRab}
                   className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors shrink-0"
-                  title="Hapus file"
+                  title={t('proyek:spk.formModal.deleteFileTooltip')}
                 >
                   <X size={15} />
                 </button>
@@ -2115,14 +2123,14 @@ const SPK = () => {
               onClick={closeModal}
               className="px-5 py-2.5 text-sm font-semibold text-slate-500 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all"
             >
-              Batal
+              {t('proyek:spk.formModal.cancelBtn')}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 disabled:opacity-50 transition-all shadow-sm hover:shadow-blue-200 hover:shadow-md active:scale-95"
             >
-              {isSaving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Buat SPK'}
+              {isSaving ? t('proyek:spk.formModal.savingBtn') : editingId ? t('proyek:spk.formModal.saveChangesBtn') : t('proyek:spk.formModal.createBtn')}
             </button>
           </div>
         </form>

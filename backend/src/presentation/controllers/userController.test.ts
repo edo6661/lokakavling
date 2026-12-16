@@ -67,7 +67,11 @@ describe("UserController", () => {
 
     await controller.update(req as any, res as Response);
 
-    expect(updateUserUseCase.execute).toHaveBeenCalledWith(1, req.body);
+    expect(updateUserUseCase.execute).toHaveBeenCalledWith(
+      1,
+      req.body,
+      undefined,
+    );
     expect(sendResponse).toHaveBeenCalledWith(
       res,
       StatusCodes.OK,

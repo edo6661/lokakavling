@@ -56,11 +56,13 @@ const TukangMaritalFields = ({
   onChange: (next: TukangMaritalFormValue) => void;
   errors: Partial<Record<'sudahMenikah' | 'jumlahAnak', string>>;
   idPrefix: string;
-}) => (
+}) => {
+  const { t } = useTranslation('proyek');
+  return (
   <div className="space-y-3">
     <div>
       <label className="block text-sm font-medium text-slate-700 mb-1.5">
-        Status pernikahan
+        {t('tukang.maritalStatusLabel')}
       </label>
       <select
         id={`${idPrefix}-sudah-menikah`}
@@ -82,9 +84,9 @@ const TukangMaritalFields = ({
           errors.sudahMenikah ? 'border-red-400' : 'border-slate-200'
         }`}
       >
-        <option value="">Pilih status</option>
-        <option value="0">Belum menikah</option>
-        <option value="1">Sudah menikah</option>
+        <option value="">{t('tukang.selectStatus')}</option>
+        <option value="0">{t('tukang.unmarried')}</option>
+        <option value="1">{t('tukang.married')}</option>
       </select>
       {errors.sudahMenikah && (
         <p className="mt-1 text-xs text-red-600">{errors.sudahMenikah}</p>
@@ -96,7 +98,7 @@ const TukangMaritalFields = ({
           htmlFor={`${idPrefix}-jumlah-anak`}
           className="block text-sm font-medium text-slate-700 mb-1.5"
         >
-          Jumlah anak
+          {t('tukang.childrenCountLabel')}
         </label>
         <select
           id={`${idPrefix}-jumlah-anak`}
@@ -112,10 +114,10 @@ const TukangMaritalFields = ({
             errors.jumlahAnak ? 'border-red-400' : 'border-slate-200'
           }`}
         >
-          <option value="">Pilih jumlah anak</option>
+          <option value="">{t('tukang.selectChildrenCount')}</option>
           {Array.from({ length: TUKANG_MAX_JUMLAH_ANAK + 1 }, (_, i) => (
             <option key={i} value={i}>
-              {i} anak
+              {t('tukang.childrenOption', { count: i })}
             </option>
           ))}
         </select>
@@ -125,7 +127,8 @@ const TukangMaritalFields = ({
       </div>
     )}
   </div>
-);
+  );
+};
 
 const Tukang = () => {
   const { t } = useTranslation(['proyek', 'common']);
@@ -158,17 +161,17 @@ const Tukang = () => {
     try {
       await tukangService.exportExcel(search || undefined);
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     } finally {
       setIsExporting(false);
     }
   };
 
   const columns = [
-    { header: 'NIK', accessor: 'nik' as const },
-    { header: 'Nama', accessor: 'nama' as const },
+    { header: t('proyek:tukang.cols.nik'), accessor: 'nik' as const },
+    { header: t('proyek:tukang.cols.name'), accessor: 'nama' as const },
     {
-      header: 'Status pernikahan',
+      header: t('proyek:tukang.cols.maritalStatus'),
       accessor: 'sudahMenikah' as const,
       render: (_: boolean | null, row: TukangData) => (
         <span className="text-slate-600">
@@ -179,7 +182,7 @@ const Tukang = () => {
     ...(!isMandor
       ? [
           {
-            header: 'Mandor',
+            header: t('proyek:tukang.cols.mandor'),
             accessor: 'mandorUsername' as const,
             render: (val: string | null | undefined) => (
               <span className="text-slate-600">{val || '—'}</span>
@@ -188,7 +191,7 @@ const Tukang = () => {
         ]
       : []),
     {
-      header: 'KTP',
+      header: t('proyek:tukang.cols.ktp'),
       accessor: 'fileKtp' as const,
       render: (val: string | null | undefined) => {
         if (!val) return <span className="text-slate-400">—</span>;
@@ -196,7 +199,7 @@ const Tukang = () => {
           <BuktiFileThumbnail
             url={val}
             onClick={() => setPreviewKtpUrl(val)}
-            alt="KTP"
+            alt={t('proyek:tukang.ktpAlt')}
             className="w-14 h-10"
           />
         );
@@ -274,7 +277,7 @@ const Tukang = () => {
 
   const validate = () => {
     const next: Partial<Record<string, string>> = {};
-    const nikError = getNikValidationError(form.nik, 'NIK', { unchangedFrom: editingNik ?? undefined });
+    const nikError = getNikValidationError(form.nik, t('proyek:tukang.validation.nikField'), { unchangedFrom: editingNik ?? undefined });
     if (nikError) next.nik = nikError;
     else if (
       isNikDuplicate(form.nik, list, {
@@ -282,9 +285,9 @@ const Tukang = () => {
         unchangedFrom: editingNik ?? undefined,
       })
     ) {
-      next.nik = 'NIK sudah terdaftar';
+      next.nik = t('proyek:tukang.validation.nikDuplicate');
     }
-    if (!form.nama.trim()) next.nama = 'Nama wajib diisi';
+    if (!form.nama.trim()) next.nama = t('proyek:tukang.validation.nameRequired');
     const maritalErrors = validateTukangMaritalForm(form.marital);
     Object.assign(next, maritalErrors);
     setErrors(next);
@@ -313,7 +316,7 @@ const Tukang = () => {
       toast.success(t('proyek:tukang.saveSuccess'));
       closeModal();
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -330,7 +333,7 @@ const Tukang = () => {
       await deleteMutation.mutateAsync(row.id);
       toast.success(t('proyek:tukang.deleteSuccess'));
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
@@ -353,11 +356,11 @@ const Tukang = () => {
             <HardHat size={22} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-slate-900">Data Tukang</h1>
+            <h1 className="text-xl font-bold text-slate-900">{t('proyek:tukang.pageTitle')}</h1>
             <p className="text-sm text-slate-500 mt-0.5">
               {isMandor
-                ? 'Kelola tukang untuk SPK Anda. Daftar ini hanya tampil untuk mandor yang login.'
-                : 'Daftar tukang per mandor untuk pengajuan upah di SPK.'}
+                ? t('proyek:tukang.mandorSubtitle')
+                : t('proyek:tukang.adminSubtitle')}
             </p>
           </div>
         </div>
@@ -368,17 +371,17 @@ const Tukang = () => {
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-sm font-bold rounded-xl shadow-sm transition-colors shrink-0"
         >
           <FileSpreadsheet size={18} />
-          {isExporting ? 'Mengekspor...' : 'Export Excel'}
+          {isExporting ? t('proyek:tukang.exporting') : t('proyek:tukang.exportExcel')}
         </button>
       </div>
 
       <DataTable
-        title="Tukang"
+        title={t('proyek:tukang.tableTitle')}
         columns={columns}
         data={list}
         searchTerm={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Cari NIK atau nama..."
+        searchPlaceholder={t('proyek:tukang.searchPlaceholder')}
         onAdd={canManage ? openCreate : undefined}
         onEdit={canManage ? openEdit : undefined}
         onDelete={canManage ? handleDelete : undefined}
@@ -387,23 +390,23 @@ const Tukang = () => {
       <Modal
         isOpen={isModalOpen}
         onClose={closeModal}
-        title={editingNik ? 'Edit Tukang' : 'Tambah Tukang'}
+        title={editingNik ? t('proyek:tukang.modalEditTitle') : t('proyek:tukang.modalAddTitle')}
         size="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="NIK"
+            label={t('proyek:tukang.nikLabel')}
             name="nik"
             value={form.nik}
             onChange={handleChange}
             error={errors.nik}
             disabled={isSaving}
-            placeholder="16 digit"
+            placeholder={t('proyek:tukang.nikPlaceholder')}
             inputMode="numeric"
             maxLength={20}
           />
           <Input
-            label="Nama"
+            label={t('proyek:tukang.nameLabel')}
             name="nama"
             value={form.nama}
             onChange={handleChange}
@@ -411,16 +414,16 @@ const Tukang = () => {
           />
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1.5">
-              Foto KTP (opsional)
+              {t('proyek:tukang.ktpPhotoLabel')}
             </label>
             <div className="rounded-xl border border-slate-200 overflow-hidden">
               <div className="flex items-center justify-between gap-3 px-3 py-2.5 bg-slate-50 border-b border-slate-200">
                 <span className="text-xs text-slate-500">
-                  Format gambar atau PDF
+                  {t('proyek:tukang.ktpPhotoHint')}
                 </span>
                 <label className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 cursor-pointer">
                   <UploadCloud size={14} />
-                  {previewUrl ? 'Ganti File' : 'Upload File'}
+                  {previewUrl ? t('proyek:tukang.changeFile') : t('proyek:tukang.uploadFile')}
                   <input
                     ref={ktpInputRef}
                     type="file"
@@ -436,18 +439,18 @@ const Tukang = () => {
                   isPdfUrl(previewUrl) ? (
                     <iframe
                       src={resolvedFormPreviewUrl}
-                      title="Preview KTP"
+                      title={t('proyek:tukang.previewKtpTooltip')}
                       className="w-full h-full border-none"
                     />
                   ) : (
                     <img
                       src={resolvedFormPreviewUrl}
-                      alt="Preview KTP"
+                      alt={t('proyek:tukang.previewKtpAlt')}
                       className="w-full h-full object-contain"
                     />
                   )
                 ) : (
-                  <span className="text-sm text-slate-400">Belum ada foto KTP</span>
+                  <span className="text-sm text-slate-400">{t('proyek:tukang.noKtpPhoto')}</span>
                 )}
               </div>
             </div>
@@ -470,14 +473,14 @@ const Tukang = () => {
               onClick={closeModal}
               className="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-lg"
             >
-              Batal
+              {t('proyek:tukang.cancelBtn')}
             </button>
             <button
               type="submit"
               disabled={isSaving}
               className="px-4 py-2 text-sm font-bold text-white bg-teal-600 rounded-lg hover:bg-teal-700 disabled:opacity-50"
             >
-              {isSaving ? 'Menyimpan...' : 'Simpan'}
+              {isSaving ? t('proyek:tukang.savingBtn') : t('proyek:tukang.saveBtn')}
             </button>
           </div>
         </form>
@@ -487,7 +490,7 @@ const Tukang = () => {
         isOpen={!!previewKtpUrl}
         onClose={() => setPreviewKtpUrl(null)}
         url={previewKtpUrl}
-        title="Pratinjau Foto KTP"
+        title={t('proyek:tukang.ktpPreviewModalTitle')}
       />
     </div>
   );

@@ -2,31 +2,31 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 
   <url>
-    <loc>https://lokakavling.example.com/</loc>
+    <loc>https://kavling.edawg.my.id/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 
   <url>
-    <loc>https://lokakavling.example.com/login</loc>
+    <loc>https://kavling.edawg.my.id/login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://lokakavling.example.com/customer-login</loc>
+    <loc>https://kavling.edawg.my.id/customer-login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://lokakavling.example.com/agent-login</loc>
+    <loc>https://kavling.edawg.my.id/agent-login</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://lokakavling.example.com/agent-register</loc>
+    <loc>https://kavling.edawg.my.id/agent-register</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

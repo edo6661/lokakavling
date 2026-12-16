@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AlertCircle, ShieldCheck, Printer } from 'lucide-react';
 import { useVerifyDocument } from '../../hooks/queries/useVerify';
 import type { VerifyInvoiceData, VerifySprData } from '../../services/verify.service';
@@ -9,6 +10,7 @@ import QRCode from "react-qr-code";
 import { useToast } from '../../context/ToastContext';
 
 const VerifyDocument = () => {
+  const { t } = useTranslation('auth');
   const { id } = useParams<{ id: string }>();
   const toast = useToast();
   const { data: documentData, isLoading, isError } = useVerifyDocument(id || '');
@@ -20,7 +22,7 @@ const VerifyDocument = () => {
           <div className="absolute inset-0 border-4 border-slate-200 rounded-full"></div>
           <div className="absolute inset-0 border-4 border-black border-t-transparent rounded-full animate-spin"></div>
         </div>
-        <p className="text-slate-500 font-bold animate-pulse tracking-widest uppercase text-sm">Memverifikasi Dokumen...</p>
+        <p className="text-slate-500 font-bold animate-pulse tracking-widest uppercase text-sm">{t('verifyDocument.verifying')}</p>
       </div>
     );
   }
@@ -31,9 +33,9 @@ const VerifyDocument = () => {
         <div className="bg-red-50 p-6 rounded-full mb-4">
           <AlertCircle size={64} className="text-red-500" />
         </div>
-        <h2 className="text-3xl font-black text-slate-900 tracking-tight">Dokumen Tidak Valid</h2>
+        <h2 className="text-3xl font-black text-slate-900 tracking-tight">{t('verifyDocument.invalidTitle')}</h2>
         <p className="text-base text-slate-500 max-w-md mt-3 font-medium">
-          Maaf, kami tidak dapat menemukan data dokumen dengan nomor registrasi tersebut di dalam sistem resmi.
+          {t('verifyDocument.invalidDesc')}
         </p>
       </div>
     );
@@ -48,7 +50,7 @@ const VerifyDocument = () => {
   const sprData = data as VerifySprData;
 
   // Setup variable data menyesuaikan jenis dokumen agar rapi
-  const docTitle = isSpr ? 'SURAT PESANAN (SPR)' : isKwitansi ? 'BUKTI PEMBAYARAN' : 'TAGIHAN';
+  const docTitle = isSpr ? t('verifyDocument.docSpr') : isKwitansi ? t('verifyDocument.docReceipt') : t('verifyDocument.docInvoice');
   const cleanNoDoc = data.noDokumen.toString().replace(/INV-BF-|INV-DP-|KWT-BF-|KWT-DP-/g, '');
   const tanggalDoc = isSpr ? sprData.tanggalTransaksi : invData.tanggalDibuat;
   const logo = data.kavling.logoPerumahan;
@@ -88,7 +90,7 @@ const VerifyDocument = () => {
       pdf.save(fileName);
     } catch (error) {
       console.error('Gagal membuat PDF:', error);
-      toast.error('Terjadi kesalahan saat memproses file PDF.');
+      toast.error(t('verifyDocument.pdfError'));
     }
   };
 
@@ -101,15 +103,15 @@ const VerifyDocument = () => {
             <ShieldCheck size={28} className="text-white" strokeWidth={2.5} />
           </div>
           <div className="text-center sm:text-left">
-            <h2 className="text-sm font-black text-emerald-900 tracking-widest uppercase mb-1">DOKUMEN VALID & TERVERIFIKASI</h2>
-            <p className="text-xs text-emerald-700 font-medium">Dokumen ini sah dan dilindungi oleh sistem portal.</p>
+            <h2 className="text-sm font-black text-emerald-900 tracking-widest uppercase mb-1">{t('verifyDocument.validBannerTitle')}</h2>
+            <p className="text-xs text-emerald-700 font-medium">{t('verifyDocument.validBannerDesc')}</p>
           </div>
         </div>
         <button
           onClick={handlePrintPDF}
           className="px-6 py-3 bg-slate-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-black flex items-center justify-center gap-2 transition-colors shadow-lg cursor-pointer w-full sm:w-auto shrink-0"
         >
-          <Printer size={16} /> Download PDF
+          <Printer size={16} /> {t('verifyDocument.downloadPdf')}
         </button>
       </div>
 
@@ -128,13 +130,13 @@ const VerifyDocument = () => {
                 </h2>
                 <div className="mt-2 space-y-0.5">
                   <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                    <span className="w-20 inline-block">NO DOC</span>: {cleanNoDoc} / {new Date(tanggalDoc).getFullYear()}
+                    <span className="w-20 inline-block">{t('verifyDocument.noDoc')}</span>: {cleanNoDoc} / {new Date(tanggalDoc).getFullYear()}
                   </p>
                   <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                    <span className="w-20 inline-block">NO INVOICE</span>: {cleanNoDoc}
+                    <span className="w-20 inline-block">{t('verifyDocument.noInvoice')}</span>: {cleanNoDoc}
                   </p>
                   <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                    <span className="w-20 inline-block">TANGGAL</span>: {formatDate(tanggalDoc)}
+                    <span className="w-20 inline-block">{t('verifyDocument.date')}</span>: {formatDate(tanggalDoc)}
                   </p>
                 </div>
               </div>
@@ -149,7 +151,7 @@ const VerifyDocument = () => {
 
             <div className="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-100">
               <p className="text-[9px] text-slate-400 font-black mb-1.5 uppercase tracking-[0.2em]">
-                {isKwitansi ? 'Telah Diterima Dari:' : isSpr ? 'Pihak Pemesan:' : 'Ditagihkan Kepada:'}
+                {isKwitansi ? t('verifyDocument.receivedFrom') : isSpr ? t('verifyDocument.orderedBy') : t('verifyDocument.billedTo')}
               </p>
               <p className="font-black text-lg text-slate-900 m-0 mb-0.5">{data.customer.nama}</p>
               <p className="text-xs m-0 mb-0.5 font-bold text-slate-500">{data.customer.noHp || '-'}</p>
@@ -160,22 +162,22 @@ const VerifyDocument = () => {
               <table className="w-full border-collapse bg-white">
                 <thead>
                   <tr className="bg-slate-900 text-white">
-                    <th className="py-2.5 px-4 text-left text-[10px] uppercase tracking-widest font-bold">Deskripsi</th>
-                    <th className="py-2.5 px-4 text-right text-[10px] uppercase tracking-widest font-bold w-1/3">Jumlah</th>
+                    <th className="py-2.5 px-4 text-left text-[10px] uppercase tracking-widest font-bold">{t('verifyDocument.description')}</th>
+                    <th className="py-2.5 px-4 text-right text-[10px] uppercase tracking-widest font-bold w-1/3">{t('verifyDocument.amount')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td className="py-4 px-4 border-b border-slate-100 align-top">
                       <p className="text-base font-black text-slate-900 m-0 mb-2">
-                        {isSpr ? 'Pemesanan Unit Kavling (SPR)' : invData.pembayaran}
+                        {isSpr ? t('verifyDocument.sprItemTitle') : invData.pembayaran}
                       </p>
-                      <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">Perumahan: <strong>{perumahanName}</strong></p>
+                      <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">{t('verifyDocument.perumahan')} <strong>{perumahanName}</strong></p>
                       <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">
-                        Kavling: <strong>{isSpr ? sprData.kavling.blokUnit : `Blok ${invData.kavling.blok} - No. ${invData.kavling.nomorUnit}`}</strong> {data.kavling.tipe ? `(Tipe ${data.kavling.tipe})` : ''}
+                        {t('verifyDocument.kavling')} <strong>{isSpr ? sprData.kavling.blokUnit : `${t('verifyDocument.blok')} ${invData.kavling.blok} - No. ${invData.kavling.nomorUnit}`}</strong> {data.kavling.tipe ? `(${t('verifyDocument.typeLabel')} ${data.kavling.tipe})` : ''}
                       </p>
                       <p className="text-xs text-slate-600 font-medium m-0">
-                        Skema Pembayaran: <strong>{isSpr ? sprData.caraPembayaran : invData.transaksi.caraPembayaran?.replace('_', ' ')}</strong>
+                        {t('verifyDocument.paymentScheme')} <strong>{isSpr ? sprData.caraPembayaran : invData.transaksi.caraPembayaran?.replace('_', ' ')}</strong>
                       </p>
                     </td>
                     <td className="py-4 px-4 border-b border-slate-100 text-right align-top text-lg font-black text-slate-900">
@@ -192,17 +194,17 @@ const VerifyDocument = () => {
                 {(isInvoice || isKwitansi) && invData.kavling.rekeningTujuan && (
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
                     <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2">
-                      {isKwitansi ? 'Pembayaran Ditransfer Ke:' : 'Transfer Pembayaran Ke:'}
+                      {isKwitansi ? t('verifyDocument.transferredTo') : t('verifyDocument.transferTo')}
                     </span>
-                    <p className="text-xs font-bold text-slate-900 uppercase">Bank {invData.kavling.rekeningTujuan.namaBank}</p>
+                    <p className="text-xs font-bold text-slate-900 uppercase">{t('verifyDocument.bankPrefix')} {invData.kavling.rekeningTujuan.namaBank}</p>
                     <p className="text-lg font-black text-slate-900 my-0.5 font-mono tracking-tight">{invData.kavling.rekeningTujuan.noRekening}</p>
-                    <p className="text-[10px] font-bold text-slate-500 uppercase mt-1">A/N: {invData.kavling.rekeningTujuan.atasNama}</p>
+                    <p className="text-[10px] font-bold text-slate-500 uppercase mt-1">{t('verifyDocument.accountHolder')} {invData.kavling.rekeningTujuan.atasNama}</p>
                   </div>
                 )}
                 {isSpr && (
                   <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 inline-block w-full">
                     <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2">
-                      Status Kesepakatan Penjualan:
+                      {t('verifyDocument.salesStatus')}
                     </span>
                     <p className={`text-sm font-black uppercase tracking-widest ${sprData.status === 'BATAL' ? 'text-red-600' : 'text-blue-600'}`}>
                       {sprData.status}
@@ -217,29 +219,29 @@ const VerifyDocument = () => {
                 {isSpr && (
                   <div className="space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
                     <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                      <span>Booking Fee</span>
+                      <span>{t('verifyDocument.bookingFee')}</span>
                       <span className="text-slate-800 text-xs">{formatRupiah(sprData.bookingFee || 0)}</span>
                     </div>
                     <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                      <span>Down Payment (DP)</span>
+                      <span>{t('verifyDocument.downPayment')}</span>
                       <span className="text-slate-800 text-xs">{formatRupiah(sprData.dp || 0)}</span>
                     </div>
                   </div>
                 )}
 
                 <div className={`flex justify-between items-center p-4 rounded-xl border-2 ${isKwitansi ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : 'bg-slate-900 border-slate-900 text-white'}`}>
-                  <span className="text-xs font-black uppercase tracking-[0.2em]">{isSpr ? 'Harga Jual' : 'Total'}</span>
+                  <span className="text-xs font-black uppercase tracking-[0.2em]">{isSpr ? t('verifyDocument.sellingPrice') : t('verifyDocument.total')}</span>
                   <span className="text-xl font-black">{formatRupiah(isSpr ? sprData.hargaJual : invData.nominal)}</span>
                 </div>
               </div>
             </div>
 
             <div className="mb-6 p-4 bg-slate-50 border border-slate-100 rounded-xl text-[9px] text-slate-600 leading-relaxed text-left">
-              <p className="font-bold text-slate-800 mb-1 uppercase tracking-widest">Catatan:</p>
+              <p className="font-bold text-slate-800 mb-1 uppercase tracking-widest">{t('verifyDocument.notesTitle')}</p>
               <ul className="list-disc pl-4 space-y-0.5">
-                <li>Harga jual pembelian unit rumah sudah termasuk biaya AJB, Sertipikat, IMB, Listrik, BPHTB, dan Notaris.</li>
-                <li>Harga jual khusus pembelian kavling belum termasuk biaya BPHTB, PPJB, AJB, Sertipikat dan Biaya Mutasi PBB.</li>
-                <li>Apabila terjadi pembatalan, uang tanda jadi (Booking Fee) tidak dapat dikembalikan / hangus.</li>
+                <li>{t('verifyDocument.note1')}</li>
+                <li>{t('verifyDocument.note2')}</li>
+                <li>{t('verifyDocument.note3')}</li>
               </ul>
             </div>
 
@@ -252,9 +254,9 @@ const VerifyDocument = () => {
                     level="H"
                   />
                 </div>
-                <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">Scan Validasi</span>
+                <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">{t('verifyDocument.scanValidate')}</span>
                 <span className="text-[9px] text-slate-800 font-bold mt-0.5 tracking-wide">www.lokakavling.example.com</span>
-                <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">Hormat Kami,</span>
+                <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">{t('verifyDocument.sincerely')}</span>
                 <span className="text-[10px] text-slate-900 font-black mt-0.5 tracking-wide uppercase">
                   {data.pembuat}
                 </span>

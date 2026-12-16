@@ -49,58 +49,58 @@ const KelolaPerusahaanAgentTab = () => {
 
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   const columns = [
-    { header: "Nama", accessor: "nama", render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
-    { header: "NPWP", accessor: "npwp", render: (val: string) => <span className="font-mono text-xs">{val || '-'}</span> },
+    { header: t('kelolaPerusahaanTab.cols.name'), accessor: "nama", render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
+    { header: t('kelolaPerusahaanTab.cols.npwp'), accessor: "npwp", render: (val: string) => <span className="font-mono text-xs">{val || '-'}</span> },
     {
-      header: "Fee (%)",
+      header: t('kelolaPerusahaanTab.cols.feePct'),
       accessor: "feeMarketingPct",
       render: (val: number | null) => (
         <span className="text-xs tabular-nums">{val != null ? `${val}%` : "-"}</span>
       ),
     },
     {
-      header: "Fee Closing (Rp)",
+      header: t('kelolaPerusahaanTab.cols.feeClosing'),
       accessor: "feeClosingNominal",
       render: (val: number | null, row: PerusahaanAgentData) => (
         <div className="text-xs tabular-nums">
           <span>{val != null ? formatRupiah(val) : "-"}</span>
           {row.isPkp && val != null ? (
-            <p className="text-[10px] text-emerald-700 font-medium mt-0.5">Termasuk PPN 11%</p>
+            <p className="text-[10px] text-emerald-700 font-medium mt-0.5">{t('kelolaPerusahaanTab.includesVat')}</p>
           ) : null}
         </div>
       ),
     },
     {
-      header: "PKP",
+      header: t('kelolaPerusahaanTab.cols.pkp'),
       accessor: "isPkp",
       render: (val: boolean | undefined) => (
         <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${val ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>
-          {val ? "PKP" : "Non-PKP"}
+          {val ? t('kelolaPerusahaanTab.pkp') : t('kelolaPerusahaanTab.nonPkp')}
         </span>
       ),
     },
     {
-      header: "Potongan PPh (%)",
+      header: t('kelolaPerusahaanTab.cols.pphCut'),
       accessor: "potonganPph",
       render: (val: number | null) => (
         <span className="text-xs tabular-nums">{val != null ? `${val}%` : "-"}</span>
       ),
     },
     {
-      header: "Bank Detail",
+      header: t('kelolaPerusahaanTab.cols.bankDetail'),
       accessor: "namaBank",
       render: (_: unknown, row: PerusahaanAgentData) => (
         row.namaBank ? (
           <div className="text-xs">
             <p className="font-bold">{row.namaBank}</p>
             <p className="font-mono">{row.noRekening}</p>
-            <p className="text-slate-500 italic">a/n {row.atasNamaRekening}</p>
+            <p className="text-slate-500 italic">{t('kelolaPerusahaanTab.accountHolderPrefix', { name: row.atasNamaRekening })}</p>
           </div>
         ) : <span className="text-xs text-slate-400 italic">-</span>
       )
     },
     {
-      header: "Akte",
+      header: t('kelolaPerusahaanTab.cols.deed'),
       accessor: "akte",
       render: (val: string | null) => (
         val ? (
@@ -116,18 +116,18 @@ const KelolaPerusahaanAgentTab = () => {
       )
     },
     {
-      header: "Aksi",
+      header: t('kelolaPerusahaanTab.cols.actions'),
       accessor: "id",
       render: (_: unknown, row: PerusahaanAgentData) => (
         <div className="flex items-center gap-1.5">
-          <button onClick={() => openModal(row)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer" title="Edit">
+          <button onClick={() => openModal(row)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer" title={t('kelolaPerusahaanTab.editTooltip')}>
             <Edit2 size={16} />
           </button>
-          <label className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all cursor-pointer" title="Upload Akte">
+          <label className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all cursor-pointer" title={t('kelolaPerusahaanTab.uploadDeedTooltip')}>
             <UploadCloud size={16} />
             <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => handleUpload(row.id, e)} />
           </label>
-          <button onClick={() => handleDelete(row)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer" title="Hapus">
+          <button onClick={() => handleDelete(row)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer" title={t('kelolaPerusahaanTab.deleteTooltip')}>
             <Trash2 size={16} />
           </button>
         </div>
@@ -178,7 +178,7 @@ const KelolaPerusahaanAgentTab = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.nama.trim()) {
-      setErrors({ nama: "Nama perusahaan wajib diisi" });
+      setErrors({ nama: t('kelolaPerusahaanTab.nameRequired') });
       return;
     }
 
@@ -258,45 +258,45 @@ const KelolaPerusahaanAgentTab = () => {
   return (
     <div className="space-y-6">
       <DataTable
-        title="Kelola Perusahaan"
+        title={t('kelolaPerusahaanTab.title')}
         columns={columns}
         data={perusahaanData}
         onAdd={() => openModal()}
       />
 
-      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? "Edit Perusahaan" : "Tambah Perusahaan"}>
+      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? t('kelolaPerusahaanTab.modalEditTitle') : t('kelolaPerusahaanTab.modalAddTitle')}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="Nama"
+            label={t('kelolaPerusahaanTab.fields.name')}
             value={formData.nama}
             onChange={(e) => {
               setFormData({ ...formData, nama: e.target.value });
               if (errors.nama) setErrors({});
             }}
             error={errors.nama}
-            placeholder="Contoh: PT. Maju Jaya"
+            placeholder={t('kelolaPerusahaanTab.fields.namePlaceholder')}
           />
 
           <Input
-            label="NPWP Perusahaan (Opsional)"
+            label={t('kelolaPerusahaanTab.fields.npwp')}
             value={formData.npwp}
             onChange={(e) => setFormData({ ...formData, npwp: e.target.value })}
-            placeholder="Masukkan NPWP"
+            placeholder={t('kelolaPerusahaanTab.fields.npwpPlaceholder')}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Input
-              label="Fee Marketing (%)"
+              label={t('kelolaPerusahaanTab.fields.feeMarketing')}
               name="feeMarketingPct"
               type="number"
               step="any"
               value={formData.feeMarketingPct}
               onChange={handleChange}
-              placeholder="Contoh: 2.5"
+              placeholder={t('kelolaPerusahaanTab.fields.feePlaceholder')}
             />
             <div>
               <CurrencyInput
-                label="Fee Closing (Rp)"
+                label={t('kelolaPerusahaanTab.fields.feeClosing')}
                 name="feeClosingNominal"
                 value={Number(formData.feeClosingNominal) || 0}
                 onValueChange={(_, val) => handleCurrencyChange("feeClosingNominal", val)}
@@ -304,18 +304,18 @@ const KelolaPerusahaanAgentTab = () => {
               />
               {formData.isPkp ? (
                 <p className="text-[11px] text-emerald-700 mt-1">
-                  Nominal PKP sudah termasuk PPN 11%. DPP dipakai untuk hitung PPh; PPN ikut dijumlahkan ke total transfer.
+                  {t('kelolaPerusahaanTab.fields.pkpNote')}
                 </p>
               ) : null}
             </div>
             <Input
-              label="Potongan PPh (%)"
+              label={t('kelolaPerusahaanTab.fields.pphCut')}
               name="potonganPph"
               type="number"
               step="any"
               value={formData.potonganPph}
               onChange={handleChange}
-              placeholder="Contoh: 2.5"
+              placeholder={t('kelolaPerusahaanTab.fields.feePlaceholder')}
             />
           </div>
 
@@ -327,40 +327,40 @@ const KelolaPerusahaanAgentTab = () => {
               className="mt-0.5 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-500"
             />
             <span>
-              <span className="block text-sm font-bold text-slate-900">Agent perusahaan PKP</span>
+              <span className="block text-sm font-bold text-slate-900">{t('kelolaPerusahaanTab.fields.isPkpLabel')}</span>
               <span className="block text-xs text-slate-500 mt-0.5">
-                Centang jika perusahaan wajib PPN. Fee closing diinput bruto (sudah termasuk PPN 11%); default tidak dicentang.
+                {t('kelolaPerusahaanTab.fields.isPkpDesc')}
               </span>
             </span>
           </label>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Input
-              label="Nama Bank (Opsional)"
+              label={t('kelolaPerusahaanTab.fields.bankName')}
               value={formData.namaBank}
               onChange={(e) => setFormData({ ...formData, namaBank: e.target.value })}
-              placeholder="Contoh: BCA / BSI"
+              placeholder={t('kelolaPerusahaanTab.fields.bankNamePlaceholder')}
             />
             <Input
-              label="No Rekening (Opsional)"
+              label={t('kelolaPerusahaanTab.fields.accountNo')}
               value={formData.noRekening}
               onChange={(e) => setFormData({ ...formData, noRekening: e.target.value })}
-              placeholder="Nomor Rekening"
+              placeholder={t('kelolaPerusahaanTab.fields.accountNoPlaceholder')}
             />
             <Input
-              label="Atas Nama (A/N) (Opsional)"
+              label={t('kelolaPerusahaanTab.fields.accountHolder')}
               value={formData.atasNamaRekening}
               onChange={(e) => setFormData({ ...formData, atasNamaRekening: e.target.value })}
-              placeholder="A/N Rekening"
+              placeholder={t('kelolaPerusahaanTab.fields.accountHolderPlaceholder')}
             />
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 mt-4">
             <button type="button" onClick={closeModal} className="px-4 py-2 bg-white border text-sm font-bold rounded-lg cursor-pointer transition-colors hover:bg-slate-50 text-black">
-              Batal
+              {t('kelolaPerusahaanTab.cancel')}
             </button>
             <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="px-6 py-2 bg-slate-900 text-white text-sm font-bold rounded-lg cursor-pointer shadow-md hover:bg-black transition-colors disabled:opacity-50">
-              {createMutation.isPending || updateMutation.isPending ? "Menyimpan..." : "Simpan"}
+              {createMutation.isPending || updateMutation.isPending ? t('kelolaPerusahaanTab.saving') : t('kelolaPerusahaanTab.save')}
             </button>
           </div>
         </form>
@@ -370,7 +370,7 @@ const KelolaPerusahaanAgentTab = () => {
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
         url={previewImage}
-        title="Pratinjau Akte Perusahaan"
+        title={t('kelolaPerusahaanTab.previewTitle')}
       />
     </div>
   );

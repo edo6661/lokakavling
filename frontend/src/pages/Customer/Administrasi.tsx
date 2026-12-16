@@ -326,21 +326,21 @@ const Administrasi = () => {
       },
     },
     {
-      header: 'Aksi',
+      header: t('customer:administrasi.cols.actions'),
       accessor: 'id',
       render: (_: any, row: CustomerData) => (
         <div className="flex items-center gap-2">
           <button
             onClick={(e) => { e.stopPropagation(); openDetailModal(row); }}
             className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer"
-            title="Detail Data"
+            title={t('customer:administrasi.actions.detail')}
           >
             <Eye size={16} />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); openEditModal(row); }}
             className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer"
-            title="Edit Administrasi"
+            title={t('customer:administrasi.actions.edit')}
           >
             <Edit2 size={16} />
           </button>
@@ -348,7 +348,7 @@ const Administrasi = () => {
           <button
             onClick={(e) => { e.stopPropagation(); openUploadModal(row); }}
             className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all cursor-pointer"
-            title="Upload Dokumen"
+            title={t('customer:administrasi.actions.upload')}
           >
             <UploadCloud size={16} />
           </button>
@@ -360,7 +360,7 @@ const Administrasi = () => {
               ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 hover:text-amber-700'
               : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50'
               }`}
-            title={row.hasAccount ? "Reset Kredensial (Password)" : "Buat Akun Portal (Generate)"}
+            title={row.hasAccount ? t('customer:administrasi.actions.resetPassword') : t('customer:administrasi.actions.createAccount')}
           >
             <Key size={16} />
           </button>
@@ -369,7 +369,7 @@ const Administrasi = () => {
           <button
             onClick={(e) => { e.stopPropagation(); handleCopyBankLink(row); }}
             className="p-1.5 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-md transition-all cursor-pointer"
-            title="Salin Tautan Akses Bank"
+            title={t('customer:administrasi.actions.copyBankLink')}
           >
             <LinkIcon size={16} />
           </button>
@@ -378,7 +378,7 @@ const Administrasi = () => {
           <button
             onClick={(e) => { e.stopPropagation(); handleDelete(row); }}
             className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer"
-            title="Hapus"
+            title={t('customer:administrasi.actions.delete')}
           >
             <Trash2 size={16} />
           </button>
@@ -431,7 +431,13 @@ const Administrasi = () => {
     }
     const waPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
     const documentLink = row.fileSpr ? row.fileSpr : `${window.location.origin}/verify/${row.id}`;
-    const message = `Halo Bapak/Ibu *${row.nama}*,\n\nBerikut kami sampaikan dokumen *Surat Pesanan Rumah (SPR)* untuk unit Kavling *${row.perumahan} Blok ${row.blok}-${row.nomorUnit}*.\n\n🔗 *Unduh Dokumen SPR:*\n${documentLink}\n\nTerima Kasih\n**`;
+    const message = t('customer:administrasi.waSprMessage', {
+      nama: row.nama,
+      perumahan: row.perumahan,
+      blok: row.blok,
+      nomorUnit: row.nomorUnit,
+      documentLink,
+    });
 
     window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -442,7 +448,7 @@ const Administrasi = () => {
     if (customerSales.length === 0) {
       return (
         <div className="p-4 bg-slate-50 border-t border-slate-100 shadow-inner">
-          <p className="text-sm text-slate-500 italic text-center">Belum ada transaksi pembelian untuk customer ini.</p>
+          <p className="text-sm text-slate-500 italic text-center">{t('customer:administrasi.expanded.noSales')}</p>
         </div>
       );
     }
@@ -450,18 +456,18 @@ const Administrasi = () => {
     return (
       <div className="p-4 bg-slate-50 border-t border-slate-100 shadow-inner">
         <h4 className="text-sm font-bold text-slate-800 mb-4 flex items-center gap-2">
-          <ShoppingCart size={16} className="text-blue-600" /> Dokumen Surat Pesanan Rumah (SPR)
+          <ShoppingCart size={16} className="text-blue-600" /> {t('customer:administrasi.expanded.sprTitle')}
         </h4>
 
         <div className="overflow-x-auto border border-slate-200 rounded-lg custom-scrollbar">
           <table className="w-full text-sm text-left border-collapse">
             <thead>
               <tr className="bg-slate-100 border-b border-slate-200 text-slate-500 uppercase tracking-widest text-[10px]">
-                <th className="p-3 font-bold whitespace-nowrap">Blok</th>
-                <th className="p-3 font-bold whitespace-nowrap">No</th>
-                <th className="p-3 font-bold text-center whitespace-nowrap">Status</th>
-                <th className="p-3 font-bold whitespace-nowrap">Dokumen SPR</th>
-                <th className="p-3 font-bold text-center whitespace-nowrap">Aksi TTD</th>
+                <th className="p-3 font-bold whitespace-nowrap">{t('customer:administrasi.expanded.blok')}</th>
+                <th className="p-3 font-bold whitespace-nowrap">{t('customer:administrasi.expanded.no')}</th>
+                <th className="p-3 font-bold text-center whitespace-nowrap">{t('customer:administrasi.expanded.status')}</th>
+                <th className="p-3 font-bold whitespace-nowrap">{t('customer:administrasi.expanded.sprDoc')}</th>
+                <th className="p-3 font-bold text-center whitespace-nowrap">{t('customer:administrasi.expanded.ttdAction')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 bg-white">
@@ -486,21 +492,21 @@ const Administrasi = () => {
                             type="button"
                             onClick={() => setPreviewImage(sale.fileSpr)}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-100 transition-colors shadow-sm cursor-pointer text-[11px] font-bold"
-                            title="Lihat PDF SPR"
+                            title={t('customer:administrasi.expanded.viewPdfTooltip')}
                           >
                             <FileText size={14} />
                           </button>
                           <button
                             onClick={() => handleShareWASpr(sale)}
                             className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 text-green-600 rounded-md hover:bg-green-100 transition-colors shadow-sm cursor-pointer text-[11px] font-bold"
-                            title="Kirim via WhatsApp"
+                            title={t('customer:administrasi.expanded.sendWaTooltip')}
                           >
                             <Share2 size={14} />
                           </button>
                         </>
                       ) : (
                         <span className="text-[10px] text-amber-600 bg-amber-50 px-2.5 py-1.5 rounded-md border border-amber-200 flex items-center gap-1 w-fit font-bold">
-                          Menunggu File
+                          {t('customer:administrasi.expanded.waitingFile')}
                         </span>
                       )}
                     </div>
@@ -518,7 +524,7 @@ const Administrasi = () => {
                         setTimeout(() => clearSignature(), 100);
                       }}
                       className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white rounded-md hover:bg-slate-800 transition-colors shadow-sm cursor-pointer text-[11px] font-bold"
-                      title="Tanda Tangan Digital"
+                      title={t('customer:administrasi.expanded.digitalSignTooltip')}
                     >
                       <PenTool size={14} />
                     </button>
@@ -580,7 +586,7 @@ const Administrasi = () => {
 
   const validateForm = () => {
     const newErrors: Partial<Record<keyof CreateCustomerDTO, string>> = {};
-    if (!formData.nama.trim()) newErrors.nama = 'Nama wajib diisi';
+    if (!formData.nama.trim()) newErrors.nama = t('customer:administrasi.formValidation.nameRequired');
 
     const nikError = getOptionalNikValidationError(formData.nikKtp, 'NIK', {
       unchangedFrom: selectedCustomer ? editingDisplayedNik : undefined,
@@ -595,11 +601,11 @@ const Administrasi = () => {
         unchangedFrom: selectedCustomer ? editingDisplayedNik : undefined,
       })
     ) {
-      newErrors.nikKtp = 'NIK sudah terdaftar pada customer lain';
+      newErrors.nikKtp = t('customer:administrasi.formValidation.nikDuplicate');
     }
 
-    if (!formData.noHp.trim()) newErrors.noHp = 'No HP wajib diisi';
-    if (!formData.alamatKtp.trim()) newErrors.alamatKtp = 'Alamat KTP wajib diisi';
+    if (!formData.noHp.trim()) newErrors.noHp = t('customer:administrasi.formValidation.phoneRequired');
+    if (!formData.alamatKtp.trim()) newErrors.alamatKtp = t('customer:administrasi.formValidation.addressRequired');
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -772,18 +778,18 @@ const Administrasi = () => {
   return (
     <div className="space-y-6">
       <PageSummaryCard
-        title="Ringkasan Administrasi"
-        subtitle="Kelengkapan data dan dokumen customer"
+        title={t('customer:administrasi.summary.title')}
+        subtitle={t('customer:administrasi.summary.subtitle')}
         headerIcon={Users}
         items={[
           {
             value: administrasiSummary.total,
-            label: 'Total Customer',
+            label: t('customer:administrasi.summary.total'),
             icon: Users,
           },
           {
             value: administrasiSummary.incompleteData,
-            label: 'Data Belum Lengkap',
+            label: t('customer:administrasi.summary.incomplete'),
             icon: AlertCircle,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -792,7 +798,7 @@ const Administrasi = () => {
           },
           {
             value: administrasiSummary.placeholderNik,
-            label: 'NIK Dummy / Import',
+            label: t('customer:administrasi.summary.placeholderNik'),
             icon: FileWarning,
             iconBgClassName: 'bg-red-50',
             iconClassName: 'text-red-600',
@@ -804,7 +810,7 @@ const Administrasi = () => {
       />
 
       <DataTable
-        title="Administrasi Customer"
+        title={t('customer:administrasi.tableTitle')}
         columns={columns}
         data={customers}
         onAdd={canCreate ? () => openEditModal() : undefined}
@@ -824,25 +830,25 @@ const Administrasi = () => {
       <Modal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        title={selectedCustomer ? "Edit Data Administrasi" : "Tambah Customer Baru"}
+        title={selectedCustomer ? t('customer:administrasi.editModal.editTitle') : t('customer:administrasi.editModal.createTitle')}
       >
         <form onSubmit={handleEditSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Nama Sesuai KTP" name="nama" value={formData.nama} onChange={handleEditChange} error={errors.nama} placeholder="Masukkan nama lengkap" />
-            <Input label="NIK (16 Digit, Opsional)" name="nikKtp" value={formData.nikKtp} onChange={handleEditChange} error={errors.nikKtp} maxLength={16} placeholder="Kosongkan jika belum tersedia" inputMode="numeric" />
-            <Input label="No. WhatsApp / HP" name="noHp" value={formData.noHp} onChange={handleEditChange} error={errors.noHp} placeholder="08xxxxxxxxxx" />
-            <Input label="Email" name="email" type="email" value={formData.email} onChange={handleEditChange} error={errors.email} placeholder="email@example.com" />
-            <Input label="Pekerjaan" name="pekerjaan" value={formData.pekerjaan} onChange={handleEditChange} error={errors.pekerjaan} placeholder="PNS / Swasta / Wiraswasta" />
-            <Input label="Perusahaan" name="perusahaan" value={formData.perusahaan} onChange={handleEditChange} error={errors.perusahaan} placeholder="Nama Perusahaan" />
-            <Input label="Bank / Bank KPR" name="bank" value={formData.bank} onChange={handleEditChange} error={errors.bank} placeholder="BCA / Mandiri / BSI" />
-            <Input label="Alamat Sesuai KTP" name="alamatKtp" value={formData.alamatKtp} onChange={handleEditChange} error={errors.alamatKtp} placeholder="Masukkan alamat KTP" />
-            <Input label="Alamat Tinggal Sekarang" name="alamatTinggal" value={formData.alamatTinggal} onChange={handleEditChange} error={errors.alamatTinggal} placeholder="Masukkan alamat domisili" />
-            <Input label="Alamat Korespondensi" name="alamatKoresponden" value={formData.alamatKoresponden} onChange={handleEditChange} error={errors.alamatKoresponden} placeholder="Alamat surat-menyurat" />
+            <Input label={t('customer:administrasi.editModal.nama')} name="nama" value={formData.nama} onChange={handleEditChange} error={errors.nama} placeholder={t('customer:administrasi.editModal.namaPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.nik')} name="nikKtp" value={formData.nikKtp} onChange={handleEditChange} error={errors.nikKtp} maxLength={16} placeholder={t('customer:administrasi.editModal.nikPlaceholder')} inputMode="numeric" />
+            <Input label={t('customer:administrasi.editModal.noHp')} name="noHp" value={formData.noHp} onChange={handleEditChange} error={errors.noHp} placeholder={t('customer:administrasi.editModal.noHpPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.email')} name="email" type="email" value={formData.email} onChange={handleEditChange} error={errors.email} placeholder={t('customer:administrasi.editModal.emailPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.pekerjaan')} name="pekerjaan" value={formData.pekerjaan} onChange={handleEditChange} error={errors.pekerjaan} placeholder={t('customer:administrasi.editModal.pekerjaanPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.perusahaan')} name="perusahaan" value={formData.perusahaan} onChange={handleEditChange} error={errors.perusahaan} placeholder={t('customer:administrasi.editModal.perusahaanPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.bank')} name="bank" value={formData.bank} onChange={handleEditChange} error={errors.bank} placeholder={t('customer:administrasi.editModal.bankPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.alamatKtp')} name="alamatKtp" value={formData.alamatKtp} onChange={handleEditChange} error={errors.alamatKtp} placeholder={t('customer:administrasi.editModal.alamatKtpPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.alamatTinggal')} name="alamatTinggal" value={formData.alamatTinggal} onChange={handleEditChange} error={errors.alamatTinggal} placeholder={t('customer:administrasi.editModal.alamatTinggalPlaceholder')} />
+            <Input label={t('customer:administrasi.editModal.alamatKoresponden')} name="alamatKoresponden" value={formData.alamatKoresponden} onChange={handleEditChange} error={errors.alamatKoresponden} placeholder={t('customer:administrasi.editModal.alamatKorespondenPlaceholder')} />
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-200 mt-6">
-            <button type="button" onClick={() => setIsEditModalOpen(false)} disabled={createMutation.isPending || updateMutation.isPending} className="px-6 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-50">Batal</button>
+            <button type="button" onClick={() => setIsEditModalOpen(false)} disabled={createMutation.isPending || updateMutation.isPending} className="px-6 py-2 text-sm font-bold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all cursor-pointer disabled:opacity-50">{t('customer:administrasi.editModal.cancel')}</button>
             <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="px-8 py-2 text-sm font-bold text-white bg-black rounded-xl uppercase tracking-widest hover:bg-slate-800 disabled:opacity-50 transition-all cursor-pointer shadow-lg shadow-black/10">
-              {createMutation.isPending || updateMutation.isPending ? 'Menyimpan...' : 'Simpan Data'}
+              {createMutation.isPending || updateMutation.isPending ? t('customer:administrasi.editModal.saving') : t('customer:administrasi.editModal.save')}
             </button>
           </div>
         </form>
@@ -851,7 +857,7 @@ const Administrasi = () => {
       <Modal
         isOpen={isUploadModalOpen}
         onClose={() => setIsUploadModalOpen(false)}
-        title={`Upload Dokumen: ${currentCustomer?.nama}`}
+        title={t('customer:administrasi.uploadModal.title', { nama: currentCustomer?.nama ?? '' })}
       >
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -877,13 +883,13 @@ const Administrasi = () => {
                   <div className="flex justify-between items-center relative z-10">
                     <div className="flex flex-col">
                       <h5 className="text-[12px] font-bold text-slate-700 uppercase tracking-wide">{type.replace('file', '')}</h5>
-                      <span className="text-[9px] text-slate-400 font-medium">Drag / Paste file di sini</span>
+                      <span className="text-[9px] text-slate-400 font-medium">{t('customer:administrasi.uploadModal.dragPasteHint')}</span>
                     </div>
                     <label className={`flex items-center justify-center gap-2 px-3 py-1.5 bg-slate-50 text-slate-700 text-[10px] font-bold rounded-lg border border-slate-200 transition-all ${isUploading ? 'opacity-50 cursor-not-allowed' : 'hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 cursor-pointer'}`}>
                       {isUploading ? (
-                        <><Loader2 size={14} className="animate-spin text-blue-600" /> Mengunggah...</>
+                        <><Loader2 size={14} className="animate-spin text-blue-600" /> {t('customer:administrasi.uploadModal.uploading')}</>
                       ) : (
-                        <><UploadCloud size={14} /> {fileUrl ? 'Ganti File' : 'Upload File'}</>
+                        <><UploadCloud size={14} /> {fileUrl ? t('customer:administrasi.uploadModal.replaceFile') : t('customer:administrasi.uploadModal.uploadFile')}</>
                       )}
                       <input type="file" accept="image/*,.pdf" className="hidden" onChange={(e) => handleFileInputChange(e, type)} disabled={uploadMutation.isPending || isUploading} />
                     </label>
@@ -893,7 +899,7 @@ const Administrasi = () => {
                     {isUploading && (
                       <div className="absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
                         <Loader2 size={32} className="animate-spin text-blue-600 mb-3" />
-                        <span className="text-xs font-bold text-blue-600 animate-pulse">Sedang mengunggah...</span>
+                        <span className="text-xs font-bold text-blue-600 animate-pulse">{t('customer:administrasi.uploadModal.uploadingStatus')}</span>
                       </div>
                     )}
                     {fileUrl ? (
@@ -901,13 +907,13 @@ const Administrasi = () => {
                         <InlineFilePreview url={fileUrl} title={type} isPdf={isPdf} className="w-full h-full pointer-events-none" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10">
                           <button onClick={(e) => { e.stopPropagation(); handleViewDocument(fileUrl); }} className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
-                            Lihat Dokumen
+                            {t('customer:administrasi.uploadModal.viewDoc')}
                           </button>
                         </div>
                       </>
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 gap-2 pointer-events-none">
-                        <span className="text-[10px] font-medium italic text-center px-4">Area Upload<br />Klik / Drag & Drop / Paste</span>
+                        <span className="text-[10px] font-medium italic text-center px-4">{t('customer:administrasi.uploadModal.uploadAreaLine1')}<br />{t('customer:administrasi.uploadModal.uploadAreaLine2')}</span>
                       </div>
                     )}
                   </div>
@@ -918,7 +924,7 @@ const Administrasi = () => {
 
           <div className="mt-8 pt-6 border-t border-slate-200">
             <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-4 flex items-center gap-2">
-              <PlusCircle size={16} className="text-blue-600" /> Dokumen Pendukung Lainnya
+              <PlusCircle size={16} className="text-blue-600" /> {t('customer:administrasi.uploadModal.otherDocsTitle')}
             </h4>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -957,17 +963,17 @@ const Administrasi = () => {
                 <div className="w-full">
                   <div className="flex justify-between items-center mb-1.5">
                     <label className="text-[10px] font-bold text-blue-600 uppercase tracking-wider block">
-                      Nama Dokumen Baru
+                      {t('customer:administrasi.uploadModal.newDocName')}
                     </label>
                     <span className="text-[9px] text-blue-500/70 font-medium bg-blue-100/50 px-1.5 py-0.5 rounded">
-                      Drag / Paste File
+                      {t('customer:administrasi.uploadModal.dragPasteBadge')}
                     </span>
                   </div>
                   <input
                     type="text"
                     value={newDocName}
                     onChange={(e) => setNewDocName(e.target.value)}
-                    placeholder="Contoh: Slip Gaji"
+                    placeholder={t('customer:administrasi.uploadModal.newDocPlaceholder')}
                     disabled={uploadingDocType === 'lainnya'}
                     className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all bg-white text-slate-900 placeholder:text-slate-400 disabled:opacity-50"
                   />
@@ -976,11 +982,11 @@ const Administrasi = () => {
                 {uploadingDocType === 'lainnya' ? (
                   <div className="flex flex-col items-center justify-center gap-2 text-blue-600 py-3">
                     <Loader2 size={24} className="animate-spin" />
-                    <span className="text-[10px] font-bold animate-pulse">Mengunggah...</span>
+                    <span className="text-[10px] font-bold animate-pulse">{t('customer:administrasi.uploadModal.uploading')}</span>
                   </div>
                 ) : (
                   <FileInput
-                    label="Pilih File Manual"
+                    label={t('customer:administrasi.uploadModal.chooseFileManual')}
                     accept="image/*,application/pdf"
                     onChange={(e) => handleFileInputChange(e, 'lainnya')}
                     disabled={uploadMutation.isPending || newDocName.trim() === ""}
@@ -995,31 +1001,31 @@ const Administrasi = () => {
               onClick={() => setIsUploadModalOpen(false)}
               className="px-8 py-2.5 bg-black text-white rounded-xl font-bold text-[11px] uppercase tracking-widest hover:bg-slate-800 cursor-pointer shadow-md transition-all"
             >
-              Tutup
+              {t('customer:administrasi.uploadModal.close')}
             </button>
           </div>
         </div>
       </Modal >
 
-      <Modal isOpen={isDetailModalOpen} onClose={() => setIsDetailModalOpen(false)} title="Informasi Detail Customer">
+      <Modal isOpen={isDetailModalOpen} onClose={() => setIsDetailModalOpen(false)} title={t('customer:administrasi.detailModal.title')}>
         {currentCustomer && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
-              <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Biodata Customer</h4>
+              <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">{t('customer:administrasi.detailModal.biodataTitle')}</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-y-4 gap-x-6">
-                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nama Lengkap</p><p className="text-sm font-bold text-slate-900">{currentCustomer.nama}</p></div>
-                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">NIK KTP</p><p className="text-sm font-medium text-slate-800 tabular-nums">{currentCustomer.nikKtp}</p></div>
-                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">No. WhatsApp / HP</p><p className="text-sm font-medium text-slate-800 tabular-nums">{currentCustomer.noHp}</p></div>
-                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Email</p><p className="text-sm font-medium text-slate-800">{currentCustomer.email || '-'}</p></div>
-                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Pekerjaan</p><p className="text-sm font-medium text-slate-800">{currentCustomer.pekerjaan || '-'}</p></div>
-                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Bank KPR / Utama</p><p className="text-sm font-medium text-slate-800">{currentCustomer.bank || '-'}</p></div>
-                <div className="md:col-span-2"><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Alamat KTP</p><p className="text-sm font-medium text-slate-800 leading-relaxed">{currentCustomer.alamatKtp}</p></div>
+                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.fullName')}</p><p className="text-sm font-bold text-slate-900">{currentCustomer.nama}</p></div>
+                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.nikKtp')}</p><p className="text-sm font-medium text-slate-800 tabular-nums">{currentCustomer.nikKtp}</p></div>
+                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.phone')}</p><p className="text-sm font-medium text-slate-800 tabular-nums">{currentCustomer.noHp}</p></div>
+                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.email')}</p><p className="text-sm font-medium text-slate-800">{currentCustomer.email || '-'}</p></div>
+                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.job')}</p><p className="text-sm font-medium text-slate-800">{currentCustomer.pekerjaan || '-'}</p></div>
+                <div><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.bank')}</p><p className="text-sm font-medium text-slate-800">{currentCustomer.bank || '-'}</p></div>
+                <div className="md:col-span-2"><p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('customer:administrasi.detailModal.addressKtp')}</p><p className="text-sm font-medium text-slate-800 leading-relaxed">{currentCustomer.alamatKtp}</p></div>
               </div>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest mb-4 flex items-center gap-2">
-                <ImageIcon size={16} className="text-blue-600" /> Lampiran Dokumen Administrasi
+                <ImageIcon size={16} className="text-blue-600" /> {t('customer:administrasi.detailModal.attachmentsTitle')}
               </h4>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {(['fileKtp', 'fileKk', 'fileNpwp'] as const).map((type) => {
@@ -1039,7 +1045,7 @@ const Administrasi = () => {
                         />
                       ) : (
                         <div className="aspect-[4/3] rounded-xl border flex items-center justify-center overflow-hidden border-slate-100 bg-slate-50/50">
-                          <span className="text-[10px] font-bold text-slate-300 italic text-center px-2">Belum Upload</span>
+                          <span className="text-[10px] font-bold text-slate-300 italic text-center px-2">{t('customer:administrasi.detailModal.notUploaded')}</span>
                         </div>
                       )}
                     </div>
@@ -1064,7 +1070,7 @@ const Administrasi = () => {
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className="flex items-center justify-center gap-1 text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1.5 rounded-lg border border-green-100">
-                            <CheckCircle2 size={12} /> Terupload
+                            <CheckCircle2 size={12} /> {t('customer:administrasi.detailModal.uploaded')}
                           </span>
                         </td>
                       </tr>
@@ -1077,7 +1083,7 @@ const Administrasi = () => {
             <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
               <div className="flex justify-between items-center mb-4">
                 <h4 className="text-[11px] font-bold text-slate-800 uppercase tracking-widest flex items-center gap-2">
-                  <ShoppingCart size={16} className="text-blue-600" /> Riwayat Transaksi Penjualan
+                  <ShoppingCart size={16} className="text-blue-600" /> {t('customer:administrasi.detailModal.salesHistoryTitle')}
                 </h4>
               </div>
               {(() => {
@@ -1087,21 +1093,21 @@ const Administrasi = () => {
                     <table className="w-full text-sm text-left border-collapse">
                       <thead>
                         <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-widest text-[10px]">
-                          <th className="p-3 font-bold">Tanggal</th>
-                          <th className="p-3 font-bold">Kavling</th>
-                          <th className="p-3 font-bold text-right">Nilai Transaksi</th>
-                          <th className="p-3 font-bold text-center">Status</th>
+                          <th className="p-3 font-bold">{t('customer:administrasi.detailModal.date')}</th>
+                          <th className="p-3 font-bold">{t('customer:administrasi.detailModal.kavling')}</th>
+                          <th className="p-3 font-bold text-right">{t('customer:administrasi.detailModal.txValue')}</th>
+                          <th className="p-3 font-bold text-center">{t('customer:administrasi.detailModal.status')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
                         {customerSales.map((item: any) => (
                           <tr key={item.id} className="bg-white hover:bg-slate-50 transition-colors">
                             <td className="p-3 text-slate-600 font-medium tabular-nums">{formatDate(item.tanggal)}</td>
-                            <td className="p-3 font-semibold text-slate-800">{item.perumahan} - Blok {item.blok}-{item.nomorUnit}</td>
+                            <td className="p-3 font-semibold text-slate-800">{t('customer:administrasi.detailModal.kavlingFormat', { perumahan: item.perumahan, blok: item.blok, nomorUnit: item.nomorUnit })}</td>
                             <td className="p-3 text-slate-900 font-bold text-right tabular-nums">{formatRupiah(item.hargaJual)}</td>
                             <td className="p-3 text-center">
                               <span className={`px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md ${item.status === 'LUNAS' ? 'bg-green-100 text-green-700' : item.status === 'BATAL' ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}`}>
-                                {item.status}
+                                {getEnumLabel('penjualanStatus', item.status)}
                               </span>
                             </td>
                           </tr>
@@ -1111,14 +1117,14 @@ const Administrasi = () => {
                   </div>
                 ) : (
                   <p className="text-sm text-slate-500 italic text-center py-4 bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                    Belum ada riwayat transaksi penjualan untuk customer ini.
+                    {t('customer:administrasi.detailModal.noSalesHistory')}
                   </p>
                 );
               })()}
             </div>
             <div className="flex justify-end pt-2">
               <button onClick={() => setIsDetailModalOpen(false)} className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors cursor-pointer shadow-md">
-                Tutup Detail
+                {t('customer:administrasi.detailModal.closeDetail')}
               </button>
             </div>
           </div>
@@ -1129,42 +1135,42 @@ const Administrasi = () => {
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
         url={previewImage}
-        title="Pratinjau Dokumen"
+        title={t('customer:administrasi.detailModal.previewTitle')}
       />
 
-      <Modal isOpen={isTtdModalOpen} onClose={() => setIsTtdModalOpen(false)} title="Tanda Tangan Digital Dokumen">
+      <Modal isOpen={isTtdModalOpen} onClose={() => setIsTtdModalOpen(false)} title={t('customer:administrasi.ttdModal.title')}>
         <div className="space-y-5">
           {selectedSpr?.ttdData && selectedSpr.ttdData[ttdData.sebagai] !== undefined && (
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-2 text-amber-800 text-sm animate-in fade-in duration-300">
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <div>
-                <p className="font-bold">Perhatian: {ttdData.sebagai} sudah menandatangani dokumen ini.</p>
-                <p className="text-xs mt-0.5 text-amber-700">Jika Anda melanjutkan, maka tanda tangan, nama, dan tanggal sebelumnya akan digantikan dengan yang baru.</p>
+                <p className="font-bold">{t('customer:administrasi.ttdModal.alreadySignedTitle', { role: ttdData.sebagai })}</p>
+                <p className="text-xs mt-0.5 text-amber-700">{t('customer:administrasi.ttdModal.alreadySignedDesc')}</p>
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Select
-              label="Sebagai"
+              label={t('customer:administrasi.ttdModal.roleLabel')}
               name="sebagai"
               value={ttdData.sebagai}
               onChange={(e) => setTtdData({ ...ttdData, sebagai: e.target.value })}
               options={[
-                { value: 'Pemesan', label: 'Pemesan' },
-                { value: 'Marketing', label: 'Marketing' },
-                { value: 'Supervisor', label: 'Supervisor' },
-                { value: 'Manager', label: 'Manager' },
+                { value: 'Pemesan', label: t('customer:administrasi.ttdModal.roleBuyer') },
+                { value: 'Marketing', label: t('customer:administrasi.ttdModal.roleMarketing') },
+                { value: 'Supervisor', label: t('customer:administrasi.ttdModal.roleSupervisor') },
+                { value: 'Manager', label: t('customer:administrasi.ttdModal.roleManager') },
               ]}
             />
             <Input
-              label="Nama Penandatangan"
+              label={t('customer:administrasi.ttdModal.signerName')}
               value={ttdData.nama}
               onChange={(e) => setTtdData({ ...ttdData, nama: e.target.value })}
-              placeholder="Masukkan nama..."
+              placeholder={t('customer:administrasi.ttdModal.signerPlaceholder')}
             />
             <Input
-              label="Tanggal Tanda Tangan"
+              label={t('customer:administrasi.ttdModal.signDate')}
               type="date"
               value={ttdData.tanggal}
               onChange={(e) => setTtdData({ ...ttdData, tanggal: e.target.value })}
@@ -1173,7 +1179,7 @@ const Administrasi = () => {
 
           <div>
             <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wider ml-1 mb-2 block">
-              Area Tanda Tangan
+              {t('customer:administrasi.ttdModal.canvasLabel')}
             </label>
             <div className="border-2 border-dashed border-slate-300 rounded-xl bg-white overflow-hidden shadow-inner">
               <SignatureCanvas
@@ -1184,13 +1190,13 @@ const Administrasi = () => {
               />
             </div>
             <div className="flex justify-between items-center mt-2 px-1">
-              <p className="text-xs font-medium text-slate-400">Pastikan tanda tangan berada di dalam kotak.</p>
+              <p className="text-xs font-medium text-slate-400">{t('customer:administrasi.ttdModal.canvasHint')}</p>
               <button
                 type="button"
                 onClick={clearSignature}
                 className="text-xs font-bold text-red-500 hover:text-red-700 hover:underline cursor-pointer transition-colors"
               >
-                Hapus / Ulangi
+                {t('customer:administrasi.ttdModal.clearBtn')}
               </button>
             </div>
           </div>
@@ -1201,14 +1207,14 @@ const Administrasi = () => {
               disabled={uploadSignatureMutation.isPending}
               className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold cursor-pointer hover:bg-slate-50 transition-colors disabled:opacity-50"
             >
-              Batal
+              {t('customer:administrasi.ttdModal.cancel')}
             </button>
             <button
               onClick={saveSignature}
               disabled={uploadSignatureMutation.isPending}
               className="px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-500/20 transition-colors disabled:opacity-50"
             >
-              {uploadSignatureMutation.isPending ? "Menyimpan..." : "Simpan Tanda Tangan"}
+              {uploadSignatureMutation.isPending ? t('customer:administrasi.ttdModal.saving') : t('customer:administrasi.ttdModal.save')}
             </button>
           </div>
         </div>

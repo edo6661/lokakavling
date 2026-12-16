@@ -2,6 +2,8 @@ import * as fs from "fs";
 import * as path from "path";
 import { execSync } from "child_process";
 import { getUploadRoot } from "../src/infrastructure/external/LocalStorageService.js";
+import { isR2Configured } from "../src/infrastructure/external/r2Config.js";
+import { R2StorageService } from "../src/infrastructure/external/R2StorageService.js";
 import { generateDemoAssets } from "./generateDemoAssets.js";
 
 async function cleanUserUploads(uploadRoot: string): Promise<void> {
@@ -14,6 +16,10 @@ async function cleanUserUploads(uploadRoot: string): Promise<void> {
 async function main(): Promise<void> {
   const uploadRoot = getUploadRoot();
   await cleanUserUploads(uploadRoot);
+  if (isR2Configured()) {
+    const deleted = await new R2StorageService().deletePrefix("lokakavling/");
+    console.log(`Cleaned ${deleted} R2 object(s) under lokakavling/`);
+  }
   await generateDemoAssets({ reset: true, uploadRoot });
 
   console.log("Running prisma migrate deploy...");

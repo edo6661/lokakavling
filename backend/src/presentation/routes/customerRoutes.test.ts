@@ -10,6 +10,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../../config/env";
 import { Role } from "@prisma/client";
 import { CustomerFactory } from "../../tests/factories";
+import { seedRolePermissions } from "../../tests/helpers";
 
 describe("Integration Test: Customer Routes (E2E API)", () => {
   let adminToken: string;
@@ -18,6 +19,7 @@ describe("Integration Test: Customer Routes (E2E API)", () => {
 
   beforeEach(async () => {
     await clearDatabase();
+    await seedRolePermissions(prismaTest);
 
     adminToken = jwt.sign({ userId: 1, role: Role.ADMIN }, env.JWT_SECRET);
     marketingToken = jwt.sign(

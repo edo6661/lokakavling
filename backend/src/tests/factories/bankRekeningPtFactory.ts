@@ -8,8 +8,23 @@ export const BankRekeningPtFactory = {
   async create(
     overrides: Partial<Prisma.BankRekeningPtUncheckedCreateInput> = {},
   ) {
+    const perumahanId = overrides.perumahanId ?? 1;
+    const existing = await prisma.perumahan.findUnique({
+      where: { id: perumahanId },
+    });
+    if (!existing) {
+      await prisma.perumahan.create({
+        data: {
+          id: perumahanId,
+          nama: `Perumahan Test ${perumahanId}`,
+          alamat: `Alamat Test ${perumahanId}`,
+          logo: `/uploads/seed/public/logo-test-${perumahanId}.png`,
+        },
+      });
+    }
+
     const data = {
-      perumahanId: 1,
+      perumahanId,
       namaBank: "BCA",
       noRekening: faker.finance.accountNumber(),
       atasNama: "PT LokaKavling Sejahtera",

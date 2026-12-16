@@ -17,7 +17,7 @@ describe("Integration: User Routes (RBAC)", () => {
   beforeEach(async () => {
     await clearDatabase();
 
-    adminToken = jwt.sign({ userId: 1, role: Role.ADMIN }, env.JWT_SECRET);
+    adminToken = jwt.sign({ userId: 1, role: Role.SUPERADMIN }, env.JWT_SECRET);
     customerToken = jwt.sign(
       { userId: 2, role: Role.CUSTOMER },
       env.JWT_SECRET,
@@ -29,7 +29,7 @@ describe("Integration: User Routes (RBAC)", () => {
   });
 
   describe("GET /api/v1/users", () => {
-    it("harus mengizinkan ADMIN mengakses list user (200)", async () => {
+    it("harus mengizinkan SUPERADMIN mengakses list user (200)", async () => {
       const res = await request(app)
         .get("/api/v1/users")
         .set("Authorization", `Bearer ${adminToken}`);

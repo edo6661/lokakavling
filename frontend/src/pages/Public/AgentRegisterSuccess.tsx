@@ -1,9 +1,11 @@
 // Lokasi: src/pages/Public/AgentRegisterSuccess.tsx
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Printer, CheckCircle2, ArrowRight } from 'lucide-react';
 import { AuthPageHeader } from '../../components/auth/AuthPageHeader';
 
 const AgentRegisterSuccess = () => {
+  const { t } = useTranslation('auth');
   const location = useLocation();
   const navigate = useNavigate();
   const state = location.state as { nama?: string; alamat?: string; perusahaan?: string } | null;
@@ -41,16 +43,16 @@ const AgentRegisterSuccess = () => {
           <div className="w-16 h-16 bg-emerald-500 text-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-emerald-500/30">
             <CheckCircle2 size={32} />
           </div>
-          <h1 className="text-2xl font-black text-emerald-900 tracking-tight">Registrasi Berhasil!</h1>
+          <h1 className="text-2xl font-black text-emerald-900 tracking-tight">{t('agentRegisterSuccess.title')}</h1>
           <p className="text-sm font-medium text-emerald-700 mt-2 max-w-lg mx-auto leading-relaxed">
-            Akun portal Anda telah dibuat. Silakan <strong>Print / Cetak dokumen ini (PDF)</strong>, beri Materai dan tanda tangan basah, lalu upload kembali di dalam Portal Agent.
+            {t('agentRegisterSuccess.subtitlePrefix')} <strong>{t('agentRegisterSuccess.subtitleBold')}</strong>{t('agentRegisterSuccess.subtitleSuffix')}
           </p>
           <div className="flex justify-center gap-4 mt-6">
             <button onClick={handlePrint} className="flex items-center gap-2 px-6 py-2.5 bg-black text-white font-bold rounded-xl hover:bg-slate-800 transition cursor-pointer shadow-md">
-              <Printer size={18} /> Print Dokumen PDF
+              <Printer size={18} /> {t('agentRegisterSuccess.printBtn')}
             </button>
             <button onClick={() => navigate('/agent-login', { replace: true })} className="flex items-center gap-2 px-6 py-2.5 bg-white border border-slate-300 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition cursor-pointer shadow-sm">
-              Lanjut ke Portal Login <ArrowRight size={18} />
+              {t('agentRegisterSuccess.goToPortal')} <ArrowRight size={18} />
             </button>
           </div>
         </div>
@@ -62,74 +64,74 @@ const AgentRegisterSuccess = () => {
 
           <div className="text-center mb-4">
             <h2 className="font-bold text-base uppercase tracking-widest underline underline-offset-2">
-              Surat Pernyataan
+              {t('agentRegisterSuccess.docTitle')}
             </h2>
           </div>
 
           {/* Bagian Biodata yang diperkecil gap-nya */}
           <div className="text-[12px] leading-tight mb-2">
-            <p className="mb-1">Yang bertanda tangan di bawah ini:</p>
+            <p className="mb-1">{t('agentRegisterSuccess.intro')}</p>
             <table className="w-full">
               <tbody>
                 <tr>
-                  <td className="w-24 py-0.5 font-medium">Nama</td>
+                  <td className="w-24 py-0.5 font-medium">{t('agentRegisterSuccess.name')}</td>
                   <td>: {state?.nama || '____________________________'}</td>
                 </tr>
                 <tr>
-                  <td className="py-0.5 font-medium">Perusahaan</td>
-                  <td>: {state?.perusahaan || 'Independen / Pribadi'}</td>
+                  <td className="py-0.5 font-medium">{t('agentRegisterSuccess.company')}</td>
+                  <td>: {state?.perusahaan || t('agentRegisterSuccess.companyDefault')}</td>
                 </tr>
                 <tr>
-                  <td className="py-0.5 font-medium align-top">Alamat</td>
+                  <td className="py-0.5 font-medium align-top">{t('agentRegisterSuccess.address')}</td>
                   <td>: {state?.alamat || '____________________________'}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p className="text-[12px] mb-2 font-medium">Saya bersedia untuk menjadi agent Perumahan LokaKavling dan menyatakan menyetujui hal-hal sebagai berikut:</p>
+          <p className="text-[12px] mb-2 font-medium">{t('agentRegisterSuccess.statementIntro')}</p>
 
           {/* List spasi sangat rapat */}
           <ol className="list-decimal pl-4 space-y-1 text-[11px] text-justify mb-4 leading-tight">
-            <li>Bahwa saya akan menjalankan kegiatan pemasaran dan penjualan unit perumahan sesuai dengan ketentuan, SOP, kebijakan LokaKavling, serta arahan manajemen developer.</li>
-            <li>Bahwa saya tidak akan memberikan informasi yang tidak benar, menyesatkan, dimanipulasi, atau berbeda dari data resmi LokaKavling kepada calon konsumen.</li>
+            <li>{t('agentRegisterSuccess.clause1')}</li>
+            <li>{t('agentRegisterSuccess.clause2')}</li>
             <li>
-              Bahwa saya dilarang melakukan:
+              {t('agentRegisterSuccess.clause3Intro')}
               <ul className="list-disc pl-5 mt-0.5">
-                <li>Mark up harga unit; Pengambilan keuntungan pribadi; Double booking unit;</li>
-                <li>Penahanan booking fee; Manipulasi data penjualan; Penjualan unit fiktif;</li>
-                <li>Pengalihan konsumen secara tidak sah; Tindakan merugikan LokaKavling/konsumen.</li>
+                <li>{t('agentRegisterSuccess.clause3a')}</li>
+                <li>{t('agentRegisterSuccess.clause3b')}</li>
+                <li>{t('agentRegisterSuccess.clause3c')}</li>
               </ul>
             </li>
-            <li>Bahwa seluruh pembayaran konsumen wajib dilakukan langsung ke rekening resmi LokaKavling dan saya dilarang menguasai dana konsumen dalam bentuk apa pun.</li>
-            <li>Bahwa saya dilarang menyebarluaskan atau memperjualbelikan data identitas, nomor telepon, dan dokumen pribadi konsumen tanpa izin tertulis dari LokaKavling.</li>
-            <li>Bahwa saya dilarang bekerja sama dengan pihak internal maupun ketiga yang dapat menimbulkan konflik kepentingan atau kerugian bagi LokaKavling.</li>
-            <li>Bahwa saya wajib menjaga nama baik LokaKavling, kerahasiaan data, serta menjalankan etika profesi dalam kegiatan pemasaran dan penjualan.</li>
+            <li>{t('agentRegisterSuccess.clause4')}</li>
+            <li>{t('agentRegisterSuccess.clause5')}</li>
+            <li>{t('agentRegisterSuccess.clause6')}</li>
+            <li>{t('agentRegisterSuccess.clause7')}</li>
             <li>
-              Bahwa apabila terjadi pelanggaran, LokaKavling berhak:
+              {t('agentRegisterSuccess.clause8Intro')}
               <ul className="list-disc pl-5 mt-0.5">
-                <li>Memberikan sanksi; Membatalkan komisi; Menonaktifkan akses kerja;</li>
-                <li>Memberhentikan secara sepihak; Menempuh jalur hukum (pidana/perdata).</li>
+                <li>{t('agentRegisterSuccess.clause8a')}</li>
+                <li>{t('agentRegisterSuccess.clause8b')}</li>
               </ul>
             </li>
-            <li>Bahwa saya membuat pernyataan ini dalam keadaan sadar, sehat jasmani dan rohani, tanpa paksaan, serta bersedia mematuhi seluruh ketentuan LokaKavling.</li>
+            <li>{t('agentRegisterSuccess.clause9')}</li>
           </ol>
 
           <p className="text-[11px] text-justify mb-6">
-            Demikian surat pernyataan ini dibuat untuk dipergunakan sebagaimana mestinya.
+            {t('agentRegisterSuccess.closing')}
           </p>
 
           {/* Area Tanda Tangan Kompak */}
           <div className="flex justify-end pr-4">
             <div className="text-center w-44">
-              <p className="text-[12px] mb-8">Yang Membuat Pernyataan,</p>
+              <p className="text-[12px] mb-8">{t('agentRegisterSuccess.signatory')}</p>
 
               <div className="relative flex justify-center items-center w-full">
                 {/* Kotak Materai Kecil */}
                 <div className="w-16 h-8 border border-dashed border-slate-400 absolute"></div>
               </div>
 
-              <p className="font-bold text-[12px] underline mt-12">{state?.nama || '( Nama Lengkap )'}</p>
+              <p className="font-bold text-[12px] underline mt-12">{state?.nama || t('agentRegisterSuccess.fullNamePlaceholder')}</p>
             </div>
           </div>
 

@@ -165,5 +165,21 @@
     "pageOf": "Page {{page}} of {{total}}",
     "prev": "Previous",
     "next": "Next"
+  },
+  "filePreview": {
+    "defaultTitle": "Document Preview",
+    "loading": "Loading file...",
+    "unavailableTitle": "File unavailable / cleaned up",
+    "unavailableDesc": "The document could not be loaded because it was removed from temporary storage or the link is invalid.",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "resetZoom": "Reset zoom",
+    "openNewTab": "Open in New Tab",
+    "download": "Download",
+    "close": "Close",
+    "thumbDefaultAlt": "Attachment",
+    "thumbUnavailableTitle": "File unavailable",
+    "thumbUnavailable": "Unavailable",
+    "thumbZoomTitle": "Enlarge attachment"
   }
 }

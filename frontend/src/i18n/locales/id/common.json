@@ -165,5 +165,21 @@
     "pageOf": "Halaman {{page}} dari {{total}}",
     "prev": "Sebelumnya",
     "next": "Berikutnya"
+  },
+  "filePreview": {
+    "defaultTitle": "Pratinjau Dokumen",
+    "loading": "Memuat file...",
+    "unavailableTitle": "File tidak tersedia / telah dibersihkan",
+    "unavailableDesc": "Dokumen tidak dapat dimuat karena telah dihapus dari penyimpanan sementara atau tautan tidak valid.",
+    "zoomOut": "Perkecil",
+    "zoomIn": "Perbesar",
+    "resetZoom": "Reset zoom",
+    "openNewTab": "Buka Tab Baru",
+    "download": "Unduh",
+    "close": "Tutup",
+    "thumbDefaultAlt": "Bukti",
+    "thumbUnavailableTitle": "File tidak tersedia",
+    "thumbUnavailable": "Tidak tersedia",
+    "thumbZoomTitle": "Perbesar bukti"
   }
 }

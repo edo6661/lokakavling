@@ -10,6 +10,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../../config/env";
 import { Role } from "@prisma/client";
 import { BankRekeningPtFactory } from "../../tests/factories/bankRekeningPtFactory";
+import { ensurePerumahan, seedRolePermissions } from "../../tests/helpers";
 
 describe("Integration Test: Bank Rekening PT Routes (E2E API)", () => {
   let adminToken: string;
@@ -17,6 +18,8 @@ describe("Integration Test: Bank Rekening PT Routes (E2E API)", () => {
 
   beforeEach(async () => {
     await clearDatabase();
+    await ensurePerumahan(prismaTest);
+    await seedRolePermissions(prismaTest);
     adminToken = jwt.sign({ userId: 1, role: Role.ADMIN }, env.JWT_SECRET);
     marketingToken = jwt.sign(
       { userId: 2, role: Role.MARKETING },
@@ -31,6 +34,7 @@ describe("Integration Test: Bank Rekening PT Routes (E2E API)", () => {
   describe("POST /api/v1/bank-rekening", () => {
     it("harus mengizinkan ADMIN membuat rekening (201)", async () => {
       const payload = {
+        perumahanId: 1,
         namaBank: "BCA",
         noRekening: "12345",
         atasNama: "PT ABC",
@@ -47,6 +51,7 @@ describe("Integration Test: Bank Rekening PT Routes (E2E API)", () => {
 
     it("harus MENOLAK MARKETING membuat rekening (403)", async () => {
       const payload = {
+        perumahanId: 1,
         namaBank: "BNI",
         noRekening: "67890",
         atasNama: "PT XYZ",

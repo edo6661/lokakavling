@@ -130,7 +130,7 @@ const Tagihan = () => {
   const { selectedPerumahan, user } = useAuth();
   const toast = useToast();
   const confirm = useConfirm();
-  const { t } = useTranslation('common');
+  const { t } = useTranslation(['common', 'customer']);
   const isSuperAdmin = user?.role === 'SUPERADMIN';
   const canApprovePayment = isSuperAdmin || user?.role === 'FINANCE';
 
@@ -281,23 +281,23 @@ const Tagihan = () => {
         className={`${filterSelectClass} pl-9`}
         value={statusFilter}
         onChange={handleStatusFilterChange}
-        aria-label="Filter status tagihan"
+        aria-label={t('customer:tagihan.filterLabel')}
       >
-        <option value="ALL">Semua Status</option>
-        <option value="BELUM_BAYAR">Belum Bayar</option>
-        <option value="MENUNGGU_KONFIRMASI">Menunggu Konfirmasi</option>
-        <option value="LUNAS">Lunas</option>
+        <option value="ALL">{t('customer:tagihan.filterAll')}</option>
+        <option value="BELUM_BAYAR">{t('customer:tagihan.filterUnpaid')}</option>
+        <option value="MENUNGGU_KONFIRMASI">{t('customer:tagihan.filterPending')}</option>
+        <option value="LUNAS">{t('customer:tagihan.filterPaid')}</option>
       </select>
       <Wallet size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
     </div>
   );
 
   const columns = [
-    { header: 'Nama Customer', accessor: 'namaCustomer' },
-    { header: 'Blok', accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
-    { header: 'No', accessor: 'nomorUnit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('customer:tagihan.cols.customerName'), accessor: 'namaCustomer' },
+    { header: t('customer:tagihan.cols.blok'), accessor: 'blok', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
+    { header: t('customer:tagihan.cols.no'), accessor: 'nomorUnit', render: (val: string) => <span className="font-medium text-slate-700">{val}</span> },
     {
-      header: 'Pembayaran',
+      header: t('customer:tagihan.cols.payment'),
       accessor: 'caraPembayaran',
       render: (val: string) => (
         <span className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
@@ -306,7 +306,7 @@ const Tagihan = () => {
       ),
     },
     {
-      header: 'Tagihan',
+      header: t('customer:tagihan.cols.billing'),
       accessor: 'id',
       render: (_: any, row: any) => {
         const unpaid = row.unpaidCount;
@@ -316,7 +316,7 @@ const Tagihan = () => {
         if (unpaid === 0 && pending === 0) {
           return (
             <span className="px-2.5 py-1 rounded-md text-[10px] font-bold tracking-wide uppercase bg-green-100 text-green-700 border border-green-200">
-              Lunas 
+              {t('customer:tagihan.status.paid')}
             </span>
           );
         }
@@ -325,12 +325,12 @@ const Tagihan = () => {
           <div className="flex flex-col gap-1.5 items-start">
             {unpaid > 0 && (
               <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-red-100 text-red-700 border border-red-200 shadow-sm">
-                {unpaid} Belum Bayar
+                {t('customer:tagihan.status.unpaidCount', { count: unpaid })}
               </span>
             )}
             {pending > 0 && (
               <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-yellow-100 text-yellow-700 border border-yellow-200 shadow-sm">
-                {pending} Menunggu Approve
+                {t('customer:tagihan.status.pendingCount', { count: pending })}
               </span>
             )}
           </div>
@@ -339,7 +339,7 @@ const Tagihan = () => {
     },
     // KOLOM REMINDER SELANJUTNYA SUDAH DIHAPUS
     {
-      header: 'Aksi',
+      header: t('customer:tagihan.cols.actions'),
       accessor: 'id',
       render: (_: any, row: any) => {
         const isActive = activeActionId === row.id;
@@ -370,7 +370,7 @@ const Tagihan = () => {
                   ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
                   : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 shadow-sm'
               }`}
-              title="Opsi"
+              title={t('customer:tagihan.actions.options')}
             >
               <MoreVertical size={16} />
             </button>
@@ -403,7 +403,7 @@ const Tagihan = () => {
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                   >
-                    <Eye size={14} /> Detail
+                    <Eye size={14} /> {t('customer:tagihan.actions.detail')}
                   </button>
 
                   {row.namaCustomer && (
@@ -424,7 +424,7 @@ const Tagihan = () => {
                         }}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                       >
-                        <ShoppingCart size={14} /> Penjualan
+                        <ShoppingCart size={14} /> {t('customer:tagihan.actions.penjualan')}
                       </button>
                       <button
                         type="button"
@@ -441,7 +441,7 @@ const Tagihan = () => {
                         }}
                         className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
                       >
-                        <TrendingUp size={14} /> Pemasukan 
+                        <TrendingUp size={14} /> {t('customer:tagihan.actions.pemasukan')}
                       </button>
                     </>
                   )}
@@ -568,11 +568,11 @@ const Tagihan = () => {
 
   const saveSignature = async () => {
     if (sigCanvas.current?.isEmpty()) {
-      toast.warning("Tanda tangan tidak boleh kosong!");
+      toast.warning(t('customer:tagihan.validation.signatureRequired'));
       return;
     }
     if (!ttdData.nama.trim()) {
-      toast.warning("Nama penandatangan wajib diisi!");
+      toast.warning(t('customer:tagihan.validation.signerNameRequired'));
       return;
     }
     const canvas = sigCanvas.current?.getCanvas();
@@ -588,7 +588,7 @@ const Tagihan = () => {
         tanggal: ttdData.tanggal,
       });
 
-      toast.success("Tanda tangan berhasil disimpan!");
+      toast.success(t('customer:tagihan.messages.signatureSaved'));
 
       setPrintData((prev: any) => ({
         ...prev,
@@ -606,9 +606,9 @@ const Tagihan = () => {
   const handleApproveBukti = async (id: number, isApproved: boolean, tanpaBukti = false) => {
     const confirmMsg = isApproved
       ? tanpaBukti
-        ? 'Apakah Anda yakin ingin menyetujui pembayaran ini tanpa bukti pembayaran?'
-        : 'Apakah Anda yakin ingin menyetujui pembayaran ini?'
-      : 'Apakah Anda yakin ingin menolak bukti pembayaran ini?';
+        ? t('customer:tagihan.messages.confirmApproveNoProof')
+        : t('customer:tagihan.messages.confirmApprove')
+      : t('customer:tagihan.messages.confirmReject');
 
     const ok = await confirm({
       title: isApproved ? t('actions.approve') : t('actions.reject'),
@@ -621,8 +621,8 @@ const Tagihan = () => {
       await approveMutation.mutateAsync({ id, isApproved });
       toast.success(
         isApproved
-          ? 'Pembayaran disetujui! Status menjadi LUNAS.'
-          : 'Bukti ditolak! Status dikembalikan ke BELUM BAYAR.',
+          ? t('customer:tagihan.messages.approvedSuccess')
+          : t('customer:tagihan.messages.rejectedSuccess'),
       );
     } catch (error) {
       const { message } = handleApiError(error);
@@ -637,7 +637,7 @@ const Tagihan = () => {
     const phone = (printData.noTelepon || targetCustomer?.noHp || '').replace(/[^0-9]/g, '');
 
     if (!phone) {
-      toast.warning('Nomor telepon customer tidak ditemukan.');
+      toast.warning(t('customer:tagihan.validation.phoneNotFound'));
       return;
     }
     const waPhone = phone.startsWith('0') ? '62' + phone.slice(1) : phone;
@@ -656,22 +656,39 @@ const Tagihan = () => {
     }
 
     if (rekening) {
-      rekeningText = `\n\n💳 *Informasi Rekening Pembayaran:*\nBank: *${rekening.namaBank}*\nNo. Rekening: *${rekening.noRekening}*\nAtas Nama: *${rekening.atasNama}*`;
+      rekeningText = t('customer:tagihan.wa.rekeningHeader', {
+        namaBank: rekening.namaBank,
+        noRekening: rekening.noRekening,
+        atasNama: rekening.atasNama,
+      });
     }
 
     const statusTagihan = printData.status === 'LUNAS'
-      ? '\n\n✅ Terima kasih, pembayaran Bapak/Ibu telah kami terima dengan baik.'
-      : `\n\n📌 *Nominal Tagihan:* ${formatRupiah(printData.nominalCetak || 0)}${rekeningText}`;
+      ? t('customer:tagihan.wa.paidThanks')
+      : t('customer:tagihan.wa.unpaidAmount', {
+          amount: formatRupiah(printData.nominalCetak || 0),
+          rekeningText,
+        });
 
-    let message = `Halo Bapak/Ibu *${printData.namaCustomer}*, semoga senantiasa dalam keadaan sehat.\n\nBersama pesan ini, kami dari *Finance ${selectedPerumahan?.nama || 'LokaKavling'}* ingin menyampaikan informasi terkait *${printTitle}* untuk tagihan *${printData.pembayaran}* (Unit Kavling *${printData.perumahan} Blok ${printData.blok}-${printData.nomorUnit}*).${statusTagihan}`;
+    const perumahanNama = selectedPerumahan?.nama || 'LokaKavling';
+    let message = t('customer:tagihan.wa.body', {
+      nama: printData.namaCustomer,
+      perumahan: perumahanNama,
+      title: printTitle,
+      pembayaran: printData.pembayaran,
+      kavlingPerumahan: printData.perumahan,
+      blok: printData.blok,
+      nomorUnit: printData.nomorUnit,
+      statusTagihan,
+    });
 
-    message += `\n\n🔗 *Unduh Dokumen PDF & Detail Transaksi:*\nBapak/Ibu dapat melihat dan mengunduh dokumen resmi secara mandiri melalui tautan berikut:\n${documentLink}`;
+    message += t('customer:tagihan.wa.downloadLink', { link: documentLink });
 
     if (printData.status !== 'LUNAS') {
-      message += `\n\n_Mohon perkenan Bapak/Ibu untuk melampirkan bukti transfer pada ruang obrolan ini apabila telah melakukan pembayaran._`;
+      message += t('customer:tagihan.wa.attachProof');
     }
 
-    message += `\n\nTerima kasih atas kepercayaan Bapak/Ibu.\nSalam Hangat,\n*Finance ${selectedPerumahan?.nama || 'LokaKavling'}*`;
+    message += t('customer:tagihan.wa.closing', { perumahan: perumahanNama });
 
     window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`, '_blank');
   };
@@ -714,7 +731,7 @@ const Tagihan = () => {
     if (!formData.id) return;
     const ok = await confirm({
       title: t('confirm.deleteTitle'),
-      message: 'Hapus bukti pembayaran ini?',
+      message: t('customer:tagihan.messages.deleteProofConfirm'),
       variant: 'danger',
     });
     if (!ok) return;
@@ -740,8 +757,8 @@ const Tagihan = () => {
       await uploadBuktiMutation.mutateAsync({ id: tagihanId, files: selected });
       toast.success(
         selected.length > 1
-          ? `${selected.length} bukti berhasil diunggah.`
-          : 'Bukti pembayaran berhasil diunggah.',
+          ? t('customer:tagihan.messages.uploadMultiSuccess', { count: selected.length })
+          : t('customer:tagihan.messages.uploadSingleSuccess'),
       );
     } catch (error: unknown) {
       const { message } = handleApiError(error);
@@ -753,11 +770,11 @@ const Tagihan = () => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    if (!formData.customerId) newErrors.customerId = 'Customer wajib dipilih';
-    if (!formData.penjualanId) newErrors.penjualanId = 'Kavling/Penjualan wajib dipilih';
-    if (!formData.pembayaran.trim()) newErrors.pembayaran = 'Keterangan pembayaran wajib diisi';
-    if (!formData.nominal || Number(formData.nominal) <= 0) newErrors.nominal = 'Nominal harus lebih dari 0';
-    if (!formData.jatuhTempo) newErrors.jatuhTempo = 'Jatuh tempo wajib diisi';
+    if (!formData.customerId) newErrors.customerId = t('customer:tagihan.validation.customerRequired');
+    if (!formData.penjualanId) newErrors.penjualanId = t('customer:tagihan.validation.kavlingRequired');
+    if (!formData.pembayaran.trim()) newErrors.pembayaran = t('customer:tagihan.validation.descRequired');
+    if (!formData.nominal || Number(formData.nominal) <= 0) newErrors.nominal = t('customer:tagihan.validation.nominalPositive');
+    if (!formData.jatuhTempo) newErrors.jatuhTempo = t('customer:tagihan.validation.dueDateRequired');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -769,11 +786,15 @@ const Tagihan = () => {
     if (tujuanChanged) {
       const statusNote =
         formData.status === 'LUNAS'
-          ? ' Tagihan ini sudah LUNAS — nominal akan dipindahkan ke bucket pembayaran yang baru.'
+          ? t('customer:tagihan.messages.tujuanChangeLunasNote')
           : '';
       const confirmed = await confirm({
         title: t('confirm.defaultTitle'),
-        message: `Mengubah tujuan pembayaran dari "${tagihanTujuanShortLabel[initialTujuan!]}" ke "${tagihanTujuanShortLabel[formData.tujuan]}" akan mempengaruhi perhitungan sisa DP, booking, dan cicilan harga jual.${statusNote}`,
+        message: t('customer:tagihan.messages.tujuanChangeConfirm', {
+          from: tagihanTujuanShortLabel[initialTujuan!],
+          to: tagihanTujuanShortLabel[formData.tujuan],
+          note: statusNote,
+        }),
       });
       if (!confirmed) return;
     }
@@ -834,7 +855,7 @@ const Tagihan = () => {
   const handleDelete = async (item: TagihanData) => {
     const ok = await confirm({
       title: t('confirm.deleteTitle'),
-      message: `Hapus data tagihan ${item.pembayaran} untuk ${item.namaCustomer}?`,
+      message: t('customer:tagihan.messages.deleteBillConfirm', { pembayaran: item.pembayaran, nama: item.namaCustomer }),
       variant: 'danger',
     });
     if (ok) {
@@ -894,17 +915,17 @@ const Tagihan = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {hargaJual > 0 && (
                 <div className="px-3 py-2 border border-slate-200 rounded-lg bg-slate-50/90">
-                  <p className="text-[9px] text-slate-600 uppercase tracking-widest font-bold mb-0.5">Harga jual</p>
+                  <p className="text-[9px] text-slate-600 uppercase tracking-widest font-bold mb-0.5">{t('customer:tagihan.expanded.sellingPrice')}</p>
                   <p className="text-sm font-black text-slate-950">{formatRupiah(hargaJual)}</p>
                 </div>
               )}
               {showDpTagihan && (
                 <div className={`px-3 py-2 border rounded-lg ${dpLunas ? 'border-green-200 bg-green-50/90' : 'border-teal-100 bg-teal-50/90'}`}>
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <p className={`text-[9px] uppercase tracking-widest font-bold ${dpLunas ? 'text-green-700' : 'text-teal-700'}`}>DP</p>
+                    <p className={`text-[9px] uppercase tracking-widest font-bold ${dpLunas ? 'text-green-700' : 'text-teal-700'}`}>{t('customer:tagihan.expanded.dp')}</p>
                     {dpLunas && (
                       <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase bg-green-100 text-green-700 border border-green-200">
-                        Lunas
+                        {t('customer:tagihan.expanded.paid')}
                       </span>
                     )}
                   </div>
@@ -914,10 +935,10 @@ const Tagihan = () => {
               {targetPokok > 0 && (
                 <div className={`px-3 py-2 border rounded-lg ${cicilanLunas ? 'border-green-200 bg-green-50/90' : 'border-blue-100 bg-blue-50/90'}`}>
                   <div className="flex items-center justify-between gap-1 mb-0.5">
-                    <p className={`text-[9px] uppercase tracking-widest font-bold ${cicilanLunas ? 'text-green-700' : 'text-blue-700'}`}>Cicilan</p>
+                    <p className={`text-[9px] uppercase tracking-widest font-bold ${cicilanLunas ? 'text-green-700' : 'text-blue-700'}`}>{t('customer:tagihan.expanded.installment')}</p>
                     {cicilanLunas && (
                       <span className="px-1.5 py-0.5 rounded text-[8px] font-bold uppercase bg-green-100 text-green-700 border border-green-200">
-                        Lunas
+                        {t('customer:tagihan.expanded.paid')}
                       </span>
                     )}
                   </div>
@@ -928,29 +949,29 @@ const Tagihan = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               {(showDpTagihan && paidDp > 0 && !dpLunas) && (
                 <div className="px-3 py-2 border border-teal-100 rounded-lg bg-teal-50/90">
-                  <p className="text-[9px] text-teal-700 uppercase tracking-widest font-bold mb-0.5">DP Terbayar</p>
+                  <p className="text-[9px] text-teal-700 uppercase tracking-widest font-bold mb-0.5">{t('customer:tagihan.expanded.dpPaid')}</p>
                   <p className="text-sm font-black text-teal-950">{formatRupiah(paidDp)}</p>
                 </div>
               )}
               {(showDpTagihan && !dpLunas) && (
                 <div className={`px-3 py-2 border rounded-lg ${dpLunas ? 'border-green-200 bg-green-50/90' : 'border-emerald-100 bg-emerald-50/90'}`}>
-                  <p className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${dpLunas ? 'text-green-700' : 'text-emerald-700'}`}>DP Sisa</p>
+                  <p className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${dpLunas ? 'text-green-700' : 'text-emerald-700'}`}>{t('customer:tagihan.expanded.dpRemaining')}</p>
                   
                     <p className="text-sm font-black text-emerald-950">{formatRupiah(sisaDp)}</p>
                 </div>
               )}
               {(targetPokok > 0 && paidPokok > 0 && !cicilanLunas) && (
                 <div className="px-3 py-2 border border-orange-100 rounded-lg bg-orange-50/90">
-                  <p className="text-[9px] text-orange-800 uppercase tracking-widest font-bold mb-0.5">Cicilan Terbayar</p>
+                  <p className="text-[9px] text-orange-800 uppercase tracking-widest font-bold mb-0.5">{t('customer:tagihan.expanded.installmentPaid')}</p>
                   <p className="text-sm font-black text-orange-950">{formatRupiah(paidPokok)}</p>
                 </div>
               )}
               {(targetPokok > 0 && !cicilanLunas) && (
                 <div className={`px-3 py-2 border rounded-lg ${cicilanLunas ? 'border-green-200 bg-green-50/90' : 'border-amber-100 bg-amber-50/90'}`}>
-                  <p className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${cicilanLunas ? 'text-green-700' : 'text-amber-800'}`}>Cicilan Sisa</p>
+                  <p className={`text-[9px] uppercase tracking-widest font-bold mb-0.5 ${cicilanLunas ? 'text-green-700' : 'text-amber-800'}`}>{t('customer:tagihan.expanded.installmentRemaining')}</p>
                   {cicilanLunas ? (
                     <span className="inline-flex px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-green-100 text-green-700 border border-green-200">
-                      Lunas
+                      {t('customer:tagihan.expanded.paid')}
                     </span>
                   ) : (
                     <p className="text-sm font-black text-amber-950">{formatRupiah(sisaPokok)}</p>
@@ -959,7 +980,7 @@ const Tagihan = () => {
               )}
             </div>
             {targetBooking <= 0 && !showDpTagihan && targetPokok <= 0 && !kprTanpaDpDibayar && (
-              <p className="text-xs text-slate-500 px-2 py-1">Ringkasan sisa membutuhkan data harga jual, booking, dan DP di penjualan.</p>
+              <p className="text-xs text-slate-500 px-2 py-1">{t('customer:tagihan.expanded.summaryNeedData')}</p>
             )}
           </div>
 
@@ -975,13 +996,13 @@ const Tagihan = () => {
           <table className="w-full text-left text-sm border-collapse min-w-[820px]">
             <thead>
               <tr className="bg-slate-100/50 border-b border-slate-200 text-slate-500 uppercase tracking-widest text-[10px]">
-                <th className="p-3 font-bold">Keterangan</th>
-                <th className="p-3 font-bold w-28">Tujuan</th>
-                <th className="p-3 font-bold">Jatuh Tempo</th>
-                <th className="p-3 font-bold text-right">Nominal</th>
-                <th className="p-3 font-bold text-center">Status</th>
-                <th className="p-3 font-bold text-center">Bukti</th>
-                <th className="p-3 font-bold text-center w-36">Aksi</th>
+                <th className="p-3 font-bold">{t('customer:tagihan.expanded.colDesc')}</th>
+                <th className="p-3 font-bold w-28">{t('customer:tagihan.expanded.colPurpose')}</th>
+                <th className="p-3 font-bold">{t('customer:tagihan.expanded.colDueDate')}</th>
+                <th className="p-3 font-bold text-right">{t('customer:tagihan.expanded.colAmount')}</th>
+                <th className="p-3 font-bold text-center">{t('customer:tagihan.expanded.colStatus')}</th>
+                <th className="p-3 font-bold text-center">{t('customer:tagihan.expanded.colProof')}</th>
+                <th className="p-3 font-bold text-center w-36">{t('customer:tagihan.expanded.colActions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -994,7 +1015,7 @@ const Tagihan = () => {
                     <td className="p-3 align-top">
                       <span
                         className="inline-flex px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wide bg-blue-50 text-blue-800 border border-blue-100"
-                        title="Alokasi pembayaran untuk perhitungan sisa DP / cicilan"
+                        title={t('customer:tagihan.expanded.purposeTooltip')}
                       >
                         {tagihanTujuanShortLabel[effectiveTagihanTujuan(c)]}
                       </span>
@@ -1010,7 +1031,7 @@ const Tagihan = () => {
                         }}
                         className="px-2 py-1 border border-slate-200 rounded-md text-xs outline-none focus:border-blue-500 bg-transparent transition-all"
                         disabled={updateMutation.isPending}
-                        title="Edit Jatuh Tempo"
+                        title={t('customer:tagihan.expanded.editDueDateTooltip')}
                       />
                     </td>
                     <td className="p-3 text-slate-900 font-bold text-right tabular-nums text-xs">
@@ -1057,26 +1078,26 @@ const Tagihan = () => {
                                 <button
                                   onClick={() => handleApproveBukti(c.id, true)}
                                   className="flex items-center gap-1 px-2 py-1.5 bg-green-600 text-white text-[10px] font-bold rounded hover:bg-green-700 transition shadow-sm cursor-pointer"
-                                  title={isSuperAdmin ? 'Setujui Pembayaran' : 'Setujui Bukti'}
+                                  title={isSuperAdmin ? t('customer:tagihan.actions.approvePayment') : t('customer:tagihan.actions.approveProof')}
                                 >
                                   <Check size={12} />
                                 </button>
                                 <button
                                   onClick={() => handleApproveBukti(c.id, false)}
                                   className="flex items-center gap-1 px-2 py-1.5 bg-red-600 text-white text-[10px] font-bold rounded hover:bg-red-700 transition shadow-sm cursor-pointer"
-                                  title="Tolak Bukti"
+                                  title={t('customer:tagihan.actions.rejectProof')}
                                 >
-                                  <X size={12} /> Tolak
+                                  <X size={12} /> {t('customer:tagihan.actions.rejectBtn')}
                                 </button>
                               </>
                             ) : (
                               <span className="text-[10px] text-yellow-600 font-medium italic bg-yellow-50 px-2 py-1 rounded">
-                                Menunggu Verifikasi Finance
+                                {t('customer:tagihan.actions.waitingFinance')}
                               </span>
                             )}
                             <label
                               className={`p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer inline-flex ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}
-                              title="Tambah Bukti Pembayaran"
+                              title={t('customer:tagihan.actions.addProof')}
                             >
                               <UploadCloud size={14} />
                               <input
@@ -1114,13 +1135,13 @@ const Tagihan = () => {
                                     });
                                   }}
                                   className="p-1.5 bg-slate-900 text-white rounded-md hover:bg-slate-800 transition shadow-sm cursor-pointer"
-                                  title="Cetak Kwitansi"
+                                  title={t('customer:tagihan.actions.printReceipt')}
                                 >
                                   <Printer size={14} />
                                 </button>
                                 <label
                                   className={`p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer inline-flex ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}
-                                  title="Tambah Bukti Pembayaran"
+                                  title={t('customer:tagihan.actions.addProof')}
                                 >
                                   <UploadCloud size={14} />
                                   <input
@@ -1137,75 +1158,75 @@ const Tagihan = () => {
                               <>
                                 {canApprovePayment &&
                                   effectiveTagihanTujuan(c) === 'BOOKING_FEE' && (
+                                    <button
+                                      onClick={() => handleApproveBukti(c.id, true, true)}
+                                      className="flex items-center gap-1 px-2 py-1.5 bg-green-600 text-white text-[10px] font-bold rounded hover:bg-green-700 transition shadow-sm cursor-pointer"
+                                      title={t('customer:tagihan.actions.payBfNoProof')}
+                                    >
+                                      <Check size={12} /> {t('customer:tagihan.actions.payBfBtn')}
+                                    </button>
+                                  )}
+                                  {isSuperAdmin &&
+                                    effectiveTagihanTujuan(c) !== 'BOOKING_FEE' && (
+                                    <button
+                                      onClick={() => handleApproveBukti(c.id, true, true)}
+                                      className="flex items-center gap-1 px-2 py-1.5 bg-green-600 text-white text-[10px] font-bold rounded hover:bg-green-700 transition shadow-sm cursor-pointer"
+                                      title={t('customer:tagihan.actions.approveNoProof')}
+                                    >
+                                      <Check size={12} /> {t('customer:tagihan.actions.approveBtn')}
+                                    </button>
+                                  )}
                                   <button
-                                    onClick={() => handleApproveBukti(c.id, true, true)}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-green-600 text-white text-[10px] font-bold rounded hover:bg-green-700 transition shadow-sm cursor-pointer"
-                                    title="Lunaskan booking fee tanpa bukti"
+                                    onClick={() => {
+                                      setPrintType('invoice');
+                                      setPrintTitle(`${c.pembayaran}`);
+                                      setPrintData({
+                                        ...c,
+                                        nominalCetak: c.nominal,
+                                        hargaJual: piutangCicilan,
+                                        sisaBelumDibayar: sisaBelumDibayar,
+                                        rekeningTujuanId: rekeningTujuanId,
+                                        tipe: targetPenjualan?.tipe,
+                                        caraPembayaran: targetPenjualan?.pembiayaan,
+                                        bank: targetPenjualan?.bank,
+                                        agent: targetPenjualan?.agent || '-',
+                                        pembuat: targetPenjualan?.createdBy || 'Admin',
+                                        luasTanah: targetPenjualan?.luasTanah,
+                                        luasBangunan: targetPenjualan?.luasBangunan
+                                      });
+                                    }}
+                                    className="p-1.5 bg-white border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 transition cursor-pointer shadow-sm"
+                                    title={t('customer:tagihan.actions.printInvoice')}
                                   >
-                                    <Check size={12} /> Lunaskan BF
+                                    <FileText size={14} />
                                   </button>
-                                )}
-                                {isSuperAdmin &&
-                                  effectiveTagihanTujuan(c) !== 'BOOKING_FEE' && (
                                   <button
-                                    onClick={() => handleApproveBukti(c.id, true, true)}
-                                    className="flex items-center gap-1 px-2 py-1.5 bg-green-600 text-white text-[10px] font-bold rounded hover:bg-green-700 transition shadow-sm cursor-pointer"
-                                    title="Setujui Pembayaran (Tanpa Bukti)"
+                                    onClick={() => openModal(c)}
+                                    className="p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer"
+                                    title={t('customer:tagihan.actions.uploadProof')}
                                   >
-                                    <Check size={12} /> Setujui
+                                    <UploadCloud size={14} />
                                   </button>
-                                )}
-                                <button
-                                  onClick={() => {
-                                    setPrintType('invoice');
-                                    setPrintTitle(`${c.pembayaran}`);
-                                    setPrintData({
-                                      ...c,
-                                      nominalCetak: c.nominal,
-                                      hargaJual: piutangCicilan,
-                                      sisaBelumDibayar: sisaBelumDibayar,
-                                      rekeningTujuanId: rekeningTujuanId,
-                                      tipe: targetPenjualan?.tipe,
-                                      caraPembayaran: targetPenjualan?.pembiayaan,
-                                      bank: targetPenjualan?.bank,
-                                      agent: targetPenjualan?.agent || '-',
-                                      pembuat: targetPenjualan?.createdBy || 'Admin',
-                                      luasTanah: targetPenjualan?.luasTanah,
-                                      luasBangunan: targetPenjualan?.luasBangunan
-                                    });
-                                  }}
-                                  className="p-1.5 bg-white border border-slate-300 text-slate-700 rounded-md hover:bg-slate-50 transition cursor-pointer shadow-sm"
-                                  title="Cetak Invoice"
-                                >
-                                  <FileText size={14} />
-                                </button>
-                                <button
-                                  onClick={() => openModal(c)}
-                                  className="p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer"
-                                  title="Upload Bukti Pembayaran"
-                                >
-                                  <UploadCloud size={14} />
-                                </button>
-                              </>
-                            )}
-                          </>
-                        )}
+                                </>
+                              )}
+                            </>
+                          )}
 
-                        <div className="w-px h-4 bg-slate-200 mx-0.5"></div>
+                          <div className="w-px h-4 bg-slate-200 mx-0.5"></div>
 
-                        {/* AKSI: EDIT & HAPUS */}
-                        <button
-                          onClick={() => openModal(c)}
-                          className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition cursor-pointer"
-                          title="Edit Tagihan"
-                        >
-                          <Edit2 size={14} />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(c)}
-                          className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer"
-                          title="Hapus Tagihan"
-                        >
+                          {/* AKSI: EDIT & HAPUS */}
+                          <button
+                            onClick={() => openModal(c)}
+                            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition cursor-pointer"
+                            title={t('customer:tagihan.actions.editBill')}
+                          >
+                            <Edit2 size={14} />
+                          </button>
+                          <button
+                            onClick={() => handleDelete(c)}
+                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition cursor-pointer"
+                            title={t('customer:tagihan.actions.deleteBill')}
+                          >
                           <Trash2 size={14} />
                         </button>
                       </div>
@@ -1271,7 +1292,7 @@ const Tagihan = () => {
       pdf.save(fileName);
     } catch (error) {
       console.error('Gagal membuat PDF:', error);
-      toast.error('Terjadi kesalahan saat memproses PDF.');
+      toast.error(t('customer:tagihan.messages.pdfError'));
     } finally {
       element.style.width = originalWidth;
       element.style.maxWidth = originalMaxWidth;
@@ -1283,19 +1304,19 @@ const Tagihan = () => {
   };
 
   const customerOptions = [
-    { value: '', label: '-- Pilih Customer --' },
+    { value: '', label: t('customer:tagihan.selectCustomerPlaceholder') },
     ...customers.map(c => ({ value: Number(c.id), label: `${c.nama} (NIK: ${c.nikKtp})` }))
   ];
 
   if (formData.customerId && !customerOptions.some(opt => opt.value === Number(formData.customerId))) {
     customerOptions.push({
       value: Number(formData.customerId),
-      label: formData.customerLabel || 'Customer Terpilih'
+      label: formData.customerLabel || t('customer:tagihan.selectedCustomerFallback')
     });
   }
 
   const kavlingOptions = [
-    { value: '', label: '-- Pilih Kavling Terkait --' },
+    { value: '', label: t('customer:tagihan.selectKavlingPlaceholder') },
     ...filteredPenjualanList.map((p: any) => ({
       value: Number(p.id),
       label: `${p.perumahan} - Blok ${p.blok}-${p.unit} (Rp ${(p.totalHargaJual / 1000000).toFixed(0)} Jt)`
@@ -1305,7 +1326,7 @@ const Tagihan = () => {
   if (formData.penjualanId && !kavlingOptions.some(opt => opt.value === Number(formData.penjualanId))) {
     kavlingOptions.push({
       value: Number(formData.penjualanId),
-      label: formData.kavlingLabel || 'Kavling Terpilih'
+      label: formData.kavlingLabel || t('customer:tagihan.selectedKavlingFallback')
     });
   }
 
@@ -1316,17 +1337,17 @@ const Tagihan = () => {
   return (
     <div className="space-y-6">
       <PageSummaryCard
-        title="Ringkasan Tagihan"
-        subtitle="Status pembayaran tagihan customer"
+        title={t('customer:tagihan.summary.title')}
+        subtitle={t('customer:tagihan.summary.subtitle')}
         items={[
           {
             value: tagihanSummary.total,
-            label: 'Total Tagihan',
+            label: t('customer:tagihan.summary.total'),
             icon: Wallet,
           },
           {
             value: tagihanSummary.belumBayar,
-            label: 'Belum Bayar',
+            label: t('customer:tagihan.summary.unpaid'),
             icon: AlertCircle,
             iconBgClassName: 'bg-red-50',
             iconClassName: 'text-red-600',
@@ -1335,7 +1356,7 @@ const Tagihan = () => {
           },
           {
             value: tagihanSummary.menungguKonfirmasi,
-            label: 'Menunggu Konfirmasi',
+            label: t('customer:tagihan.summary.pending'),
             icon: Clock,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -1344,7 +1365,7 @@ const Tagihan = () => {
           },
           {
             value: tagihanSummary.lunas,
-            label: 'Lunas',
+            label: t('customer:tagihan.summary.paid'),
             icon: CheckCircle2,
             iconBgClassName: 'bg-emerald-50',
             iconClassName: 'text-emerald-600',
@@ -1356,7 +1377,7 @@ const Tagihan = () => {
       />
 
       <DataTable
-        title="Data Tagihan Customer"
+        title={t('customer:tagihan.tableTitle')}
         columns={columns}
         data={paginatedGroupedData}
         onAdd={() => openModal()}
@@ -1365,24 +1386,24 @@ const Tagihan = () => {
         toolbarPrefix={tagihanTableToolbar}
         searchTerm={search}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Cari nama customer atau blok kavling..."
+        searchPlaceholder={t('customer:tagihan.searchPlaceholder')}
         page={page}
         totalPages={totalGroupPages}
         onPageChange={handlePageChange}
       />
 
       {/* MODAL KELOLA TAGIHAN */}
-      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? "Edit Tagihan / Upload Bukti" : "Buat Tagihan Baru"}>
+      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? t('customer:tagihan.formModal.editTitle') : t('customer:tagihan.formModal.createTitle')}>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="bg-gray-50 p-4 rounded-md border border-gray-100 flex justify-between items-center mb-2">
-            <span className="text-sm font-semibold text-gray-800">Status Pembayaran</span>
+            <span className="text-sm font-semibold text-gray-800">{t('customer:tagihan.formModal.paymentStatus')}</span>
             <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest ${formData.status === 'LUNAS' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-orange-100 text-orange-800 border border-orange-200'}`}>
               {formData.status.replace('_', ' ')}
             </span>
           </div>
           <div className="bg-white p-4 rounded-md border border-gray-200 shadow-sm">
             <Select
-              label="Pilih Customer"
+              label={t('customer:tagihan.formModal.selectCustomer')}
               name="customerId"
               value={formData.customerId === '' ? '' : Number(formData.customerId)}
               onChange={handleChange}
@@ -1392,7 +1413,7 @@ const Tagihan = () => {
             />
             {formData.customerId && (
               <Select
-                label="Pilih Kavling / Penjualan"
+                label={t('customer:tagihan.formModal.selectKavling')}
                 name="penjualanId"
                 value={formData.penjualanId === '' ? '' : Number(formData.penjualanId)}
                 onChange={handleChange}
@@ -1403,10 +1424,10 @@ const Tagihan = () => {
             )}
           </div>
           <div className="bg-gray-50 p-4 rounded-md border border-gray-100">
-            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">Detail Tagihan & Reminder</h4>
+            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">{t('customer:tagihan.formModal.detailHeader')}</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Select
-                label="Tujuan pembayaran"
+                label={t('customer:tagihan.formModal.purposeLabel')}
                 name="tujuan"
                 value={formData.tujuan}
                 onChange={handleChange}
@@ -1414,29 +1435,30 @@ const Tagihan = () => {
                 options={TAGIHAN_TUJUAN_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
               />
               <p className="text-[11px] text-slate-500 md:col-span-2 -mt-2 leading-relaxed">
-                Pilih tujuan agar sistem menghitung <strong>sisa DP</strong> dan <strong>sisa cicilan harga jual</strong> dengan benar. Setiap pembayaran tetap memakai satu tagihan (invoice).
+                {t('customer:tagihan.formModal.purposeHintPrefix')} <strong>{t('customer:tagihan.formModal.purposeHintDp')}</strong> {t('customer:tagihan.formModal.purposeHintAnd')}{' '}
+                <strong>{t('customer:tagihan.formModal.purposeHintCicilan')}</strong> {t('customer:tagihan.formModal.purposeHintSuffix')}
               </p>
               {tujuanChanged && (
                 <div className="md:col-span-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 leading-relaxed">
-                  Tujuan diubah dari <strong>{tagihanTujuanShortLabel[initialTujuan!]}</strong> menjadi{' '}
-                  <strong>{tagihanTujuanShortLabel[formData.tujuan]}</strong>.
+                  {t('customer:tagihan.formModal.purposeChangedFrom')} <strong>{tagihanTujuanShortLabel[initialTujuan!]}</strong> {t('customer:tagihan.formModal.purposeChangedTo')}{' '}
+                  <strong>{tagihanTujuanShortLabel[formData.tujuan]}</strong>.{' '}
                   {formData.status === 'LUNAS'
-                    ? ' Karena tagihan sudah lunas, ringkasan DP/cicilan di tabel akan ikut berubah setelah disimpan.'
-                    : ' Ringkasan sisa DP dan cicilan akan disesuaikan setelah disimpan.'}
+                    ? t('customer:tagihan.formModal.purposeChangedLunasNote')
+                    : t('customer:tagihan.formModal.purposeChangedPendingNote')}
                 </div>
               )}
               <div className="md:col-span-2">
-                <Input label="Pembayaran (Deskripsi)" name="pembayaran" value={formData.pembayaran} onChange={handleChange} error={errors.pembayaran} placeholder="Contoh: Cicilan DP ke-2 / Cicilan pokok ke-5" />
+                <Input label={t('customer:tagihan.formModal.descLabel')} name="pembayaran" value={formData.pembayaran} onChange={handleChange} error={errors.pembayaran} placeholder={t('customer:tagihan.formModal.descPlaceholder')} />
               </div>
               <CurrencyInput
-                label="Nominal"
+                label={t('customer:tagihan.formModal.amountLabel')}
                 name="nominal"
                 value={formData.nominal as number}
                 onValueChange={handleCurrencyChange}
                 error={errors.nominal}
                 placeholder="0"
               />
-              <Input label="Jatuh Tempo" type="date" name="jatuhTempo" value={formData.jatuhTempo} onChange={handleChange} error={errors.jatuhTempo} />
+              <Input label={t('customer:tagihan.formModal.dueDateLabel')} type="date" name="jatuhTempo" value={formData.jatuhTempo} onChange={handleChange} error={errors.jatuhTempo} />
               {/* <div className="md:col-span-2 mt-2">
                 <Input label="Reminder Tagihan Berikutnya (Opsional)" type="date" name="reminderBerikutnya" value={formData.reminderBerikutnya} onChange={handleChange} />
               </div> */}
@@ -1444,12 +1466,12 @@ const Tagihan = () => {
           </div>
           {isEditing && (
             <div className="bg-blue-50/50 p-4 rounded-md border border-blue-100">
-              <h4 className="text-sm font-semibold text-blue-900 mb-2">Upload Bukti Pembayaran</h4>
+              <h4 className="text-sm font-semibold text-blue-900 mb-2">{t('customer:tagihan.formModal.uploadSectionTitle')}</h4>
 
               {existingBuktiUrls.length > 0 && (
                 <div className="mb-3">
                   <p className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-2">
-                    Bukti yang sudah diunggah ({existingBuktiUrls.length})
+                    {t('customer:tagihan.formModal.uploadedProofCount', { count: existingBuktiUrls.length })}
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {existingBuktiUrls.map((url, index) => (
@@ -1464,7 +1486,7 @@ const Tagihan = () => {
                           onClick={() => void handleRemoveExistingBukti(url)}
                           disabled={removeBuktiMutation.isPending}
                           className="absolute -top-1.5 -right-1.5 flex items-center justify-center w-5 h-5 rounded-full bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 cursor-pointer"
-                          title="Hapus bukti"
+                          title={t('customer:tagihan.formModal.deleteProofTooltip')}
                         >
                           <X size={12} />
                         </button>
@@ -1477,8 +1499,8 @@ const Tagihan = () => {
               <FileInput
                 label={
                   existingBuktiUrls.length > 0
-                    ? 'Tambah Bukti Transfer (bisa lebih dari 1 file)'
-                    : 'Upload Bukti Transfer (bisa lebih dari 1 file)'
+                    ? t('customer:tagihan.formModal.addTransferProof')
+                    : t('customer:tagihan.formModal.uploadTransferProof')
                 }
                 accept="image/*,application/pdf"
                 multiple
@@ -1490,7 +1512,7 @@ const Tagihan = () => {
                 : formData.fileBukti instanceof File) && (
                 <div className="mt-4 border border-blue-200 rounded-lg overflow-hidden bg-white relative">
                   <p className="text-[10px] font-bold text-slate-500 bg-slate-50 px-3 py-1.5 border-b border-slate-200 uppercase tracking-widest">
-                    File baru akan diunggah
+                    {t('customer:tagihan.formModal.newFilesPending')}
                   </p>
                   <div className="p-2 flex flex-wrap gap-2 justify-center">
                     {(Array.isArray(formData.fileBukti)
@@ -1516,7 +1538,7 @@ const Tagihan = () => {
                             type="button"
                             onClick={() => handleRemovePendingFile(index)}
                             className="absolute -top-1.5 -right-1.5 flex items-center justify-center w-5 h-5 rounded-full bg-red-600 text-white hover:bg-red-700 cursor-pointer"
-                            title="Hapus file"
+                            title={t('customer:tagihan.formModal.deleteFileTooltip')}
                           >
                             <X size={12} />
                           </button>
@@ -1535,40 +1557,40 @@ const Tagihan = () => {
               disabled={createMutation.isPending || updateMutation.isPending || uploadBuktiMutation.isPending || removeBuktiMutation.isPending}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition cursor-pointer disabled:opacity-50"
             >
-              Batal
+              {t('customer:tagihan.formModal.cancel')}
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending || uploadBuktiMutation.isPending || removeBuktiMutation.isPending}
               className="px-4 py-2 text-sm font-medium text-white bg-black rounded-lg hover:bg-gray-800 transition cursor-pointer disabled:opacity-50"
             >
-              {(createMutation.isPending || updateMutation.isPending || uploadBuktiMutation.isPending || removeBuktiMutation.isPending) ? 'Menyimpan...' : 'Simpan Tagihan'}
+              {(createMutation.isPending || updateMutation.isPending || uploadBuktiMutation.isPending || removeBuktiMutation.isPending) ? t('customer:tagihan.formModal.saving') : t('customer:tagihan.formModal.save')}
             </button>
           </div>
         </form>
       </Modal>
 
       {/* MODAL PRINT DOKUMEN */}
-      <Modal isOpen={!!printData} onClose={() => setPrintData(null)} title={`Pratinjau Dokumen`}>
+      <Modal isOpen={!!printData} onClose={() => setPrintData(null)} title={t('customer:tagihan.printModal.title')}>
         {printData && (
           <div className="bg-white" id="print-area" style={{ width: '100%', maxWidth: '800px', margin: '0 auto', fontFamily: 'sans-serif', borderTop: '8px solid #0f172a' }}>
             <div className="p-6">
               <div className="flex justify-between items-start border-b-[2px] border-slate-900 pb-4 mb-4 mt-1">
                 <div>
                   <h2 className="text-2xl font-black uppercase tracking-[0.2em] text-slate-900 m-0">
-                    {printType === 'invoice' ? 'TAGIHAN' : 'BUKTI PEMBAYARAN'}
+                    {printType === 'invoice' ? t('customer:tagihan.printModal.invoiceHeading') : t('customer:tagihan.printModal.receiptHeading')}
                   </h2>
                   <div className="mt-2 space-y-0.5">
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                      <span className="w-20 inline-block">NO DOC</span>: {(printData.noTagihan || printData.id).toString().replace('INV-BF-', '').replace('INV-DP-', '')} / {new Date(printData.tanggal || new Date()).getFullYear()}
+                      <span className="w-20 inline-block">{t('customer:tagihan.printModal.noDoc')}</span>: {(printData.noTagihan || printData.id).toString().replace('INV-BF-', '').replace('INV-DP-', '')} / {new Date(printData.tanggal || new Date()).getFullYear()}
                     </p>
                     {printType === 'kwitansi' && (
                       <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                        <span className="w-20 inline-block">NO INVOICE</span>: {(printData.noTagihan || printData.id).toString().replace('INV-BF-', '').replace('INV-DP-', '')}
+                        <span className="w-20 inline-block">{t('customer:tagihan.printModal.noInvoice')}</span>: {(printData.noTagihan || printData.id).toString().replace('INV-BF-', '').replace('INV-DP-', '')}
                       </p>
                     )}
                     <p className="text-slate-500 text-[10px] font-bold uppercase tracking-widest">
-                      <span className="w-20 inline-block">TANGGAL</span>: {formatDate(printData.tanggal || new Date().toISOString())}
+                      <span className="w-20 inline-block">{t('customer:tagihan.printModal.date')}</span>: {formatDate(printData.tanggal || new Date().toISOString())}
                     </p>
                   </div>
                 </div>
@@ -1583,7 +1605,7 @@ const Tagihan = () => {
 
               <div className="mb-6 p-4 bg-slate-50 rounded-xl border border-slate-100">
                 <p className="text-[9px] text-slate-400 font-black mb-1.5 uppercase tracking-[0.2em]">
-                  {printType === 'kwitansi' ? 'Telah Diterima Dari:' : 'Ditagihkan Kepada:'}
+                  {printType === 'kwitansi' ? t('customer:tagihan.printModal.receivedFrom') : t('customer:tagihan.printModal.billedTo')}
                 </p>
                 <p className="font-black text-lg text-slate-900 m-0 mb-0.5">{printData.namaCustomer || printData.nama}</p>
                 <p className="text-xs m-0 mb-0.5 font-bold text-slate-500">{(customers.find(c => c.id === printData?.customerId))?.noHp || printData.noTelepon || '-'}</p>
@@ -1594,17 +1616,17 @@ const Tagihan = () => {
                 <table className="w-full border-collapse bg-white">
                   <thead>
                     <tr className="bg-slate-900 text-white">
-                      <th className="py-2.5 px-4 text-left text-[10px] uppercase tracking-widest font-bold">Deskripsi</th>
-                      <th className="py-2.5 px-4 text-right text-[10px] uppercase tracking-widest font-bold w-1/3">Jumlah</th>
+                      <th className="py-2.5 px-4 text-left text-[10px] uppercase tracking-widest font-bold">{t('customer:tagihan.printModal.colDesc')}</th>
+                      <th className="py-2.5 px-4 text-right text-[10px] uppercase tracking-widest font-bold w-1/3">{t('customer:tagihan.printModal.colAmount')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
                       <td className="py-4 px-4 border-b border-slate-100 align-top">
                         <p className="text-base font-black text-slate-900 m-0 mb-2">{printTitle}</p>
-                        <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">Perumahan: <strong>{printData.perumahan}</strong></p>
-                        <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">Kavling: <strong>Blok {printData.blok} - No. {printData.nomorUnit}</strong> {printData.tipe ? `(Tipe ${printData.tipe})` : ''} LT: {printData.luasTanah || '-'} / LB: {printData.luasBangunan || '-'}</p>
-                        <p className="text-xs text-slate-600 font-medium m-0">Skema Pembayaran: <strong>{printData.caraPembayaran?.replace('_', ' ')}</strong></p>
+                        <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">{t('customer:tagihan.printModal.housing')} <strong>{printData.perumahan}</strong></p>
+                        <p className="text-xs text-slate-600 font-medium m-0 mb-0.5">{t('customer:tagihan.printModal.plot')} <strong>{t('customer:tagihan.printModal.blockUnit', { blok: printData.blok, unit: printData.nomorUnit })}</strong> {printData.tipe ? t('customer:tagihan.printModal.typeLabel', { tipe: printData.tipe }) : ''} LT: {printData.luasTanah || '-'} / LB: {printData.luasBangunan || '-'}</p>
+                        <p className="text-xs text-slate-600 font-medium m-0">{t('customer:tagihan.printModal.paymentScheme')} <strong>{printData.caraPembayaran?.replace('_', ' ')}</strong></p>
                       </td>
                       <td className="py-4 px-4 border-b border-slate-100 text-right align-top text-lg font-black text-slate-900">
                         {formatRupiah(printData.nominalCetak || 0)}
@@ -1626,11 +1648,11 @@ const Tagihan = () => {
                     return (
                       <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] block mb-2">
-                          {printType === 'kwitansi' ? 'Pembayaran Ditransfer Ke:' : 'Transfer Pembayaran Ke:'}
+                          {printType === 'kwitansi' ? t('customer:tagihan.printModal.transferredTo') : t('customer:tagihan.printModal.transferTo')}
                         </span>
-                        <p className="text-xs font-bold text-slate-900 uppercase">Bank {rekening.namaBank}</p>
+                        <p className="text-xs font-bold text-slate-900 uppercase">{t('customer:tagihan.printModal.bankPrefix', { bank: rekening.namaBank })}</p>
                         <p className="text-lg font-black text-slate-900 my-0.5 font-mono tracking-tight">{rekening.noRekening}</p>
-                        <p className="text-[10px] font-bold text-slate-500 uppercase mt-1">A/N: {rekening.atasNama}</p>
+                        <p className="text-[10px] font-bold text-slate-500 uppercase mt-1">{t('customer:tagihan.printModal.accountHolderPrefix', { name: rekening.atasNama })}</p>
                       </div>
                     );
                   })()}
@@ -1640,7 +1662,7 @@ const Tagihan = () => {
                   {(printData.hargaJual > 0) && (
                     <div className="space-y-2 p-3 bg-slate-50 rounded-xl border border-slate-100">
                       <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
-                        <span>Harga Jual Unit</span>
+                        <span>{t('customer:tagihan.printModal.unitSellingPrice')}</span>
                         <span className="text-slate-800 text-xs">{formatRupiah(printData.hargaJual || 0)}</span>
                       </div>
                       {/* <div className="flex justify-between items-center text-[9px] font-bold text-slate-500 uppercase tracking-widest">
@@ -1653,18 +1675,18 @@ const Tagihan = () => {
                   )}
 
                   <div className={`flex justify-between items-center p-4 rounded-xl border-2 ${printType === 'kwitansi' ? 'bg-emerald-50 border-emerald-500 text-emerald-900' : 'bg-slate-900 border-slate-900 text-white'}`}>
-                    <span className="text-xs font-black uppercase tracking-[0.2em]">Total</span>
+                    <span className="text-xs font-black uppercase tracking-[0.2em]">{t('customer:tagihan.printModal.total')}</span>
                     <span className="text-xl font-black">{formatRupiah(printData.nominalCetak || 0)}</span>
                   </div>
                 </div>
               </div>
 
               <div className="mb-6 p-4 bg-slate-50 border border-slate-100 rounded-xl text-[9px] text-slate-600 leading-relaxed">
-                <p className="font-bold text-slate-800 mb-1 uppercase tracking-widest">Catatan:</p>
+                <p className="font-bold text-slate-800 mb-1 uppercase tracking-widest">{t('customer:tagihan.printModal.notesTitle')}</p>
                 <ul className="list-disc pl-4 space-y-0.5">
-                  <li>Harga jual pembelian unit rumah sudah termasuk biaya AJB, Sertipikat, IMB, Listrik, BPHTB, dan Notaris.</li>
-                  <li>Harga jual khusus pembelian kavling belum termasuk biaya BPHTB, PPJB, AJB, Sertipikat dan Biaya Mutasi PBB.</li>
-                  <li>Apabila terjadi pembatalan, uang tanda jadi (Booking Fee) tidak dapat dikembalikan / hangus.</li>
+                  <li>{t('customer:tagihan.printModal.note1')}</li>
+                  <li>{t('customer:tagihan.printModal.note2')}</li>
+                  <li>{t('customer:tagihan.printModal.note3')}</li>
                 </ul>
               </div>
 
@@ -1677,8 +1699,8 @@ const Tagihan = () => {
                       level="H"
                     />
                   </div>
-                  <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">Scan Validasi</span>
-                  <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">Hormat Kami,</span>
+                  <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">{t('customer:tagihan.printModal.scanValidation')}</span>
+                  <span className="text-[8px] text-slate-500 mt-2 font-bold tracking-widest uppercase">{t('customer:tagihan.printModal.regards')}</span>
                   <span className="text-[10px] text-slate-900 font-black mt-0.5 tracking-wide uppercase">
                     {printData.pembuat}
                   </span>
@@ -1687,7 +1709,7 @@ const Tagihan = () => {
                 {printType === 'kwitansi' && (
                   <div className="text-center w-[200px] relative">
                     <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
-                      Tangerang, {formatDate(printData.tanggal || new Date().toISOString())}
+                      {t('customer:tagihan.printModal.cityDate', { date: formatDate(printData.tanggal || new Date().toISOString()) })}
                     </p>
 
                     {(() => {
@@ -1698,7 +1720,7 @@ const Tagihan = () => {
                         return (
                           <div className="flex flex-col items-center justify-center my-2 h-16">
                             <img src={ttdObj.url} alt="Tanda Tangan" className="h-14 object-contain" crossOrigin="anonymous" />
-                            <span className="text-[7px] text-slate-400 font-medium">Signed at: {formatDate(ttdObj.tanggal)}</span>
+                            <span className="text-[7px] text-slate-400 font-medium">{t('customer:tagihan.printModal.signedAt', { date: formatDate(ttdObj.tanggal) })}</span>
                           </div>
                         );
                       }
@@ -1706,7 +1728,7 @@ const Tagihan = () => {
                     })()}
 
                     <p className="text-xs font-black text-slate-900 uppercase tracking-widest border-b-[2px] border-slate-900 pb-1.5 inline-block z-10 relative">
-                      MARKETING
+                      {t('customer:tagihan.printModal.marketingRole')}
                     </p>
                     <p className="text-[9px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1.5">{selectedPerumahan?.nama}</p>
                   </div>
@@ -1717,7 +1739,7 @@ const Tagihan = () => {
         )}
 
         <div className="mt-6 flex justify-end gap-3 pt-4 border-t border-slate-100">
-          <button onClick={() => setPrintData(null)} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-slate-50 transition-colors">Tutup</button>
+          <button onClick={() => setPrintData(null)} className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-slate-50 transition-colors">{t('customer:tagihan.printModal.close')}</button>
 
           {printType === 'kwitansi' && (
             <button onClick={() => {
@@ -1729,15 +1751,15 @@ const Tagihan = () => {
               setIsTtdModalOpen(true);
               setTimeout(() => sigCanvas.current?.clear(), 100);
             }} className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-blue-700 transition-colors shadow-md flex items-center gap-2">
-              <PenTool size={16} /> Tanda Tangan
+              <PenTool size={16} /> {t('customer:tagihan.printModal.signBtn')}
             </button>
           )}
 
           <button onClick={handleShareWA} className="px-6 py-2.5 bg-green-500 text-white rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-green-600 shadow-md shadow-green-500/20 flex items-center gap-2 transition-colors">
-            Kirim via WA
+            {t('customer:tagihan.printModal.sendWaBtn')}
           </button>
           <button onClick={handlePrintPDF} className="px-8 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-slate-800 flex items-center gap-2 transition-colors shadow-lg shadow-black/10">
-            <Printer size={16} /> Download PDF
+            <Printer size={16} /> {t('customer:tagihan.printModal.downloadPdfBtn')}
           </button>
         </div>
       </Modal>
@@ -1747,30 +1769,30 @@ const Tagihan = () => {
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
         url={previewImage}
-        title="Bukti Transfer"
+        title={t('customer:tagihan.printModal.proofPreviewTitle')}
       />
 
       {/* MODAL TANDA TANGAN */}
-      <Modal isOpen={isTtdModalOpen} onClose={() => setIsTtdModalOpen(false)} title="Tanda Tangan Digital Kwitansi">
+      <Modal isOpen={isTtdModalOpen} onClose={() => setIsTtdModalOpen(false)} title={t('customer:tagihan.ttdModal.title')}>
         <div className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input label="Nama Penandatangan" value={ttdData.nama} onChange={(e) => setTtdData({ ...ttdData, nama: e.target.value })} placeholder="Nama Marketing..." />
-            <Input label="Tanggal Tanda Tangan" type="date" value={ttdData.tanggal} onChange={(e) => setTtdData({ ...ttdData, tanggal: e.target.value })} />
+            <Input label={t('customer:tagihan.ttdModal.signerName')} value={ttdData.nama} onChange={(e) => setTtdData({ ...ttdData, nama: e.target.value })} placeholder={t('customer:tagihan.ttdModal.signerPlaceholder')} />
+            <Input label={t('customer:tagihan.ttdModal.signDate')} type="date" value={ttdData.tanggal} onChange={(e) => setTtdData({ ...ttdData, tanggal: e.target.value })} />
           </div>
           <div>
-            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wider ml-1 mb-2 block">Area Tanda Tangan</label>
+            <label className="text-[13px] font-bold text-slate-600 uppercase tracking-wider ml-1 mb-2 block">{t('customer:tagihan.ttdModal.canvasLabel')}</label>
             <div className="border-2 border-dashed border-slate-300 rounded-xl bg-white overflow-hidden shadow-inner">
               <SignatureCanvas ref={sigCanvas} penColor="black" backgroundColor="white" canvasProps={{ width: 600, height: 200, className: 'sigCanvas w-full cursor-crosshair' }} />
             </div>
             <div className="flex justify-between items-center mt-2 px-1">
-              <p className="text-xs font-medium text-slate-400">Pastikan tanda tangan berada di dalam kotak.</p>
-              <button type="button" onClick={() => sigCanvas.current?.clear()} className="text-xs font-bold text-red-500 hover:text-red-700 hover:underline cursor-pointer transition-colors">Hapus / Ulangi</button>
+              <p className="text-xs font-medium text-slate-400">{t('customer:tagihan.ttdModal.canvasHint')}</p>
+              <button type="button" onClick={() => sigCanvas.current?.clear()} className="text-xs font-bold text-red-500 hover:text-red-700 hover:underline cursor-pointer transition-colors">{t('customer:tagihan.ttdModal.clearBtn')}</button>
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
-            <button onClick={() => setIsTtdModalOpen(false)} disabled={uploadSignatureMutation.isPending} className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold cursor-pointer hover:bg-slate-50 transition-colors disabled:opacity-50">Batal</button>
+            <button onClick={() => setIsTtdModalOpen(false)} disabled={uploadSignatureMutation.isPending} className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold cursor-pointer hover:bg-slate-50 transition-colors disabled:opacity-50">{t('customer:tagihan.ttdModal.cancel')}</button>
             <button onClick={saveSignature} disabled={uploadSignatureMutation.isPending} className="px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-500/20 transition-colors disabled:opacity-50">
-              {uploadSignatureMutation.isPending ? "Menyimpan..." : "Simpan Tanda Tangan"}
+              {uploadSignatureMutation.isPending ? t('customer:tagihan.ttdModal.saving') : t('customer:tagihan.ttdModal.save')}
             </button>
           </div>
         </div>

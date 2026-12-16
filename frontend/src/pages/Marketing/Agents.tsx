@@ -151,7 +151,7 @@ interface AgentsProps {
 }
 
 const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
-  const { t } = useTranslation(['marketing', 'enums', 'common']);
+  const { t, i18n } = useTranslation(['marketing', 'enums', 'common']);
   const toast = useToast();
   const confirm = useConfirm();
   const { user } = useAuth();
@@ -445,11 +445,11 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
   };
 
   const columns = [
-    { header: 'NIK', accessor: 'nik' },
-    { header: 'Nama Agent', accessor: 'nama', render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
+    { header: t('marketing:agents.cols.nik'), accessor: 'nik' },
+    { header: t('marketing:agents.cols.name'), accessor: 'nama', render: (val: string) => <span className="font-bold text-slate-900">{val}</span> },
     ...(agentType === 'PERUSAHAAN'
       ? [{
-          header: 'Perusahaan',
+          header: t('marketing:agents.cols.company'),
           accessor: 'perusahaanAgent',
           render: (_: unknown, row: AgentData) => (
             <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded w-fit border border-blue-100">
@@ -459,16 +459,16 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         }]
       : []),
     {
-      header: 'Status',
+      header: t('marketing:agents.cols.status'),
       accessor: 'status',
       render: (val: string) => {
-        if (val === 'PENDING') return <span className="px-2 py-1 bg-yellow-100 text-yellow-700 text-[10px] font-bold uppercase tracking-wider rounded border border-yellow-200 shadow-sm">Menunggu Approval</span>;
-        if (val === 'AKTIF') return <span className="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded border border-green-200 shadow-sm">Aktif</span>;
+        if (val === 'PENDING') return <span className="px-2 py-1 bg-yellow-100 text-yellow-700 text-[10px] font-bold uppercase tracking-wider rounded border border-yellow-200 shadow-sm">{t('marketing:agents.statusPending')}</span>;
+        if (val === 'AKTIF') return <span className="px-2 py-1 bg-green-100 text-green-700 text-[10px] font-bold uppercase tracking-wider rounded border border-green-200 shadow-sm">{t('marketing:agents.statusActive')}</span>;
         return <span className="px-2 py-1 bg-red-100 text-red-700 text-[10px] font-bold uppercase tracking-wider rounded border border-red-200 shadow-sm">{val}</span>;
       }
     },
     {
-      header: 'Aksi',
+      header: t('marketing:agents.cols.actions'),
       accessor: 'id',
       render: (_: any, row: AgentData) => (
         <div className="flex items-center gap-1.5">
@@ -477,19 +477,19 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             <button
               onClick={(e) => { e.stopPropagation(); handleApprove(row); }}
               className="p-1.5 text-white bg-green-500 hover:bg-green-600 rounded-md transition-all cursor-pointer shadow-sm"
-              title="Setujui Agent (Approve)"
+              title={t('marketing:agents.tooltips.approve')}
             >
               <CheckCircle size={16} />
             </button>
           )}
 
-          <button onClick={(e) => { e.stopPropagation(); openDetailModal(row); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer" title="Detail">
+          <button onClick={(e) => { e.stopPropagation(); openDetailModal(row); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer" title={t('marketing:agents.tooltips.detail')}>
             <Eye size={16} />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); openModal(row); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer" title="Edit">
+          <button onClick={(e) => { e.stopPropagation(); openModal(row); }} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all cursor-pointer" title={t('marketing:agents.tooltips.edit')}>
             <Edit2 size={16} />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); openUploadModal(row); }} className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all cursor-pointer" title="Upload Dokumen Agent">
+          <button onClick={(e) => { e.stopPropagation(); openUploadModal(row); }} className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-all cursor-pointer" title={t('marketing:agents.tooltips.uploadDoc')}>
             <UploadCloud size={16} />
           </button>
           <button
@@ -497,11 +497,11 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             className={`p-1.5 rounded-md transition-all cursor-pointer ${row.hasAccount
               ? 'text-amber-600 bg-amber-50 hover:bg-amber-100 hover:text-amber-700'
               : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50'}`}
-            title={row.hasAccount ? "Reset Kredensial (Password)" : "Buat Akun Portal Agent"}
+            title={row.hasAccount ? t('marketing:agents.tooltips.resetPassword') : t('marketing:agents.tooltips.createAccount')}
           >
             <Key size={16} />
           </button>
-          <button onClick={(e) => { e.stopPropagation(); handleDelete(row); }} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer" title="Hapus">
+          <button onClick={(e) => { e.stopPropagation(); handleDelete(row); }} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-all cursor-pointer" title={t('marketing:agents.tooltips.delete')}>
             <Trash2 size={16} />
           </button>
         </div>
@@ -652,7 +652,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-    const nikError = getNikValidationError(formData.nik, 'NIK', {
+    const nikError = getNikValidationError(formData.nik, t('marketing:agents.formValidation.nikField'), {
       unchangedFrom: isEditing ? editingOriginalNik : undefined,
     });
     if (nikError) newErrors.nik = nikError;
@@ -664,11 +664,11 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         unchangedFrom: isEditing ? editingOriginalNik : undefined,
       })
     ) {
-      newErrors.nik = 'NIK sudah terdaftar pada agent lain';
+      newErrors.nik = t('marketing:agents.formValidation.nikDuplicate');
     }
-    if (!formData.nama.trim()) newErrors.nama = 'Nama wajib diisi';
-    if (!formData.noHp.trim()) newErrors.noHp = 'No HP wajib diisi';
-    if (isFormPerusahaan && !formData.perusahaanAgentId) newErrors.perusahaanAgentId = 'Wajib memilih perusahaan';
+    if (!formData.nama.trim()) newErrors.nama = t('marketing:agents.formValidation.nameRequired');
+    if (!formData.noHp.trim()) newErrors.noHp = t('marketing:agents.formValidation.phoneRequired');
+    if (isFormPerusahaan && !formData.perusahaanAgentId) newErrors.perusahaanAgentId = t('marketing:agents.formValidation.companyRequired');
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -890,15 +890,15 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
     return (
       <div className="p-5 bg-white rounded-xl border border-slate-200 shadow-sm">
         <h4 className="text-sm font-bold text-slate-800 mb-2 border-b border-slate-100 pb-2">
-          Riwayat Penjualan Agent: <span className="text-blue-600">{row.nama}</span>
+          {t('marketing:agents.expanded.salesHistoryTitle')} <span className="text-blue-600">{row.nama}</span>
         </h4>
         {needsFeeSetup && (
           <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
             <p className="text-xs text-amber-900 leading-relaxed">
-              <span className="font-bold">Fee agent belum lengkap.</span>{' '}
-              Isi <span className="font-semibold">Fee Closing (Rp)</span>,{' '}
-              <span className="font-semibold">Fee Marketing (%)</span>, dan{' '}
-              <span className="font-semibold">Potongan PPh</span> agar pencairan closing fee transaksi batal bisa diajukan.
+              <span className="font-bold">{t('marketing:agents.expanded.feeIncomplete')}</span>{' '}
+              {t('marketing:agents.expanded.feeIncompletePrefix')} <span className="font-semibold">{t('marketing:agents.expanded.feeClosingLabel')}</span>,{' '}
+              <span className="font-semibold">{t('marketing:agents.expanded.feeMarketingLabel')}</span>, {t('marketing:agents.expanded.and')}{' '}
+              <span className="font-semibold">{t('marketing:agents.expanded.pphCutLabel')}</span> {t('marketing:agents.expanded.feeIncompleteSuffix')}
               {t('marketing:agents.syncNote')}
             </p>
             <button
@@ -909,28 +909,28 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
               }}
               className="shrink-0 px-3 py-1.5 text-[10px] font-bold uppercase text-amber-900 bg-white border border-amber-300 rounded-lg hover:bg-amber-100 transition-colors cursor-pointer"
             >
-              Atur Fee Agent
+              {t('marketing:agents.expanded.setFeeBtn')}
             </button>
           </div>
         )}
         <p className="text-[10px] text-slate-500 mb-4 flex flex-wrap gap-x-4 gap-y-1">
           {isAgentInHouse(commercial) && (
             <span className="inline-flex items-center rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-700">
-              Agent In-House
+              {t('marketing:agents.expanded.inHouseBadge')}
             </span>
           )}
           <span>
-            Fee Marketing:{" "}
+            {t('marketing:agents.expanded.feeMarketingColon')}{" "}
             <span className="font-semibold text-slate-600 tabular-nums">
               {isAgentInHouse(commercial)
-                ? `${IN_HOUSE_FEE_MARKETING_PCT}% (in-house)`
+                ? t('marketing:agents.expanded.inHousePct', { pct: IN_HOUSE_FEE_MARKETING_PCT })
                 : commercial.feeMarketingPct != null
                   ? `${commercial.feeMarketingPct}%`
                   : "-"}
             </span>
           </span>
           <span>
-            Fee Closing:{" "}
+            {t('marketing:agents.expanded.feeClosingColon')}{" "}
             <span className="font-semibold text-slate-600 tabular-nums">
               {isAgentInHouse(commercial)
                 ? '-'
@@ -940,7 +940,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             </span>
           </span>
           <span>
-            Potongan PPh:{" "}
+            {t('marketing:agents.expanded.pphCutColon')}{" "}
             <span className="font-semibold text-slate-600 tabular-nums">
               {commercial.potonganPph != null ? `${commercial.potonganPph}%` : "-"}
             </span>
@@ -951,16 +951,16 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             <table className="w-full text-left text-sm min-w-[900px]">
               <thead className="text-[11px] text-slate-500 uppercase bg-slate-50">
                 <tr>
-                  <th className="px-4 py-3 rounded-l-lg font-bold">Customer</th>
-                  <th className="px-4 py-3 font-bold">Blok</th>
-                  <th className="px-4 py-3 font-bold">No</th>
-                  <th className="px-4 py-3 text-right font-bold">Harga Jual</th>
-                  <th className="px-4 py-3 text-right font-bold">Nilai AJB</th>
-                  <th className="px-4 py-3 text-right font-bold">Fee</th>
-                  <th className="px-4 py-3 text-right font-bold">Total Fee (+ Closing)</th>
-                  <th className="px-4 py-3 text-right font-bold">Pot PPh</th>
-                  <th className="px-4 py-3 text-center font-bold">Dibayar</th>
-                  <th className="px-4 py-3 rounded-r-lg text-center font-bold w-24">Aksi</th>
+                  <th className="px-4 py-3 rounded-l-lg font-bold">{t('marketing:agents.expanded.cols.customer')}</th>
+                  <th className="px-4 py-3 font-bold">{t('marketing:agents.expanded.cols.blok')}</th>
+                  <th className="px-4 py-3 font-bold">{t('marketing:agents.expanded.cols.no')}</th>
+                  <th className="px-4 py-3 text-right font-bold">{t('marketing:agents.expanded.cols.sellingPrice')}</th>
+                  <th className="px-4 py-3 text-right font-bold">{t('marketing:agents.expanded.cols.nilaiAjb')}</th>
+                  <th className="px-4 py-3 text-right font-bold">{t('marketing:agents.expanded.cols.fee')}</th>
+                  <th className="px-4 py-3 text-right font-bold">{t('marketing:agents.expanded.cols.totalFee')}</th>
+                  <th className="px-4 py-3 text-right font-bold">{t('marketing:agents.expanded.cols.pphCut')}</th>
+                  <th className="px-4 py-3 text-center font-bold">{t('marketing:agents.expanded.cols.paid')}</th>
+                  <th className="px-4 py-3 rounded-r-lg text-center font-bold w-24">{t('marketing:agents.expanded.cols.actions')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -986,7 +986,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                     pencairanList,
                     feeTotals,
                   );
-                  const saleLabel = `${sale.customer?.nama || "-"} — Blok ${sale.kavling?.blok || "-"} No. ${sale.kavling?.nomorUnit || "-"}`;
+                  const saleLabel = `${sale.customer?.nama || "-"} — ${t('marketing:agents.expanded.blokUnitLabel', { blok: sale.kavling?.blok || "-", unit: sale.kavling?.nomorUnit || "-" })}`;
                   const canAjukan = feeRecord
                     ? hasAnyEligiblePencairan(commercial, feeRecord, pencairanList, detail)
                     : false;
@@ -1080,10 +1080,10 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                               }}
                               disabled={ajukanPencairanMutation.isPending}
                               className="inline-flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase text-blue-700 bg-blue-50 border border-blue-200 rounded-md hover:bg-blue-100 transition-all cursor-pointer disabled:opacity-50"
-                              title="Ajukan pencairan"
+                              title={t('marketing:agents.expanded.submitPencairanTooltip')}
                             >
                               <Banknote size={14} />
-                              Ajukan
+                              {t('marketing:agents.expanded.submitBtn')}
                             </button>
                           )}
                           {pencairanList.length > 0 && (
@@ -1098,7 +1098,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                                 });
                               }}
                               className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-md transition-all"
-                              title="Riwayat pencairan"
+                              title={t('marketing:agents.expanded.historyTooltip')}
                             >
                               <History size={16} />
                             </button>
@@ -1107,7 +1107,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                             <span
                               key={p.id}
                               className="p-1.5 text-amber-500"
-                              title={`Menunggu finance (${formatPencairanTahapLabel(p.tahap, detail?.caraPembayaran)})`}
+                              title={t('marketing:agents.expanded.waitingFinance', { label: formatPencairanTahapLabel(p.tahap, detail?.caraPembayaran) })}
                             >
                               <Clock size={16} />
                             </span>
@@ -1115,7 +1115,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                           {pencairanList.some((p) => p.status === "SUDAH_DIBAYAR") && (
                             <span
                               className="p-1.5 text-green-600"
-                              title="Ada pencairan yang sudah dibayar finance"
+                              title={t('marketing:agents.expanded.paidByFinanceTooltip')}
                             >
                               <CheckCircle size={16} />
                             </span>
@@ -1139,7 +1139,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
           </div>
         ) : (
           <p className="text-sm text-slate-500 italic py-4 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-            Belum ada riwayat penjualan untuk agent ini.
+            {t('marketing:agents.expanded.noSalesHistory')}
           </p>
         )}
       </div>
@@ -1151,18 +1151,18 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageSummaryCard
-        title={agentType === 'PRIBADI' ? 'Ringkasan Agent Pribadi' : 'Ringkasan Agent Perusahaan'}
-        subtitle="Kelengkapan data, NIK, dan rekening agent"
+        title={agentType === 'PRIBADI' ? t('marketing:agents.summary.titlePribadi') : t('marketing:agents.summary.titlePerusahaan')}
+        subtitle={t('marketing:agents.summary.subtitle')}
         headerIcon={Users}
         items={[
           {
             value: agentSummary.total,
-            label: 'Total Agent',
+            label: t('marketing:agents.summary.totalAgent'),
             icon: Users,
           },
           {
             value: agentSummary.incompleteData,
-            label: 'Data Belum Lengkap',
+            label: t('marketing:agents.summary.incompleteData'),
             icon: AlertCircle,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -1171,7 +1171,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
           },
           {
             value: agentSummary.placeholderNik,
-            label: 'NIK MKT / Import',
+            label: t('marketing:agents.summary.placeholderNik'),
             icon: FileText,
             iconBgClassName: 'bg-red-50',
             iconClassName: 'text-red-600',
@@ -1181,7 +1181,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
           ...(agentType !== 'PRIBADI'
             ? [{
                 value: agentSummary.activeCount,
-                label: 'Status Aktif',
+                label: t('marketing:agents.summary.activeStatus'),
                 icon: UserCheck,
                 iconBgClassName: 'bg-emerald-50',
                 iconClassName: 'text-emerald-600',
@@ -1192,7 +1192,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         ]}
         footer={
           agentSummary.missingBank > 0
-            ? `${agentSummary.missingBank} agent belum lengkap data rekening bank`
+            ? t('marketing:agents.summary.missingBankFootnote', { count: agentSummary.missingBank })
             : undefined
         }
       />
@@ -1215,82 +1215,82 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         onPageSizeChange={handlePageSizeChange}
       />
 
-      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? "Edit Data Agent" : "Tambah Data Agent"}>
+      <Modal isOpen={isModalOpen} onClose={closeModal} title={isEditing ? t('marketing:agents.formModal.editTitle') : t('marketing:agents.formModal.addTitle')}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="bg-white p-4 rounded-xl border border-gray-100 shadow-sm">
-            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">Informasi Utama Agent</h4>
+            <h4 className="text-sm font-semibold text-gray-800 mb-4 border-b pb-2">{t('marketing:agents.formModal.mainInfo')}</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {canChangeAgentType && (
                 <Select
-                  label="Tipe Agent"
+                  label={t('marketing:agents.formModal.agentType')}
                   name="type"
                   value={formData.type}
                   onChange={handleChange}
                   options={[
-                    { value: 'PRIBADI', label: 'Agent Pribadi' },
-                    { value: 'PERUSAHAAN', label: 'Agent Perusahaan' },
+                    { value: 'PRIBADI', label: t('marketing:agents.formModal.typePribadi') },
+                    { value: 'PERUSAHAAN', label: t('marketing:agents.formModal.typePerusahaan') },
                   ]}
                 />
               )}
 
               {isFormPerusahaan && (
                 <Select
-                  label="Pilih Perusahaan"
+                  label={t('marketing:agents.formModal.selectCompany')}
                   name="perusahaanAgentId"
                   value={formData.perusahaanAgentId || ''}
                   onChange={handleChange}
                   error={errors.perusahaanAgentId}
                   options={[
-                    { value: '', label: '-- Pilih Perusahaan --' },
+                    { value: '', label: t('marketing:agents.formModal.selectCompanyPlaceholder') },
                     ...perusahaanList.map(p => ({ value: p.id, label: p.nama }))
                   ]}
                 />
               )}
 
-              <Input label="NIK KTP" name="nik" value={formData.nik} onChange={handleChange} error={errors.nik} placeholder="Masukkan NIK 16 Digit" maxLength={16} inputMode="numeric" />
-              <Input label="Nama Lengkap / Perusahaan" name="nama" value={formData.nama} onChange={handleChange} error={errors.nama} placeholder="Sesuai KTP" />
-              <Input label="No. WhatsApp / HP" name="noHp" value={formData.noHp} onChange={handleChange} error={errors.noHp} placeholder="08xxxxxxxxxx" />
-              <Input label="Email (Untuk Login)" name="email" type="email" value={formData.email} onChange={handleChange} error={errors.email} placeholder="email@example.com" />
+              <Input label={t('marketing:agents.formModal.nikLabel')} name="nik" value={formData.nik} onChange={handleChange} error={errors.nik} placeholder={t('marketing:agents.formModal.nikPlaceholder')} maxLength={16} inputMode="numeric" />
+              <Input label={t('marketing:agents.formModal.nameLabel')} name="nama" value={formData.nama} onChange={handleChange} error={errors.nama} placeholder={t('marketing:agents.formModal.namePlaceholder')} />
+              <Input label={t('marketing:agents.formModal.phoneLabel')} name="noHp" value={formData.noHp} onChange={handleChange} error={errors.noHp} placeholder="08xxxxxxxxxx" />
+              <Input label={t('marketing:agents.formModal.emailLabel')} name="email" type="email" value={formData.email} onChange={handleChange} error={errors.email} placeholder="email@example.com" />
               <div className="md:col-span-2">
                 {isFormPerusahaan ? (
                   <div className="rounded-xl border border-blue-100 bg-blue-50/50 p-4 space-y-3">
                     <p className="text-xs font-bold text-blue-800 uppercase tracking-wide">
-                      Fee & Rekening — otomatis dari perusahaan
+                      {t('marketing:agents.formModal.autoFeeTitle')}
                     </p>
                     {!formData.perusahaanAgentId ? (
-                      <p className="text-sm text-slate-600">Pilih perusahaan terlebih dahulu.</p>
+                      <p className="text-sm text-slate-600">{t('marketing:agents.formModal.selectCompanyFirst')}</p>
                     ) : (
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
                         <div>
-                          <p className="text-[10px] font-bold text-slate-500 uppercase">Fee Marketing</p>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase">{t('marketing:agents.formModal.feeMarketing')}</p>
                           <p className="font-semibold text-slate-900">{formData.feeMarketingPct !== '' ? `${formData.feeMarketingPct}%` : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold text-slate-500 uppercase">Fee Closing</p>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase">{t('marketing:agents.formModal.feeClosing')}</p>
                           <p className="font-semibold text-slate-900">{formData.feeClosingNominal !== '' ? formatRupiah(Number(formData.feeClosingNominal)) : '-'}</p>
                         </div>
                         <div>
-                          <p className="text-[10px] font-bold text-slate-500 uppercase">Pot. PPh</p>
+                          <p className="text-[10px] font-bold text-slate-500 uppercase">{t('marketing:agents.formModal.pphCutShort')}</p>
                           <p className="font-semibold text-slate-900">{formData.potonganPph !== '' ? `${formData.potonganPph}%` : '-'}</p>
                         </div>
                         <div className="md:col-span-3 pt-2 border-t border-blue-100 grid grid-cols-1 md:grid-cols-3 gap-3">
                           <div>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase">Bank</p>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase">{t('marketing:agents.formModal.bank')}</p>
                             <p className="font-semibold text-slate-900">{formData.namaBank || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase">No. Rekening</p>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase">{t('marketing:agents.formModal.accountNo')}</p>
                             <p className="font-semibold text-slate-900">{formData.noRekening || '-'}</p>
                           </div>
                           <div>
-                            <p className="text-[10px] font-bold text-slate-500 uppercase">Atas Nama</p>
+                            <p className="text-[10px] font-bold text-slate-500 uppercase">{t('marketing:agents.formModal.accountHolder')}</p>
                             <p className="font-semibold text-slate-900">{formData.atasNamaRekening || '-'}</p>
                           </div>
                         </div>
                       </div>
                     )}
                     <p className="text-[11px] text-slate-500">
-                      Ubah nilai fee atau rekening di menu Marketing → Perusahaan Agent.
+                      {t('marketing:agents.formModal.editCompanyNote')}
                     </p>
                   </div>
                 ) : (
@@ -1311,26 +1311,26 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-violet-700 focus:ring-violet-500"
                       />
                       <span>
-                        <span className="block text-sm font-bold text-slate-900">Agent In-House</span>
+                        <span className="block text-sm font-bold text-slate-900">{t('marketing:agents.formModal.inHouseTitle')}</span>
                         <span className="block text-xs text-slate-500 mt-0.5">
-                          Tanpa closing fee. Pencairan komisi 0,5% berdasarkan nilai AJB setelah dokumen AJB lengkap.
+                          {t('marketing:agents.formModal.inHouseDesc')}
                         </span>
                       </span>
                     </label>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <Input
-                        label="Fee Marketing (%)"
+                        label={t('marketing:agents.formModal.feeMarketingPct')}
                         name="feeMarketingPct"
                         type="number"
                         step="any"
                         value={formData.isInHouse ? IN_HOUSE_FEE_MARKETING_PCT : formData.feeMarketingPct}
                         onChange={handleChange}
-                        placeholder="Contoh: 2.5"
+                        placeholder={t('marketing:agents.formModal.feePlaceholder')}
                         disabled={formData.isInHouse}
                       />
                       <div className="w-full">
                         <CurrencyInput
-                          label="Fee Closing (Rp)"
+                          label={t('marketing:agents.formModal.feeClosingRp')}
                           name="feeClosingNominal"
                           value={formData.isInHouse ? 0 : Number(formData.feeClosingNominal) || 0}
                           onValueChange={(_, val) => handleCurrencyChange('feeClosingNominal', val)}
@@ -1339,28 +1339,28 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                         />
                       </div>
                       <Input
-                        label="Potongan PPh (%)"
+                        label={t('marketing:agents.formModal.pphCutPct')}
                         name="potonganPph"
                         type="number"
                         step="any"
                         value={formData.potonganPph}
                         onChange={handleChange}
-                        placeholder="Contoh: 2.5"
+                        placeholder={t('marketing:agents.formModal.feePlaceholder')}
                       />
                     </div>
                     <div className="mt-4 pt-4 border-t border-gray-100">
-                      <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">Informasi Rekening Bank (Opsional)</h4>
+                      <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">{t('marketing:agents.formModal.bankSection')}</h4>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <Input label="Nama Bank" name="namaBank" value={formData.namaBank} onChange={handleChange} error={errors.namaBank} placeholder="Contoh: BCA / BSI" />
-                        <Input label="Nomor Rekening" name="noRekening" value={formData.noRekening} onChange={handleChange} error={errors.noRekening} placeholder="Masukkan No. Rek" />
-                        <Input label="Atas Nama Rekening" name="atasNamaRekening" value={formData.atasNamaRekening} onChange={handleChange} error={errors.atasNamaRekening} placeholder="A/N Rekening" />
+                        <Input label={t('marketing:agents.formModal.bankName')} name="namaBank" value={formData.namaBank} onChange={handleChange} error={errors.namaBank} placeholder={t('marketing:agents.formModal.bankNamePlaceholder')} />
+                        <Input label={t('marketing:agents.formModal.accountNumber')} name="noRekening" value={formData.noRekening} onChange={handleChange} error={errors.noRekening} placeholder={t('marketing:agents.formModal.accountNumberPlaceholder')} />
+                        <Input label={t('marketing:agents.formModal.accountHolderLabel')} name="atasNamaRekening" value={formData.atasNamaRekening} onChange={handleChange} error={errors.atasNamaRekening} placeholder={t('marketing:agents.formModal.accountHolderPlaceholder')} />
                       </div>
                     </div>
                   </>
                 )}
               </div>
               <div className="md:col-span-2">
-                <Input label="Alamat Lengkap (Opsional)" name="alamat" value={formData.alamat} onChange={handleChange} error={errors.alamat} placeholder="Masukkan alamat lengkap agent" />
+                <Input label={t('marketing:agents.formModal.addressLabel')} name="alamat" value={formData.alamat} onChange={handleChange} error={errors.alamat} placeholder={t('marketing:agents.formModal.addressPlaceholder')} />
               </div>
             </div>
           </div>
@@ -1368,11 +1368,11 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
           <div className="bg-gray-50 p-4 rounded-xl border border-gray-200">
             <div className="flex justify-between items-center mb-4">
               <div>
-                <h4 className="text-sm font-semibold text-gray-800">Daftar PIC Agent (Opsional)</h4>
-                <p className="text-xs text-gray-500">Tambahkan kontak PIC untuk di bawah agent ini</p>
+                <h4 className="text-sm font-semibold text-gray-800">{t('marketing:agents.formModal.picSection')}</h4>
+                <p className="text-xs text-gray-500">{t('marketing:agents.formModal.picDesc')}</p>
               </div>
               <button type="button" onClick={handleAddPIC} className="px-3 py-1.5 text-xs font-bold text-white bg-slate-800 hover:bg-black rounded-lg transition-colors cursor-pointer shadow-sm">
-                + Tambah PIC
+                {t('marketing:agents.formModal.addPic')}
               </button>
             </div>
 
@@ -1380,21 +1380,21 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
               {formData.pics.map((pic, index) => (
                 <div key={index} className="p-4 bg-white border border-gray-200 rounded-lg relative shadow-sm">
                   {formData.pics.length > 1 && (
-                    <button type="button" onClick={() => handleRemovePIC(index)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 text-xs font-bold cursor-pointer">Hapus</button>
+                    <button type="button" onClick={() => handleRemovePIC(index)} className="absolute top-3 right-3 text-red-500 hover:text-red-700 text-xs font-bold cursor-pointer">{t('marketing:agents.formModal.deletePic')}</button>
                   )}
-                  <p className="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">PIC #{index + 1}</p>
+                  <p className="text-xs font-bold text-gray-400 mb-3 uppercase tracking-wider">{t('marketing:agents.formModal.picNumber')}{index + 1}</p>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Input
-                      label="Nama PIC"
+                      label={t('marketing:agents.formModal.picName')}
                       name="nama"
                       value={pic.nama}
                       onChange={(e) => handlePICChange(index, e)}
                       error={errors[`pics.${index}.nama`]}
-                      placeholder="Masukkan nama PIC"
+                      placeholder={t('marketing:agents.formModal.picNamePlaceholder')}
                     />
                     <Input
-                      label="No. Telepon / HP PIC"
+                      label={t('marketing:agents.formModal.picPhone')}
                       name="noHp"
                       value={pic.noHp}
                       onChange={(e) => handlePICChange(index, e)}
@@ -1403,12 +1403,12 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                     />
                     <div className="md:col-span-2">
                       <Input
-                        label="Alamat PIC (Opsional)"
+                        label={t('marketing:agents.formModal.picAddress')}
                         name="alamat"
                         value={pic.alamat || ''}
                         onChange={(e) => handlePICChange(index, e)}
                         error={errors[`pics.${index}.alamat`]}
-                        placeholder="Masukkan alamat lengkap PIC"
+                        placeholder={t('marketing:agents.formModal.picAddressPlaceholder')}
                       />
                     </div>
                   </div>
@@ -1419,17 +1419,17 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
 
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 mt-6">
             <button type="button" onClick={closeModal} disabled={createMutation.isPending || updateMutation.isPending} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer disabled:opacity-50 transition-colors">
-              Batal
+              {t('marketing:agents.formModal.cancel')}
             </button>
             <button type="submit" disabled={createMutation.isPending || updateMutation.isPending} className="px-6 py-2 text-sm font-bold text-white bg-black rounded-lg hover:bg-gray-800 cursor-pointer disabled:opacity-50 transition-colors shadow-md">
-              {createMutation.isPending || updateMutation.isPending ? 'Menyimpan...' : 'Simpan Data'}
+              {createMutation.isPending || updateMutation.isPending ? t('marketing:agents.formModal.saving') : t('marketing:agents.formModal.save')}
             </button>
           </div>
         </form>
       </Modal>
 
       {/* MODAL UPLOAD DOKUMEN AGENT */}
-      <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title={`Upload Dokumen Agent: ${selectedUploadAgent?.nama}`}>
+      <Modal isOpen={isUploadModalOpen} onClose={() => setIsUploadModalOpen(false)} title={t('marketing:agents.uploadModal.title', { name: selectedUploadAgent?.nama })}>
         {selectedUploadAgent && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -1450,11 +1450,11 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                     />
                   ) : (
                     <div className="aspect-[4/3] w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative border-slate-300 bg-slate-100">
-                      <span className="text-[10px] font-bold text-slate-400 italic">KOSONG</span>
+                      <span className="text-[10px] font-bold text-slate-400 italic">{t('marketing:agents.uploadModal.empty')}</span>
                     </div>
                   )}
                   <FileInput
-                    label="Upload / Ganti"
+                    label={t('marketing:agents.uploadModal.uploadOrReplace')}
                     accept="image/*,.pdf"
                     onChange={(e) => handleUploadDoc(type, e)}
                     disabled={uploadDocMutation.isPending}
@@ -1464,7 +1464,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             </div>
             <div className="flex justify-end pt-4 border-t border-slate-200">
               <button onClick={() => setIsUploadModalOpen(false)} className="px-6 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 cursor-pointer transition-all">
-                Tutup Dokumen
+                {t('marketing:agents.uploadModal.close')}
               </button>
             </div>
           </div>
@@ -1472,12 +1472,12 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
       </Modal>
 
       {/* MODAL DETAIL AGENT */}
-      <Modal isOpen={isDetailModalOpen} onClose={() => setIsDetailModalOpen(false)} title="Informasi Detail Agent">
+      <Modal isOpen={isDetailModalOpen} onClose={() => setIsDetailModalOpen(false)} title={t('marketing:agents.detailModal.title')}>
         {selectedAgentDetail && (
           <div className="space-y-6">
             <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm ring-1 ring-slate-900/5">
               <div className="flex justify-between items-center mb-4 border-b border-slate-100 pb-2">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Biodata Agent</h4>
+                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{t('marketing:agents.detailModal.biodata')}</h4>
                 <div className="flex gap-2">
                   <span className={`px-2 py-1 rounded-md text-[10px] uppercase font-bold tracking-wider ${selectedAgentDetail.status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700'}`}>{selectedAgentDetail.status}</span>
                   <span className="px-2 py-1 bg-slate-100 rounded-md text-[10px] uppercase font-bold tracking-wider">{selectedAgentDetail.type}</span>
@@ -1487,42 +1487,42 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                 {/* 👇 DETAIL PERUSAHAAN 👇 */}
                 {selectedAgentDetail.type === 'PERUSAHAAN' && selectedAgentDetail.perusahaanAgent && (
                   <div className="md:col-span-2 p-3 bg-blue-50 border border-blue-100 rounded-xl mb-2">
-                    <p className="text-[10px] text-blue-500 uppercase font-bold mb-1">Perusahaan Induk</p>
+                    <p className="text-[10px] text-blue-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.parentCompany')}</p>
                     <p className="text-sm font-black text-blue-900">{selectedAgentDetail.perusahaanAgent.nama}</p>
                   </div>
                 )}
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nama Agent</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.agentName')}</p>
                   <p className="text-sm font-bold text-slate-900">{selectedAgentDetail.nama}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">NIK</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.nik')}</p>
                   <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedAgentDetail.nik}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">No. WhatsApp / Telepon</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.phone')}</p>
                   <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedAgentDetail.noHp}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Email</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.email')}</p>
                   <p className="text-sm font-medium text-slate-800">{selectedAgentDetail.email || '-'}</p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Tipe Agent</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.agentType')}</p>
                   <p className="text-sm font-medium text-slate-800">
-                    {isAgentInHouse(selectedAgentDetail) ? 'In-House' : 'Eksternal'}
+                    {isAgentInHouse(selectedAgentDetail) ? t('marketing:agents.detailModal.inHouse') : t('marketing:agents.detailModal.external')}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Fee Marketing (%)</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.feeMarketingPct')}</p>
                   <p className="text-sm font-medium text-slate-800 tabular-nums">
                     {isAgentInHouse(selectedAgentDetail)
-                      ? `${IN_HOUSE_FEE_MARKETING_PCT}% (in-house)`
+                      ? t('marketing:agents.expanded.inHousePct', { pct: IN_HOUSE_FEE_MARKETING_PCT })
                       : `${selectedAgentDetail.feeMarketingPct ?? '-'} %`}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Fee Closing (Rp)</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.feeClosingRp')}</p>
                   <p className="text-sm font-medium text-slate-800 tabular-nums">
                     {isAgentInHouse(selectedAgentDetail)
                       ? '-'
@@ -1532,24 +1532,24 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Potongan PPh (%)</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.pphCutPct')}</p>
                   <p className="text-sm font-medium text-slate-800 tabular-nums">{selectedAgentDetail.potonganPph ?? '-'} %</p>
                 </div>
                 <div className="md:col-span-2">
-                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Alamat Lengkap</p>
+                  <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.address')}</p>
                   <p className="text-sm font-medium text-slate-800 leading-relaxed">{selectedAgentDetail.alamat || '-'}</p>
                 </div>
                 <div className="md:col-span-2 mt-2 p-4 bg-slate-50 rounded-xl border border-slate-100 flex flex-col md:flex-row justify-between md:items-center gap-4">
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Bank Agent</p>
+                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.bankAgent')}</p>
                     <p className="text-sm font-bold text-slate-900">{selectedAgentDetail.namaBank || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Nomor Rekening</p>
+                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.accountNumber')}</p>
                     <p className="text-lg font-black text-blue-600 font-mono tabular-nums">{selectedAgentDetail.noRekening || '-'}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">Atas Nama (A/N)</p>
+                    <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('marketing:agents.detailModal.accountHolder')}</p>
                     <p className="text-sm font-bold text-slate-900">{selectedAgentDetail.atasNamaRekening || '-'}</p>
                   </div>
                 </div>
@@ -1558,7 +1558,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
 
             {selectedAgentDetail.type && (
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm mt-4">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Dokumen / Berkas Agent</h4>
+                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">{t('marketing:agents.detailModal.docsTitle')}</h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {(selectedAgentDetail.type === 'PRIBADI'
                     ? ['fileSuratPernyataan', 'fileKtp', 'fileNpwp', 'kwitansiBookingFee']
@@ -1577,7 +1577,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                         />
                       ) : (
                         <div className="aspect-[4/3] rounded-xl border flex items-center justify-center overflow-hidden border-slate-100 bg-slate-50">
-                          <span className="text-[10px] font-bold text-slate-300 italic text-center px-2">Belum Upload</span>
+                          <span className="text-[10px] font-bold text-slate-300 italic text-center px-2">{t('marketing:agents.detailModal.notUploaded')}</span>
                         </div>
                       )}
                     </div>
@@ -1588,7 +1588,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
 
             {selectedAgentDetail.pics && selectedAgentDetail.pics.length > 0 && (
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Kontak Tim / PIC Pendukung</h4>
+                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">{t('marketing:agents.detailModal.picTitle')}</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {selectedAgentDetail.pics.map((pic, idx) => (
                     <div key={pic.id || idx} className="bg-slate-50 p-4 rounded-xl border border-slate-100 shadow-sm hover:border-blue-100 transition-colors">
@@ -1604,9 +1604,9 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
             {/* 👇 MENAMPILKAN TANDA TANGAN PENDAFTARAN AGENT 👇 */}
             {selectedAgentDetail.ttdData && (
               <div className="bg-slate-50 p-5 rounded-2xl border border-slate-200 shadow-sm mt-4 text-center">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">Tanda Tangan Pendaftar</h4>
+                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4 border-b border-slate-100 pb-2">{t('marketing:agents.detailModal.signatureTitle')}</h4>
                 <div className="bg-white border-2 border-dashed border-slate-300 rounded-xl p-2 inline-block">
-                  <img src={selectedAgentDetail.ttdData} alt="Tanda Tangan" className="h-24 object-contain" />
+                  <img src={selectedAgentDetail.ttdData} alt={t('marketing:agents.detailModal.signatureAlt')} className="h-24 object-contain" />
                 </div>
               </div>
             )}
@@ -1616,7 +1616,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                 onClick={() => setIsDetailModalOpen(false)}
                 className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-colors cursor-pointer shadow-md"
               >
-                Tutup Detail
+                {t('marketing:agents.detailModal.close')}
               </button>
             </div>
           </div>
@@ -1628,17 +1628,17 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
         isOpen={!!previewImage}
         onClose={() => setPreviewImage(null)}
         url={previewImage}
-        title="Pratinjau Dokumen"
+        title={t('marketing:agents.previewTitle')}
       />
 
       {/* MODAL DETAIL PENJUALAN KETIKA ROW DI KLIK */}
-      <Modal isOpen={!!selectedDetailPenjualan} onClose={() => setSelectedDetailPenjualan(null)} title="Informasi Transaksi Penjualan">
+      <Modal isOpen={!!selectedDetailPenjualan} onClose={() => setSelectedDetailPenjualan(null)} title={t('marketing:agents.saleDetailModal.title')}>
         {selectedDetailPenjualan && (
           <div className="space-y-5 animate-in fade-in duration-300">
             <div className="bg-slate-50 p-5 rounded-xl border border-slate-200">
               <div className="flex justify-between items-start mb-4 border-b border-slate-200 pb-4">
                 <div>
-                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Customer / Pembeli</p>
+                  <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">{t('marketing:agents.saleDetailModal.customer')}</p>
                   <p className="text-lg font-black text-slate-900">{selectedDetailPenjualan.nama || selectedDetailPenjualan.customer?.nama || '-'}</p>
                 </div>
                 <div className="text-right">
@@ -1651,34 +1651,34 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
               </div>
               <div className="grid grid-cols-2 gap-y-5 gap-x-4">
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Kavling</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('marketing:agents.saleDetailModal.kavling')}</p>
                   <p className="text-sm font-semibold text-slate-800">
-                    {selectedDetailPenjualan.perumahan || selectedDetailPenjualan.kavling?.perumahan?.nama} - Blok {selectedDetailPenjualan.blok || selectedDetailPenjualan.kavling?.blok} No. {selectedDetailPenjualan.nomorUnit || selectedDetailPenjualan.kavling?.nomorUnit}
+                    {selectedDetailPenjualan.perumahan || selectedDetailPenjualan.kavling?.perumahan?.nama} - {t('marketing:agents.saleDetailModal.blokUnit', { blok: selectedDetailPenjualan.blok || selectedDetailPenjualan.kavling?.blok, unit: selectedDetailPenjualan.nomorUnit || selectedDetailPenjualan.kavling?.nomorUnit })}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Metode Pembayaran</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('marketing:agents.saleDetailModal.paymentMethod')}</p>
                   <p className="text-sm font-semibold text-slate-800">
                     {selectedDetailPenjualan.caraPembayaran?.replace('_', ' ') || '-'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Harga Jual</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('marketing:agents.saleDetailModal.sellingPrice')}</p>
                   <p className="text-sm font-bold text-blue-700">
                     {selectedDetailPenjualan.hargaJual ? formatRupiah(selectedDetailPenjualan.hargaJual) : '-'}
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-bold text-slate-400 uppercase">Tanggal Transaksi</p>
+                  <p className="text-[10px] font-bold text-slate-400 uppercase">{t('marketing:agents.saleDetailModal.transactionDate')}</p>
                   <p className="text-sm font-semibold text-slate-800">
-                    {selectedDetailPenjualan.tanggal ? new Date(selectedDetailPenjualan.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}
+                    {selectedDetailPenjualan.tanggal ? new Date(selectedDetailPenjualan.tanggal).toLocaleDateString(i18n.language === 'en' ? 'en-US' : 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'}
                   </p>
                 </div>
               </div>
             </div>
             <div className="flex justify-end pt-2">
               <button onClick={() => setSelectedDetailPenjualan(null)} className="px-6 py-2.5 text-sm font-bold text-white bg-slate-900 rounded-xl hover:bg-black transition-colors cursor-pointer shadow-md">
-                Tutup Detail
+                {t('marketing:agents.saleDetailModal.close')}
               </button>
             </div>
           </div>
@@ -1706,7 +1706,7 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
           setHistoryModal(null);
           setHistoryPreviewUrl(null);
         }}
-        title="Riwayat Pencairan Agent"
+        title={t('marketing:agents.historyModalTitle')}
         subtitle={historyModal?.saleLabel}
         records={historyModal?.records ?? []}
         caraPembayaran={historyModal?.caraPembayaran}

@@ -13,12 +13,21 @@ vi.mock("../../../utils/hashing");
 
 describe("LoginUserUseCase", () => {
   let userRepoMock: MockProxy<IUserRepository>;
+  let dbMock: PrismaClient;
   let loginUserUseCase: LoginUserUseCase;
 
   beforeEach(() => {
     userRepoMock = mock<IUserRepository>();
-    loginUserUseCase = new LoginUserUseCase(userRepoMock, mock<PrismaClient>());
+    dbMock = {
+      rolePermission: {
+        findMany: vi.fn().mockResolvedValue([]),
+      },
+    } as unknown as PrismaClient;
+    loginUserUseCase = new LoginUserUseCase(userRepoMock, dbMock);
     vi.clearAllMocks();
+    (dbMock.rolePermission.findMany as unknown as ReturnType<typeof vi.fn>).mockResolvedValue(
+      [],
+    );
   });
 
   it("harus berhasil login dan mengembalikan token serta data user", async () => {
@@ -53,6 +62,7 @@ describe("LoginUserUseCase", () => {
         username: user.username,
         email: user.email,
         role: user.role,
+        permissions: [],
       },
     });
   });

@@ -45,6 +45,7 @@ const canUploadProgress = (
 };
 
 const ProgressInfrastrukturPanel = () => {
+  const { t } = useTranslation('proyek');
   const [searchParams, setSearchParams] = useSearchParams();
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
@@ -112,11 +113,11 @@ const ProgressInfrastrukturPanel = () => {
         className={`${filterSelectClass} pl-9`}
         value={orderBy}
         onChange={handleSortChange}
-        aria-label="Urutkan data"
+        aria-label={t('proyek:progress.sortLabel')}
       >
-        <option value="">Mandor & No. SPK (Default)</option>
-        <option value="progress:desc">Progress Tertinggi</option>
-        <option value="progress:asc">Progress Terendah</option>
+        <option value="">{t('proyek:progress.sortInfraDefault')}</option>
+        <option value="progress:desc">{t('proyek:progress.sortHighest')}</option>
+        <option value="progress:asc">{t('proyek:progress.sortLowest')}</option>
       </select>
       <ArrowUpDown size={15} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400 group-focus-within:text-blue-500" />
       <ChevronDown size={15} className="absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400" />
@@ -125,7 +126,7 @@ const ProgressInfrastrukturPanel = () => {
 
   const columns = [
     {
-      header: 'SPK & Pekerjaan',
+      header: t('proyek:progress.cols.spkWork'),
       accessor: 'noSpk',
       render: (_val: string, row: ProgressInfraListItem) => (
         <div className="py-0.5">
@@ -140,21 +141,21 @@ const ProgressInfrastrukturPanel = () => {
       ),
     },
     {
-      header: 'Mandor',
+      header: t('proyek:progress.cols.mandor'),
       accessor: 'mandor',
       render: (val: ProgressInfraListItem['mandor']) => (
         <span className="text-slate-700 font-semibold text-sm">{val.username}</span>
       ),
     },
     {
-      header: 'Item Pekerjaan',
+      header: t('proyek:progress.cols.workItems'),
       accessor: 'pekerjaanItems',
       render: (val: ProgressInfraListItem['pekerjaanItems']) => (
-        <span className="text-xs font-bold text-slate-700">{val.length} item</span>
+        <span className="text-xs font-bold text-slate-700">{t('proyek:progress.itemCount', { count: val.length })}</span>
       ),
     },
     {
-      header: 'Total Progress',
+      header: t('proyek:progress.cols.totalProgress'),
       accessor: 'progressProyek',
       render: (_val: ProgressInfraListItem['progressProyek'], row: ProgressInfraListItem) => (
         <InfraTotalProgressOverrideControls
@@ -167,7 +168,7 @@ const ProgressInfrastrukturPanel = () => {
       ),
     },
     {
-      header: 'Aksi',
+      header: t('proyek:progress.cols.actions'),
       accessor: 'spkId',
       render: (_val: number, row: ProgressInfraListItem) => (
         <div className="flex flex-col gap-2 min-w-[200px]">
@@ -208,7 +209,7 @@ const ProgressInfrastrukturPanel = () => {
           ))}
           <button
             type="button"
-            title="Kelola Progress"
+            title={t('proyek:progress.manageInfraTooltip')}
             onClick={() => {
               setSelectedSpkId(row.spkId);
               setDirectPekerjaan(null);
@@ -229,27 +230,26 @@ const ProgressInfrastrukturPanel = () => {
       {isMandorRole && listResponse?.items.length === 0 && !isLoading && page === 1 && (
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
           <HardHat size={24} className="text-amber-600 mx-auto mb-3" />
-          <p className="text-sm font-bold text-amber-900">Belum ada SPK infrastruktur yang ditugaskan</p>
+          <p className="text-sm font-bold text-amber-900">{t('proyek:progress.emptyInfraTitle')}</p>
         </div>
       )}
 
       {canEditTotalProgress && (
         <div className="flex items-start gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3">
           <p className="text-xs text-slate-600 leading-relaxed">
-            Progress dihitung dari <strong>rata-rata persentase terbaru per item pekerjaan</strong>.
-            Admin dapat override total progress per SPK infra.
+            {t('proyek:progress.infraOverrideHint')}
           </p>
         </div>
       )}
 
       <DataTable
-        title={isMandorRole ? 'SPK Infrastruktur Saya' : 'Progress Infrastruktur'}
+        title={isMandorRole ? t('proyek:progress.myInfraTitle') : t('proyek:progress.infraTitle')}
         columns={columns}
         data={listResponse?.items ?? []}
         serverSide
         searchTerm={search}
         onSearchChange={handleSearchChange}
-        searchPlaceholder="Cari no. SPK, judul, zona, atau mandor..."
+        searchPlaceholder={t('proyek:progress.infraSearchPlaceholder')}
         toolbarPrefix={tableToolbar}
         page={page}
         totalPages={meta?.totalPages || 1}
@@ -288,6 +288,7 @@ interface InfraDetailModalProps {
 }
 
 const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailModalProps) => {
+  const { t } = useTranslation('proyek');
   const { user } = useAuth();
   const { data, isLoading } = useGetProgressInfraDetail(spkId);
   const [selectedPekerjaan, setSelectedPekerjaan] = useState<string | null>(null);
@@ -300,7 +301,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
 
   if (!data && isLoading) {
     return (
-      <Modal isOpen onClose={onClose} title="Progress Infrastruktur" size="lg">
+      <Modal isOpen onClose={onClose} title={t('progress.infraTitle')} size="lg">
         <div className="py-16 flex justify-center">
           <Loader2 size={28} className="animate-spin text-blue-500" />
         </div>
@@ -312,10 +313,10 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
 
   return (
     <>
-      <Modal isOpen onClose={onClose} title="Kelola Progress Infrastruktur" size="lg">
+      <Modal isOpen onClose={onClose} title={t('progress.infraDetailModalTitle')} size="lg">
         <div className="space-y-5">
           <div className="rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 p-5 text-white">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">SPK</p>
+            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">{t('progress.spkLabel')}</p>
             <h3 className="text-xl font-black">{data.spk.noSpk}</h3>
             <p className="text-sm text-slate-300 mt-1">{data.spk.judulPekerjaan}</p>
             {data.spk.zonaNama && (
@@ -325,7 +326,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-4 border border-blue-100 rounded-2xl bg-blue-50/40">
-              <p className="text-[10px] font-bold text-blue-700 uppercase tracking-widest mb-1.5">Mandor Proyek</p>
+              <p className="text-[10px] font-bold text-blue-700 uppercase tracking-widest mb-1.5">{t('progress.projectForeman')}</p>
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-full bg-blue-200 flex items-center justify-center shrink-0">
                   <span className="text-[11px] font-black text-blue-800">
@@ -336,7 +337,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
               </div>
             </div>
             <div className="p-4 border border-blue-100 rounded-2xl bg-blue-50/40">
-              <p className="text-[10px] font-bold text-blue-700 uppercase tracking-widest mb-2">Total Progress SPK</p>
+              <p className="text-[10px] font-bold text-blue-700 uppercase tracking-widest mb-2">{t('progress.totalSpkProgress')}</p>
               <InfraTotalProgressOverrideControls
                 spkId={spkId}
                 fallbackProgress={Number(data.progress.persentase)}
@@ -348,7 +349,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
 
           <div className="rounded-2xl border border-slate-200 overflow-hidden">
             <div className="px-5 py-3 bg-slate-50 border-b border-slate-200">
-              <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">Item Pekerjaan</h4>
+              <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider">{t('progress.workItemsTitle')}</h4>
             </div>
             <div className="overflow-x-auto space-y-4 p-4">
               {groupPekerjaanByKategori(
@@ -366,10 +367,10 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
                   <table className="w-full text-left text-sm border-collapse bg-white">
                     <thead className="bg-slate-50/60 border-b border-slate-100">
                       <tr className="text-[10px] uppercase tracking-widest text-slate-400">
-                        <th className="px-4 py-2.5 font-bold">Pekerjaan</th>
-                        <th className="px-4 py-2.5 font-bold">Progress</th>
-                        <th className="px-4 py-2.5 font-bold">Tgl Update</th>
-                        <th className="px-4 py-2.5 font-bold text-center">Aksi</th>
+                        <th className="px-4 py-2.5 font-bold">{t('progress.detailCols.work')}</th>
+                        <th className="px-4 py-2.5 font-bold">{t('progress.detailCols.progress')}</th>
+                        <th className="px-4 py-2.5 font-bold">{t('progress.detailCols.updatedAt')}</th>
+                        <th className="px-4 py-2.5 font-bold text-center">{t('progress.detailCols.actions')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
@@ -419,7 +420,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
                                   </span>
                                 </div>
                               ) : (
-                                <span className="text-xs text-slate-300 italic">Belum dimulai</span>
+                                <span className="text-xs text-slate-300 italic">{t('progress.notStarted')}</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
@@ -436,7 +437,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
                                 onClick={() => setSelectedPekerjaan(item.nama)}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-[10px] font-bold uppercase rounded-lg hover:bg-blue-700 cursor-pointer"
                               >
-                                <Edit2 size={11} /> {canUpload ? 'Input' : 'Riwayat'}
+                                <Edit2 size={11} /> {canUpload ? t('progress.inputBtn') : t('progress.historyBtn')}
                               </button>
                             </td>
                           </tr>
@@ -455,7 +456,7 @@ const InfraDetailModal = ({ spkId, onClose, canEditTotalProgress }: InfraDetailM
               onClick={onClose}
               className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 cursor-pointer"
             >
-              Tutup
+              {t('progress.closeBtn')}
             </button>
           </div>
         </div>
@@ -580,10 +581,10 @@ const InfraPekerjaanEditModal = ({
 
   if (isLoading || !data) {
     return (
-      <Modal isOpen onClose={onClose} title={`Pekerjaan: ${namaPekerjaan}`} size="md">
+      <Modal isOpen onClose={onClose} title={t('proyek:progress.workModalTitle', { name: namaPekerjaan })} size="md">
         <div className="py-16 flex flex-col items-center justify-center">
           <Loader2 size={28} className="animate-spin text-blue-500 mb-3" />
-          <p className="text-sm font-semibold text-slate-500">Memuat detail pekerjaan...</p>
+          <p className="text-sm font-semibold text-slate-500">{t('proyek:progress.loadingWorkDetail')}</p>
         </div>
       </Modal>
     );
@@ -623,14 +624,14 @@ const InfraPekerjaanEditModal = ({
       setDeskripsi('');
       setTanggal(today);
     } catch (err: unknown) {
-      toast.error(handleApiError(err).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(err).message ?? t('proyek:common.errorGeneric'));
     }
   };
 
   const isSaving = addLogMutation.isPending;
 
   return (
-    <Modal isOpen onClose={onClose} title={`Pekerjaan: ${namaPekerjaan}`} size="md">
+    <Modal isOpen onClose={onClose} title={t('proyek:progress.workModalTitle', { name: namaPekerjaan })} size="md">
       <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold mb-5 ${pekerjaanColor}`}>
         {React.createElement(getPekerjaanInfraIcon(pekerjaanItem?.urutan ?? 1), { size: 14, strokeWidth: 1.5 })}
         {namaPekerjaan}
@@ -638,9 +639,9 @@ const InfraPekerjaanEditModal = ({
 
       {!canUpload && (
         <div className="mb-5 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-          <p className="font-bold text-amber-900 text-sm">Mode lihat saja</p>
+          <p className="font-bold text-amber-900 text-sm">{t('proyek:progress.viewOnlyTitle')}</p>
           <p className="text-xs mt-1 text-amber-800 leading-relaxed">
-            Hanya mandor yang ditugaskan ({assignedMandorName}) yang dapat mengunggah laporan progress.
+            {t('proyek:progress.viewOnlyDesc', { name: assignedMandorName })}
           </p>
         </div>
       )}
@@ -649,7 +650,7 @@ const InfraPekerjaanEditModal = ({
         <form onSubmit={handleSave} className="space-y-5">
           <div className="bg-blue-50 p-4 rounded-2xl border border-blue-100">
             <label className="text-[11px] font-bold text-blue-700 uppercase tracking-widest mb-3 block">
-              Update Persentase Pembangunan
+              {t('proyek:progress.updatePercentTitle')}
             </label>
             <div className="flex items-center gap-3">
               <input
@@ -683,7 +684,7 @@ const InfraPekerjaanEditModal = ({
           </div>
 
           <Input
-            label="Tanggal Laporan"
+            label={t('proyek:progress.reportDateLabel')}
             type="date"
             value={tanggal}
             onChange={(e) => setTanggal(e.target.value)}
@@ -692,19 +693,19 @@ const InfraPekerjaanEditModal = ({
 
           <div className="flex flex-col gap-1.5">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-0.5">
-              Deskripsi
+              {t('proyek:progress.descriptionLabel')}
             </label>
             <textarea
               value={deskripsi}
               onChange={(e) => setDeskripsi(e.target.value)}
               className="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-400/20 focus:border-blue-400 transition-all min-h-[90px] text-slate-900 resize-none"
-              placeholder={`Catatan kondisi pengerjaan ${namaPekerjaan}...`}
+              placeholder={t('proyek:progress.notePlaceholder', { name: namaPekerjaan })}
             />
           </div>
 
           <div className="space-y-3 pt-1">
             <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider ml-0.5 block">
-              Galeri Foto Dokumentasi
+              {t('proyek:progress.photoGalleryTitle')}
             </label>
             <div
               onDragEnter={handleDrag}
@@ -721,10 +722,10 @@ const InfraPekerjaanEditModal = ({
                 size={24}
                 className={`mb-2 transition-colors ${dragActive ? 'text-blue-500' : 'text-slate-400'}`}
               />
-              <p className="text-xs font-semibold text-slate-600 mb-0.5">Tarik &amp; lepas gambar ke sini</p>
-              <p className="text-[10px] text-slate-400 mb-3">Bisa memilih lebih dari 1 file</p>
+              <p className="text-xs font-semibold text-slate-600 mb-0.5">{t('proyek:progress.dropPhotosHere')}</p>
+              <p className="text-[10px] text-slate-400 mb-3">{t('proyek:progress.multiFileHint')}</p>
               <label className="px-4 py-2 bg-white border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer hover:bg-slate-50 transition shadow-sm">
-                Pilih Foto
+                {t('proyek:progress.choosePhotosBtn')}
                 <input type="file" multiple accept="image/*" className="hidden" onChange={handleFileSelect} />
               </label>
             </div>
@@ -732,7 +733,7 @@ const InfraPekerjaanEditModal = ({
             {selectedFiles.length > 0 && (
               <div className="bg-amber-50 p-3 rounded-xl border border-amber-200">
                 <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest mb-2">
-                  Foto Siap Diunggah ({selectedFiles.length})
+                  {t('proyek:progress.photosReady', { count: selectedFiles.length })}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {selectedFiles.map((file, idx) => (
@@ -761,7 +762,7 @@ const InfraPekerjaanEditModal = ({
               onClick={onClose}
               className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
             >
-              Batal
+              {t('proyek:progress.cancelBtn')}
             </button>
             <button
               type="submit"
@@ -770,10 +771,10 @@ const InfraPekerjaanEditModal = ({
             >
               {isSaving ? (
                 <>
-                  <Loader2 size={15} className="animate-spin" /> Menyimpan...
+                  <Loader2 size={15} className="animate-spin" /> {t('proyek:progress.savingBtn')}
                 </>
               ) : (
-                'Simpan Data'
+                t('proyek:progress.saveBtn')
               )}
             </button>
           </div>
@@ -787,24 +788,24 @@ const InfraPekerjaanEditModal = ({
             onClick={onClose}
             className="px-5 py-2.5 text-sm font-semibold text-slate-600 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 transition cursor-pointer"
           >
-            Tutup
+            {t('proyek:progress.closeBtn')}
           </button>
         </div>
       )}
 
       <div className={`${canUpload ? 'mt-8' : 'mt-2'} border-t border-slate-200 pt-6`}>
         <h4 className="text-[11px] font-bold text-slate-700 uppercase tracking-widest mb-4">
-          Riwayat — {namaPekerjaan}
+          {t('proyek:progress.historySectionTitle', { name: namaPekerjaan })}
         </h4>
         <div className="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
           <table className="w-full text-left text-sm border-collapse bg-white">
             <thead className="bg-slate-50 text-[10px] uppercase font-bold text-slate-400 tracking-wider border-b border-slate-100">
               <tr>
-                <th className="px-4 py-3">Tanggal</th>
-                <th className="px-4 py-3 text-center">Progress</th>
-                <th className="px-4 py-3">Pelapor</th>
-                <th className="px-4 py-3">Catatan</th>
-                <th className="px-4 py-3 text-center">Foto</th>
+                <th className="px-4 py-3">{t('proyek:progress.historyCols.date')}</th>
+                <th className="px-4 py-3 text-center">{t('proyek:progress.historyCols.progress')}</th>
+                <th className="px-4 py-3">{t('proyek:progress.historyCols.reporter')}</th>
+                <th className="px-4 py-3">{t('proyek:progress.historyCols.note')}</th>
+                <th className="px-4 py-3 text-center">{t('proyek:progress.historyCols.photo')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -831,7 +832,7 @@ const InfraPekerjaanEditModal = ({
                           key={fIdx}
                           url={url}
                           onClick={() => setPreviewFotoUrl(url)}
-                          alt="Foto progress"
+                          alt={t('proyek:progress.photoAlt')}
                           className="w-8 h-8 rounded-full"
                         />
                       ))}
@@ -843,7 +844,7 @@ const InfraPekerjaanEditModal = ({
               {riwayat.length === 0 && (
                 <tr>
                   <td colSpan={5} className="py-8 text-center text-xs text-slate-400 italic">
-                    Belum ada riwayat progres untuk pekerjaan ini.
+                    {t('proyek:progress.noWorkHistory')}
                   </td>
                 </tr>
               )}
@@ -855,7 +856,7 @@ const InfraPekerjaanEditModal = ({
         isOpen={!!previewFotoUrl}
         onClose={() => setPreviewFotoUrl(null)}
         url={previewFotoUrl}
-        title="Foto Progress Infrastruktur"
+        title={t('proyek:progress.infraPhotoPreviewTitle')}
       />
     </Modal>
   );

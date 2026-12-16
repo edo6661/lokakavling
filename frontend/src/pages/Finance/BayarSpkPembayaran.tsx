@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import PageSummaryCard from '../../components/shared/PageSummaryCard';
 import { summarizePaymentQueue } from '../../utils/pageSummaries';
 import PageLoader from '../PageLoader';
@@ -97,9 +98,9 @@ const getItemLabel = (row: SpkPembayaranData) => {
     const target = targetLabel ? ` → ${targetLabel}` : '';
     const itemCount = row.kasbonBaris?.length ?? 0;
     if (itemCount > 0) {
-      return `Kasbon ${itemCount} item${target}`;
+      return i18n.t('finance:bayarSpk.kasbonItems', { count: itemCount, target });
     }
-    return `${row.keterangan ?? 'Kasbon'}${target}`;
+    return `${row.keterangan ?? i18n.t('finance:bayarSpk.kasbon')}${target}`;
   }
   if (row.jenis === 'UPAH') {
     const target = targetLabel ? ` → ${targetLabel}` : '';
@@ -108,7 +109,7 @@ const getItemLabel = (row: SpkPembayaranData) => {
         ? ` · ${formatDate(row.tanggalDari)}–${formatDate(row.tanggalSampai)}`
         : '';
     const tukangCount = row.upahBaris?.length ?? 0;
-    return `Upah ${tukangCount} tukang${periode}${target}`;
+    return i18n.t('finance:bayarSpk.upahTukang', { count: tukangCount, periode, target });
   }
   if (row.spk) {
     const labels = buildSpkPembayaranJenisLabel(row.spk as Parameters<typeof buildSpkPembayaranJenisLabel>[0]);
@@ -142,13 +143,14 @@ const RekeningCell = ({
   atasNamaRekening?: string | null;
   title?: string;
 }) => {
+  const { t } = useTranslation('finance');
   if (!namaBank && !noRekening) {
     return <span className="text-slate-400">—</span>;
   }
 
   const fullTitle =
     title ??
-    [namaBank, noRekening, atasNamaRekening ? `a/n ${atasNamaRekening}` : null]
+    [namaBank, noRekening, atasNamaRekening ? t('common.accountHolderPrefix', { name: atasNamaRekening }) : null]
       .filter(Boolean)
       .join(' · ');
 
@@ -159,7 +161,7 @@ const RekeningCell = ({
         <p className="font-mono text-[11px] text-slate-600 leading-snug break-all">{noRekening}</p>
       )}
       {atasNamaRekening && (
-        <p className="text-[10px] text-slate-500 leading-snug break-words">a/n {atasNamaRekening}</p>
+        <p className="text-[10px] text-slate-500 leading-snug break-words">{t('common.accountHolderPrefix', { name: atasNamaRekening })}</p>
       )}
     </div>
   );
@@ -320,7 +322,7 @@ const BayarSpkPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: true });
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     }
   };
 
@@ -330,7 +332,7 @@ const BayarSpkPembayaran = () => {
     try {
       await bsiCmsMutation.mutateAsync({ ids, dilaporkan: false });
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     }
   };
 
@@ -408,7 +410,7 @@ const BayarSpkPembayaran = () => {
         }
         return true;
       } catch (error) {
-        toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+        toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
         return false;
       }
     },
@@ -492,7 +494,7 @@ const BayarSpkPembayaran = () => {
       await removeBuktiMutation.mutateAsync({ id: row.id, buktiUrl });
       toast.success(t('finance:bayarSpk.removeProofSuccess'));
     } catch (error) {
-      toast.error(handleApiError(error).message ?? 'Terjadi kesalahan.');
+      toast.error(handleApiError(error).message ?? t('finance:common.errorGeneric'));
     }
   };
 
@@ -526,7 +528,7 @@ const BayarSpkPembayaran = () => {
             disabled={isDraft}
             onChange={() => toggleSelect(row.id)}
             className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:opacity-40"
-            aria-label={`Pilih pembayaran ${getItemLabel(row)}`}
+            aria-label={t('finance:common.selectPayment', { label: getItemLabel(row) })}
           />
         </td>
         <td className="px-4 py-2.5">
@@ -552,15 +554,15 @@ const BayarSpkPembayaran = () => {
           <div className="flex flex-col gap-1">
             {isDraft ? (
               <span className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-slate-100 text-slate-700 rounded w-fit">
-                Draft
+                {t('finance:common.statusDraft')}
               </span>
             ) : paid ? (
               <span className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-green-100 text-green-700 rounded w-fit">
-                <CheckCircle2 size={10} /> Terbayar
+                <CheckCircle2 size={10} /> {t('finance:common.statusPaid')}
               </span>
             ) : (
               <span className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-yellow-100 text-yellow-700 rounded w-fit">
-                <Clock size={10} /> Menunggu
+                <Clock size={10} /> {t('finance:common.statusWaiting')}
               </span>
             )}
             {row.bsiCmsDilaporkan && (
@@ -568,11 +570,11 @@ const BayarSpkPembayaran = () => {
                 className="flex items-center gap-1 px-2 py-0.5 text-[9px] font-bold uppercase bg-sky-100 text-sky-800 rounded w-fit"
                 title={
                   row.bsiCmsDilaporkanAt
-                    ? `Dilaporkan BSI CMS: ${formatDate(row.bsiCmsDilaporkanAt)}`
-                    : 'Sudah dilaporkan di BSI CMS'
+                    ? t('finance:common.bsiReportedAt', { date: formatDate(row.bsiCmsDilaporkanAt) })
+                    : t('finance:common.bsiReportedTitle')
                 }
               >
-                <Landmark size={10} /> BSI CMS
+                <Landmark size={10} /> {t('finance:common.bsiBadge')}
               </span>
             )}
           </div>
@@ -581,7 +583,7 @@ const BayarSpkPembayaran = () => {
           <SpkPembayaranDokumenCell
             row={row}
             onPreview={(item) =>
-              setFilePreview({ url: item.url, title: `Dokumen Pengajuan — ${item.label}` })
+              setFilePreview({ url: item.url, title: t('finance:bayarSpk.docSubmissionTitle', { label: item.label }) })
             }
           />
         </td>
@@ -594,7 +596,7 @@ const BayarSpkPembayaran = () => {
                     <BuktiFileThumbnail
                       url={url}
                       onClick={() =>
-                        setFilePreview({ url, title: 'Bukti Pembayaran SPK' })
+                        setFilePreview({ url, title: t('finance:bayarSpk.proofTitle') })
                       }
                       className="w-12 h-8"
                     />
@@ -607,7 +609,7 @@ const BayarSpkPembayaran = () => {
                         }}
                         disabled={removeBuktiMutation.isPending || buktiList.length <= 1}
                         className="absolute -top-1.5 -right-1.5 flex items-center justify-center w-4 h-4 rounded-full bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
-                        title="Hapus bukti"
+                        title={t('finance:common.removeProofTooltip')}
                       >
                         <X size={10} />
                       </button>
@@ -627,7 +629,7 @@ const BayarSpkPembayaran = () => {
           {canPay && (
             <button
               type="button"
-              title="Bayar"
+              title={t('finance:common.payTooltip')}
               onClick={() => openUpload(row, 'bayar')}
               disabled={bayarMutation.isPending}
               className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-slate-900 text-white rounded-lg hover:bg-black disabled:opacity-50 whitespace-nowrap"
@@ -638,7 +640,7 @@ const BayarSpkPembayaran = () => {
           {paid && (
             <button
               type="button"
-              title="Tambah Bukti"
+              title={t('finance:common.addProofTooltip')}
               onClick={() => openUpload(row, 'add-bukti')}
               disabled={addBuktiMutation.isPending}
               className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap"
@@ -657,14 +659,14 @@ const BayarSpkPembayaran = () => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       <PageSummaryCard
-        title="Ringkasan Bayar SPK"
-        subtitle="Antrian pembayaran kasbon, termin, dan upah SPK"
+        title={t('finance:bayarSpk.summaryTitle')}
+        subtitle={t('finance:bayarSpk.summarySubtitle')}
         headerIcon={HardHat}
         items={[
-          { value: spkPaymentSummary.total, label: 'Total Pengajuan', icon: Wallet },
+          { value: spkPaymentSummary.total, label: t('finance:common.totalSubmissions'), icon: Wallet },
           {
             value: spkPaymentSummary.menunggu,
-            label: 'Menunggu Bayar',
+            label: t('finance:common.waitingPayShort'),
             icon: Clock,
             iconBgClassName: 'bg-amber-50',
             iconClassName: 'text-amber-600',
@@ -673,7 +675,7 @@ const BayarSpkPembayaran = () => {
           },
           {
             value: spkPaymentSummary.sudahBayar,
-            label: 'Sudah Dibayar',
+            label: t('finance:common.paid'),
             icon: CheckCircle2,
             iconBgClassName: 'bg-emerald-50',
             iconClassName: 'text-emerald-600',
@@ -720,33 +722,33 @@ const BayarSpkPembayaran = () => {
           className="w-full flex items-center justify-between px-5 py-3 bg-slate-50 border-b border-slate-100"
         >
           <span className="flex items-center gap-2 text-sm font-bold text-slate-700">
-            <Filter size={16} /> Filter
+            <Filter size={16} /> {t('finance:common.filter')}
           </span>
           {isFilterExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
         </button>
         {isFilterExpanded && (
           <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase">Status</label>
+              <label className="text-[10px] font-bold text-slate-500 uppercase">{t('finance:common.status')}</label>
               <select
                 value={statusFilter}
                 onChange={handleStatusFilterChange}
                 className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               >
-                <option value="ALL">Semua</option>
-                <option value="MENUNGGU_PEMBAYARAN">Menunggu Pembayaran</option>
-                <option value="SUDAH_DIBAYAR">Sudah Dibayar</option>
+                <option value="ALL">{t('finance:common.all')}</option>
+                <option value="MENUNGGU_PEMBAYARAN">{t('finance:common.waitingPayment')}</option>
+                <option value="SUDAH_DIBAYAR">{t('finance:common.paid')}</option>
               </select>
             </div>
             <div>
-              <label className="text-[10px] font-bold text-slate-500 uppercase">Cari SPK / Mandor</label>
+              <label className="text-[10px] font-bold text-slate-500 uppercase">{t('finance:bayarSpk.searchLabel')}</label>
               <input
                 type="text"
                 defaultValue={search}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSearchChange((e.target as HTMLInputElement).value);
                 }}
-                placeholder="Tekan Enter untuk cari..."
+                placeholder={t('finance:common.searchPlaceholder')}
                 className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm"
               />
             </div>
@@ -757,7 +759,7 @@ const BayarSpkPembayaran = () => {
       {selectedIds.size > 0 && (
         <div className="sticky top-2 z-20 flex flex-wrap items-center justify-between gap-3 px-4 py-3 bg-blue-900 text-white rounded-xl shadow-lg">
           <span className="text-sm font-semibold">
-            {selectedIds.size} pembayaran dipilih
+            {t('finance:common.selectedCount', { count: selectedIds.size })}
           </span>
           <div className="flex flex-wrap gap-2">
             <button
@@ -765,7 +767,7 @@ const BayarSpkPembayaran = () => {
               onClick={clearSelection}
               className="px-3 py-1.5 text-[10px] font-bold uppercase border border-white/30 rounded-lg hover:bg-white/10"
             >
-              Hapus pilihan
+              {t('finance:common.clearSelection')}
             </button>
             {selectedBsiReportedCount > 0 && (
               <button
@@ -775,7 +777,7 @@ const BayarSpkPembayaran = () => {
                 className="flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-bold uppercase border border-white/30 rounded-lg hover:bg-white/10 disabled:opacity-50"
               >
                 <Undo2 size={14} />
-                Batalkan lapor BSI CMS
+                {t('finance:common.cancelBsiReport')}
                 {selectedBsiReportedCount < selectedIds.size
                   ? ` (${selectedBsiReportedCount})`
                   : ''}
@@ -804,14 +806,14 @@ const BayarSpkPembayaran = () => {
         {pasteSelection && (
           <div className="px-5 pb-4">
             <PasteUploadBanner
-              label={`${formatShortNoSpk(pasteSelection.row.spk?.noSpk ?? `#${pasteSelection.row.spkId}`)} · ${getItemLabel(pasteSelection.row)} · ${formatTanpaDesimal(pasteSelection.row.nominal)}${pasteSelection.mode === 'add-bukti' ? ' (tambah bukti)' : ''}`}
+              label={`${formatShortNoSpk(pasteSelection.row.spk?.noSpk ?? `#${pasteSelection.row.spkId}`)} · ${getItemLabel(pasteSelection.row)} · ${formatTanpaDesimal(pasteSelection.row.nominal)}${pasteSelection.mode === 'add-bukti' ? t('finance:bayarSpk.pasteAddProof') : ''}`}
               onClear={() => setPasteSelection(null)}
             />
           </div>
         )}
 
         {spkGroups.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-slate-400">Tidak ada data pembayaran.</p>
+          <p className="px-5 py-10 text-center text-sm text-slate-400">{t('finance:bayarSpk.emptyState')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[900px] border-collapse table-fixed">
@@ -827,14 +829,14 @@ const BayarSpkPembayaran = () => {
               </colgroup>
               <thead>
                 <tr>
-                  <th className={`${thParentClass} w-10`} aria-label="Buka detail" />
-                  <th className={thParentClass}>No. SPK</th>
-                  <th className={thParentClass}>Rekening Mandor</th>
-                  <th className={thParentClass}>Mandor</th>
-                  <th className={thParentClass}>KSO</th>
-                  <th className={thParentClass}>Nilai Kontrak</th>
-                  <th className={`${thParentClass} text-center`}>Menunggu Bayar</th>
-                  <th className={`${thParentClass} text-center`}>Total Item</th>
+                  <th className={`${thParentClass} w-10`} aria-label={t('finance:common.openDetail')} />
+                  <th className={thParentClass}>{t('finance:bayarSpk.parentCols.noSpk')}</th>
+                  <th className={thParentClass}>{t('finance:bayarSpk.parentCols.mandorAccount')}</th>
+                  <th className={thParentClass}>{t('finance:bayarSpk.parentCols.mandor')}</th>
+                  <th className={thParentClass}>{t('finance:bayarSpk.parentCols.kso')}</th>
+                  <th className={thParentClass}>{t('finance:bayarSpk.parentCols.contractValue')}</th>
+                  <th className={`${thParentClass} text-center`}>{t('finance:bayarSpk.parentCols.waitingPay')}</th>
+                  <th className={`${thParentClass} text-center`}>{t('finance:bayarSpk.parentCols.totalItems')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -875,7 +877,7 @@ const BayarSpkPembayaran = () => {
                             />
                           ) : group.items.some((item) => rekeningSignature(item)) ? (
                             <span className="text-[10px] font-semibold text-amber-700 leading-snug">
-                              Beragam per pengajuan
+                              {t('finance:bayarSpk.variedPerSubmission')}
                             </span>
                           ) : (
                             <span className="text-slate-400">—</span>
@@ -917,7 +919,7 @@ const BayarSpkPembayaran = () => {
                               className="text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-wide"
                               title={group.noSpk}
                             >
-                              Detail pembayaran — {formatShortNoSpk(group.noSpk)}
+                              {t('finance:common.detailPrefix', { ref: formatShortNoSpk(group.noSpk) })}
                             </p>
                             <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
                               <table className="w-full min-w-[720px] table-fixed">
@@ -945,17 +947,17 @@ const BayarSpkPembayaran = () => {
                                           toggleSelectGroup(group.items, e.target.checked)
                                         }
                                         className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                                        aria-label={`Pilih semua pembayaran ${formatShortNoSpk(group.noSpk)}`}
+                                        aria-label={t('finance:common.selectAll', { ref: formatShortNoSpk(group.noSpk) })}
                                       />
                                     </th>
-                                    <th className="px-4 py-2 text-left">Jenis</th>
-                                    <th className="px-4 py-2 text-left">Nominal</th>
-                                    <th className="px-4 py-2 text-left">Rekening Tujuan</th>
-                                    <th className="px-4 py-2 text-left">Tanggal Diajukan</th>
-                                    <th className="px-4 py-2 text-left">Status</th>
-                                    <th className="px-4 py-2 text-left">Dok. Pengajuan</th>
-                                    <th className="px-4 py-2 text-left">Bukti Bayar</th>
-                                    <th className="px-4 py-2 text-left">Aksi</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.type')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.amount')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.targetAccount')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.submittedDate')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.status')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.submissionDoc')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.proof')}</th>
+                                    <th className="px-4 py-2 text-left">{t('finance:bayarSpk.childCols.actions')}</th>
                                   </tr>
                                 </thead>
                                 <tbody>
@@ -988,10 +990,10 @@ const BayarSpkPembayaran = () => {
               onClick={() => handlePageChange(page - 1)}
               className="px-3 py-1.5 text-xs font-bold rounded-lg border disabled:opacity-40"
             >
-              Sebelumnya
+              {t('finance:common.prev')}
             </button>
             <span className="text-xs text-slate-500">
-              Halaman {meta.page} / {meta.totalPages}
+              {t('finance:common.pageSlash', { page: meta.page, total: meta.totalPages })}
             </span>
             <button
               type="button"
@@ -999,7 +1001,7 @@ const BayarSpkPembayaran = () => {
               onClick={() => handlePageChange(page + 1)}
               className="px-3 py-1.5 text-xs font-bold rounded-lg border disabled:opacity-40"
             >
-              Berikutnya
+              {t('finance:common.next')}
             </button>
           </div>
         )}
