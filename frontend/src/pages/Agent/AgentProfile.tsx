@@ -12,11 +12,12 @@ import Input from '../../components/shared/Input';
 import FileInput from '../../components/shared/FileInput';
 import { useAuth } from '../../context/AuthContext';
 import { formatRupiah } from '../../utils/formatters';
-import { Settings, UploadCloud, Users, ShoppingCart, AlertCircle, FileText, Building2, Pencil } from 'lucide-react';
+import { Settings, UploadCloud, Users, ShoppingCart, AlertCircle, Building2, Pencil } from 'lucide-react';
 import { handleApiError } from '../../utils/errorHandler';
 import { isAgentPerusahaan } from '../../utils/agentCommercialProfile';
 import { getNikValidationError, sanitizeNikInput } from '../../utils/nik';
 import type { AgentData } from '../../types/models/agent';
+import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import { useToast } from '../../context/ToastContext';
 import { useTranslation } from 'react-i18next';
@@ -438,28 +439,18 @@ const AgentProfile = () => {
                     <span className="text-[11px] font-black uppercase tracking-wider text-slate-700 text-center">
                       {label}
                     </span>
-                    <div
-                      onClick={() => fileUrl && setPreviewImage(fileUrl)}
-                      className={`aspect-[4/3] w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative transition-all ${fileUrl ? 'border-slate-200 cursor-zoom-in bg-white' : 'border-slate-300 bg-slate-100'}`}
-                    >
-                      {fileUrl ? (
-                        fileUrl.split('?')[0].toLowerCase().endsWith('.pdf') ||
-                        fileUrl.includes('application/pdf') ? (
-                          <div className="flex flex-col items-center text-red-500 hover:scale-105 transition-transform duration-300">
-                            <FileText size={32} />
-                            <span className="text-[10px] font-bold mt-1 text-slate-600">PDF</span>
-                          </div>
-                        ) : (
-                          <img
-                            src={fileUrl}
-                            alt={label}
-                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                          />
-                        )
-                      ) : (
+                    {fileUrl ? (
+                      <BuktiFileThumbnail
+                        url={fileUrl}
+                        onClick={() => setPreviewImage(fileUrl)}
+                        alt={label}
+                        className="aspect-[4/3] w-full"
+                      />
+                    ) : (
+                      <div className="aspect-[4/3] w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative border-slate-300 bg-slate-100">
                         <span className="text-[10px] font-bold text-slate-400 italic">BELUM ADA DOKUMEN</span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                     <FileInput
                       label={fileUrl ? 'Ganti Dokumen' : 'Upload Dokumen'}
                       accept="image/*,.pdf"

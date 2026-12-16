@@ -9,6 +9,8 @@ import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
 import Select from "../../components/shared/Select";
 import FileInput from "../../components/shared/FileInput";
+import BuktiFileThumbnail from "../../components/shared/BuktiFileThumbnail";
+import FilePreviewModal from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
 import { useToast } from '../../context/ToastContext';
@@ -1439,23 +1441,18 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                   <span className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 text-center">
                     {type.replace('file', '').replace(/([A-Z])/g, ' $1').trim()}
                   </span>
-                  <div
-                    onClick={() => selectedUploadAgent[type as keyof AgentData] && setPreviewImage(selectedUploadAgent[type as keyof AgentData] as string)}
-                    className={`aspect-[4/3] w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative transition-all ${selectedUploadAgent[type as keyof AgentData] ? 'border-slate-200 cursor-zoom-in bg-white' : 'border-slate-300 bg-slate-100'}`}
-                  >
-                    {selectedUploadAgent[type as keyof AgentData] ? (
-                      ((selectedUploadAgent[type as keyof AgentData] as string).split('?')[0].toLowerCase().endsWith('.pdf') || (selectedUploadAgent[type as keyof AgentData] as string).includes('application/pdf')) ? (
-                        <div className="flex flex-col items-center text-red-500 group-hover:scale-105 transition-transform">
-                          <FileText size={32} />
-                          <span className="text-[10px] font-bold mt-1 text-slate-600">PDF</span>
-                        </div>
-                      ) : (
-                        <img src={selectedUploadAgent[type as keyof AgentData] as string} alt={type} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                      )
-                    ) : (
+                  {selectedUploadAgent[type as keyof AgentData] ? (
+                    <BuktiFileThumbnail
+                      url={selectedUploadAgent[type as keyof AgentData] as string}
+                      onClick={() => setPreviewImage(selectedUploadAgent[type as keyof AgentData] as string)}
+                      alt={type}
+                      className="aspect-[4/3] w-full"
+                    />
+                  ) : (
+                    <div className="aspect-[4/3] w-full rounded-xl border-2 border-dashed flex items-center justify-center overflow-hidden relative border-slate-300 bg-slate-100">
                       <span className="text-[10px] font-bold text-slate-400 italic">KOSONG</span>
-                    )}
-                  </div>
+                    </div>
+                  )}
                   <FileInput
                     label="Upload / Ganti"
                     accept="image/*,.pdf"
@@ -1571,23 +1568,18 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
                       <span className="text-[9px] font-black uppercase text-slate-400 text-center">
                         {type.replace('file', '').replace(/([A-Z])/g, ' $1').trim()}
                       </span>
-                      <div
-                        onClick={() => selectedAgentDetail[type as keyof AgentData] && setPreviewImage(selectedAgentDetail[type as keyof AgentData] as string)}
-                        className={`aspect-[4/3] rounded-xl border flex items-center justify-center overflow-hidden transition-all ${selectedAgentDetail[type as keyof AgentData] ? 'border-slate-200 cursor-zoom-in bg-white' : 'border-slate-100 bg-slate-50'}`}
-                      >
-                        {selectedAgentDetail[type as keyof AgentData] ? (
-                          ((selectedAgentDetail[type as keyof AgentData] as string).split('?')[0].toLowerCase().endsWith('.pdf') || (selectedAgentDetail[type as keyof AgentData] as string).includes('application/pdf')) ? (
-                            <div className="flex flex-col items-center text-red-500">
-                              <FileText size={24} />
-                              <span className="text-[8px] font-bold mt-1 text-slate-600">PDF</span>
-                            </div>
-                          ) : (
-                            <img src={selectedAgentDetail[type as keyof AgentData] as string} alt={type} className="w-full h-full object-cover" />
-                          )
-                        ) : (
+                      {selectedAgentDetail[type as keyof AgentData] ? (
+                        <BuktiFileThumbnail
+                          url={selectedAgentDetail[type as keyof AgentData] as string}
+                          onClick={() => setPreviewImage(selectedAgentDetail[type as keyof AgentData] as string)}
+                          alt={type}
+                          className="aspect-[4/3] w-full"
+                        />
+                      ) : (
+                        <div className="aspect-[4/3] rounded-xl border flex items-center justify-center overflow-hidden border-slate-100 bg-slate-50">
                           <span className="text-[10px] font-bold text-slate-300 italic text-center px-2">Belum Upload</span>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1632,23 +1624,12 @@ const Agents = ({ agentType, showFeeAgentBackfill = false }: AgentsProps) => {
       </Modal>
 
       {/* MODAL LIGHTBOX PREVIEW GAMBAR */}
-      <Modal isOpen={!!previewImage} onClose={() => setPreviewImage(null)} title="Pratinjau Dokumen">
-        <div className="flex flex-col items-center">
-          {previewImage && (
-            <div className="relative w-full flex justify-center bg-slate-100 rounded-2xl p-2 border border-slate-200 shadow-inner">
-              {previewImage.toLowerCase().endsWith('.pdf') ? (
-                <iframe src={previewImage} className="w-full h-[60vh] rounded-lg border-none" title="PDF Preview" />
-              ) : (
-                <img src={previewImage} alt="Preview Full" className="max-w-full max-h-[70vh] rounded-lg shadow-2xl object-contain" />
-              )}
-            </div>
-          )}
-          <div className="mt-6 flex gap-3">
-            <a href={previewImage || '#'} target="_blank" rel="noreferrer" className="px-6 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-50 transition-all shadow-sm">Buka Tab Baru</a>
-            <button onClick={() => setPreviewImage(null)} className="px-10 py-2.5 bg-black text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-slate-800 transition-all cursor-pointer shadow-lg shadow-black/20">Tutup</button>
-          </div>
-        </div>
-      </Modal>
+      <FilePreviewModal
+        isOpen={!!previewImage}
+        onClose={() => setPreviewImage(null)}
+        url={previewImage}
+        title="Pratinjau Dokumen"
+      />
 
       {/* MODAL DETAIL PENJUALAN KETIKA ROW DI KLIK */}
       <Modal isOpen={!!selectedDetailPenjualan} onClose={() => setSelectedDetailPenjualan(null)} title="Informasi Transaksi Penjualan">

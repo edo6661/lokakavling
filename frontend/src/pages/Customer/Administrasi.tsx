@@ -10,7 +10,8 @@ import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
 import Select from "../../components/shared/Select";
 import FileInput from "../../components/shared/FileInput";
-import FilePreviewModal from "../../components/shared/FilePreviewModal";
+import BuktiFileThumbnail from "../../components/shared/BuktiFileThumbnail";
+import FilePreviewModal, { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import SignatureCanvas from 'react-signature-canvas';
 import { formatRupiah, formatDate } from "../../utils/formatters";
@@ -20,7 +21,7 @@ import { useToast } from '../../context/ToastContext';
 import { useConfirm } from '../../context/ConfirmContext';
 import { useEnumLabel } from '../../utils/enumLabels';
 import {
-  ShoppingCart, ZoomIn, ImageIcon, PlusCircle,
+  ShoppingCart, ImageIcon, PlusCircle,
   Eye, Edit2, UploadCloud, Trash2,
   FileText, Share2, PenTool, AlertCircle,
   Key,
@@ -902,11 +903,7 @@ const Administrasi = () => {
                     )}
                     {fileUrl ? (
                       <>
-                        {isPdf ? (
-                          <iframe src={fileUrl} className="w-full h-full border-none pointer-events-none" title={type} />
-                        ) : (
-                          <img src={fileUrl} alt={type} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                        )}
+                        <InlineFilePreview url={fileUrl} title={type} isPdf={isPdf} className="w-full h-full pointer-events-none" />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none z-10">
                           <button onClick={(e) => { e.stopPropagation(); handleViewDocument(fileUrl); }} className="pointer-events-auto px-4 py-2 bg-white text-slate-800 text-xs font-bold rounded-lg shadow-md hover:bg-slate-50 transition-colors">
                             Lihat Dokumen
@@ -940,18 +937,13 @@ const Administrasi = () => {
                       <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-600 truncate" title={doc.nama}>
                         {doc.nama} {fileUrls.length > 1 ? `(${idx + 1})` : ''}
                       </span>
-                      <div
+                      <BuktiFileThumbnail
+                        url={url}
                         onClick={() => handleViewDocument(url)}
-                        className="aspect-video w-full rounded-xl border-2 border-slate-200 flex items-center justify-center overflow-hidden relative cursor-pointer hover:border-blue-400 transition-colors group"
-                      >
-                        {isPdf ? (
-                          <div className="flex flex-col items-center gap-1 text-red-500 group-hover:scale-105 transition-transform">
-                            <FileText size={32} />
-                          </div>
-                        ) : (
-                          <img src={url} alt={doc.nama} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                        )}
-                      </div>
+                        alt={doc.nama}
+                        isPdf={isPdf}
+                        className="aspect-video w-full"
+                      />
                     </div>
                   );
                 });
@@ -1042,23 +1034,19 @@ const Administrasi = () => {
                   return (
                     <div key={type} className="flex flex-col gap-2">
                       <span className="text-[9px] font-black uppercase text-slate-400 text-center">{type.replace('file', '')}</span>
-                      <div
-                        onClick={() => fileUrl && handleViewDocument(fileUrl)}
-                        className={`aspect-[4/3] rounded-xl border flex items-center justify-center overflow-hidden transition-all ${fileUrl ? 'border-slate-200 cursor-pointer hover:border-blue-400 bg-slate-50' : 'border-slate-100 bg-slate-50/50'}`}
-                      >
-                        {fileUrl ? (
-                          isPdf ? (
-                            <div className="flex flex-col items-center text-red-500">
-                              <FileText size={24} />
-                              <span className="text-[8px] font-bold mt-1">PDF</span>
-                            </div>
-                          ) : (
-                            <img src={fileUrl} alt={type} className="w-full h-full object-cover" />
-                          )
-                        ) : (
+                      {fileUrl ? (
+                        <BuktiFileThumbnail
+                          url={fileUrl}
+                          onClick={() => handleViewDocument(fileUrl)}
+                          alt={type}
+                          isPdf={isPdf}
+                          className="aspect-[4/3] w-full"
+                        />
+                      ) : (
+                        <div className="aspect-[4/3] rounded-xl border flex items-center justify-center overflow-hidden border-slate-100 bg-slate-50/50">
                           <span className="text-[10px] font-bold text-slate-300 italic text-center px-2">Belum Upload</span>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
                   )
                 })}
@@ -1071,23 +1059,13 @@ const Administrasi = () => {
                       <tr key={`${doc.id}-${idx}`} className="hover:bg-slate-50 transition-colors">
                         <td className="py-3 px-4 font-bold text-slate-700">{doc.nama} {fileUrls.length > 1 ? `(${idx + 1})` : ''}</td>
                         <td className="py-3 px-4 text-center">
-                          <div
+                          <BuktiFileThumbnail
+                            url={url}
                             onClick={() => handleViewDocument(url)}
-                            className="relative w-14 h-10 mx-auto rounded border border-slate-200 overflow-hidden cursor-zoom-in group shadow-sm bg-slate-100"
-                            title={`Lihat ${doc.nama}`}
-                          >
-                            {isPdf ? (
-                              <div className="flex flex-col items-center justify-center h-full text-red-500">
-                                <FileText size={16} />
-                                <span className="text-[8px] font-bold mt-1">PDF</span>
-                              </div>
-                            ) : (
-                              <img src={url} alt={doc.nama} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
-                            )}
-                            <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                              <ZoomIn className="text-white" size={14} />
-                            </div>
-                          </div>
+                            alt={doc.nama}
+                            isPdf={isPdf}
+                            className="w-14 h-10 mx-auto"
+                          />
                         </td>
                         <td className="py-3 px-4 text-center">
                           <span className="flex items-center justify-center gap-1 text-[10px] font-bold text-green-600 bg-green-50 px-2 py-1.5 rounded-lg border border-green-100">

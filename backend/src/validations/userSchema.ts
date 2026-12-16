@@ -15,15 +15,22 @@ export const getUsersPaginatedSchema = {
     role: emptyAsUndefined(z.nativeEnum(Role).optional()),
     orderBy: emptyAsUndefined(
       z
-        .string()
-        .regex(
-          /^(username|createdAt):(asc|desc)$/,
-          "Format orderBy salah. Coba username:asc",
-        )
-        .transform((val) => {
-          const parts = val.split(":");
-          return { field: parts[0], direction: parts[1] as "asc" | "desc" };
-        })
+        .union([
+          z.object({
+            field: z.enum(["username", "createdAt"]),
+            direction: z.enum(["asc", "desc"]),
+          }),
+          z
+            .string()
+            .regex(
+              /^(username|createdAt):(asc|desc)$/,
+              "Format orderBy salah. Coba username:asc",
+            )
+            .transform((val) => {
+              const parts = val.split(":");
+              return { field: parts[0], direction: parts[1] as "asc" | "desc" };
+            }),
+        ])
         .optional(),
     ),
   }),

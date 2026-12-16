@@ -1,4 +1,5 @@
 export const isBuktiPdfUrl = (url: string): boolean => {
+  if (typeof url !== 'string') return false;
   const lower = url.toLowerCase();
   const path = lower.split('?')[0];
   return (

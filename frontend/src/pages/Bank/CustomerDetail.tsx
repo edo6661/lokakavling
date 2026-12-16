@@ -4,7 +4,9 @@ import { useGetCustomerById } from '../../hooks/queries/useCustomer';
 import type { CustomerData } from '../../services/customer.service';
 import PageLoader from '../PageLoader';
 import { User, FileText, Download, Building2, Briefcase, Phone, Mail, MapPin } from 'lucide-react';
+import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
 import FilePreviewModal from '../../components/shared/FilePreviewModal';
+import { storage } from '../../utils/storage';
 import { useState } from 'react';
 import JSZip from 'jszip';
 import { useToast } from '../../context/ToastContext';
@@ -41,6 +43,26 @@ const CustomerDetail = () => {
     }
     return url;
   };
+  const handleDownloadSingle = async (url: string, name: string) => {
+    try {
+      const token = storage.getToken();
+      const targetUrl = getDownloadUrl(url);
+      const response = await fetch(targetUrl, {
+        headers: !targetUrl.startsWith('http') && token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const blob = await response.blob();
+      const ext = url.split('.').pop()?.split(/[#?]/)[0] || 'file';
+      const objectUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = objectUrl;
+      a.download = `${name.replace(/[^a-zA-Z0-9._-]/g, '_')}.${ext}`;
+      a.click();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      toast.error(t('common:errors.unexpected'));
+    }
+  };
   const handleDownloadAll = async () => {
     const docs: DownloadDocItem[] = [];
     if (customer.fileKtp) docs.push({ url: customer.fileKtp, name: 'KTP' });
@@ -67,11 +89,15 @@ const CustomerDetail = () => {
       const zip = new JSZip();
       const folderName = customer.nama.replace(/[^a-zA-Z0-9]/g, '_');
       const folder = zip.folder(folderName)!;
+      const token = storage.getToken();
 
       await Promise.all(
         docs.map(async (doc) => {
           try {
-            const response = await fetch(doc.url);
+            const response = await fetch(doc.url, {
+              headers: !doc.url.startsWith('http') && token ? { Authorization: `Bearer ${token}` } : {},
+            });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const blob = await response.blob();
             const extension = doc.url.split('.').pop()?.split(/[#?]/)[0] || 'jpg';
             const cleanFileName = `${doc.name}.${extension}`;
@@ -188,42 +214,29 @@ const CustomerDetail = () => {
                 <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--lk-ink-muted)]">
                   {doc.label}
                 </p>
-                <div
-                  onClick={() => doc.url && setPreviewImage(doc.url)}
-                  className={`flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-[10px] border-2 border-dashed transition-all ${
-                    doc.url
-                      ? 'cursor-zoom-in border-[var(--lk-border)] bg-[var(--lk-surface)]'
-                      : 'border-[var(--lk-border)] bg-[var(--lk-surface-muted)]'
-                  }`}
-                >
-                  {doc.url ? (
-                    doc.url.split('?')[0].toLowerCase().endsWith('.pdf') || doc.url.includes('application/pdf') ? (
-                      <div className="flex flex-col items-center text-[#B43C32] transition-transform duration-300 group-hover:scale-105">
-                        <FileText size={32} />
-                        <span className="mt-1 text-[10px] font-bold text-[var(--lk-ink-muted)]">PDF</span>
-                      </div>
-                    ) : (
-                      <img
-                        src={doc.url}
-                        alt={doc.label}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    )
-                  ) : (
+                {doc.url ? (
+                  <BuktiFileThumbnail
+                    url={doc.url}
+                    onClick={() => setPreviewImage(doc.url!)}
+                    alt={doc.label}
+                    className="aspect-4/3 w-full"
+                  />
+                ) : (
+                  <div className="flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-[10px] border-2 border-dashed border-[var(--lk-border)] bg-[var(--lk-surface-muted)]">
                     <span className="text-[11px] font-semibold italic text-[var(--lk-ink-subtle)]">
                       {t('customer:detail.notUploaded')}
                     </span>
-                  )}
-                </div>
+                  </div>
+                )}
                 {doc.url && (
-                  <a
-                    href={getDownloadUrl(doc.url)}
-                    download
-                    className="mt-3 w-full rounded-[8px] border py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--lk-primary)] transition-colors hover:opacity-85"
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSingle(doc.url!, doc.label)}
+                    className="mt-3 w-full rounded-[8px] border py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--lk-primary)] transition-colors hover:opacity-85 cursor-pointer"
                     style={{ backgroundColor: 'var(--lk-primary-soft)', borderColor: 'var(--lk-border)' }}
                   >
                     {t('customer:detail.downloadFile')}
-                  </a>
+                  </button>
                 )}
               </div>
             ))}
@@ -243,32 +256,20 @@ const CustomerDetail = () => {
                   >
                     {doc.nama}
                   </p>
-                  <div
+                  <BuktiFileThumbnail
+                    url={fileUrl}
                     onClick={() => setPreviewImage(fileUrl)}
-                    className="flex aspect-4/3 w-full cursor-zoom-in items-center justify-center overflow-hidden rounded-[10px] border bg-[var(--lk-surface)]"
-                    style={{ borderColor: 'var(--lk-border)' }}
-                  >
-                    {fileUrl.split('?')[0].toLowerCase().endsWith('.pdf') || fileUrl.includes('application/pdf') ? (
-                      <div className="flex flex-col items-center text-[#B43C32] transition-transform duration-300 group-hover:scale-105">
-                        <FileText size={32} />
-                        <span className="mt-1 text-[10px] font-bold text-[var(--lk-ink-muted)]">PDF</span>
-                      </div>
-                    ) : (
-                      <img
-                        src={fileUrl}
-                        alt={doc.nama}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
-                    )}
-                  </div>
-                  <a
-                    href={getDownloadUrl(fileUrl)}
-                    download
-                    className="mt-3 w-full rounded-[8px] border py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--lk-primary)] transition-colors hover:opacity-85"
+                    alt={doc.nama}
+                    className="aspect-4/3 w-full"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSingle(fileUrl, doc.nama)}
+                    className="mt-3 w-full rounded-[8px] border py-1.5 text-center text-[11px] font-semibold uppercase tracking-wider text-[var(--lk-primary)] transition-colors hover:opacity-85 cursor-pointer"
                     style={{ backgroundColor: 'var(--lk-primary-soft)', borderColor: 'var(--lk-border)' }}
                   >
                     {t('customer:detail.downloadFile')}
-                  </a>
+                  </button>
                 </div>
               ))}
           </div>

@@ -8,15 +8,22 @@ export const baseFilterSchema = z.object({
   endDate: emptyAsUndefined(z.string().datetime().optional()),
   orderBy: emptyAsUndefined(
     z
-      .string()
-      .regex(
-        /^[a-zA-Z0-9_]+:(asc|desc)$/,
-        "Format harus field:asc atau field:desc",
-      )
-      .transform((val) => {
-        const parts = val.split(":");
-        return { field: parts[0], direction: parts[1] as "asc" | "desc" };
-      })
+      .union([
+        z.object({
+          field: z.string().min(1),
+          direction: z.enum(["asc", "desc"]),
+        }),
+        z
+          .string()
+          .regex(
+            /^[a-zA-Z0-9_]+:(asc|desc)$/,
+            "Format harus field:asc atau field:desc",
+          )
+          .transform((val) => {
+            const parts = val.split(":");
+            return { field: parts[0], direction: parts[1] as "asc" | "desc" };
+          }),
+      ])
       .optional(),
   ),
 });

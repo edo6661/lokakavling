@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import DataTable from '../../components/shared/DataTable';
 import Modal from '../../components/shared/Modal';
 import Input from '../../components/shared/Input';
+import BuktiFileThumbnail from '../../components/shared/BuktiFileThumbnail';
+import FilePreviewModal from '../../components/shared/FilePreviewModal';
 import PageLoader from '../PageLoader';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -516,6 +518,7 @@ const InfraPekerjaanEditModal = ({
   const [tanggal, setTanggal] = useState(today);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [dragActive, setDragActive] = useState(false);
+  const [previewFotoUrl, setPreviewFotoUrl] = useState<string | null>(null);
 
   React.useEffect(() => {
     const initial = clampPersentase(latestLog ? Number(latestLog.persentase) : 0);
@@ -822,17 +825,15 @@ const InfraPekerjaanEditModal = ({
                     {log.deskripsi || <span className="text-slate-300">—</span>}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex justify-center -space-x-2">
+                    <div className="flex justify-center gap-1.5 flex-wrap">
                       {log.foto.map((url: string, fIdx: number) => (
-                        <a
+                        <BuktiFileThumbnail
                           key={fIdx}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="relative w-7 h-7 rounded-full border-2 border-white overflow-hidden shadow-sm hover:z-10 hover:scale-110 transition-transform"
-                        >
-                          <img src={url} alt="Foto" className="w-full h-full object-cover" />
-                        </a>
+                          url={url}
+                          onClick={() => setPreviewFotoUrl(url)}
+                          alt="Foto progress"
+                          className="w-8 h-8 rounded-full"
+                        />
                       ))}
                       {log.foto.length === 0 && <span className="text-slate-300 text-xs">—</span>}
                     </div>
@@ -850,6 +851,12 @@ const InfraPekerjaanEditModal = ({
           </table>
         </div>
       </div>
+      <FilePreviewModal
+        isOpen={!!previewFotoUrl}
+        onClose={() => setPreviewFotoUrl(null)}
+        url={previewFotoUrl}
+        title="Foto Progress Infrastruktur"
+      />
     </Modal>
   );
 };

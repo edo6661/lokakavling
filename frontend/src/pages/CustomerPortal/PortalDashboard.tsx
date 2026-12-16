@@ -124,7 +124,7 @@ const PortalDashboard = () => {
       fileKtp: string | null;
       fileKk: string | null;
       fileNpwp: string | null;
-      dokumenLainnya?: Array<{ id: string | number; nama: string; fileUrl: string }>;
+      dokumenLainnya?: Array<{ id?: string | number; nama: string; fileUrl: string | string[] }>;
     };
     transaksi: PortalTransaksi[];
   };
@@ -430,24 +430,29 @@ const PortalDashboard = () => {
                         </tr>
                       );
                     })}
-                    {profil.dokumenLainnya?.map((doc) => (
-                      <tr key={doc.id} className="hover:bg-[#EFECE5]/30 transition-colors">
-                        <td className="py-2.5 px-4 font-semibold text-[#16221F]">{doc.nama}</td>
-                        <td className="py-2.5 px-4 text-center">
-                          <BuktiFileThumbnail
-                            url={doc.fileUrl}
-                            onClick={() => setPreviewImage(doc.fileUrl)}
-                            className="w-14 h-10 mx-auto"
-                          />
-                        </td>
-                        <td className="py-2.5 px-4 text-center">
-                          <span className="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-[#1B6B4F] bg-[#E8F5EE] px-2.5 py-1 rounded-full border border-[#B8DFCA]">
-                            <CheckCircle2 size={12} aria-hidden="true" />
-                            {t('portal:docs.uploaded')}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
+                    {profil.dokumenLainnya?.flatMap((doc, docIdx) => {
+                      const urls = Array.isArray(doc.fileUrl) ? doc.fileUrl : [doc.fileUrl];
+                      return urls.filter(Boolean).map((url, urlIdx) => (
+                        <tr key={`${doc.id ?? doc.nama}-${docIdx}-${urlIdx}`} className="hover:bg-[#EFECE5]/30 transition-colors">
+                          <td className="py-2.5 px-4 font-semibold text-[#16221F]">
+                            {doc.nama}{urls.length > 1 ? ` (${urlIdx + 1})` : ''}
+                          </td>
+                          <td className="py-2.5 px-4 text-center">
+                            <BuktiFileThumbnail
+                              url={url}
+                              onClick={() => setPreviewImage(url)}
+                              className="w-14 h-10 mx-auto"
+                            />
+                          </td>
+                          <td className="py-2.5 px-4 text-center">
+                            <span className="inline-flex items-center justify-center gap-1 text-[10px] font-bold text-[#1B6B4F] bg-[#E8F5EE] px-2.5 py-1 rounded-full border border-[#B8DFCA]">
+                              <CheckCircle2 size={12} aria-hidden="true" />
+                              {t('portal:docs.uploaded')}
+                            </span>
+                          </td>
+                        </tr>
+                      ));
+                    })}
                     <tr className="bg-[#EFECE5]/40">
                       <td className="py-3 px-4">
                         <input

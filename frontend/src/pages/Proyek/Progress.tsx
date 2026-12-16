@@ -6,6 +6,8 @@ import { summarizeProgressProyekLapangan } from '../../utils/pageSummaries';
 import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
+import BuktiFileThumbnail from "../../components/shared/BuktiFileThumbnail";
+import FilePreviewModal from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
@@ -802,6 +804,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
   const { user } = useAuth();
   const { t } = useTranslation(['proyek', 'common']);
   const toast = useToast();
+  const [previewFotoUrl, setPreviewFotoUrl] = useState<string | null>(null);
   const uploadPhotoMutation = useUploadTahapanPhotos();
   const addLogMutation = useAddTahapanLog();
 
@@ -1104,17 +1107,15 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
                     {log.deskripsi || <span className="text-slate-300">—</span>}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex justify-center -space-x-2">
+                    <div className="flex justify-center gap-1.5 flex-wrap">
                       {log.foto.map((url: string, fIdx: number) => (
-                        <a
+                        <BuktiFileThumbnail
                           key={fIdx}
-                          href={url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="relative w-7 h-7 rounded-full border-2 border-white overflow-hidden shadow-sm hover:z-10 hover:scale-110 transition-transform"
-                        >
-                          <img src={url} alt="Foto" className="w-full h-full object-cover" />
-                        </a>
+                          url={url}
+                          onClick={() => setPreviewFotoUrl(url)}
+                          alt="Foto progress"
+                          className="w-8 h-8 rounded-full"
+                        />
                       ))}
                       {log.foto.length === 0 && <span className="text-slate-300 text-xs">—</span>}
                     </div>
@@ -1132,6 +1133,12 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
           </table>
         </div>
       </div>
+      <FilePreviewModal
+        isOpen={!!previewFotoUrl}
+        onClose={() => setPreviewFotoUrl(null)}
+        url={previewFotoUrl}
+        title="Foto Progress Proyek"
+      />
     </Modal>
   );
 };

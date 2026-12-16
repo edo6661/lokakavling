@@ -6,6 +6,8 @@ import DataTable from "../../components/shared/DataTable";
 import Modal from "../../components/shared/Modal";
 import Input from "../../components/shared/Input";
 import Select from "../../components/shared/Select";
+import BuktiFileThumbnail from "../../components/shared/BuktiFileThumbnail";
+import FilePreviewModal from "../../components/shared/FilePreviewModal";
 import { formatDate, formatRupiah, formatTanpaDesimal } from "../../utils/formatters";
 import { getTodayWibString } from "../../utils/wibDate";
 import { useToast } from '../../context/ToastContext';
@@ -13,10 +15,10 @@ import { useConfirm } from '../../context/ConfirmContext';
 import { useEnumLabel } from '../../utils/enumLabels';
 import PenjualanDetailModal from "../../components/penjualan/PenjualanDetailModal";
 import {
-  FileText, Receipt, Printer, UploadCloud, Ban, PenTool, Clock, ZoomIn, Eye,
+  FileText, Receipt, Printer, UploadCloud, Ban, PenTool, Clock, Eye,
   ChevronDown, ChevronUp, Filter, ArrowUpDown, PieChart, CheckCircle2, Wallet,
   Edit2, Building2, Plus, MoreVertical, MessageCircle, TrendingUp,
-  X, AlertCircle
+  AlertCircle
 } from 'lucide-react';
 import { jsPDF } from "jspdf";
 import * as htmlToImage from 'html-to-image';
@@ -1639,25 +1641,12 @@ const Penjualan = () => {
                 )}
               </div>
 
-              <div
+              <BuktiFileThumbnail
+                url={row.fileBuktiBooking}
                 onClick={() => setPreviewImage(row.fileBuktiBooking as string)}
-                className="relative w-full h-24 rounded-lg border border-slate-200 overflow-hidden cursor-zoom-in group shadow-sm bg-white flex justify-center items-center"
-                title="Klik untuk perbesar"
-              >
-                {row.fileBuktiBooking.split('?')[0].toLowerCase().endsWith('.pdf') || row.fileBuktiBooking.includes('application/pdf') ? (
-                  <div className="flex flex-col items-center gap-2 text-rose-500">
-                    <FileText size={28} />
-                    <span className="text-[10px] font-bold text-slate-500">Lihat PDF</span>
-                  </div>
-                ) : (
-                  <>
-                    <img src={`${row.fileBuktiBooking}?t=${new Date(row.updatedAt!).getTime()}`} alt="Bukti Booking" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute inset-0 bg-slate-900/30 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300">
-                      <div className="bg-white/90 p-1.5 rounded-full backdrop-blur-sm"><ZoomIn size={16} className="text-slate-900" /></div>
-                    </div>
-                  </>
-                )}
-              </div>
+                alt="Bukti Booking"
+                className="w-full h-24"
+              />
             </div>
           )}
         </div>
@@ -3381,26 +3370,12 @@ const Penjualan = () => {
         )}
       </Modal>
 
-      <Modal isOpen={!!previewImage} onClose={() => setPreviewImage(null)} title="Pratinjau Dokumen / Bukti">
-        <div className="flex flex-col items-center">
-          {previewImage && (
-            <div className="relative w-full flex justify-center bg-slate-50 rounded-2xl p-3 border border-slate-200 shadow-inner">
-              {previewImage.split('?')[0].toLowerCase().endsWith('.pdf') || previewImage.includes('application/pdf') ? (
-                <iframe src={previewImage} className="w-full h-[70vh] rounded-xl border-none" title="PDF Preview" />
-              ) : (
-                <img src={previewImage} alt="Preview Full" className="max-w-full max-h-[70vh] rounded-xl shadow-md object-contain" />
-              )}
-            </div>
-          )}
-
-          <div className="flex justify-end gap-3 w-full pt-4 sticky bottom-0 bg-slate-50/80 backdrop-blur-md p-4 rounded-b-2xl border-t border-slate-200 -mx-4 -mb-4 mt-4 z-20">
-            <a href={previewImage || '#'} target="_blank" rel="noreferrer" className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-sm hover:bg-slate-100 transition-all cursor-pointer shadow-sm">Buka Tab Baru</a>
-            <button onClick={() => setPreviewImage(null)} className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold text-sm hover:bg-slate-800 transition-all cursor-pointer shadow-md">
-              <X size={16} />
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <FilePreviewModal
+        isOpen={!!previewImage}
+        onClose={() => setPreviewImage(null)}
+        url={previewImage}
+        title="Pratinjau Dokumen / Bukti"
+      />
 
       <Modal isOpen={isTtdModalOpen} onClose={closeTtdModal} title={ttdSprRow ? "Tanda Tangan Digital SPR" : "Tanda Tangan Digital Kwitansi"}>
         <div className="space-y-2">

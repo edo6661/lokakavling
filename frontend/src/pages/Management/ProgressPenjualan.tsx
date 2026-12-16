@@ -7,7 +7,7 @@ import Modal from "../../components/shared/Modal";
 import CurrencyInput from "../../components/shared/CurrencyInput";
 import FileInput from "../../components/shared/FileInput";
 import { isBuktiPdfUrl } from "../../utils/fileUrl";
-import { InlineFilePreview } from "../../components/shared/FilePreviewModal";
+import FilePreviewModal, { InlineFilePreview } from "../../components/shared/FilePreviewModal";
 import PageLoader from "../PageLoader";
 import { formatRupiah } from "../../utils/formatters";
 import { toWibDateString } from "../../utils/wibDate";
@@ -85,6 +85,7 @@ const ProgressPenjualan = () => {
   const confirm = useConfirm();
   const getEnumLabel = useEnumLabel();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [previewDocUrl, setPreviewDocUrl] = useState<string | null>(null);
   const page = Number(searchParams.get('page')) || 1;
   const search = searchParams.get('search') || '';
   const orderBy = searchParams.get('orderBy') || '';
@@ -1242,14 +1243,10 @@ const ProgressPenjualan = () => {
                 key={`${item.docId}-${idx}`}
                 className="h-32 w-full max-w-[240px] rounded-lg border-2 border-slate-200 flex items-center justify-center overflow-hidden relative group/item bg-white transition-all hover:border-blue-200"
               >
-                {isPdf ? (
-                  <iframe src={item.url} title={`${doc.nama}-${idx}`} className="w-full h-full border-none pointer-events-none" />
-                ) : (
-                  <img src={item.url} alt={doc.nama} className="w-full h-full object-cover group-hover/item:scale-105 transition-transform" />
-                )}
+                <InlineFilePreview url={item.url} title={`${doc.nama}-${idx}`} isPdf={isPdf} className="w-full h-full pointer-events-none" />
 
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/item:opacity-100 flex items-center justify-center gap-2 transition-opacity z-10">
-                  <button onClick={() => window.open(item.url, '_blank')} className="p-1.5 bg-white text-slate-800 rounded-md hover:bg-slate-200 transition" title="Lihat">
+                  <button type="button" onClick={() => setPreviewDocUrl(item.url)} className="p-1.5 bg-white text-slate-800 rounded-md hover:bg-slate-200 transition cursor-pointer" title="Lihat">
                     <ZoomIn size={16} />
                   </button>
                   {(!isSingleFileSlot || isFaktur) && (
@@ -1826,11 +1823,7 @@ const ProgressPenjualan = () => {
                                 )}
                                 {fileUrl ? (
                                   <>
-                                    {isPdf ? (
-                                      <iframe src={fileUrl} title={type} className="w-full h-full border-none pointer-events-none" />
-                                    ) : (
-                                      <img src={fileUrl} alt={type} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                                    )}
+                                    <InlineFilePreview url={fileUrl} title={type} isPdf={isPdf} className="w-full h-full pointer-events-none" />
                                     <div className="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                                       <ZoomIn size={20} className="text-white" />
                                     </div>
@@ -2088,6 +2081,12 @@ const ProgressPenjualan = () => {
         </div>
       </Modal>
 
+      <FilePreviewModal
+        isOpen={!!previewDocUrl}
+        onClose={() => setPreviewDocUrl(null)}
+        url={previewDocUrl}
+        title="Pratinjau Dokumen Progress"
+      />
     </div>
   </div>
   );
