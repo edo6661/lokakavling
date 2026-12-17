@@ -270,11 +270,26 @@
     "customerPortal": "Portal Customer",
     "agentPortal": "Portal Agent"
   },
+  "contact": {
+    "title": "Merekrut, lisensi, atau ingin membahas build-nya?",
+    "subtitle": "Dibangun oleh Muhammad Ridho sebagai portofolio ERP developer properti end-to-end.",
+    "note": "Coba live demo lebih dulu, lalu hubungi saya untuk membahas arsitektur, peluang kerja, atau lisensi komersial.",
+    "cta": {
+      "whatsapp": "Chat via WhatsApp",
+      "whatsappMessage": "Halo Ridho, saya melihat portofolio LokaKavling Anda dan ingin berdiskusi lebih lanjut.",
+      "email": "Kirim Email",
+      "copyEmail": "Salin Email",
+      "emailCopied": "Email disalin",
+      "linkedin": "Terhubung di LinkedIn",
+      "viewCv": "Lihat CV (PDF)"
+    }
+  },
   "footer": {
     "desc": "Sistem manajemen properti, kavling, konstruksi SPK, dan keuangan terpadu — PT Loka Properti Nusantara (Portfolio Demo).",
     "copyright": "© {{year}} LokaKavling. Seluruh data pada demo ini bersifat fiktif untuk keperluan portofolio.",
     "pagesHeading": "Halaman",
     "portalsHeading": "Akses Portal",
+    "contactHeading": "Kontak Developer",
     "verifySample": "Registrasi Agent Baru"
   }
 }
