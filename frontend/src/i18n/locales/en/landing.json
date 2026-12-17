@@ -271,16 +271,24 @@
     "agentPortal": "Agent Portal"
   },
   "contact": {
-    "title": "Hiring, licensing, or want to review the build?",
-    "subtitle": "Built by Muhammad Ridho as an end-to-end property developer ERP portfolio.",
-    "note": "Try the live demo first, then message me to walk through the architecture, discuss a role, or ask about commercial licensing.",
+    "eyebrow": "Built by",
+    "title": "Muhammad Ridho",
+    "subtitle": "Full-stack developer behind LokaKavling — covering the database schema, role-based approval flows, and both public and internal interfaces.",
+    "note": "Open to full-time roles, freelance work, or technical questions about how this app is built.",
+    "channels": {
+      "whatsappLabel": "WhatsApp",
+      "emailLabel": "Email",
+      "linkedinLabel": "LinkedIn",
+      "cvLabel": "Curriculum Vitae",
+      "cvValue": "Experience & project summary (PDF)"
+    },
     "cta": {
-      "whatsapp": "Chat via WhatsApp",
-      "whatsappMessage": "Hello Ridho, I saw your LokaKavling portfolio and would like to connect.",
+      "whatsapp": "WhatsApp",
+      "whatsappMessage": "Hi Ridho, I just checked out the LokaKavling demo and would like to connect.",
       "email": "Send Email",
-      "copyEmail": "Copy Email",
-      "emailCopied": "Email copied",
-      "linkedin": "Connect on LinkedIn",
+      "copyEmail": "Copy",
+      "emailCopied": "Copied",
+      "linkedin": "LinkedIn",
       "viewCv": "View CV (PDF)"
     }
   },

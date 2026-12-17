@@ -271,16 +271,24 @@
     "agentPortal": "Portal Agent"
   },
   "contact": {
-    "title": "Merekrut, lisensi, atau ingin membahas build-nya?",
-    "subtitle": "Dibangun oleh Muhammad Ridho sebagai portofolio ERP developer properti end-to-end.",
-    "note": "Coba live demo lebih dulu, lalu hubungi saya untuk membahas arsitektur, peluang kerja, atau lisensi komersial.",
+    "eyebrow": "Dibuat oleh",
+    "title": "Muhammad Ridho",
+    "subtitle": "Full-stack developer yang merancang dan membangun LokaKavling — mulai dari skema database, alur persetujuan peran, hingga antarmuka publik dan internalnya.",
+    "note": "Terbuka untuk diskusi pekerjaan, proyek freelance, atau tanya-tanya soal teknis aplikasi ini.",
+    "channels": {
+      "whatsappLabel": "WhatsApp",
+      "emailLabel": "Email",
+      "linkedinLabel": "LinkedIn",
+      "cvLabel": "Curriculum Vitae",
+      "cvValue": "Ringkasan pengalaman & proyek (PDF)"
+    },
     "cta": {
-      "whatsapp": "Chat via WhatsApp",
-      "whatsappMessage": "Halo Ridho, saya melihat portofolio LokaKavling Anda dan ingin berdiskusi lebih lanjut.",
+      "whatsapp": "Chat WhatsApp",
+      "whatsappMessage": "Halo Ridho, saya baru lihat demo LokaKavling dan mau ngobrol sebentar.",
       "email": "Kirim Email",
-      "copyEmail": "Salin Email",
-      "emailCopied": "Email disalin",
-      "linkedin": "Terhubung di LinkedIn",
+      "copyEmail": "Salin",
+      "emailCopied": "Tersalin",
+      "linkedin": "LinkedIn",
       "viewCv": "Lihat CV (PDF)"
     }
   },
