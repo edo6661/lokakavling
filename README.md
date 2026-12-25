@@ -9,7 +9,7 @@
 
 **LokaKavling** (`PT Loka Properti Nusantara`) is an end-to-end **Property Developer & Kavling Management ERP** engineered to digitize residential land & housing development operations—from unit inventory, sales pipelines, SPK construction & contractor payroll, Indonesian tax compliance (PPh Final & PPN), to dedicated portals for Agents, Banks, and Customers.
 
-Built as an engineering portfolio showcase demonstrating **Backend Clean Architecture (Controller → Service → Repository)**, **Dynamic Role-Based Access Control (RBAC)**, **Multi-Portal Architecture**, **Real-Time Socket.IO Notifications**, and a **Feature-Based React 19 + TypeScript** frontend.
+Built as an engineering portfolio showcase demonstrating **Backend Clean Architecture (Controller → Use Case → Repository)**, **Dynamic Role-Based Access Control (RBAC)**, **Multi-Portal Architecture**, **Real-Time Socket.IO Notifications**, and a **Feature-Based React 19 + TypeScript** frontend.
 
 ---
 
@@ -61,7 +61,7 @@ flowchart LR
 
     subgraph Backend["Express 5 Clean Architecture API (:3000)"]
         CTRL["Controllers & Middlewares<br/>(JWT Auth, Dynamic RBAC, Zod Validation, Rate Limit)"]
-        SVC["Services<br/>(Sales, SPK/Termin, Tax PPh/PPN, PDF/QR, Socket.IO)"]
+        SVC["Use Cases + Domain Rules<br/>(Sales, SPK/Termin, Tax PPh/PPN, PDF/QR, Socket.IO)"]
         REPO["Repositories<br/>(Prisma ORM Queries & Transactions)"]
     end
 
@@ -93,8 +93,8 @@ flowchart LR
 
 ## Key Engineering Highlights
 
-- **Clean Architecture (`Controller → Service → Repository`):**
-  - Clear separation of concerns in `backend/src/` between HTTP transport (`controllers/`, `middlewares/`), business logic (`services/`), and database persistence (`repositories/` via Prisma ORM).
+- **Clean Architecture (`Controller → Use Case → Repository`):**
+  - Clear separation of concerns in `backend/src/` between HTTP transport (`presentation/`, `middlewares/`), business flows (`application/usecases/`), pure calculation rules (`domain/`), and persistence (`infrastructure/` via Prisma ORM).
   - Centralized error handling, Zod request validation, structured `pino` logging, and security hardening (`helmet`, `hpp`, `express-rate-limit`).
 - **Dynamic Role-Based Access Control (RBAC):**
   - Granular `RolePermission` matrix stored in MySQL and enforced on both backend middleware and frontend route/sidebar guards across 9 distinct roles (`SUPERADMIN`, `ADMIN`, `FINANCE`, `MARKETING`, `MANDOR`, `PENGAWAS`, `AGENT`, `BANK`, `CUSTOMER`).
@@ -111,6 +111,15 @@ flowchart LR
   - External services (Cloudinary, Cloudflare R2, Gemini AI, Google Vision, Telegram Bot, SMTP, Sentry) degrade gracefully with safe fallbacks when credentials are omitted.
 - **1-Click Quick-Login Demo Switcher:**
   - Built-in demo switcher on `/login`, `/agent-login`, and `/customer-login` backed by an idempotent Prisma seeder (`backend/prisma/seed.ts`).
+
+---
+
+## Two-Minute Tour
+
+1. Open [`/login`](https://kavling.edawg.my.id/login) and click **Mandor Proyek**. Under **Proyek → SPK**, open **Ajukan kasbon** to see how a foreman requests wages or materials against a contract.
+2. Log out, enter as **Pengawas Proyek**, then **Admin**, then **Finance**. The same request moves through **Persetujuan Kasbon** twice and ends in **Bayar SPK**. The badge counts in the sidebar follow it.
+3. As **Admin**, open **Manajemen → Kavling → Site Plan Visual** and click a plot to see its buyer, documents, and status.
+4. As **Customer** (`/customer-login`), see the same unit from the buyer's side: bills, payment proof, and building progress.
 
 ---
 
@@ -172,6 +181,24 @@ Once running, open:
    npm install
    npm run dev
    ```
+
+---
+
+## Tests & Checks
+
+```bash
+# Backend: needs backend/.env.test with DATABASE_URL (a separate test database) and JWT_SECRET
+cd backend
+npx prisma generate
+npx prisma migrate deploy   # with DATABASE_URL pointing at the test database
+npx tsc --noEmit && npm run lint && npm test -- --run
+
+# Frontend
+cd frontend
+npm run lint && npm run i18n:check && npm test && npm run build
+```
+
+Integration tests only clear the database when `ALLOW_TEST_DB_CLEAR=true`. CI runs the same steps on every push and pull request (`.github/workflows/ci.yml`).
 
 ---
 
