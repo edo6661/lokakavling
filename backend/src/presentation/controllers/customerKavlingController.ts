@@ -25,6 +25,7 @@ export class CustomerKavlingController {
       page,
       limit,
       filters as CustomerKavlingFilterDTO,
+      req.user,
     );
 
     sendResponse(

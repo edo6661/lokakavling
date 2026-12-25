@@ -103,6 +103,13 @@ export class VerifyDocumentUseCase {
 
     if (!tagihan) throw new NotFoundError("Data tagihan tidak ditemukan");
 
+    // a receipt only exists once the bill is paid
+    if (isRequestingKwitansi && tagihan.status !== "LUNAS") {
+      throw new NotFoundError(
+        "Kwitansi belum terbit karena tagihan ini belum lunas",
+      );
+    }
+
     const totalTerbayarAgg = await this.db.tagihan.aggregate({
       where: { penjualanId: tagihan.penjualanId, status: "LUNAS" },
       _sum: { nominal: true },

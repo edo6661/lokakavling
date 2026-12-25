@@ -105,6 +105,12 @@ async function serveLocalFile(
   res.sendFile(targetPath);
 }
 
+// collapse ".." before any prefix check, or "seed/public/../docs" passes as public
+export function toRelativePath(requestPath: string): string {
+  const decoded = decodeURIComponent(requestPath || "").replace(/\\/g, "/");
+  return path.posix.normalize(`/${decoded}`).replace(/^\/+/, "");
+}
+
 function contentTypeForKey(objectKey: string): string | null {
   const ext = path.extname(objectKey).toLowerCase();
   return CONTENT_TYPE_BY_EXT[ext] ?? null;
@@ -166,7 +172,7 @@ export function createUploadsRouter(): Router {
   const router = Router();
 
   router.get("/*splat", async (req: Request, res: Response) => {
-    const rawPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
+    const rawPath = toRelativePath(req.path);
     if (!rawPath) {
       sendResponse(res, StatusCodes.NOT_FOUND, "File tidak ditemukan.");
       return;
@@ -188,7 +194,7 @@ export function createFilesRouter(): Router {
   const router = Router();
 
   router.get("/*splat", async (req: Request, res: Response) => {
-    const rawPath = decodeURIComponent(req.path || "").replace(/^\/+/, "");
+    const rawPath = toRelativePath(req.path);
     if (!rawPath) {
       sendResponse(res, StatusCodes.NOT_FOUND, "File tidak ditemukan.");
       return;

@@ -5,6 +5,7 @@ import { comparePassword } from "../../../utils/hashing.js";
 import { AppError } from "../../../domain/errors/AppError.js";
 import { env } from "../../../config/env.js";
 import { StatusCodes } from "http-status-codes";
+import { assertAgentActive } from "./assertAgentActive.js";
 import type { PrismaClient } from "@prisma/client";
 import type {
   JwtUserPayload,
@@ -34,6 +35,8 @@ export class LoginUserUseCase {
     if (!isPasswordValid) {
       throw invalidCredentialsError;
     }
+
+    await assertAgentActive(this.db, user);
 
     const permissions = await this.db.rolePermission.findMany({
       where: { role: user.role },

@@ -22,6 +22,12 @@ export class PerusahaanAgentUseCases {
     return await this.repo.findWithCursorPagination(limit, cursor, { search });
   }
 
+  // public registration form: names only, never npwp or bank details
+  async getOptions() {
+    const { items } = await this.repo.findWithCursorPagination(500);
+    return items.map(({ id, nama }) => ({ id, nama }));
+  }
+
   async update(id: number, data: UpdatePerusahaanAgentDTO) {
     return await this.repo.update(id, data);
   }

@@ -17,13 +17,16 @@ export const createPerusahaanAgentRoutes = (
 ): Router => {
   const router = Router();
 
+  router.get("/options", controller.getOptions);
+
+  router.use(authenticate);
+
   router.get(
     "/",
+    requirePermission("AGENT", "read"),
     validate(getPerusahaanAgentPaginatedSchema),
     controller.getPaginated,
   );
-
-  router.use(authenticate);
 
   router.post(
     "/",

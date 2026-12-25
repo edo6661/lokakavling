@@ -44,8 +44,8 @@ const AgentRegister = () => {
   useEffect(() => {
     const fetchPerusahaan = async () => {
       try {
-        const res = await api.get('/perusahaan-agents');
-        setPerusahaanList(res.data.data.items || []);
+        const res = await api.get('/perusahaan-agents/options');
+        setPerusahaanList(res.data.data || []);
       } catch (err) {
         console.error("Gagal load perusahaan:", err);
       }

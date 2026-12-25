@@ -19,10 +19,16 @@ export class GetCustomerKavlingsPaginatedUseCase {
     page: number,
     limit: number,
     filters?: CustomerKavlingFilterDTO,
+    viewer?: { userId: number; role: string },
   ): Promise<OffsetPaginatedData<any>> {
     const where: Prisma.PenjualanWhereInput = {
       status: { in: ["BOOKED", "PROSES", "LUNAS"] },
     };
+
+    // staff see every buyer, a customer only their own units
+    if (viewer?.role === "CUSTOMER") {
+      where.customer = { userId: viewer.userId };
+    }
 
     if (filters?.search) {
       where.OR = [

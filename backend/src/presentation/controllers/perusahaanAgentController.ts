@@ -30,6 +30,16 @@ export class PerusahaanAgentController {
     );
   };
 
+  getOptions = async (_req: Request, res: Response): Promise<void> => {
+    const result = await this.useCases.getOptions();
+    sendResponse(
+      res,
+      StatusCodes.OK,
+      "Pilihan Perusahaan Agent berhasil diambil",
+      result,
+    );
+  };
+
   update = async (req: Request, res: Response): Promise<void> => {
     const id = parseInt(req.params.id as string, 10);
     const result = await this.useCases.update(id, req.body);
