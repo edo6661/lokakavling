@@ -187,7 +187,7 @@ const menuItems: MenuItem[] = [
       { titleKey: 'sidebar.laporanRekapPemasukan', badgeTitle: 'Rekap Pemasukan', path: '/laporan/rekap-pemasukan', resource: 'LAPORAN' },
       { titleKey: 'sidebar.laporanProgressProyek', badgeTitle: 'Progress Proyek', path: '/laporan/progress-proyek', resource: 'LAPORAN' },
       { titleKey: 'sidebar.laporanBiayaProyek', badgeTitle: 'Biaya Proyek', path: '/laporan/biaya-proyek', resource: 'LAPORAN' },
-      { titleKey: 'sidebar.laporanKeuangan', badgeTitle: 'Keuangan', path: '/laporan/keuangan', resource: 'LAPORAN' },
+      { titleKey: 'sidebar.laporanKeuangan', badgeTitle: 'Keuangan', path: '/laporan/keuangan', resource: 'LAPORAN', rolesOnly: FINANCE_STAFF_ROLES },
       { titleKey: 'sidebar.laporanMarketing', badgeTitle: 'Marketing', path: '/laporan/marketing', resource: 'LAPORAN' },
     ],
   },

@@ -212,6 +212,7 @@ const Penjualan = () => {
   const getEnumLabel = useEnumLabel();
   const { selectedPerumahan, user } = useAuth();
   const { canCreate, canUpdate } = usePermission('PENJUALAN');
+  const { canRead: canReadAgents } = usePermission('AGENT');
   const isAgentUser = user?.role === 'AGENT';
   const canLunaskanBookingFee =
     user?.role === 'SUPERADMIN' || user?.role === 'FINANCE';
@@ -247,7 +248,7 @@ const Penjualan = () => {
   const meta = penjualanResponse?.meta;
   const summary = meta?.summary || {};
 
-  const { data: agentData = [] } = useGetAgents({ enabled: !isAgentUser });
+  const { data: agentData = [] } = useGetAgents({ enabled: canReadAgents && !isAgentUser });
   const { data: myAgentProfile } = useGetMyAgentProfile({ enabled: isAgentUser });
   const { data: perumahanData = [] } = useGetPerumahan();
   const { data: kavlingResponse } = useGetKavlings({ limit: 500 });
@@ -1128,6 +1129,7 @@ const Penjualan = () => {
 
   const handleBlokChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const blok = e.target.value;
+    setErrors((prev) => ({ ...prev, blok: undefined, nomorUnit: undefined }));
     setFormData(prev => ({
       ...prev,
       blok, nomorUnit: '', tipe: '', luasBangunan: 0, luasTanah: 0, hargaDasar: 0
@@ -1136,6 +1138,7 @@ const Penjualan = () => {
 
   const handleUnitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const unit = e.target.value;
+    setErrors((prev) => ({ ...prev, nomorUnit: undefined, rekeningTujuanId: undefined }));
     const selectedKav = availableKavlings.find(k => k.blok === formData.blok && k.nomorUnit === unit);
 
     if (selectedKav) {

@@ -193,7 +193,7 @@ const App = () => {
                 <Route path="laporan/rekap-pemasukan" element={<PermissionGuard resource="LAPORAN"><LaporanRekapPemasukan /></PermissionGuard>} />
                 <Route path="laporan/progress-proyek" element={<PermissionGuard resource="LAPORAN"><LaporanProgressProyek /></PermissionGuard>} />
                 <Route path="laporan/biaya-proyek" element={<PermissionGuard resource="LAPORAN"><LaporanBiayaProyek /></PermissionGuard>} />
-                <Route path="laporan/keuangan" element={<PermissionGuard resource="LAPORAN"><LaporanKeuangan /></PermissionGuard>} />
+                <Route path="laporan/keuangan" element={<PermissionGuard resource="LAPORAN" roles={['FINANCE', 'ADMIN', 'SUPERADMIN']}><LaporanKeuangan /></PermissionGuard>} />
                 <Route path="laporan/marketing" element={<PermissionGuard resource="LAPORAN"><LaporanMarketing /></PermissionGuard>} />
               </Route>
               <Route path="*" element={<NotFound />} />

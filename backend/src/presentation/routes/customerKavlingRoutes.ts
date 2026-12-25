@@ -19,7 +19,8 @@ export const createCustomerKavlingRoutes = (
 
   router.get(
     "/",
-    requirePermission("CUSTOMER_KAVLING", "read"),
+    // the billing form picks its unit from this list
+    requirePermission(["CUSTOMER_KAVLING", "TAGIHAN"], "read"),
     validate(getCustomerKavlingsPaginatedSchema),
     controller.getPaginated,
   );

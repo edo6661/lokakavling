@@ -5,8 +5,8 @@ let socket: Socket | null = null;
 let globalHandlersAttached = false;
 
 const getBackendUrl = (): string => {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1';
-  return apiUrl.replace(/\/api\/v1\/?$/, '');
+  const apiUrl = import.meta.env.VITE_API_URL || '/api/v1';
+  return new URL(apiUrl, window.location.origin).origin;
 };
 
 const isAuthError = (message: string): boolean =>

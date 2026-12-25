@@ -17,6 +17,7 @@ import ReportMetricCard from '../../components/laporan/ReportMetricCard';
 import { ProgressBreakdownChart } from '../../components/dashboard/DashboardCharts';
 import { useGetProgressProyekReport } from '../../hooks/queries/useProgressProyekReport';
 import { reportService, type ProgressProyekReportParams } from '../../services/report.service';
+import { usePermission } from '../../hooks/usePermission';
 import { useGetSpk } from '../../hooks/queries/useSpk';
 import { useDefaultPerumahanId } from '../../hooks/useDefaultPerumahanId';
 import { formatDate } from '../../utils/formatters';
@@ -66,7 +67,8 @@ const LaporanProgressProyek = () => {
     [appliedFilters, defaultPerumahanId],
   );
 
-  const { data: spkList = [] } = useGetSpk({ limit: 500 });
+  const { canRead: canReadSpk } = usePermission('SPK');
+  const { data: spkList = [] } = useGetSpk({ limit: 500 }, { enabled: canReadSpk });
   const {
     data: report,
     isLoading,
