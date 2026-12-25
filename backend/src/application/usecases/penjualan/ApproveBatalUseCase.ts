@@ -66,6 +66,7 @@ export class ApproveBatalUseCase {
         where: { id: pengajuan.penjualan.kavlingId },
         data: { status: "AVAILABLE" },
       });
+      await this.closePendingSwaps(tx, pengajuan.penjualanId, approvedById);
       await tx.tagihan.deleteMany({
         where: {
           penjualanId: pengajuan.penjualanId,
@@ -95,6 +96,31 @@ export class ApproveBatalUseCase {
     });
 
     return result;
+  }
+
+  // a swap still waiting for approval would keep its new unit on hold forever
+  private async closePendingSwaps(
+    tx: Prisma.TransactionClient,
+    penjualanId: number,
+    approvedById: number,
+  ): Promise<void> {
+    const swaps = await tx.riwayatGantiKavling.findMany({
+      where: { penjualanId, status: "PENDING" },
+      select: { id: true, kavlingBaruId: true },
+    });
+    if (swaps.length === 0) return;
+
+    await tx.kavling.updateMany({
+      where: {
+        id: { in: swaps.map((swap) => swap.kavlingBaruId) },
+        status: "HOLD",
+      },
+      data: { status: "AVAILABLE" },
+    });
+    await tx.riwayatGantiKavling.updateMany({
+      where: { id: { in: swaps.map((swap) => swap.id) } },
+      data: { status: "REJECTED", approvedById },
+    });
   }
 
   /**

@@ -11,6 +11,7 @@ import {
   syncCicilanTagihanForPenjualan,
   syncDpTagihanForPenjualan,
 } from "../../../domain/tagihan/syncPenjualanTagihan.js";
+import { hasPricingChange } from "../../../domain/penjualan/pricingChange.js";
 import { isTagihanNominalLocked } from "../../../domain/tagihan/tagihanNominalLock.js";
 
 interface IBiayaTambahan {
@@ -200,6 +201,10 @@ export class UpdatePenjualanUseCase {
         data.plafonAwal ??
         currentHargaDasar - currentDiskon - currentBookingFee;
 
+      const repriced =
+        overrideHargaDasarDariKavlingBaru !== undefined ||
+        hasPricingChange(old, { ...data, caraPembayaran: formattedPayment });
+
       const existingTambahan = await tx.tagihan.findMany({
         where: {
           penjualanId: old.id,
@@ -244,7 +249,7 @@ export class UpdatePenjualanUseCase {
       ) {
         hargaJual = data.hargaJual ?? currentHargaDasar - currentDiskon;
         if (currentCaraPembayaran === "CASH_BERTAHAP") {
-          dp = data.dp ?? 0;
+          dp = data.dp ?? Number(old.dp ?? 0);
         }
       } else if (currentCaraPembayaran === "KPR") {
         biayaKpr = data.biayaKpr ?? Math.round(plafonAwal * 0.06);
@@ -265,19 +270,25 @@ export class UpdatePenjualanUseCase {
         dp = dpDibayar > 0 ? dpDibayar : dpTidakDibayar;
       }
 
-      updateData.hargaDasar = currentHargaDasar;
-      updateData.plafonAwal = plafonAwal;
-      updateData.biayaKpr = biayaKpr > 0 ? biayaKpr : null;
-      updateData.plafonKredit = plafonKredit > 0 ? plafonKredit : null;
-      updateData.dpTidakDibayar = dpTidakDibayar > 0 ? dpTidakDibayar : null;
-      updateData.dpDibayar = dpDibayar > 0 ? dpDibayar : null;
-      updateData.nilaiPengajuanKpr =
-        nilaiPengajuanKpr > 0 ? nilaiPengajuanKpr : null;
-      updateData.dp = dp > 0 ? dp : null;
-      updateData.hargaJual = hargaJual;
+      if (repriced) {
+        updateData.hargaDasar = currentHargaDasar;
+        updateData.plafonAwal = plafonAwal;
+        updateData.biayaKpr = biayaKpr > 0 ? biayaKpr : null;
+        updateData.plafonKredit = plafonKredit > 0 ? plafonKredit : null;
+        updateData.dpTidakDibayar = dpTidakDibayar > 0 ? dpTidakDibayar : null;
+        updateData.dpDibayar = dpDibayar > 0 ? dpDibayar : null;
+        updateData.nilaiPengajuanKpr =
+          nilaiPengajuanKpr > 0 ? nilaiPengajuanKpr : null;
+        updateData.dp = dp > 0 ? dp : null;
+        updateData.hargaJual = hargaJual;
 
-      updateData.diskonPenjualan = currentDiskon > 0 ? currentDiskon : null;
-      updateData.bookingFee = currentBookingFee > 0 ? currentBookingFee : null;
+        updateData.diskonPenjualan = currentDiskon > 0 ? currentDiskon : null;
+        updateData.bookingFee = currentBookingFee > 0 ? currentBookingFee : null;
+      } else {
+        // the agreed price stays as signed; the bills below follow it
+        hargaJual = Number(old.hargaJual);
+        dp = Number(old.dp ?? 0);
+      }
 
       if (data.plafonAcc !== undefined) {
         updateData.plafonAcc = data.plafonAcc ?? null;
@@ -336,6 +347,7 @@ export class UpdatePenjualanUseCase {
       }
 
       if (
+        repriced &&
         dp > 0 &&
         (currentCaraPembayaran === "KPR" ||
           currentCaraPembayaran === "CASH_BERTAHAP")

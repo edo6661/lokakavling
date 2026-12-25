@@ -41,6 +41,16 @@ export class ApproveGantiKavlingUseCase {
         });
       }
 
+      // the old unit may already belong to another buyer by now
+      if (
+        riwayat.penjualan.status === "BATAL" ||
+        riwayat.penjualan.kavlingId !== riwayat.kavlingLamaId
+      ) {
+        throw new ConflictError(
+          "Penjualan sudah batal atau unitnya sudah berubah. Tolak pengajuan ini.",
+        );
+      }
+
       await tx.kavling.update({
         where: { id: riwayat.kavlingLamaId },
         data: { status: "AVAILABLE" },

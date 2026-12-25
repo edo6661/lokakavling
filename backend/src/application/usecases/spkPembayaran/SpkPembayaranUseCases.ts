@@ -235,6 +235,27 @@ function assertMandorCanEditPengurangan(
   }
 }
 
+// approval covers one amount, so a site role cannot raise it afterwards
+export function assertNoRaiseAfterApproval(
+  record: Pick<SpkPembayaranEntity, "status" | "nominal">,
+  nominal: number,
+  userRole: string,
+): void {
+  if (userRole !== Role.MANDOR && userRole !== Role.PENGAWAS) return;
+
+  const approved =
+    record.status === SpkPembayaranStatus.MENUNGGU_PEMBAYARAN ||
+    (userRole === Role.MANDOR &&
+      record.status === SpkPembayaranStatus.MENUNGGU_APPROVAL_ADMIN);
+
+  if (approved && nominal > Number(record.nominal)) {
+    throw new AppError(
+      StatusCodes.BAD_REQUEST,
+      "Nominal yang sudah disetujui tidak dapat dinaikkan. Buat pengajuan baru untuk tambahannya.",
+    );
+  }
+}
+
 function assertMandorCanDeletePengurangan(
   record: SpkPembayaranEntity,
   spk: SpkEntity,
@@ -815,6 +836,8 @@ export class UpdateSpkKasbonUseCase {
       additionalNominal = data.nominal;
     }
 
+    assertNoRaiseAfterApproval(record, additionalNominal, userRole);
+
     const terminStatusKasbon = getTerminPaymentStatus(
       toSpkPembayaranCalcRows(toStatusRows(all)),
       spk,
@@ -933,6 +956,8 @@ export class UpdateSpkUpahUseCase {
         "Total upah tukang wajib dan harus lebih dari 0.",
       );
     }
+
+    assertNoRaiseAfterApproval(record, data.nominal, userRole);
 
     const terminStatusUpah = getTerminPaymentStatus(
       toSpkPembayaranCalcRows(toStatusRows(allUpah)),
