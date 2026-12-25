@@ -8,7 +8,7 @@ services:
     image: mysql:8.0
     container_name: lokakavling_mysql
     restart: unless-stopped
-    command: --skip-name-resolve --default-authentication-plugin=mysql_native_password
+    command: --skip-name-resolve --default-authentication-plugin=mysql_native_password --performance-schema=OFF --innodb-buffer-pool-size=64M
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD must be set}
       MYSQL_DATABASE: ${DB_NAME:-lokakavling}
