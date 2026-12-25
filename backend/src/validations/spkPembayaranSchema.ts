@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { TUKANG_MAX_JUMLAH_ANAK } from "../domain/tukang/tukangMarital.js";
+import { isStoredFileUrl } from "../utils/storedFileUrl.js";
 
 const terminJenis = z.enum([
   "TERMIN_55",
@@ -50,6 +51,12 @@ const upahBarisSchema = z
   })
   .superRefine(upahBarisMaritalRefine);
 
+const dokumenUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .refine(isStoredFileUrl, "Tautan file tidak valid");
+
 const kasbonBarisSchema = z.object({
   namaSupplier: z
     .string()
@@ -59,12 +66,10 @@ const kasbonBarisSchema = z.object({
   keterangan: z.string().trim().min(1).max(500),
   tanggalPo: z.coerce.date(),
   nominal: z.coerce.number().positive(),
-  fotoBon: z.string().trim().url().max(500).optional().nullable(),
+  fotoBon: dokumenUrlSchema.optional().nullable(),
 });
 
 const mandorRekeningIdSchema = z.coerce.number().int().positive().optional();
-
-const dokumenUrlSchema = z.string().trim().url().max(500);
 
 const spkPembayaranDokumenSchema = z.object({
   dokumenInvoice: dokumenUrlSchema.optional(),
@@ -302,7 +307,7 @@ export const removeBuktiSpkPembayaranSchema = {
     id: z.coerce.number().int().positive(),
   }),
   body: z.object({
-    buktiUrl: z.string().trim().url(),
+    buktiUrl: dokumenUrlSchema,
   }),
 };
 

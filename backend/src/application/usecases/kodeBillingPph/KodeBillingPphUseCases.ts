@@ -18,6 +18,7 @@ import { isPdfBuffer, unlockPdf } from "../../../infrastructure/utils/pdfUtils.j
 import type { GoogleVisionService } from "../../../infrastructure/external/GoogleVisionService.js";
 import type { NotificationService } from "../../../infrastructure/notifications/NotificationService.js";
 import { buildKodeBillingPphBaruNotification } from "../../notifications/kodeBillingPphNotificationHelpers.js";
+import { isStoredFileUrl } from "../../../utils/storedFileUrl.js";
 
 export class UploadKodeBillingPphUseCase {
   constructor(
@@ -132,7 +133,7 @@ export class UploadKodeBillingPphUseCase {
       )
     ).trim();
 
-    if (!fileUrl.startsWith("http")) {
+    if (!isStoredFileUrl(fileUrl)) {
       throw new AppError(
         StatusCodes.INTERNAL_SERVER_ERROR,
         "File PDF berhasil diproses tetapi gagal disimpan ke cloud. Silakan coba unggah lagi.",
