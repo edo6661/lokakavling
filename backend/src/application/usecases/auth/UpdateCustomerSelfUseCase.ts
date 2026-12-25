@@ -54,8 +54,9 @@ export class UpdateCustomerSelfUseCase {
         ? await comparePassword(data.currentPassword, user.password)
         : false;
       if (!isCurrentValid) {
+        // 401 would make the web app treat the session as expired and log out
         throw new AppError(
-          StatusCodes.UNAUTHORIZED,
+          StatusCodes.BAD_REQUEST,
           "Password saat ini tidak sesuai",
         );
       }
