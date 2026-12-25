@@ -346,6 +346,10 @@ const UserManagement = () => {
                   { value: 'BANK', label: t('enums:role.BANK') },
                   { value: 'MANDOR', label: t('enums:role.MANDOR') },
                   { value: 'PENGAWAS', label: t('enums:role.PENGAWAS') },
+                  // agent accounts are created from the agent page, so only show the role they already have
+                  ...(formData.role === 'AGENT'
+                    ? [{ value: 'AGENT', label: t('enums:role.AGENT') }]
+                    : []),
                 ]}
               />
               {formData.role === 'MANDOR' && (

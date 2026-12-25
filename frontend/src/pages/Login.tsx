@@ -202,7 +202,7 @@ const Login = () => {
                   <button
                     type="button"
                     onClick={() => setIsForgotOpen(true)}
-                    className="text-xs font-semibold text-[#14332D] hover:text-[#C87D32] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-[#14332D] hover:text-[#9E5810] hover:underline cursor-pointer"
                   >
                     {t('login.forgotPassword')}
                   </button>
@@ -220,7 +220,7 @@ const Login = () => {
             </form>
 
             <div className="mt-6 pt-5 border-t border-[#EFECE5] flex flex-wrap items-center justify-center gap-3 text-xs text-[#52605C]">
-              <Link to="/" className="font-semibold text-[#14332D] hover:text-[#C87D32] hover:underline">
+              <Link to="/" className="font-semibold text-[#14332D] hover:text-[#9E5810] hover:underline">
                 {t('login.backToLanding')}
               </Link>
               <span aria-hidden="true">&bull;</span>

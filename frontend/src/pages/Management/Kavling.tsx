@@ -941,7 +941,7 @@ const Kavling = () => {
                 type="button"
                 onClick={handleExportPengeluaranExcel}
                 disabled={isExportingPengeluaran}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-[#C87D32] hover:bg-[#AE6A26] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-[10px] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#9E5810] hover:bg-[#854A0D] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs font-bold rounded-[10px] transition-colors cursor-pointer"
               >
                 <FileSpreadsheet size={16} aria-hidden="true" />
                 {isExportingPengeluaran ? t('management:kavling.exporting') : t('management:kavling.exportExpense')}

@@ -50,7 +50,7 @@ export function FaqSection() {
             <div className="mt-5 flex flex-col gap-2.5">
               <Link
                 to="/login"
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-[#C87D32] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#AE6A26] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C38A]"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[10px] bg-[#9E5810] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#854A0D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F6C38A]"
               >
                 {t('cta.login')}
                 <ArrowRight className="size-4" aria-hidden="true" />

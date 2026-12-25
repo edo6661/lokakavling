@@ -184,7 +184,7 @@ const Tagihan = () => {
   };
 
   const filterSelectClass =
-    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer';
+    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] appearance-none transition-all shadow-sm cursor-pointer';
 
   const formatDateForInput = (dateString?: string | null) => {
     if (!dateString) return '';
@@ -367,7 +367,7 @@ const Tagihan = () => {
               }}
               className={`p-1.5 rounded-lg transition-all cursor-pointer border flex items-center justify-center ${
                 isActive
-                  ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
+                  ? 'bg-[#14332D] text-white border-[#14332D] shadow-md shadow-[#14332D]/20'
                   : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 shadow-sm'
               }`}
               title={t('customer:tagihan.actions.options')}
@@ -385,7 +385,7 @@ const Tagihan = () => {
                   }}
                 />
                 <div
-                  className="fixed w-52 bg-blue-600 rounded-xl shadow-xl shadow-blue-600/40 border border-blue-500 py-1.5 z-[100] animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
+                  className="fixed w-52 bg-[#14332D] rounded-xl shadow-xl shadow-[#14332D]/40 border border-[#14332D] py-1.5 z-[100] animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
                   style={{
                     top: dropdownPos.dropUp ? 'auto' : `${dropdownPos.top + 8}px`,
                     bottom: dropdownPos.dropUp
@@ -401,14 +401,14 @@ const Tagihan = () => {
                       setActiveActionId(null);
                       setSelectedDetailRow(row);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                   >
                     <Eye size={14} /> {t('customer:tagihan.actions.detail')}
                   </button>
 
                   {row.namaCustomer && (
                     <>
-                      <div className="h-px bg-blue-500/50 mx-2 my-0.5" />
+                      <div className="h-px bg-white/15 mx-2 my-0.5" />
                       <button
                         type="button"
                         onClick={(e) => {
@@ -422,7 +422,7 @@ const Tagihan = () => {
                             setSearchParams,
                           });
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                       >
                         <ShoppingCart size={14} /> {t('customer:tagihan.actions.penjualan')}
                       </button>
@@ -439,7 +439,7 @@ const Tagihan = () => {
                             setSearchParams,
                           });
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                       >
                         <TrendingUp size={14} /> {t('customer:tagihan.actions.pemasukan')}
                       </button>
@@ -986,7 +986,7 @@ const Tagihan = () => {
 
           <button
             onClick={() => openModal(undefined, row)}
-            className="flex items-center justify-center gap-1 px-3 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition cursor-pointer shadow-sm w-full md:w-auto"
+            className="flex items-center justify-center gap-1 px-3 py-2 bg-[#14332D] text-white text-xs font-bold rounded-lg hover:bg-[#1D473F] transition cursor-pointer shadow-sm w-full md:w-auto"
           >
             +
           </button>
@@ -1029,7 +1029,7 @@ const Tagihan = () => {
                             updateMutation.mutate({ id: c.id, data: { jatuhTempo: e.target.value } });
                           }
                         }}
-                        className="px-2 py-1 border border-slate-200 rounded-md text-xs outline-none focus:border-blue-500 bg-transparent transition-all"
+                        className="px-2 py-1 border border-slate-200 rounded-md text-xs outline-none focus:border-[#14332D] bg-transparent transition-all"
                         disabled={updateMutation.isPending}
                         title={t('customer:tagihan.expanded.editDueDateTooltip')}
                       />
@@ -1096,7 +1096,7 @@ const Tagihan = () => {
                               </span>
                             )}
                             <label
-                              className={`p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer inline-flex ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}
+                              className={`p-1.5 bg-[#14332D] text-white rounded-md hover:bg-[#1D473F] transition shadow-sm cursor-pointer inline-flex ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}
                               title={t('customer:tagihan.actions.addProof')}
                             >
                               <UploadCloud size={14} />
@@ -1140,7 +1140,7 @@ const Tagihan = () => {
                                   <Printer size={14} />
                                 </button>
                                 <label
-                                  className={`p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer inline-flex ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}
+                                  className={`p-1.5 bg-[#14332D] text-white rounded-md hover:bg-[#1D473F] transition shadow-sm cursor-pointer inline-flex ${uploadBuktiMutation.isPending ? 'opacity-50 pointer-events-none' : ''}`}
                                   title={t('customer:tagihan.actions.addProof')}
                                 >
                                   <UploadCloud size={14} />
@@ -1202,7 +1202,7 @@ const Tagihan = () => {
                                   </button>
                                   <button
                                     onClick={() => openModal(c)}
-                                    className="p-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition shadow-sm cursor-pointer"
+                                    className="p-1.5 bg-[#14332D] text-white rounded-md hover:bg-[#1D473F] transition shadow-sm cursor-pointer"
                                     title={t('customer:tagihan.actions.uploadProof')}
                                   >
                                     <UploadCloud size={14} />
@@ -1750,7 +1750,7 @@ const Tagihan = () => {
               });
               setIsTtdModalOpen(true);
               setTimeout(() => sigCanvas.current?.clear(), 100);
-            }} className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-blue-700 transition-colors shadow-md flex items-center gap-2">
+            }} className="px-6 py-2.5 bg-[#14332D] text-white rounded-xl font-bold text-xs uppercase tracking-widest cursor-pointer hover:bg-[#1D473F] transition-colors shadow-md flex items-center gap-2">
               <PenTool size={16} /> {t('customer:tagihan.printModal.signBtn')}
             </button>
           )}
@@ -1791,7 +1791,7 @@ const Tagihan = () => {
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t border-slate-200">
             <button onClick={() => setIsTtdModalOpen(false)} disabled={uploadSignatureMutation.isPending} className="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-lg text-sm font-bold cursor-pointer hover:bg-slate-50 transition-colors disabled:opacity-50">{t('customer:tagihan.ttdModal.cancel')}</button>
-            <button onClick={saveSignature} disabled={uploadSignatureMutation.isPending} className="px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-500/20 transition-colors disabled:opacity-50">
+            <button onClick={saveSignature} disabled={uploadSignatureMutation.isPending} className="px-6 py-2 bg-[#14332D] text-white rounded-lg text-sm font-bold cursor-pointer hover:bg-[#1D473F] shadow-md shadow-blue-500/20 transition-colors disabled:opacity-50">
               {uploadSignatureMutation.isPending ? t('customer:tagihan.ttdModal.saving') : t('customer:tagihan.ttdModal.save')}
             </button>
           </div>

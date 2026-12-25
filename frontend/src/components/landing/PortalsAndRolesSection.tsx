@@ -79,7 +79,7 @@ export function PortalsAndRolesSection() {
                 <div className="mt-4 flex justify-end border-t border-[#EFECE5] pt-3">
                   <Link
                     to={to}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14332D] transition-colors hover:text-[#C87D32]"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14332D] transition-colors hover:text-[#9E5810]"
                   >
                     {t(`portals.portalCards.${key}.cta`)}
                     <ArrowRight className="size-4" aria-hidden="true" />
@@ -98,7 +98,7 @@ export function PortalsAndRolesSection() {
             <div className="mt-5 space-y-5">
               {ROLE_GROUPS.map(({ groupKey, roles }) => (
                 <div key={groupKey} className="border-t border-[#EFECE5] pt-4 first:border-t-0 first:pt-0">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#C87D32]">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9E5810]">
                     {t(`portals.roleGroups.${groupKey}`)}
                   </h3>
                   <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">

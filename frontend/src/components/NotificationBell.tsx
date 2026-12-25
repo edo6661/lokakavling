@@ -244,7 +244,7 @@ const NotificationBell = () => {
                 type="button"
                 onClick={handleMarkAllRead}
                 disabled={isMarkingAll}
-                className="text-[11px] font-semibold text-[#14332D] hover:text-[#C87D32] transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                className="text-[11px] font-semibold text-[#14332D] hover:text-[#9E5810] transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
               >
                 {isMarkingAll ? (
                   <Loader2 size={12} className="animate-spin" aria-hidden="true" />

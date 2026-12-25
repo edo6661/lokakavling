@@ -901,7 +901,7 @@ const SpkInfrastrukturPanel = () => {
       <select
         value={orderBy}
         onChange={handleOrderByChange}
-        className="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none shadow-sm cursor-pointer"
+        className="w-full pl-10 pr-8 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] appearance-none shadow-sm cursor-pointer"
         aria-label={t('proyek:spk.sortLabel')}
       >
         <option value="mandor:asc">{t('proyek:spk.sortMandorAz')}</option>
@@ -1084,7 +1084,7 @@ const SpkInfrastrukturPanel = () => {
                 <div className="flex items-center gap-2">
                   <div className="flex-1 max-w-[200px] bg-slate-100 rounded-full h-2 overflow-hidden">
                     <div
-                      className={`h-full rounded-full ${detailItem.progress === 100 ? 'bg-emerald-500' : 'bg-blue-600'}`}
+                      className={`h-full rounded-full ${detailItem.progress === 100 ? 'bg-emerald-500' : 'bg-[#14332D]'}`}
                       style={{ width: `${Number(detailItem.progress ?? 0)}%` }}
                     />
                   </div>
@@ -1124,7 +1124,7 @@ const SpkInfrastrukturPanel = () => {
                     <button
                       type="button"
                       disabled={updateMutation.isPending}
-                      className="px-2.5 py-1 text-[10px] font-bold rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="px-2.5 py-1 text-[10px] font-bold rounded bg-[#14332D] text-white hover:bg-[#1D473F] disabled:opacity-50 disabled:cursor-not-allowed"
                       onClick={async () => {
                         const parsed =
                           spkProgressInput === ''
@@ -1473,7 +1473,7 @@ const SpkInfrastrukturPanel = () => {
                   type="button"
                   onClick={handleAddPekerjaan}
                   disabled={!newPekerjaanNama.trim() || createPekerjaanMutation.isPending}
-                  className="px-3 py-2.5 text-xs font-bold text-white bg-blue-600 rounded-lg disabled:opacity-50 self-end"
+                  className="px-3 py-2.5 text-xs font-bold text-white bg-[#14332D] rounded-lg disabled:opacity-50 self-end"
                 >
                   <Plus size={14} />
                 </button>
@@ -1561,7 +1561,7 @@ const SpkInfrastrukturPanel = () => {
             <button
               type="submit"
               disabled={isSaving}
-              className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl disabled:opacity-50"
+              className="px-6 py-2.5 text-sm font-bold text-white bg-[#14332D] rounded-xl disabled:opacity-50"
             >
               {isSaving ? t('proyek:spk.formModal.savingBtn') : editingId ? t('proyek:spk.formModal.saveChangesBtn') : t('proyek:spk.formModal.createBtn')}
             </button>
@@ -1624,7 +1624,7 @@ const SpkInfrastrukturPanel = () => {
               <button
                 type="submit"
                 disabled={createZonaMutation.isPending || updateZonaMutation.isPending}
-                className="px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg disabled:opacity-50"
+                className="px-4 py-2 text-xs font-bold text-white bg-[#14332D] rounded-lg disabled:opacity-50"
               >
                 {editingZonaId ? t('proyek:spk.formModal.saveChangesBtn') : t('proyek:spk.infraMaster.addZona')}
               </button>
@@ -1705,7 +1705,7 @@ const SpkInfrastrukturPanel = () => {
               type="button"
               onClick={handleAddPekerjaan}
               disabled={!newPekerjaanNama.trim() || createPekerjaanMutation.isPending}
-              className="px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-lg disabled:opacity-50 self-end"
+              className="px-4 py-2 text-xs font-bold text-white bg-[#14332D] rounded-lg disabled:opacity-50 self-end"
             >
               {t('proyek:spk.infraMaster.addBtn')}
             </button>
@@ -1745,7 +1745,7 @@ const SpkInfrastrukturPanel = () => {
                         <button
                           type="button"
                           onClick={handleSavePekerjaanEdit}
-                          className="px-2 py-1 text-[10px] font-bold text-white bg-blue-600 rounded"
+                          className="px-2 py-1 text-[10px] font-bold text-white bg-[#14332D] rounded"
                         >
                           {t('proyek:spk.detailModal.saveBtn')}
                         </button>

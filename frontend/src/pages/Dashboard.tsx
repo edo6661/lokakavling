@@ -264,7 +264,7 @@ const Dashboard = () => {
       {/* Header */}
       <header className="bg-white rounded-[14px] border border-[#E2DDD3] px-6 py-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div>
-          <p className="text-xs font-bold text-[#C87D32] uppercase tracking-[0.14em] mb-1">
+          <p className="text-xs font-bold text-[#9E5810] uppercase tracking-[0.14em] mb-1">
             {getGreeting()}
             {selectedPerumahan?.nama ? ` · ${selectedPerumahan.nama}` : ''}
           </p>

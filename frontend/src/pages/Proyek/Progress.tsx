@@ -235,7 +235,7 @@ const ProgressRumahContent = ({
   };
 
   const filterSelectClass =
-    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer';
+    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] appearance-none transition-all shadow-sm cursor-pointer';
 
   const tableToolbar = canEditTotalProgress ? (
     <div className="relative group w-full sm:w-56">
@@ -705,7 +705,7 @@ const ProgressDetailModal: React.FC<ProgressDetailModalProps> = ({
                             {canUpload ? (
                               <button
                                 onClick={() => setSelectedTahapanToEdit(tahapan)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 text-white text-[10px] font-bold uppercase tracking-wide rounded-lg hover:bg-blue-700 transition-colors shadow-sm cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#14332D] text-white text-[10px] font-bold uppercase tracking-wide rounded-lg hover:bg-[#1D473F] transition-colors shadow-sm cursor-pointer"
                               >
                                 <Edit2 size={11} /> {t('progress.inputBtn')}
                               </button>
@@ -970,7 +970,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
             {/* Visual progress */}
             <div className="mt-3 bg-blue-100/70 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-blue-600 h-full rounded-full transition-all duration-300"
+                className="bg-[#14332D] h-full rounded-full transition-all duration-300"
                 style={{ width: `${formData.persentase}%` }}
               />
             </div>
@@ -1054,7 +1054,7 @@ const EditTahapanModal: React.FC<EditTahapanModalProps> = ({
             <button
               type="submit"
               disabled={isSaving}
-              className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-sm transition disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-6 py-2.5 text-sm font-bold text-white bg-[#14332D] rounded-xl hover:bg-[#1D473F] shadow-sm transition disabled:opacity-50 cursor-pointer"
             >
               {isSaving ? (
                 <><Loader2 size={15} className="animate-spin" /> {t('proyek:progress.savingBtn')}</>

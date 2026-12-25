@@ -47,7 +47,7 @@ export function LifecycleSection() {
             <ul className="space-y-2.5">
               {STAGES.map(({ key }, index) => (
                 <li key={key} className="flex items-center gap-3 text-sm text-[#52605C]">
-                  <span className="font-mono text-xs font-bold tabular-nums text-[#C87D32]">
+                  <span className="font-mono text-xs font-bold tabular-nums text-[#9E5810]">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="font-medium text-[#16221F]">
@@ -95,7 +95,7 @@ export function LifecycleSection() {
                       className={`inline-flex size-8 items-center justify-center rounded-[8px] ${
                         featured
                           ? 'bg-[#14332D] text-[#F6F4EF]'
-                          : 'border border-[#E2DDD3] bg-white text-[#C87D32]'
+                          : 'border border-[#E2DDD3] bg-white text-[#9E5810]'
                       }`}
                     >
                       <Icon aria-hidden="true" className="size-4" />

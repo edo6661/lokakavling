@@ -1,6 +1,17 @@
 @import "tailwindcss";
 
 @theme {
+  /* info tone from DESIGN.md, so default blue utilities stay on palette */
+  --color-blue-50: #eaf2f8;
+  --color-blue-100: #dce9f3;
+  --color-blue-200: #bdd6ea;
+  --color-blue-300: #93b9d8;
+  --color-blue-400: #5e8db5;
+  --color-blue-500: #3a6e9c;
+  --color-blue-600: #2c6290;
+  --color-blue-700: #23537d;
+  --color-blue-800: #1c4468;
+  --color-blue-900: #163651;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-heading: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;

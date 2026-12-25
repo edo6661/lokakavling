@@ -178,7 +178,7 @@ const ProgressPenjualan = () => {
   };
 
   const filterSelectClass =
-    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer';
+    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] appearance-none transition-all shadow-sm cursor-pointer';
 
   const tableToolbar = (
     <>
@@ -471,7 +471,7 @@ const ProgressPenjualan = () => {
     return (
       <div
         className={`bg-white p-4 rounded-xl border flex flex-col gap-3 transition-all relative overflow-hidden outline-none focus-within:ring-2 focus-within:ring-blue-400
-          ${isDrag ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 hover:border-blue-200'}
+          ${isDrag ? 'border-[#14332D] bg-blue-50/50' : 'border-slate-200 hover:border-blue-200'}
         `}
         tabIndex={0}
         onDragEnter={(e) => handleDrag(e, uploadKey)}
@@ -1456,7 +1456,7 @@ const ProgressPenjualan = () => {
         <button
           onClick={() => handleSaveNilaiAjb(urutan)}
           disabled={updateMutation.isPending}
-          className="w-full mt-4 px-4 py-2 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition cursor-pointer disabled:opacity-50"
+          className="w-full mt-4 px-4 py-2 bg-[#14332D] text-white text-xs font-bold rounded-lg hover:bg-[#1D473F] transition cursor-pointer disabled:opacity-50"
         >
           {updateMutation.isPending ? t('customer:progress.modal.saving') : t('customer:progress.ajb.calcSaveBtn')}
         </button>
@@ -1474,7 +1474,7 @@ const ProgressPenjualan = () => {
     return (
       <div
         className={`bg-white p-4 rounded-xl border flex flex-col gap-3 transition-all relative overflow-hidden outline-none focus-within:ring-2 focus-within:ring-blue-400
-          ${isDrag ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 hover:border-blue-200'}
+          ${isDrag ? 'border-[#14332D] bg-blue-50/50' : 'border-slate-200 hover:border-blue-200'}
         `}
         tabIndex={0}
         onDragEnter={(e) => handleDrag(e, uploadKey)}
@@ -1609,7 +1609,7 @@ const ProgressPenjualan = () => {
               }
             }}
             disabled={updateMutation.isPending}
-            className="w-full px-4 py-2.5 bg-blue-600 text-white text-xs font-bold rounded-lg hover:bg-blue-700 transition shadow-sm disabled:opacity-50 cursor-pointer"
+            className="w-full px-4 py-2.5 bg-[#14332D] text-white text-xs font-bold rounded-lg hover:bg-[#1D473F] transition shadow-sm disabled:opacity-50 cursor-pointer"
           >
             {updateMutation.isPending ? t('customer:progress.modal.saving') : t('customer:progress.ajb.saveDetailBtn')}
           </button>
@@ -1691,8 +1691,8 @@ const ProgressPenjualan = () => {
         ) : (
           checklist.map((c, idx) => (
             <div key={idx} className="flex items-start gap-2">
-              <input type="text" placeholder={t('customer:progress.bast.itemPlaceholder')} value={c.key} onChange={(e) => { const newArr = [...checklist]; newArr[idx].key = e.target.value; setChecklist(newArr); }} className="w-1/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 text-black" />
-              <input type="text" placeholder={t('customer:progress.bast.notePlaceholder')} value={c.value} onChange={(e) => { const newArr = [...checklist]; newArr[idx].value = e.target.value; setChecklist(newArr); }} className="w-2/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-blue-500 text-black" />
+              <input type="text" placeholder={t('customer:progress.bast.itemPlaceholder')} value={c.key} onChange={(e) => { const newArr = [...checklist]; newArr[idx].key = e.target.value; setChecklist(newArr); }} className="w-1/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-[#14332D] text-black" />
+              <input type="text" placeholder={t('customer:progress.bast.notePlaceholder')} value={c.value} onChange={(e) => { const newArr = [...checklist]; newArr[idx].value = e.target.value; setChecklist(newArr); }} className="w-2/3 px-3 py-2 text-xs border border-slate-200 rounded-lg outline-none focus:border-[#14332D] text-black" />
               <button type="button" onClick={() => setChecklist(checklist.filter((_, i) => i !== idx))} className="p-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition cursor-pointer shrink-0"><Trash2 size={14} /></button>
             </div>
           ))
@@ -1783,7 +1783,7 @@ const ProgressPenjualan = () => {
                       <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center border-b border-slate-100 pb-3 mb-4 gap-3">
                         <h4 className="text-sm font-bold text-slate-800">{t('customer:progress.modal.stage1Title')}</h4>
                         <label className="flex items-center gap-2 cursor-pointer bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-100 hover:bg-blue-100 transition-colors w-fit">
-                          <input type="checkbox" checked={progressData.berkasCustomerValid} onChange={(e) => updateMutation.mutate({ id: progressData.penjualanId, data: { berkasCustomerValid: e.target.checked } })} className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer" />
+                          <input type="checkbox" checked={progressData.berkasCustomerValid} onChange={(e) => updateMutation.mutate({ id: progressData.penjualanId, data: { berkasCustomerValid: e.target.checked } })} className="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-[#14332D] cursor-pointer" />
                           <span className="text-[11px] font-bold text-blue-700 uppercase tracking-widest mt-0.5">{t('customer:progress.modal.markValidKpr')}</span>
                         </label>
                       </div>
@@ -1799,7 +1799,7 @@ const ProgressPenjualan = () => {
                             <div
                               key={type}
                               className={`flex flex-col gap-3 p-4 border rounded-2xl transition-all group shadow-sm relative overflow-hidden outline-none focus-within:ring-2 focus-within:ring-blue-400
-                                ${isDrag ? 'border-blue-500 bg-blue-50' : 'bg-slate-50/50 hover:bg-white'}
+                                ${isDrag ? 'border-[#14332D] bg-blue-50' : 'bg-slate-50/50 hover:bg-white'}
                               `}
                               tabIndex={0}
                               onDragEnter={(e) => handleDrag(e, type)}
@@ -1869,7 +1869,7 @@ const ProgressPenjualan = () => {
 
                           <div
                             className={`flex flex-col gap-3 p-3 border-2 border-dashed rounded-xl relative overflow-hidden outline-none focus-within:ring-2 focus-within:ring-blue-400 transition-all
-                              ${dragActive === 'lainnya' ? 'border-blue-500 bg-blue-100/50' : 'border-blue-200 bg-blue-50/30'}`}
+                              ${dragActive === 'lainnya' ? 'border-[#14332D] bg-blue-100/50' : 'border-blue-200 bg-blue-50/30'}`}
                             tabIndex={0}
                             onDragEnter={(e) => handleDrag(e, 'lainnya')}
                             onDragLeave={(e) => handleDrag(e, 'lainnya')}
@@ -1896,7 +1896,7 @@ const ProgressPenjualan = () => {
                                 value={newDocName}
                                 onChange={(e) => setNewDocName(e.target.value)}
                                 placeholder={t('customer:progress.modal.newGroupPlaceholder')}
-                                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all bg-white text-slate-900 placeholder:text-slate-400"
+                                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 outline-none focus:border-[#14332D] focus:ring-1 focus:ring-[#14332D] transition-all bg-white text-slate-900 placeholder:text-slate-400"
                               />
                             </div>
                             <FileInput
@@ -2070,7 +2070,7 @@ const ProgressPenjualan = () => {
             onChange={(e) => setPdfPassword(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleConfirmPdfPassword()}
             placeholder={t('customer:progress.modal.pdfPasswordPlaceholder')}
-            className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 text-slate-900"
+            className="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl outline-none focus:border-[#14332D] focus:ring-1 focus:ring-[#14332D] text-slate-900"
             autoFocus
           />
           <div className="flex gap-2 pt-2">
@@ -2082,7 +2082,7 @@ const ProgressPenjualan = () => {
             </button>
             <button
               onClick={handleConfirmPdfPassword}
-              className="flex-1 px-4 py-2 text-xs font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition cursor-pointer"
+              className="flex-1 px-4 py-2 text-xs font-bold text-white bg-[#14332D] rounded-xl hover:bg-[#1D473F] transition cursor-pointer"
             >
               {t('customer:progress.modal.uploadPdfBtn')}
             </button>

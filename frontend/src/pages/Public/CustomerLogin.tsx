@@ -165,7 +165,7 @@ const CustomerLogin = () => {
             </button>
 
             <div className="mt-5 flex items-center justify-center gap-3 text-xs text-[#52605C]">
-              <Link to="/" className="font-semibold text-[#14332D] hover:text-[#C87D32] hover:underline">
+              <Link to="/" className="font-semibold text-[#14332D] hover:text-[#9E5810] hover:underline">
                 {t('login.backToLanding')}
               </Link>
               <span aria-hidden="true">&bull;</span>

@@ -35,13 +35,13 @@ const CurrencyInput = ({
     ? `w-full min-w-[110px] pl-8 pr-2 py-1.5 text-xs tabular-nums rounded-lg border transition-all outline-none placeholder:text-slate-400 disabled:bg-slate-50 disabled:text-slate-500 disabled:border-slate-200 disabled:cursor-not-allowed ${
         error
           ? 'border-red-300 bg-red-50/50 focus:ring-2 focus:ring-red-500/10 focus:border-red-500 text-slate-900'
-          : 'border-slate-200 bg-white hover:border-slate-300 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 text-slate-900'
+          : 'border-slate-200 bg-white hover:border-slate-300 focus:ring-2 focus:ring-blue-500/10 focus:border-[#14332D] text-slate-900'
       } ${className ?? ''}`
     : `w-full pl-11 pr-4 py-2.5 text-sm tabular-nums rounded-xl border transition-all duration-200 outline-none placeholder:text-slate-400 
             disabled:bg-slate-50 disabled:text-slate-500 disabled:border-slate-200 disabled:cursor-not-allowed disabled:shadow-none
             ${error
               ? 'border-red-300 bg-red-50/50 focus:ring-4 focus:ring-red-500/10 focus:border-red-500 text-slate-900'
-              : 'border-slate-200 bg-white hover:border-slate-300 focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 text-slate-900 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-slate-300 focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] text-slate-900 shadow-sm'
             } ${className ?? ''}`;
 
   return (

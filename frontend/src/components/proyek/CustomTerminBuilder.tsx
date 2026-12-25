@@ -198,7 +198,7 @@ export const CustomTerminBuilder: React.FC<CustomTerminBuilderProps> = ({
                       value={step.label}
                       onChange={(e) => handleUpdateField(idx, 'label', e.target.value)}
                       placeholder={`Termin ${idx + 1}`}
-                      className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                      className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800 focus:border-[#14332D] focus:outline-none focus:ring-1 focus:ring-[#14332D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                     />
                   </td>
                   <td className="px-3 py-2">
@@ -212,7 +212,7 @@ export const CustomTerminBuilder: React.FC<CustomTerminBuilderProps> = ({
                         onChange={(e) =>
                           handleUpdateField(idx, 'kontrakFraction', e.target.value)
                         }
-                        className="w-full rounded-md border border-slate-300 pr-6 pl-2.5 py-1.5 text-center text-xs font-semibold text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        className="w-full rounded-md border border-slate-300 pr-6 pl-2.5 py-1.5 text-center text-xs font-semibold text-slate-800 focus:border-[#14332D] focus:outline-none focus:ring-1 focus:ring-[#14332D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                       />
                       <span className="pointer-events-none absolute right-2 text-xs font-medium text-slate-400">
                         %
@@ -230,7 +230,7 @@ export const CustomTerminBuilder: React.FC<CustomTerminBuilderProps> = ({
                         onChange={(e) =>
                           handleUpdateField(idx, 'minProgress', e.target.value)
                         }
-                        className="w-full rounded-md border border-slate-300 pr-6 pl-2.5 py-1.5 text-center text-xs font-medium text-slate-800 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        className="w-full rounded-md border border-slate-300 pr-6 pl-2.5 py-1.5 text-center text-xs font-medium text-slate-800 focus:border-[#14332D] focus:outline-none focus:ring-1 focus:ring-[#14332D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                       />
                       <span className="pointer-events-none absolute right-2 text-xs font-medium text-slate-400">
                         %
@@ -282,7 +282,7 @@ export const CustomTerminBuilder: React.FC<CustomTerminBuilderProps> = ({
             type="button"
             onClick={handleAddRow}
             disabled={steps.length >= 11}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:border-blue-500 hover:bg-blue-50/50 hover:text-blue-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-500 dark:hover:bg-slate-800/80"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs hover:border-[#14332D] hover:bg-blue-50/50 hover:text-blue-700 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-[#14332D] dark:hover:bg-slate-800/80"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Termin</span>

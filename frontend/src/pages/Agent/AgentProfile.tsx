@@ -666,7 +666,7 @@ const AgentProfile = () => {
             <button
               type="submit"
               disabled={updateProfileMutation.isPending}
-              className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 shadow-md transition cursor-pointer disabled:opacity-50"
+              className="px-6 py-2.5 text-sm font-bold text-white bg-[#14332D] rounded-xl hover:bg-[#1D473F] shadow-md transition cursor-pointer disabled:opacity-50"
             >
               {updateProfileMutation.isPending ? t('profile:agent.saving') : t('profile:saveChanges')}
             </button>

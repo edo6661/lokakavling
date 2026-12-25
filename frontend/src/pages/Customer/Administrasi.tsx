@@ -217,7 +217,7 @@ const Administrasi = () => {
   };
 
   const filterSelectClass =
-    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 appearance-none transition-all shadow-sm cursor-pointer';
+    'w-full px-3 py-2.5 bg-white border border-slate-200 hover:border-slate-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] appearance-none transition-all shadow-sm cursor-pointer';
 
   const tableToolbar = (
     <>
@@ -871,7 +871,7 @@ const Administrasi = () => {
                 <div
                   key={type}
                   className={`bg-white p-4 rounded-xl border flex flex-col gap-3 transition-all relative overflow-hidden outline-none focus-within:ring-2 focus-within:ring-blue-400
-                    ${isDrag ? 'border-blue-500 bg-blue-50/50' : 'border-slate-200 hover:border-blue-200'}
+                    ${isDrag ? 'border-[#14332D] bg-blue-50/50' : 'border-slate-200 hover:border-blue-200'}
                   `}
                   tabIndex={0}
                   onDragEnter={(e) => handleDrag(e, type)}
@@ -951,7 +951,7 @@ const Administrasi = () => {
               })}
 
               <div
-                className={`flex flex-col gap-3 p-4 border-2 border-dashed rounded-2xl outline-none focus-within:ring-2 focus-within:ring-blue-400 transition-all ${dragActive === 'lainnya' ? 'border-blue-500 bg-blue-100/50' : 'border-blue-200 bg-blue-50/30'
+                className={`flex flex-col gap-3 p-4 border-2 border-dashed rounded-2xl outline-none focus-within:ring-2 focus-within:ring-blue-400 transition-all ${dragActive === 'lainnya' ? 'border-[#14332D] bg-blue-100/50' : 'border-blue-200 bg-blue-50/30'
                   }`}
                 tabIndex={0}
                 onDragEnter={(e) => handleDrag(e, 'lainnya')}
@@ -975,7 +975,7 @@ const Administrasi = () => {
                     onChange={(e) => setNewDocName(e.target.value)}
                     placeholder={t('customer:administrasi.uploadModal.newDocPlaceholder')}
                     disabled={uploadingDocType === 'lainnya'}
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all bg-white text-slate-900 placeholder:text-slate-400 disabled:opacity-50"
+                    className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 outline-none focus:border-[#14332D] focus:ring-1 focus:ring-[#14332D] transition-all bg-white text-slate-900 placeholder:text-slate-400 disabled:opacity-50"
                   />
                 </div>
 
@@ -1212,7 +1212,7 @@ const Administrasi = () => {
             <button
               onClick={saveSignature}
               disabled={uploadSignatureMutation.isPending}
-              className="px-6 py-2 bg-blue-600 text-white rounded-lg text-sm font-bold cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-500/20 transition-colors disabled:opacity-50"
+              className="px-6 py-2 bg-[#14332D] text-white rounded-lg text-sm font-bold cursor-pointer hover:bg-[#1D473F] shadow-md shadow-blue-500/20 transition-colors disabled:opacity-50"
             >
               {uploadSignatureMutation.isPending ? t('customer:administrasi.ttdModal.saving') : t('customer:administrasi.ttdModal.save')}
             </button>

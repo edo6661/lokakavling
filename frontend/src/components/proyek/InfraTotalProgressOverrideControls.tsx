@@ -52,7 +52,7 @@ const InfraTotalProgressOverrideControls = ({
           className={`bg-slate-200 rounded-full h-2 overflow-hidden ${compact ? 'w-16' : 'w-32'}`}
         >
           <div
-            className={`h-full rounded-full ${current === 100 ? 'bg-emerald-500' : 'bg-blue-600'}`}
+            className={`h-full rounded-full ${current === 100 ? 'bg-emerald-500' : 'bg-[#14332D]'}`}
             style={{ width: `${current}%` }}
           />
         </div>

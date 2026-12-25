@@ -279,7 +279,7 @@ export function CatalogSection() {
                   </div>
                   <Link
                     to="/login"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#14332D] hover:text-[#C87D32]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#14332D] hover:text-[#9E5810]"
                   >
                     {t('catalog.viewAllUnits')}
                     <ArrowRight className="size-3.5" aria-hidden="true" />

@@ -527,7 +527,7 @@ const BayarSpkPembayaran = () => {
             checked={checked}
             disabled={isDraft}
             onChange={() => toggleSelect(row.id)}
-            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:opacity-40"
+            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D] disabled:opacity-40"
             aria-label={t('finance:common.selectPayment', { label: getItemLabel(row) })}
           />
         </td>
@@ -643,7 +643,7 @@ const BayarSpkPembayaran = () => {
               title={t('finance:common.addProofTooltip')}
               onClick={() => openUpload(row, 'add-bukti')}
               disabled={addBuktiMutation.isPending}
-              className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap"
+              className="flex items-center gap-1 px-2.5 py-1 text-[9px] font-bold uppercase bg-[#14332D] text-white rounded-lg hover:bg-[#1D473F] disabled:opacity-50 whitespace-nowrap"
             >
               <UploadCloud size={11} />
               
@@ -883,7 +883,7 @@ const BayarSpkPembayaran = () => {
                             <span className="text-slate-400">—</span>
                           )}
                         </td>
-                        <td className={`${tdParentClass} font-medium text-slate-700 whitespace-nowrap`}>
+                        <td className={`${tdParentClass} font-medium text-slate-700`}>
                           {group.mandorUsername}
                         </td>
                         <td
@@ -946,7 +946,7 @@ const BayarSpkPembayaran = () => {
                                         onChange={(e) =>
                                           toggleSelectGroup(group.items, e.target.checked)
                                         }
-                                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D]"
                                         aria-label={t('finance:common.selectAll', { ref: formatShortNoSpk(group.noSpk) })}
                                       />
                                     </th>

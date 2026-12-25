@@ -57,7 +57,7 @@ const KomponenRow = ({
           checked={checked}
           disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
-          className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 disabled:opacity-50"
+          className="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D] disabled:opacity-50"
         />
       )}
       <div className="flex-1 min-w-0">
@@ -427,7 +427,7 @@ const AjukanPencairanModal = ({
             type="button"
             onClick={handleConfirm}
             disabled={!canSubmit}
-            className="px-4 py-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg disabled:opacity-50"
+            className="px-4 py-2 text-sm font-bold text-white bg-[#14332D] hover:bg-[#1D473F] rounded-lg disabled:opacity-50"
           >
             {isSubmitting ? 'Mengajukan...' : 'Ajukan ke Finance'}
           </button>

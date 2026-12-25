@@ -272,7 +272,7 @@ const AgentRegister = () => {
                 id="agreement"
                 checked={isAgreed}
                 readOnly
-                className="mt-0.5 w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500 pointer-events-none"
+                className="mt-0.5 w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-[#14332D] pointer-events-none"
               />
               <label className="text-xs text-slate-600 leading-relaxed pointer-events-none">
                 Dengan mencentang kotak ini dan memberikan tanda tangan di bawah, saya menyatakan bahwa saya telah membaca, memahami, dan menyetujui seluruh isi dari{' '}
@@ -302,12 +302,12 @@ const AgentRegister = () => {
 
         <p className="text-center text-sm text-[#52605C] mt-6 font-medium">
           {t('agentRegister.alreadyHaveAccount')}{' '}
-          <Link to="/agent-login" className="text-[#14332D] hover:text-[#C87D32] hover:underline font-semibold">
+          <Link to="/agent-login" className="text-[#14332D] hover:text-[#9E5810] hover:underline font-semibold">
             {t('agentRegister.loginHere')}
           </Link>
         </p>
         <p className="text-center text-xs text-[#52605C] mt-2">
-          <Link to="/" className="font-semibold text-[#14332D] hover:text-[#C87D32] hover:underline">
+          <Link to="/" className="font-semibold text-[#14332D] hover:text-[#9E5810] hover:underline">
             {t('login.backToLanding')}
           </Link>
         </p>
@@ -385,7 +385,7 @@ const AgentRegister = () => {
                 setIsAgreed(true);
                 setIsModalOpen(false);
               }}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-blue-700 cursor-pointer shadow-md"
+              className="bg-[#14332D] text-white px-6 py-2 rounded-lg font-bold text-sm hover:bg-[#1D473F] cursor-pointer shadow-md"
             >
               Saya Mengerti & Setuju
             </button>

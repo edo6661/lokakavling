@@ -76,7 +76,7 @@ export function FeaturesSection() {
                   <div className="flex w-full items-center justify-between gap-2">
                     <span
                       className={`font-mono text-xs font-bold tabular-nums ${
-                        isSelected ? 'text-[#C87D32]' : 'text-[#6E7B77]'
+                        isSelected ? 'text-[#9E5810]' : 'text-[#6E7B77]'
                       }`}
                     >
                       {number}
@@ -116,7 +116,7 @@ export function FeaturesSection() {
             className="min-w-0 space-y-4 lg:col-span-8"
           >
             <div className="rounded-[12px] border border-[#E2DDD3] bg-white p-4 lg:hidden">
-              <p className="font-mono text-xs font-semibold text-[#C87D32]">
+              <p className="font-mono text-xs font-semibold text-[#9E5810]">
                 {t(`features.moments.${activeMoment.key}.eyebrow`)}
               </p>
               <p className="mt-1 text-sm leading-relaxed text-[#52605C]">

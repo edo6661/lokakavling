@@ -37,7 +37,7 @@ export function ArchitectureSection() {
               className="grid gap-4 py-6 sm:py-7 lg:grid-cols-12 lg:items-baseline lg:gap-6"
             >
               <div className="flex items-baseline gap-4 lg:col-span-4">
-                <span className="font-mono text-xl font-bold tabular-nums text-[#C87D32] sm:text-2xl">
+                <span className="font-mono text-xl font-bold tabular-nums text-[#9E5810] sm:text-2xl">
                   {index}
                 </span>
                 <h3 className="text-base font-bold text-[#16221F] sm:text-lg">

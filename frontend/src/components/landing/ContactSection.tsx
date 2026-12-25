@@ -45,8 +45,8 @@ export function ContactSection() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="grid gap-8 rounded-[18px] border border-[#E2DDD3] bg-[#F6F4EF] p-6 sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:p-10">
           {/* Left: Developer Intro & Primary Actions */}
-          <div className="lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#C87D32]">
+          <div className="min-w-0 lg:col-span-6">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#9E5810]">
               {t('contact.eyebrow')}
             </p>
             <h2
@@ -85,7 +85,7 @@ export function ContactSection() {
           </div>
 
           {/* Right: Structured Contact & Profile Rows */}
-          <div className="flex flex-col gap-2.5 lg:col-span-6">
+          <div className="flex min-w-0 flex-col gap-2.5 lg:col-span-6">
             <a
               href={whatsappUrl}
               target="_blank"
@@ -168,7 +168,7 @@ export function ContactSection() {
               className={ROW_CLASS}
             >
               <div className="flex min-w-0 items-center gap-3">
-                <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-[#C87D32]/12 text-[#C87D32]">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-[9px] bg-[#C87D32]/12 text-[#9E5810]">
                   <FileText className="size-4" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">

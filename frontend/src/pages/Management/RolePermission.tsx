@@ -224,7 +224,7 @@ const RolePermission = () => {
             type="button"
             onClick={handleExportDatabase}
             disabled={isExportingDb}
-            className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#C87D32] hover:bg-[#AE6A26] text-white text-xs font-bold rounded-[10px] transition-colors disabled:opacity-60 cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#9E5810] hover:bg-[#854A0D] text-white text-xs font-bold rounded-[10px] transition-colors disabled:opacity-60 cursor-pointer"
           >
             {isExportingDb ? (
               <Loader2 size={14} className="animate-spin" aria-hidden="true" />

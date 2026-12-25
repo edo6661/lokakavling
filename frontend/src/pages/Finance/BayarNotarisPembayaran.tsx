@@ -307,7 +307,7 @@ const BayarNotarisPembayaran = () => {
             type="checkbox"
             checked={checked}
             onChange={() => toggleSelect(row.id)}
-            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D]"
             aria-label={t('finance:common.selectPayment', { label: NOTARIS_PEMBAYARAN_JENIS_LABEL[row.jenis] })}
           />
         </td>
@@ -599,7 +599,7 @@ const BayarNotarisPembayaran = () => {
                                         onChange={(e) =>
                                           toggleSelectGroup(group.items, e.target.checked)
                                         }
-                                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                                        className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D]"
                                         aria-label={t('finance:common.selectAll', { ref: group.noTransaksi })}
                                       />
                                     </th>
@@ -649,7 +649,7 @@ const BayarNotarisPembayaran = () => {
                 <select
                   value={limit}
                   onChange={(e) => handlePageSizeChange(Number(e.target.value))}
-                  className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer shadow-sm"
+                  className="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-[#14332D] cursor-pointer shadow-sm"
                   aria-label={t('finance:common.rowsPerPageLabel')}
                 >
                   {PAGE_SIZE_OPTIONS.map((size) => (

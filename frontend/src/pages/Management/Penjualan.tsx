@@ -648,7 +648,7 @@ const Penjualan = () => {
                 }
               }}
               className={`p-1.5 rounded-lg transition-all cursor-pointer border flex items-center justify-center ${isActive
-                ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-600/20'
+                ? 'bg-[#14332D] text-white border-[#14332D] shadow-md shadow-[#14332D]/20'
                 : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 shadow-sm'
                 }`}
               title={t('management:penjualan.actions.options')}
@@ -666,7 +666,7 @@ const Penjualan = () => {
                   }}
                 />
                 <div
-                  className="fixed w-52 bg-blue-600 rounded-xl shadow-xl shadow-blue-600/40 border border-blue-500 py-1.5 z-[100] animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
+                  className="fixed w-52 bg-[#14332D] rounded-xl shadow-xl shadow-[#14332D]/40 border border-[#14332D] py-1.5 z-[100] animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
                   style={{
                     top: dropdownPos.dropUp ? 'auto' : `${dropdownPos.top + 8}px`,
                     bottom: dropdownPos.dropUp ? `${window.innerHeight - dropdownPos.top + 8}px` : 'auto',
@@ -680,14 +680,14 @@ const Penjualan = () => {
                         setActiveActionId(null);
                         openDetailModal(row);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                     >
                       <Eye size={14} /> {t('management:penjualan.actions.detail')}
                     </button>
                   )}
 
                   {row.hargaJual && row.fileBuktiBooking && (
-                    <div className="h-px bg-blue-500/50 mx-2 my-0.5" />
+                    <div className="h-px bg-white/15 mx-2 my-0.5" />
                   )}
 
                   {row.fileBuktiBooking && canUpdate && (
@@ -697,14 +697,14 @@ const Penjualan = () => {
                         setActiveActionId(null);
                         openModal(row);
                       }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                     >
                       <Edit2 size={14} /> {t('management:penjualan.actions.edit')}
                     </button>
                   )}
 
                   {row.nama && (row.hargaJual || row.fileBuktiBooking) && (
-                    <div className="h-px bg-blue-500/50 mx-2 my-0.5" />
+                    <div className="h-px bg-white/15 mx-2 my-0.5" />
                   )}
 
 {row.nama && (
@@ -721,7 +721,7 @@ const Penjualan = () => {
                             setSearchParams,
                           });
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                       >
                         <Receipt size={14} /> {t('management:penjualan.actions.tagihan')}
                       </button>
@@ -737,7 +737,7 @@ const Penjualan = () => {
                             setSearchParams,
                           });
                         }}
-                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-bold text-white hover:bg-[#1D473F] transition-colors cursor-pointer"
                       >
                         <TrendingUp size={14} /> {t('management:penjualan.actions.pemasukan')}
                       </button>
@@ -1596,7 +1596,7 @@ const Penjualan = () => {
                     ) : canUpdate ? (
                       <button
                         onClick={() => openSkemaModal(row)}
-                        className="w-full flex justify-center items-center gap-1.5 px-3 py-2.5 mt-1 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-sm cursor-pointer"
+                        className="w-full flex justify-center items-center gap-1.5 px-3 py-2.5 mt-1 bg-[#14332D] text-white text-xs font-semibold rounded-lg hover:bg-[#1D473F] transition-all shadow-sm cursor-pointer"
                       >
                         <Plus size={14} /> {t('management:penjualan.expanded.createSprBtn')}
                       </button>
@@ -1607,7 +1607,7 @@ const Penjualan = () => {
                     <Clock size={14} /> {t('management:penjualan.expanded.waitingFinance')}
                   </div>
                 ) : canUpdate ? (
-                  <label className={`flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 transition-all shadow-sm ${uploadBuktiMutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
+                  <label className={`flex-1 flex justify-center items-center gap-1.5 px-3 py-2.5 bg-[#14332D] text-white text-xs font-semibold rounded-lg hover:bg-[#1D473F] transition-all shadow-sm ${uploadBuktiMutation.isPending ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}>
                     <UploadCloud size={14} /> {uploadBuktiMutation.isPending ? t('management:penjualan.expanded.uploading') : t('management:penjualan.expanded.uploadProofBtn')}
                     <input type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => handleUploadBukti(row.id!, 'booking', e)} disabled={uploadBuktiMutation.isPending} />
                   </label>
@@ -1983,7 +1983,7 @@ const Penjualan = () => {
         <button
           onClick={handleBulkGenerateSPR}
           disabled={isGeneratingBulk}
-          className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white font-bold text-sm rounded-xl shadow-md hover:bg-blue-700 disabled:opacity-50 transition-all cursor-pointer"
+          className="flex items-center gap-2 px-5 py-2.5 bg-[#14332D] text-white font-bold text-sm rounded-xl shadow-md hover:bg-[#1D473F] disabled:opacity-50 transition-all cursor-pointer"
         >
           <FileText size={16} />
           {isGeneratingBulk ? "Memproses Generate Massal... Mohon Tunggu" : "Generate Cepat Semua SPR"}
@@ -2260,7 +2260,7 @@ const Penjualan = () => {
                             type="text"
                             value={biaya.nama}
                             onChange={(e) => handleChangeBiayaTambahanNama(biaya.id, e.target.value)}
-                            className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[100px] sm:max-w-[110px] shadow-sm transition-all"
+                            className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] w-full max-w-[100px] sm:max-w-[110px] shadow-sm transition-all"
                             placeholder={t('management:penjualan.formModal.feeNamePlaceholder')}
                           />
                           <button
@@ -2333,7 +2333,7 @@ const Penjualan = () => {
                                 type="checkbox"
                                 checked={isBiayaKprNol}
                                 onChange={(e) => handleBiayaKprNolToggle(e.target.checked)}
-                                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D] cursor-pointer"
                               />
                               <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
                                 {t('management:penjualan.formModal.noBiayaKpr')}
@@ -2388,7 +2388,7 @@ const Penjualan = () => {
                                   type="text"
                                   value={biaya.nama}
                                   onChange={(e) => handleChangeBiayaTambahanKprNama(biaya.id, e.target.value)}
-                                  className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[130px] sm:max-w-[160px] shadow-sm transition-all"
+                                  className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] w-full max-w-[130px] sm:max-w-[160px] shadow-sm transition-all"
                                   placeholder={t('management:penjualan.defaultExtraKprName')}
                                 />
                                 <button
@@ -2503,7 +2503,7 @@ const Penjualan = () => {
                                   const rawValue = e.target.value.replace(/[^0-9]/g, '');
                                   handleCurrencyChange('persentaseDp', rawValue ? Number(rawValue) : 0);
                                 }}
-                                className="w-full pl-3 pr-8 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm"
+                                className="w-full pl-3 pr-8 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] transition-all shadow-sm"
                               />
                               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">%</span>
                             </div>
@@ -2558,7 +2558,7 @@ const Penjualan = () => {
                                   if (val > 12) val = 12;
                                   handleCurrencyChange('termin', val);
                                 }}
-                                className="w-full pl-3 pr-14 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm text-right"
+                                className="w-full pl-3 pr-14 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] transition-all shadow-sm text-right"
                                 placeholder="1-12"
                               />
                               <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">{t('management:penjualan.formModal.monthUnit')}</span>
@@ -2650,7 +2650,7 @@ const Penjualan = () => {
             <button
               type="submit"
               disabled={createMutation.isPending || updateMutation.isPending}
-              className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50 active:scale-95"
+              className="px-6 py-2.5 text-sm font-bold text-white bg-[#14332D] rounded-xl hover:bg-[#1D473F] transition-all shadow-md shadow-[#14332D]/20 cursor-pointer disabled:opacity-50 active:scale-95"
             >
               {createMutation.isPending || updateMutation.isPending ? t('management:penjualan.formModal.processing') : isEditing ? t('management:penjualan.formModal.saveChanges') : t('management:penjualan.formModal.bookUnit')}
             </button>
@@ -2678,7 +2678,7 @@ const Penjualan = () => {
                   <p className="text-[10px] text-slate-500 uppercase font-bold mb-1">{t('management:penjualan.sprModal.unitDetail')}</p>
                   <p className="text-sm font-bold text-slate-900">{selectedPenjualan.perumahan} - {t('management:penjualan.printModal.blockUnit', { blok: selectedPenjualan.blok, unit: selectedPenjualan.nomorUnit })}</p>
                   <p className="text-xs text-slate-600 font-medium mt-1">{t('management:penjualan.sprModal.unitSpec', { tipe: selectedPenjualan.tipe, lb: selectedPenjualan.luasBangunan, lt: selectedPenjualan.luasTanah })}</p>
-                  <div className="mt-3 inline-block px-3 py-1.5 bg-blue-600 text-white text-sm font-black rounded-lg tabular-nums shadow-sm">
+                  <div className="mt-3 inline-block px-3 py-1.5 bg-[#14332D] text-white text-sm font-black rounded-lg tabular-nums shadow-sm">
                     {formatRupiah(selectedPenjualan.hargaDasar || 0)}
                   </div>
                 </div>
@@ -2759,7 +2759,7 @@ const Penjualan = () => {
                         onChange={(e) => handleChangeBiayaTambahanNama(biaya.id, e.target.value)}
 
 
-                        className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[100px] sm:max-w-[110px] shadow-sm transition-all"
+                        className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] w-full max-w-[100px] sm:max-w-[110px] shadow-sm transition-all"
                         placeholder={t('management:penjualan.formModal.feeNamePlaceholder')}
                       />
                       <button
@@ -2832,7 +2832,7 @@ const Penjualan = () => {
                             type="checkbox"
                             checked={isBiayaKprNol}
                             onChange={(e) => handleBiayaKprNolToggle(e.target.checked)}
-                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-[#14332D] cursor-pointer"
                           />
                           <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
                             {t('management:penjualan.formModal.noBiayaKpr')}
@@ -2887,7 +2887,7 @@ const Penjualan = () => {
                               type="text"
                               value={biaya.nama}
                               onChange={(e) => handleChangeBiayaTambahanKprNama(biaya.id, e.target.value)}
-                              className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 w-full max-w-[130px] sm:max-w-[160px] shadow-sm transition-all"
+                              className="bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] w-full max-w-[130px] sm:max-w-[160px] shadow-sm transition-all"
                               placeholder={t('management:penjualan.defaultExtraKprName')}
                             />
                             <button
@@ -2986,7 +2986,7 @@ const Penjualan = () => {
                               const rawValue = e.target.value.replace(/[^0-9]/g, '');
                               handleCurrencyChange('persentaseDp', rawValue ? Number(rawValue) : 0);
                             }}
-                            className="w-full pl-3 pr-8 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm"
+                            className="w-full pl-3 pr-8 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] transition-all shadow-sm"
                           />
                           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">%</span>
                         </div>
@@ -3043,7 +3043,7 @@ const Penjualan = () => {
                               if (val > 12) val = 12;
                               handleCurrencyChange('termin', val);
                             }}
-                            className="w-full pl-3 pr-14 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 transition-all shadow-sm text-right"
+                            className="w-full pl-3 pr-14 py-2 text-sm font-black text-blue-700 bg-white border border-slate-200 rounded-xl outline-none focus:ring-4 focus:ring-blue-500/10 focus:border-[#14332D] transition-all shadow-sm text-right"
                             placeholder="1-12"
                           />
                           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-black text-slate-400">{t('management:penjualan.formModal.monthUnit')}</span>
@@ -3150,7 +3150,7 @@ const Penjualan = () => {
                 <button
                   type="submit"
                   disabled={updateMutation.isPending}
-                  className="px-6 py-2.5 text-sm font-bold text-white bg-blue-600 rounded-xl hover:bg-blue-700 transition-all shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50 active:scale-95"
+                  className="px-6 py-2.5 text-sm font-bold text-white bg-[#14332D] rounded-xl hover:bg-[#1D473F] transition-all shadow-md shadow-[#14332D]/20 cursor-pointer disabled:opacity-50 active:scale-95"
                 >
                   {updateMutation.isPending ? t('management:penjualan.formModal.processing') : t('management:penjualan.sprModal.saveProcessSpr')}
                 </button>
@@ -3331,7 +3331,7 @@ const Penjualan = () => {
               });
               setIsTtdModalOpen(true);
               setTimeout(() => sigCanvas.current?.clear(), 100);
-            }} className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm cursor-pointer hover:bg-blue-700 transition-colors shadow-md flex items-center gap-2">
+            }} className="px-6 py-2.5 bg-[#14332D] text-white rounded-xl font-bold text-sm cursor-pointer hover:bg-[#1D473F] transition-colors shadow-md flex items-center gap-2">
               <PenTool size={16} /> 
             </button>
           )}
@@ -3455,7 +3455,7 @@ const Penjualan = () => {
 
           <div className="flex justify-end gap-3 pt-4 sticky bottom-0 bg-slate-50/80 backdrop-blur-md p-4 rounded-b-2xl border-t border-slate-200 -mx-4 -mb-4 mt-4 z-20">
             <button onClick={closeTtdModal} disabled={uploadSignatureMutation.isPending} className="px-6 py-2.5 bg-white border border-slate-300 text-slate-700 rounded-xl text-sm font-bold cursor-pointer hover:bg-slate-100 transition-colors shadow-sm disabled:opacity-50">{t('management:penjualan.ttdModal.cancel')}</button>
-            <button onClick={saveSignature} disabled={uploadSignatureMutation.isPending} className="px-6 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all active:scale-95 disabled:opacity-50">
+            <button onClick={saveSignature} disabled={uploadSignatureMutation.isPending} className="px-6 py-2.5 bg-[#14332D] text-white rounded-xl text-sm font-bold cursor-pointer hover:bg-[#1D473F] shadow-md shadow-[#14332D]/20 transition-all active:scale-95 disabled:opacity-50">
               {uploadSignatureMutation.isPending ? t('management:penjualan.ttdModal.saving') : t('management:penjualan.ttdModal.save')}
             </button>
           </div>
@@ -3526,7 +3526,7 @@ const Penjualan = () => {
             <button
               type="submit"
               disabled={updateMutation.isPending}
-              className="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold text-sm cursor-pointer hover:bg-blue-700 shadow-md shadow-blue-600/20 transition-all active:scale-95 disabled:opacity-50"
+              className="px-6 py-2.5 bg-[#14332D] text-white rounded-xl font-bold text-sm cursor-pointer hover:bg-[#1D473F] shadow-md shadow-[#14332D]/20 transition-all active:scale-95 disabled:opacity-50"
             >
               {updateMutation.isPending ? t('management:penjualan.bankModal.saving') : t('management:penjualan.bankModal.save')}
             </button>

@@ -9,7 +9,7 @@ export type PemasukanTerbayarVariant = 'dp' | 'bertahap' | 'kpr';
 const PAYMENT_COLORS = {
   terbayar: 'text-[#1B6B4F]',
   totalTerbayar: 'text-[#14332D] font-black',
-  sisa: 'text-[#C87D32] font-bold',
+  sisa: 'text-[#9E5810] font-bold',
 } as const;
 
 type PemasukanPenjualanCellProps = {

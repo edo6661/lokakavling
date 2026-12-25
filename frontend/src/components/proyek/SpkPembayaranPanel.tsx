@@ -3141,7 +3141,7 @@ const SpkPembayaranPanel = ({
         type="button"
         disabled={createMutation.isPending}
         onClick={() => handleAjukanTermin(jenis)}
-        className="px-2.5 py-1 text-[10px] font-bold rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-40 whitespace-nowrap"
+        className="px-2.5 py-1 text-[10px] font-bold rounded bg-[#14332D] text-white hover:bg-[#1D473F] disabled:opacity-40 whitespace-nowrap"
       >
         Ajukan
       </button>
@@ -3736,7 +3736,7 @@ const SpkPembayaranPanel = ({
                   ? 'Total kasbon melebihi sisa plafon termin'
                   : undefined
               }
-              className="px-4 py-2 text-sm font-bold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 text-sm font-bold bg-[#14332D] text-white rounded-lg hover:bg-[#1D473F] disabled:opacity-50"
             >
               Simpan
             </button>
@@ -3796,7 +3796,7 @@ const SpkPembayaranPanel = ({
               title={
                 upahEditOverPlafon ? 'Total upah melebihi sisa plafon termin' : undefined
               }
-              className="px-4 py-2 text-sm font-bold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              className="px-4 py-2 text-sm font-bold bg-[#14332D] text-white rounded-lg hover:bg-[#1D473F] disabled:opacity-50"
             >
               Simpan
             </button>
@@ -3873,7 +3873,7 @@ const SpkPembayaranPanel = ({
                 type="button"
                 disabled={createMutation.isPending}
                 onClick={() => void handleConfirmAjukanTermin()}
-                className="px-4 py-2 text-sm font-bold bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 text-sm font-bold bg-[#14332D] text-white rounded-lg hover:bg-[#1D473F] disabled:opacity-50"
               >
                 Ajukan
               </button>
