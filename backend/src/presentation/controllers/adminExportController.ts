@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import type { ExportDatabaseExcelUseCase } from "../../application/usecases/admin/ExportDatabaseExcelUseCase.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 export class AdminExportController {
   constructor(
@@ -9,7 +10,7 @@ export class AdminExportController {
 
   exportDatabaseExcel = async (_req: Request, res: Response): Promise<void> => {
     const excelBuffer = await this.exportDatabaseExcelUseCase.execute();
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Export_Database_${timestamp}.xlsx`;
 
     res.setHeader(

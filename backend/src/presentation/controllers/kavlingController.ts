@@ -26,6 +26,7 @@ import type { DeleteKavlingSertifikatTambahanDocumentUseCase } from "../../appli
 import type { ExportKavlingsUseCase } from "../../application/usecases/kavling/ExportKavlingsUseCase.js";
 import type { ExportKavlingPengeluaranUseCase } from "../../application/usecases/kavling/ExportKavlingPengeluaranUseCase.js";
 import { getKavlingExportSchema } from "../../validations/kavlingSchema.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 export class KavlingController {
   constructor(
@@ -142,7 +143,7 @@ export class KavlingController {
     ) as KavlingFilterDTO;
 
     const excelBuffer = await this.exportKavlingsUseCase.execute(filters);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Data_Kavling_${timestamp}.xlsx`;
 
     res.setHeader(
@@ -160,7 +161,7 @@ export class KavlingController {
 
     const excelBuffer =
       await this.exportKavlingPengeluaranUseCase.execute(filters);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Pengeluaran_Kavling_${timestamp}.xlsx`;
 
     res.setHeader(

@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import type { DrilldownItemDTO } from "../dtos/DashboardDTO.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 const PENJUALAN_STATUS_LABELS: Record<string, string> = {
   BOOKED: "Booked",
@@ -57,7 +58,7 @@ export function mapPenjualanToDrilldownItem(
     sublabel: `Blok ${penjualan.kavling.blok} - ${penjualan.kavling.nomorUnit}`,
     value: `Rp ${Number(penjualan.hargaJual ?? 0).toLocaleString("id-ID")}`,
     status: PENJUALAN_STATUS_LABELS[penjualan.status] ?? penjualan.status,
-    tanggalBooking: penjualan.createdAt.toISOString().substring(0, 10),
+    tanggalBooking: formatWibDate(penjualan.createdAt),
     ...(tanggalBayarBookingFee ? { tanggalBayarBookingFee } : {}),
     bookingFeeLunas,
     agentNama: penjualan.agent?.nama ?? "",

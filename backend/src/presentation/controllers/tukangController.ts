@@ -8,6 +8,7 @@ import { getTukangListSchema } from "../../validations/tukangSchema.js";
 import type { TypedRequest } from "../../types/request.js";
 import type { upsertTukangSchema } from "../../validations/tukangSchema.js";
 import { AppError } from "../../domain/errors/AppError.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 export class TukangController {
   constructor(
@@ -38,7 +39,7 @@ export class TukangController {
       search ? { search } : undefined,
       this.listContext(req),
     );
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Data_Tukang_${timestamp}.xlsx`;
 
     res.setHeader(

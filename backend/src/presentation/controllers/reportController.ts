@@ -30,6 +30,7 @@ import {
 import type { KeuanganReportFilterDTO } from "../../domain/dtos/KeuanganReportDTO.js";
 import type { MarketingReportFilterDTO } from "../../domain/dtos/MarketingReportDTO.js";
 import { withPerumahanFilter } from "../utils/perumahanScope.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 export class ReportController {
   constructor(
@@ -171,7 +172,7 @@ export class ReportController {
     const excelBuffer = await this.exportMarketingReportUseCase.execute(
       withPerumahanFilter(req, req.query as MarketingReportFilterDTO),
     );
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(
       res,
       excelBuffer,
@@ -183,7 +184,7 @@ export class ReportController {
     const excelBuffer = await this.exportPenjualanReportUseCase.execute(
       withPerumahanFilter(req, req.query as PenjualanReportFilterDTO),
     );
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(res, excelBuffer, `Laporan_Penjualan_${timestamp}.xlsx`);
   };
 
@@ -199,7 +200,7 @@ export class ReportController {
     );
     const excelBuffer =
       await this.exportRekapPembayaranReportUseCase.execute(filters);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(
       res,
       excelBuffer,
@@ -219,7 +220,7 @@ export class ReportController {
     );
     const excelBuffer =
       await this.exportPemasukanPenjualanReportUseCase.execute(filters);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(
       res,
       excelBuffer,
@@ -239,7 +240,7 @@ export class ReportController {
     );
     const excelBuffer =
       await this.exportRekapPemasukanReportUseCase.execute(filters);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(
       res,
       excelBuffer,
@@ -251,7 +252,7 @@ export class ReportController {
     const excelBuffer = await this.exportKeuanganReportUseCase.execute(
       withPerumahanFilter(req, req.query as KeuanganReportFilterDTO),
     );
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(res, excelBuffer, `Laporan_Keuangan_${timestamp}.xlsx`);
   };
 
@@ -262,7 +263,7 @@ export class ReportController {
     const excelBuffer = await this.exportProgressProyekReportUseCase.execute(
       withPerumahanFilter(req, req.query as ProgressProyekReportFilterDTO),
     );
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     this.sendExcel(
       res,
       excelBuffer,

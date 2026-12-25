@@ -26,6 +26,7 @@ import {
   assertAgentOwnsCustomer,
   resolveAgentIdFilter,
 } from "../../utils/agentScope.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 export class CustomerController {
   constructor(
@@ -181,7 +182,7 @@ export class CustomerController {
   exportExcel = async (req: Request, res: Response): Promise<void> => {
     const agentId = await resolveAgentIdFilter(req);
     const excelBuffer = await this.exportCustomersUseCase.execute(agentId);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Data_Customer_${timestamp}.xlsx`;
 
     res.setHeader(
@@ -195,7 +196,7 @@ export class CustomerController {
   exportPdf = async (req: Request, res: Response): Promise<void> => {
     const agentId = await resolveAgentIdFilter(req);
     const pdfBuffer = await this.exportCustomersPdfUseCase.execute(agentId);
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Data_Customer_${timestamp}.pdf`;
 
     res.setHeader("Content-Type", "application/pdf");

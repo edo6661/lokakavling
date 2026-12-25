@@ -34,6 +34,14 @@ describe("mapPenjualanToDrilldownItem", () => {
     expect(item.caraPembayaranLabel).toBe("KPR");
   });
 
+  it("uses the WIB calendar day for sales made before 07:00", () => {
+    const item = mapPenjualanToDrilldownItem(
+      buildPenjualanRow({ createdAt: new Date("2026-06-10T22:30:00.000Z") }) as never,
+    );
+
+    expect(item.tanggalBooking).toBe("2026-06-11");
+  });
+
   it("marks booking fee as belum lunas when tagihan not paid", () => {
     const item = mapPenjualanToDrilldownItem(
       buildPenjualanRow({

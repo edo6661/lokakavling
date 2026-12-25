@@ -27,6 +27,7 @@ import type { getSpkByIdSchema } from "../../validations/spkSchema.js";
 import type { SpkFilterDTO } from "../../domain/dtos/SpkDTO.js";
 import { omitUndefined } from "../../utils/object.js";
 import { getSpkUploadBuffers } from "../../utils/spkUpload.js";
+import { formatWibDate } from "../../utils/wibDate.js";
 
 export class SpkController {
   constructor(
@@ -118,7 +119,7 @@ export class SpkController {
           }
         : undefined,
     );
-    const timestamp = new Date().toISOString().slice(0, 10);
+    const timestamp = formatWibDate(new Date());
     const filename = `Rekap_SPK_Disetujui_${timestamp}.xlsx`;
 
     res.setHeader(
